@@ -1,0 +1,89 @@
+/**
+ * Доменные сущности AURA — единый источник правды для фронтенда и (через схемы) для сервисов.
+ * Меняете контракт — обновляете здесь и в docs/contracts.md, затем сервисы.
+ */
+
+export type Id = string
+
+export type PresenceStatus = 'online' | 'in-game' | 'streaming' | 'dnd' | 'offline'
+
+export interface User {
+  id: Id
+  nickname: string
+  initials: string
+  /** Цвет аватара-заглушки, пока нет загруженного изображения */
+  color: string
+  rank?: string
+  role?: 'captain' | 'member'
+  presence: PresenceStatus
+  /** Короткий статус: «Ранкед · 24 мин», «Ищет пати» */
+  activity?: string
+}
+
+export interface Guild {
+  id: Id
+  name: string
+  short: string
+  kind: 'clan' | 'community'
+  membersTotal: number
+  membersOnline: number
+  unread?: number
+}
+
+export interface Channel {
+  id: Id
+  guildId: Id
+  name: string
+  topic?: string
+  kind: 'text' | 'voice'
+  unread?: number
+}
+
+export interface Reaction {
+  key: 'fire' | 'thumbs-up' | 'gg' | 'heart'
+  count: number
+  reactedByMe: boolean
+}
+
+export type Attachment =
+  | { kind: 'clip'; title: string; durationSec: number; views: number }
+  | { kind: 'file'; name: string; sizeBytes: number }
+
+export interface Message {
+  id: Id
+  channelId: Id
+  authorId: Id
+  text: string
+  createdAt: string
+  reactions?: Reaction[]
+  attachments?: Attachment[]
+  /** Сообщение ещё не подтверждено сервером (оптимистичное обновление) */
+  pending?: boolean
+}
+
+export interface VoiceSession {
+  channelId: Id
+  channelName: string
+  participantIds: Id[]
+  speakingIds: Id[]
+  pingMs: number
+  activity?: string
+}
+
+export interface Tournament {
+  id: Id
+  guildId: Id
+  title: string
+  startsAt: string
+  teamsRegistered: number
+  teamsMax: number
+  prize: string
+  joined: boolean
+}
+
+export interface LiveStream {
+  id: Id
+  hostId: Id
+  title: string
+  viewers: number
+}
