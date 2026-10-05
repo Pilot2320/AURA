@@ -1,0 +1,145 @@
+import type { Channel, Guild, LiveStream, Message, Tournament, User, VoiceSession } from '@aura/contracts'
+
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+
+export const me: User = {
+  id: 'u-max',
+  nickname: 'maxwell',
+  initials: 'MX',
+  color: '#2E9F8F',
+  presence: 'online',
+}
+
+export const users: User[] = [
+  me,
+  {
+    id: 'u-lizzy',
+    nickname: 'lizzy',
+    initials: 'LZ',
+    color: '#E0569A',
+    rank: 'Золото II',
+    presence: 'online',
+    activity: 'Ищет пати',
+  },
+  {
+    id: 'u-den',
+    nickname: 'denchik',
+    initials: 'DN',
+    color: '#3A7BDB',
+    rank: 'Платина I',
+    presence: 'online',
+    activity: 'В лобби',
+  },
+  {
+    id: 'u-anya',
+    nickname: 'anyaGG',
+    initials: 'AG',
+    color: '#7B4DFF',
+    role: 'captain',
+    presence: 'streaming',
+    activity: 'Стримит · 128 зрителей',
+  },
+  {
+    id: 'u-kirito',
+    nickname: 'kirito',
+    initials: 'KR',
+    color: '#0E7490',
+    presence: 'in-game',
+    activity: 'Ранкед · 24 мин',
+  },
+  {
+    id: 'u-iris',
+    nickname: 'iris',
+    initials: 'IR',
+    color: '#F08A3C',
+    presence: 'in-game',
+    activity: 'Тренировка · 1 ч',
+  },
+]
+
+export const guilds: Guild[] = [
+  { id: 'night-raid', name: 'Night Raid', short: 'NR', kind: 'clan', membersTotal: 48, membersOnline: 14 },
+  {
+    id: 'pixel-party',
+    name: 'Pixel Party',
+    short: 'PX',
+    kind: 'community',
+    membersTotal: 320,
+    membersOnline: 41,
+    unread: 5,
+  },
+  { id: 'indie', name: 'Инди-клуб', short: 'ИН', kind: 'community', membersTotal: 90, membersOnline: 7 },
+  { id: 'speedrun', name: 'Speedrun', short: 'SR', kind: 'community', membersTotal: 56, membersOnline: 3 },
+]
+
+export const channels: Channel[] = [
+  { id: 'general', guildId: 'night-raid', name: 'общий', kind: 'text' },
+  {
+    id: 'lfg',
+    guildId: 'night-raid',
+    name: 'поиск-тиммейтов',
+    topic: 'Собираем пати и ищем людей в команду',
+    kind: 'text',
+  },
+  { id: 'clips', guildId: 'night-raid', name: 'клипы', kind: 'text', unread: 7 },
+  { id: 'tournaments', guildId: 'night-raid', name: 'турниры', kind: 'text' },
+  { id: 'memes', guildId: 'night-raid', name: 'мемы', kind: 'text' },
+]
+
+export const messages: Message[] = [
+  {
+    id: 'm1',
+    channelId: 'lfg',
+    authorId: 'u-lizzy',
+    createdAt: minutesAgo(12),
+    text: 'Кто на ранкед вечером? Нужны двое в пати, ранг от золота.',
+  },
+  {
+    id: 'm2',
+    channelId: 'lfg',
+    authorId: 'u-den',
+    createdAt: minutesAgo(9),
+    text: 'Я в деле после 20:00. Беру саппорта.',
+    reactions: [
+      { key: 'fire', count: 5, reactedByMe: true },
+      { key: 'thumbs-up', count: 2, reactedByMe: false },
+    ],
+  },
+  {
+    id: 'm3',
+    channelId: 'lfg',
+    authorId: 'u-anya',
+    createdAt: minutesAgo(3),
+    text: 'Залила вчерашний клатч 1 на 3, оцените',
+    attachments: [{ kind: 'clip', title: 'Клатч 1v3 · Ранкед', durationSec: 42, views: 1200 }],
+  },
+  {
+    id: 'm4',
+    channelId: 'lfg',
+    authorId: 'u-max',
+    createdAt: minutesAgo(0),
+    text: '@denchik го, собираю лобби. Залетайте!',
+  },
+]
+
+export const voiceSession: VoiceSession = {
+  channelId: 'lobby',
+  channelName: 'Лобби',
+  participantIds: ['u-anya', 'u-den', 'u-lizzy', 'u-max'],
+  speakingIds: [],
+  pingMs: 24,
+  activity: 'Ранкед 5×5 · счёт 9:7 · 24 мин',
+}
+
+export const tournament: Tournament = {
+  id: 't1',
+  guildId: 'night-raid',
+  title: 'Турнир клана',
+  startsAt: new Date(Date.now() + (2 * 3600 + 14 * 60 + 33) * 1000).toISOString(),
+  teamsRegistered: 12,
+  teamsMax: 16,
+  prize: 'роль «Чемпион»',
+  joined: false,
+}
+
+export const liveStream: LiveStream = { id: 's1', hostId: 'u-anya', title: 'Ранкед 5×5', viewers: 128 }

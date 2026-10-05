@@ -1,0 +1,113 @@
+.hud {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px 0 22px;
+  background: linear-gradient(90deg, rgba(139, 92, 255, 0.16), rgba(139, 92, 255, 0.05)), var(--glass-fill);
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 92, 255, 0.4),
+    var(--shadow);
+}
+.hud .caps {
+  color: var(--accent-text);
+}
+.hud__ping {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.hud__sep {
+  width: 1px;
+  height: 32px;
+  background: var(--divider);
+}
+.hud__people {
+  display: flex;
+  gap: 12px;
+}
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+.eq i {
+  width: 4px;
+  background: var(--success);
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite;
+}
+.eq i:nth-child(1) {
+  height: 8px;
+}
+.eq i:nth-child(2) {
+  height: 16px;
+  animation-delay: 0.15s;
+}
+.eq i:nth-child(3) {
+  height: 24px;
+  animation-delay: 0.3s;
+}
+.eq i:nth-child(4) {
+  height: 12px;
+  animation-delay: 0.45s;
+}
+.eq i:nth-child(5) {
+  height: 18px;
+  animation-delay: 0.6s;
+}
+@keyframes eq {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+.hud__now b {
+  display: block;
+  font-size: 13px;
+}
+.hud__now small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+.voice-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.hud-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 14px;
+  border-radius: var(--radius-control);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.hud-btn svg {
+  color: var(--text-sub);
+}
+.hud-btn--leave {
+  background: rgba(255, 59, 92, 0.2);
+  border: 1px solid rgba(255, 59, 92, 0.55);
+  color: var(--danger-text);
+}
+.hud-btn--leave svg {
+  color: var(--danger-text);
+}
+.hud-btn[aria-pressed="true"] {
+  background: rgba(255, 59, 92, 0.18);
+  border-color: rgba(255, 59, 92, 0.5);
+}
+.hud-btn[aria-pressed="true"] svg {
+  color: var(--danger-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq i {
+    animation: none;
+  }
+}

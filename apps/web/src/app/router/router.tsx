@@ -1,0 +1,76 @@
+import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import { bootstrapSession, useSession } from '@/entities/session'
+import { AuthPage } from '@/pages/auth'
+import { ChannelPage } from '@/pages/channel'
+import { GuildLayout } from '@/pages/guild'
+
+/**
+ * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
+ * Пример на будущее: /g/$guildId/tournaments/$id, /settings, /dm/$userId.
+ *
+ * root ── _auth (каркас AuthPage) ── /login, /register   — только для гостей
+ *      └─ _app (нужен вход) ──────── /, /g/$guildId/c/$channelId
+ */
+const rootRoute = createRootRoute({
+  component: Outlet,
+  // Сессия восстанавливается один раз до первого перехода (refresh-cookie или флаг на моках)
+  beforeLoad: () => bootstrapSession(),
+})
+
+const isAuthenticated = () => useSession.getState().status === 'authenticated'
+
+const authLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: '_auth',
+  component: AuthPage,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
+    typeof search.redirect === 'string' ? { redirect: search.redirect } : {},
+  beforeLoad: () => {
+    if (isAuthenticated()) throw redirect({ to: '/' })
+  },
+})
+
+const loginRoute = createRoute({ getParentRoute: () => authLayout, path: '/login' })
+const registerRoute = createRoute({ getParentRoute: () => authLayout, path: '/register' })
+
+const appLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: '_app',
+  component: Outlet,
+  beforeLoad: ({ location }) => {
+    if (!isAuthenticated()) throw redirect({ to: '/login', search: { redirect: location.href } })
+  },
+})
+
+const indexRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/g/$guildId/c/$channelId', params: { guildId: 'night-raid', channelId: 'lfg' } })
+  },
+})
+
+const guildRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/g/$guildId',
+  component: GuildLayout,
+})
+
+const channelRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/c/$channelId',
+  component: ChannelPage,
+})
+
+const routeTree = rootRoute.addChildren([
+  authLayout.addChildren([loginRoute, registerRoute]),
+  appLayout.addChildren([indexRoute, guildRoute.addChildren([channelRoute])]),
+])
+
+export const router = createRouter({ routeTree, defaultPreload: 'intent' })
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}

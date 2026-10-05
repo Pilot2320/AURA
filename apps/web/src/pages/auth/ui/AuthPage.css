@@ -1,0 +1,181 @@
+.auth {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  padding: 48px clamp(24px, 7vw, 136px);
+}
+
+/* ===== Герой: эмблема, надпись, слоган ===== */
+.auth__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+/* Мягкое затемнение под текстом героя — читаемость поверх фона */
+.auth__hero::before {
+  content: "";
+  position: absolute;
+  inset: -100px -160px -100px -120px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--scene-vignette), transparent);
+}
+/* Сцена для наклона эмблемы в 3D */
+.auth__stage {
+  perspective: 1100px;
+  margin-left: -18px;
+}
+.auth__emblem-tilt {
+  transform-style: preserve-3d;
+}
+.auth__emblem {
+  display: block;
+  width: clamp(240px, 30vw, 440px);
+  height: auto;
+  filter: drop-shadow(0 0 48px rgba(139, 92, 255, 0.4)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+}
+.auth__tagline {
+  max-width: 28ch;
+  font-size: clamp(22px, 2.1vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.auth__features {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.auth__features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+.auth__features i,
+.auth__demo i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--accent);
+  flex: none;
+}
+
+/* ===== Карточка: Liquid Glass ===== */
+/* Карточка — объёмное стекло (.glass-volume в glass.css); здесь только размеры */
+.auth__card-wrap {
+  perspective: 1200px;
+}
+.auth__card-tilt {
+  transform-style: preserve-3d;
+}
+.glass.auth__card {
+  padding: 40px 40px 42px;
+  display: grid;
+  gap: 20px;
+}
+.auth__title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.auth__subtitle {
+  margin-top: -10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+.auth__forms {
+  margin: -8px;
+  padding: 8px;
+  overflow: hidden;
+}
+.auth__demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Крупнее поля и кнопки внутри карточки */
+.auth__card .segmented__item {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.auth__card .field__input {
+  padding: 15px 16px;
+  font-size: 15px;
+}
+.auth-form {
+  display: grid;
+  gap: 18px;
+}
+.auth-form__submit {
+  margin-top: 6px;
+  width: 100%;
+  padding-block: 17px;
+  font-size: 15px;
+}
+
+/* Переход в приложение: ромб цвета акцента расходится на весь экран */
+.auth__warp {
+  position: fixed;
+  z-index: 50;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  pointer-events: none;
+  background: radial-gradient(closest-side, #b69cff, var(--accent) 60%, #3a1fa8);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ===== Узкие экраны: всё в одну колонку по центру ===== */
+@media (max-width: 1024px) {
+  .auth {
+    grid-template-columns: minmax(0, 460px);
+    justify-content: center;
+    align-content: start;
+    gap: 28px;
+    padding: 32px 16px;
+  }
+  .auth__hero {
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .auth__stage {
+    margin-left: 0;
+  }
+  .auth__emblem {
+    width: 200px;
+  }
+  .auth__tagline {
+    font-size: 20px;
+  }
+  .auth__features {
+    display: none;
+  }
+  .glass.auth__card {
+    padding: 28px 22px 30px;
+  }
+  .auth__title {
+    font-size: 26px;
+  }
+}

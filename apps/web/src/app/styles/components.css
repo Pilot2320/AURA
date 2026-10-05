@@ -1,0 +1,507 @@
+/* Мелкие общие элементы. Стили виджетов лежат рядом с виджетами. */
+.caps {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-sub);
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--text-sub);
+}
+.icon-btn:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  corner-shape: round;
+  color: #fff;
+  font-weight: 700;
+}
+.avatar--ring-accent {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+.avatar--ring-speaking {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--success),
+    0 0 12px rgba(61, 214, 140, 0.5);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text);
+  transition:
+    filter var(--dur-fast) ease,
+    scale var(--dur-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.btn:active:not(:disabled) {
+  scale: 0.97;
+}
+.btn--lg {
+  padding: 14px 20px;
+  font-size: 14px;
+}
+/* Загрузка: крутящийся ромб вместо безликого спиннера */
+.btn__spinner {
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  rotate: 45deg;
+  animation: btn-spin 0.8s var(--ease-out) infinite;
+}
+@keyframes btn-spin {
+  to {
+    rotate: 405deg;
+  }
+}
+.btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.btn--md {
+  padding: 10px 16px;
+  font-size: 12.5px;
+}
+.btn--sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.btn--primary {
+  color: #fff;
+  /* Выпуклая кнопка: градиент сверху вниз, блик по верхней кромке, затемнение снизу */
+  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #7848f2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 8px 24px rgba(139, 92, 255, 0.35);
+}
+.btn--soft {
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-soft-border);
+}
+.btn--danger {
+  color: var(--danger-text);
+  background: rgba(255, 59, 92, 0.2);
+  border: 1px solid rgba(255, 59, 92, 0.55);
+}
+
+.msg {
+  display: flex;
+  gap: 12px;
+}
+.msg__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.msg__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.msg__name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.msg__meta time {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.msg p {
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 70ch;
+}
+.mention {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+.tag--rank {
+  color: var(--gold);
+  background: rgba(245, 196, 81, 0.14);
+}
+.tag--role {
+  color: #fff;
+  background: var(--accent);
+}
+
+.reactions {
+  display: flex;
+  gap: 6px;
+}
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.reaction[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: rgba(139, 92, 255, 0.2);
+  border-color: rgba(139, 92, 255, 0.6);
+}
+
+.clip {
+  width: min(320px, 100%);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.clip__thumb {
+  position: relative;
+  height: 170px;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 10px),
+    radial-gradient(140px 90px at 30% 70%, rgba(139, 92, 255, 0.6), transparent 70%),
+    radial-gradient(160px 100px at 78% 28%, rgba(34, 211, 238, 0.45), transparent 70%),
+    linear-gradient(135deg, #1a1245, #08070f);
+}
+.clip__play {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(139, 92, 255, 0.85);
+}
+.clip__dur {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 6px;
+}
+.clip__info {
+  padding: 10px 14px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.clip__info b {
+  font-size: 13px;
+}
+.clip__info span {
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.composer {
+  margin: 0 16px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 8px;
+  border-radius: var(--radius-control);
+}
+.composer:focus-within {
+  border-color: rgba(139, 92, 255, 0.7);
+}
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 500 14px var(--font);
+  color: var(--text);
+}
+.composer input::placeholder {
+  color: var(--text-muted);
+}
+.composer__send {
+  width: 38px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent);
+}
+
+.menu-anchor {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 220px;
+  padding: 6px;
+  border-radius: var(--radius-panel);
+  z-index: 20;
+  background: var(--glass-dense);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+}
+.menu button {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--radius-small);
+  font-size: 13px;
+  font-weight: 500;
+}
+.menu button:hover {
+  background: var(--surface-soft);
+}
+.menu__sep {
+  border: 0;
+  border-top: 1px solid var(--divider);
+  margin: 6px 4px;
+}
+.menu .menu__danger {
+  color: var(--danger-text);
+}
+
+/* ===== Эмблема ===== */
+.emblem {
+  overflow: visible;
+}
+
+/* ===== Поле ввода ===== */
+.field {
+  display: grid;
+  gap: 7px;
+}
+.field__box {
+  display: flex;
+  align-items: center;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  /* Поле утоплено в стекло: тень сверху внутри, светлая кромка снизу */
+  --field-depth: inset 0 2px 6px var(--field-inset), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--field-depth);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.field__box:focus-within {
+  border-color: rgba(139, 92, 255, 0.75);
+  box-shadow:
+    var(--field-depth),
+    0 0 0 3px rgba(139, 92, 255, 0.22);
+}
+.field--error .field__box {
+  border-color: rgba(255, 59, 92, 0.7);
+  box-shadow:
+    var(--field-depth),
+    0 0 0 3px rgba(255, 59, 92, 0.14);
+}
+.field__input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  outline: none;
+  font: 500 14px var(--font);
+  color: var(--text);
+}
+.field__input::placeholder {
+  color: var(--text-muted);
+}
+/* Автозаполнение браузера не красит поле в жёлтый/голубой */
+.field__input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 9999s;
+}
+.field__reveal {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  color: var(--text-muted);
+}
+.field__reveal:hover {
+  color: var(--text);
+}
+.field__msg {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.field__msg--error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--danger-text);
+}
+.field__msg--error::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  background: var(--danger);
+  flex: none;
+}
+
+/* Надёжность пароля: четыре ромба */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strength__bar {
+  display: flex;
+  gap: 5px;
+}
+.strength__bar i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--surface-soft-border);
+  transition: background var(--dur-base) ease;
+}
+.strength[data-score="1"] i[data-on] {
+  background: var(--danger);
+}
+.strength[data-score="2"] i[data-on] {
+  background: var(--gold);
+}
+.strength[data-score="3"] i[data-on],
+.strength[data-score="4"] i[data-on] {
+  background: var(--success);
+}
+
+/* ===== Переключатель вариантов ===== */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 2px 6px var(--field-inset),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.segmented__item {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: calc(var(--radius-control) - 4px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  transition: color var(--dur-fast) ease;
+}
+.segmented__item[aria-selected="true"] {
+  color: #fff;
+}
+.segmented__thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Выпуклая плашка: светлее сверху, блик по верхней кромке, тень вниз */
+  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #7848f2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 4px 12px rgba(139, 92, 255, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.segmented__label {
+  position: relative;
+}
+
+/* ===== Уведомления ===== */
+.toaster {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--glass-dense);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+}
+.toast__mark {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  rotate: 45deg;
+  flex: none;
+  background: var(--accent);
+}
+.toast--error .toast__mark {
+  background: var(--danger);
+}
+.toast--success .toast__mark {
+  background: var(--success);
+}
+.toast__text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.toast__text span {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+.toast__close {
+  padding: 2px;
+  color: var(--text-muted);
+}
+.toast__close:hover {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn__spinner {
+    animation-duration: 2.4s;
+  }
+}

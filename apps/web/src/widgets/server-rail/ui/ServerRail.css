@@ -1,0 +1,67 @@
+.rail {
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+.rail__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: #0b0a12;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 20px rgba(139, 92, 255, 0.35);
+}
+.rail__div {
+  width: 24px;
+  height: 1px;
+  background: var(--divider);
+}
+.rail__srv {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  transition: translate 0.15s ease;
+}
+.rail__srv:hover {
+  translate: 0 -1px;
+}
+.rail__srv[data-active="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 0 16px rgba(139, 92, 255, 0.6);
+}
+.rail__srv[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  width: 3px;
+  height: 20px;
+  background: var(--accent);
+}
+.rail__badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--danger);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.rail__add {
+  border: 1px dashed var(--surface-soft-border);
+  color: var(--text-sub);
+}
