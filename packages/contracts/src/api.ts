@@ -1,4 +1,4 @@
-import type { User } from './domain'
+import type { Guild, GuildScene, User } from './domain'
 
 /**
  * Форма запросов и ответов HTTP API. Соглашения (camelCase, ошибки, пагинация) — docs/team/backend.md.
@@ -35,4 +35,14 @@ export interface AuthResponse {
 
 export interface RefreshResponse {
   accessToken: string
+}
+
+/** POST /guilds — создатель становится капитаном, каналы создаются сразу */
+export interface CreateGuildRequest {
+  name: string
+  short: string
+  kind: Guild['kind']
+  scene: GuildScene
+  /** Названия стартовых текстовых каналов, первый — «общий» */
+  channels: string[]
 }

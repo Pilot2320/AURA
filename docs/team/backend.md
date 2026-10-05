@@ -357,7 +357,7 @@ def apply(_type, _data), do: :skip
 |---|---|
 | `GET /users/me`, `PATCH /users/me` | `User` |
 | `GET /guilds` | `Guild[]` — серверы текущего пользователя |
-| `POST /guilds` `{ name, short, kind }` | `201 Guild`; создатель — капитан |
+| `POST /guilds` `{ name, short, kind, scene, channels }` | `201 Guild`; создатель — капитан, текстовые каналы из `channels` создаются сразу (первый — «общий»). `scene` — сцена фона: `violet / pink / teal / gold / indigo`, хранится в `Guild.scene` |
 | `GET /guilds/:id/members` | `User[]` с `role` в этом сервере |
 | `GET /guilds/:id/channels`, `POST /guilds/:id/channels` `{ name, kind, topic? }` | `Channel[]` / `201 Channel` (создаёт капитан) |
 | `POST /guilds/:id/invites` | `201 { code, url }` |

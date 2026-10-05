@@ -20,11 +20,17 @@ export interface User {
   activity?: string
 }
 
+/** Сцена фона сервера: палитра и раскладка фигур. Выбирается при создании клана */
+export type GuildScene = 'violet' | 'pink' | 'teal' | 'gold' | 'indigo'
+
 export interface Guild {
   id: Id
   name: string
+  /** Тег 2–4 символа — на иконке в колонке серверов */
   short: string
   kind: 'clan' | 'community'
+  /** Нет — сцена по умолчанию (violet) */
+  scene?: GuildScene
   membersTotal: number
   membersOnline: number
   unread?: number
