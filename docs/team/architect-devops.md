@@ -27,7 +27,7 @@
                               ├── /api/channels/*/messages, /api/messages/*,
                               │   /api/dms, /api/dms/*                      → messaging
                               ├── /api/media/*, /api/voice/*,
-                              │   /api/guilds/*/streams/*                   → media
+                              │   /api/guilds/*/streams/*, /api/guilds/*/voice → media
                               ├── /socket/*  (WebSocket, Phoenix Channels)  → messaging
                               ├── /api/health/<сервис>                      → GET /health сервиса
                               └── остальное /api/*                          → core
@@ -576,7 +576,7 @@ handle /api/* {
 
 	@auth path /auth/*
 	@messaging path /channels/*/messages /messages/* /dms /dms/*
-	@media path /media/* /voice/* /guilds/*/streams/*
+	@media path /media/* /voice/* /guilds/*/streams/* /guilds/*/voice
 
 	handle @auth {
 		reverse_proxy {$AUTH_UPSTREAM:auth:4000}

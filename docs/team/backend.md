@@ -387,7 +387,10 @@ def apply(_type, _data), do: :skip
 |---|---|
 | `POST /media/uploads` `{ filename, contentType, sizeBytes }` | `{ fileId, uploadUrl }` — presigned PUT в MinIO |
 | `POST /voice/token` `{ channelId }` | `{ token, url }` — токен LiveKit |
-| `GET /voice/current` | `VoiceSession \| null` |
+| `GET /voice/current` | `VoiceSession \| null` — голосовой канал, в котором сейчас пользователь |
+| `GET /guilds/:id/voice` | `VoiceRoom[]` — кто в каких голосовых каналах сервера (видно и тем, кто не в канале) |
+| `POST /voice/join` `{ channelId }` | `200 { session: VoiceSession, token, url }` — войти (из прошлого канала выходит сам), токен LiveKit |
+| `POST /voice/leave` | `204` — выйти из голосового канала |
 | `GET /guilds/:id/streams/featured` | `LiveStream \| null` |
 | `POST /voice/webhook` | вебхуки LiveKit, вызывается только самим LiveKit |
 
