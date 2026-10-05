@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { Avatar, useUserMap } from '@/entities/user'
 import { formatWhen } from '@/shared/lib'
+import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon } from '@/shared/ui'
 import './DmList.css'
 
@@ -14,6 +16,10 @@ export function DmList() {
   const { data: relationships = [] } = useQuery(friendQueries.all())
   const users = useUserMap()
   const [query, setQuery] = useState('')
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const activeUserId = pathname.startsWith('/home/dm/') ? pathname.slice('/home/dm/'.length) : null
+  /** Подсветка активного пункта одна на весь список — переезжает между «Друзьями» и личками */
+  const plate = <motion.span layoutId="dm-active" className="dms__plate" transition={spring.snappy} />
 
   const incoming = relationships.filter((r) => r.status === 'incoming').length
   const q = query.trim().toLowerCase()
@@ -32,6 +38,7 @@ export function DmList() {
       </label>
 
       <Link to="/home" activeOptions={{ exact: true }} className="dms__nav">
+        {pathname === '/home' && plate}
         <Icon name="users" size={18} />
         Друзья
         {incoming > 0 && <span className="dms__badge">{incoming}</span>}
@@ -45,6 +52,7 @@ export function DmList() {
           return (
             <li key={dm.id}>
               <Link to="/home/dm/$userId" params={{ userId: user.id }} className="dm">
+                {activeUserId === user.id && plate}
                 <Avatar user={user} size={36} presence={user.presence} />
                 <span className="dm__text">
                   <b>{user.nickname}</b>

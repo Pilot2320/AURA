@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries } from '@/entities/guild'
+import { spring } from '@/shared/lib/motion'
 import { GlassPanel } from '@/shared/ui'
 import { TopBarActions } from './TopBarActions'
 import './TopBar.css'
@@ -28,8 +30,14 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
               className="tab"
               aria-current={c.id === channelId ? 'page' : undefined}
             >
-              #{c.name}
-              {!!c.unread && c.id !== channelId && <span className="tab__n">{c.unread}</span>}
+              {/* Подсветка активной вкладки одна на все: при смене канала переезжает пружиной */}
+              {c.id === channelId && (
+                <motion.span layoutId="tab-active" className="tab__plate" transition={spring.snappy} />
+              )}
+              <span className="tab__label">
+                #{c.name}
+                {!!c.unread && c.id !== channelId && <span className="tab__n">{c.unread}</span>}
+              </span>
             </Link>
           ))}
       </nav>

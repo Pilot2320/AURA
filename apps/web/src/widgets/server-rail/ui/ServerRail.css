@@ -31,23 +31,55 @@
   place-items: center;
   font-size: 13px;
   font-weight: 700;
-  transition: translate 0.15s ease;
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-soft-border);
+  /* «Капля»: при наведении иконка скругляется и чуть набухает, при нажатии сжимается */
+  transition:
+    border-radius 380ms var(--ease-snap),
+    scale 380ms var(--ease-snap),
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
 }
 .rail__srv:hover {
-  translate: 0 -1px;
+  border-radius: 20px;
+  scale: 1.08;
+  color: var(--text);
+  background: rgba(139, 92, 255, 0.18);
+}
+.rail__srv:active {
+  scale: 0.94;
+  transition-duration: 120ms;
 }
 .rail__srv[data-active="true"] {
-  background: var(--accent);
   color: #fff;
+  background: transparent;
   border-color: transparent;
-  box-shadow: 0 0 16px rgba(139, 92, 255, 0.6);
 }
-.rail__srv[data-active="true"]::before {
+.rail__label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+/* Подсветка активного пункта: переезжает между серверами (layoutId в ServerRail.tsx) */
+.rail__plate {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #6a3be8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 18px rgba(139, 92, 255, 0.55);
+}
+.rail__plate::before {
   content: "";
   position: absolute;
   left: -12px;
+  top: 50%;
   width: 3px;
   height: 20px;
+  margin-top: -10px;
   background: var(--accent);
 }
 .rail__badge {
