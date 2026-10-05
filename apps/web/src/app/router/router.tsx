@@ -4,6 +4,7 @@ import { AuthPage } from '@/pages/auth'
 import { ChannelPage } from '@/pages/channel'
 import { GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
+import { KitPage } from '@/pages/kit'
 import { FriendsPanel } from '@/widgets/friends-panel'
 
 /**
@@ -18,6 +19,9 @@ const rootRoute = createRootRoute({
   // Сессия восстанавливается один раз до первого перехода (refresh-cookie или флаг на моках)
   beforeLoad: () => bootstrapSession(),
 })
+
+/** Витрина UI-кита: доступна без входа, для разработки и выбора стилей */
+const kitRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kit', component: KitPage })
 
 const isAuthenticated = () => useSession.getState().status === 'authenticated'
 
@@ -83,6 +87,7 @@ const channelRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  kitRoute,
   authLayout.addChildren([loginRoute, registerRoute]),
   appLayout.addChildren([
     indexRoute,

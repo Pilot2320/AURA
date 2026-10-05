@@ -40,4 +40,5 @@ export const shake: TargetAndTransition = {
   transition: { duration: 0.36, ease: 'linear' },
 }
 
+export { spawnBurst } from './burst'
 export { usePointerTilt } from './usePointerTilt'
