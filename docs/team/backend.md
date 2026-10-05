@@ -365,6 +365,10 @@ def apply(_type, _data), do: :skip
 | `POST /invites/:code/accept` | `200 Guild` |
 | `GET /guilds/:id/tournaments/upcoming` | `Tournament \| null` (`joined` — для текущего пользователя) |
 | `POST /tournaments/:id/join` | `200 Tournament` |
+| `GET /users/me/relationships` | `Relationship[]` — друзья и заявки (`friend`, `incoming`, `outgoing`) |
+| `POST /users/me/relationships` `{ nickname }` | `201 Relationship` (`outgoing`); `404 not_found` — нет игрока, `409 already_exists` — уже в списке |
+| `PUT /users/me/relationships/:userId` | принять входящую заявку → `200 Relationship` (`friend`) |
+| `DELETE /users/me/relationships/:userId` | отклонить, отменить заявку или удалить из друзей → `204` |
 
 ### messaging (порт 4003)
 
@@ -374,6 +378,8 @@ def apply(_type, _data), do: :skip
 | `POST /channels/:id/messages` `{ text, attachments? }` | `201 Message`, затем `message:created` в `channel:<id>` |
 | `PATCH /messages/:id`, `DELETE /messages/:id` | правит автор; удаляет автор или капитан |
 | `POST /messages/:id/reactions` `{ key }`, `DELETE /messages/:id/reactions/:key` | `200 Message` |
+| `GET /dms` | `DirectChannel[]` — личные переписки текущего пользователя; сообщения — обычный `/channels/:id/messages` |
+| `POST /dms` `{ userId }` | `200 DirectChannel` — открыть переписку (существующую или новую) |
 
 ### media (порт 4004, недели 4–5)
 

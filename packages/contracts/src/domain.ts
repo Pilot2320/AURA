@@ -87,3 +87,22 @@ export interface LiveStream {
   title: string
   viewers: number
 }
+
+/** Связь с другим игроком: друг, входящая или исходящая заявка */
+export type RelationshipStatus = 'friend' | 'incoming' | 'outgoing'
+
+export interface Relationship {
+  userId: Id
+  status: RelationshipStatus
+  /** Когда стали друзьями или отправлена заявка */
+  since: string
+}
+
+/** Личная переписка один на один. Сообщения — обычные Message с channelId = id переписки */
+export interface DirectChannel {
+  id: Id
+  userId: Id
+  lastMessage?: string
+  lastMessageAt?: string
+  unread?: number
+}

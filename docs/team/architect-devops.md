@@ -24,7 +24,8 @@
 
 ```
 Браузер ──► Caddy (gateway) ──┬── /api/auth/*                              → auth
-                              ├── /api/channels/*/messages, /api/messages/* → messaging
+                              ├── /api/channels/*/messages, /api/messages/*,
+                              │   /api/dms, /api/dms/*                      → messaging
                               ├── /api/media/*, /api/voice/*,
                               │   /api/guilds/*/streams/*                   → media
                               ├── /socket/*  (WebSocket, Phoenix Channels)  → messaging
@@ -574,7 +575,7 @@ handle /api/* {
 	uri strip_prefix /api
 
 	@auth path /auth/*
-	@messaging path /channels/*/messages /messages/*
+	@messaging path /channels/*/messages /messages/* /dms /dms/*
 	@media path /media/* /voice/* /guilds/*/streams/*
 
 	handle @auth {
