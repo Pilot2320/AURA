@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
 import { MessageItem, messageQueries } from '@/entities/message'
@@ -30,8 +31,25 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
 
   return (
     <GlassPanel as="main" variant="dense" className="chat">
-      <div className="chat__head">{head}</div>
-      <section className="chat__list" ref={listRef} aria-live="polite">
+      {/* key: при смене канала шапка и лента въезжают заново */}
+      <motion.div
+        key={`head-${channelId}`}
+        className="chat__head"
+        initial={{ opacity: 0, x: -12 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+      >
+        {head}
+      </motion.div>
+      <motion.section
+        key={`list-${channelId}`}
+        className="chat__list"
+        ref={listRef}
+        aria-live="polite"
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 }}
+      >
         {messages.map((m) => (
           <MessageItem
             key={m.id}
@@ -40,7 +58,7 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
             actions={<ReactionBar message={m} />}
           />
         ))}
-      </section>
+      </motion.section>
       {/* Строка всегда занимает место, чтобы чат не прыгал, когда кто-то начинает печатать */}
       <div className="typing" aria-live="polite">
         {typing && (

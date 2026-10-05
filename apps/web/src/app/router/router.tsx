@@ -6,6 +6,7 @@ import { GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
 import { KitPage } from '@/pages/kit'
 import { FriendsPanel } from '@/widgets/friends-panel'
+import { AppLayout } from '../layouts/AppLayout'
 
 /**
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
@@ -42,7 +43,7 @@ const registerRoute = createRoute({ getParentRoute: () => authLayout, path: '/re
 const appLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: '_app',
-  component: Outlet,
+  component: AppLayout,
   beforeLoad: ({ location }) => {
     if (!isAuthenticated()) throw redirect({ to: '/login', search: { redirect: location.href } })
   },

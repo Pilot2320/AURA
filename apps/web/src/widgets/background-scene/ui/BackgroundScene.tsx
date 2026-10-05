@@ -4,10 +4,11 @@ import './BackgroundScene.css'
 
 const layerOrder = { far: 0, mid: 1, near: 2 } as const
 
-function shapeFill({ colors: [a, b], facet }: SceneShape) {
+/** Цвета идут через --ca / --cb: это зарегистрированные свойства, поэтому при смене сцены они плавно перетекают */
+function shapeFill({ facet }: SceneShape) {
   return facet === undefined
-    ? `linear-gradient(160deg, ${a}, ${b})`
-    : `linear-gradient(${facet}deg, ${a} 0 50%, ${b} 50% 100%)`
+    ? 'linear-gradient(160deg, var(--ca), var(--cb))'
+    : `linear-gradient(${facet}deg, var(--ca) 0 50%, var(--cb) 50% 100%)`
 }
 
 function shapeStyle(s: SceneShape): CSSProperties {
@@ -16,6 +17,8 @@ function shapeStyle(s: SceneShape): CSSProperties {
     left: s.x,
     top: s.y,
     background: shapeFill(s),
+    '--ca': s.colors[0],
+    '--cb': s.colors[1],
     '--s': s.size ?? 1,
     '--r0': `${s.rotate ?? 0}deg`,
     '--dx': `${d?.x ?? 0}px`,
@@ -34,9 +37,10 @@ export function BackgroundScene({ scene = defaultScene }: { scene?: Scene }) {
 
   return (
     <div className="scene" aria-hidden="true">
-      {scene.stripes.map((s) => (
+      {scene.stripes.map((s, i) => (
         <div
-          key={s.top}
+          // biome-ignore lint/suspicious/noArrayIndexKey: полосы одной сцены перетекают в полосы другой по порядку
+          key={i}
           className="scene__band"
           style={{
             top: s.top,

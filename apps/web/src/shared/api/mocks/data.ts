@@ -118,6 +118,24 @@ export const channels: Channel[] = [
   { id: 'clips', guildId: 'night-raid', name: 'клипы', kind: 'text', unread: 7 },
   { id: 'tournaments', guildId: 'night-raid', name: 'турниры', kind: 'text' },
   { id: 'memes', guildId: 'night-raid', name: 'мемы', kind: 'text' },
+  {
+    id: 'px-general',
+    guildId: 'pixel-party',
+    name: 'общий',
+    topic: 'Пиксель-арт, инди и всё вокруг',
+    kind: 'text',
+  },
+  { id: 'px-art', guildId: 'pixel-party', name: 'арт', kind: 'text', unread: 5 },
+  {
+    id: 'indie-general',
+    guildId: 'indie',
+    name: 'общий',
+    topic: 'Во что играем на этой неделе',
+    kind: 'text',
+  },
+  { id: 'indie-devlog', guildId: 'indie', name: 'девлоги', kind: 'text' },
+  { id: 'sr-general', guildId: 'speedrun', name: 'общий', topic: 'Рекорды, роуты и сплиты', kind: 'text' },
+  { id: 'sr-routes', guildId: 'speedrun', name: 'роуты', kind: 'text' },
 ]
 
 export const messages: Message[] = [
@@ -203,6 +221,42 @@ export const directChannels: DirectChannel[] = [
 ]
 
 messages.push(
+  {
+    id: 'px1',
+    channelId: 'px-general',
+    authorId: 'u-iris',
+    createdAt: minutesAgo(30),
+    text: 'Закончила спрайты для джема, кто глянет анимацию?',
+  },
+  {
+    id: 'px2',
+    channelId: 'px-general',
+    authorId: 'u-lizzy',
+    createdAt: minutesAgo(22),
+    text: 'Кидай, посмотрю 👀',
+  },
+  {
+    id: 'in1',
+    channelId: 'indie-general',
+    authorId: 'u-kirito',
+    createdAt: minutesAgo(64),
+    text: 'Кто прошёл новую метроидванию? Стоит своих денег?',
+  },
+  {
+    id: 'in2',
+    channelId: 'indie-general',
+    authorId: 'u-den',
+    createdAt: minutesAgo(50),
+    text: 'Стоит. Босс на втором биоме — боль',
+  },
+  {
+    id: 'sr1',
+    channelId: 'sr-general',
+    authorId: 'u-anya',
+    createdAt: minutesAgo(15),
+    text: 'Новый PB: 23:41 в any%. Скип на втором уровне наконец получился',
+    reactions: [{ key: 'fire', count: 9, reactedByMe: false }],
+  },
   {
     id: 'dm1',
     channelId: 'dm-lizzy',

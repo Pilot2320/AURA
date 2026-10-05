@@ -11,6 +11,14 @@ const ActivePlate = () => (
   <motion.span layoutId="rail-active" className="rail__plate" transition={spring.snappy} aria-hidden="true" />
 )
 
+/** Канал, который открывается при переходе на сервер (позже — последний открытый, из настроек) */
+const defaultChannel: Record<string, string> = {
+  'night-raid': 'lfg',
+  'pixel-party': 'px-general',
+  indie: 'indie-general',
+  speedrun: 'sr-general',
+}
+
 /** Колонка серверов. activeGuildId = 'home' — открыта главная (друзья и лички). */
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
@@ -35,7 +43,7 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
         <Link
           key={g.id}
           to="/g/$guildId/c/$channelId"
-          params={{ guildId: g.id, channelId: g.id === 'night-raid' ? 'lfg' : 'general' }}
+          params={{ guildId: g.id, channelId: defaultChannel[g.id] ?? 'general' }}
           className="rail__srv"
           data-active={g.id === activeGuildId}
           aria-label={g.name}

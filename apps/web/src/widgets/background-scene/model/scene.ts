@@ -227,3 +227,89 @@ export const authScene: Scene = {
     },
   ],
 }
+
+/* ===== Сцены серверов =====
+   Все сцены собраны из defaultScene: тот же набор фигур, другие позиции и палитра.
+   Поэтому при переключении сервера фигуры не пересоздаются, а перетекают на новые места
+   и перекрашиваются (переходы — в BackgroundScene.css). */
+
+type PaletteKey = 'violet' | 'magenta' | 'cyan' | 'pale' | 'deep'
+type Palette = Record<PaletteKey, [string, string]>
+
+const basePalette: Palette = { violet, magenta, cyan, pale, deep }
+
+/** Перекрасить сцену: каждая пара цветов базовой палитры заменяется парой из новой */
+function withPalette(scene: Scene, palette: Palette): Scene {
+  const keyOf = (colors: [string, string]) =>
+    (Object.keys(basePalette) as PaletteKey[]).find((k) => basePalette[k] === colors)
+  return {
+    ...scene,
+    shapes: scene.shapes.map((sh) => {
+      const key = keyOf(sh.colors)
+      return key ? { ...sh, colors: palette[key] } : sh
+    }),
+  }
+}
+
+/**
+ * Сдвинуть композицию на dx/dy процентов и чуть довернуть фигуры.
+ * Зеркалить нельзя: яркие фигуры слева уехали бы под плитки справа и испортили читаемость.
+ */
+function shift(scene: Scene, dx: number, dy: number, turn = 0): Scene {
+  const move = (v: string, d: number) => `${(Number.parseFloat(v) + d).toFixed(1)}%`
+  return {
+    ...scene,
+    shapes: scene.shapes.map((sh) => ({
+      ...sh,
+      x: move(sh.x, dx),
+      y: move(sh.y, dy),
+      rotate: (sh.rotate ?? 0) + turn,
+    })),
+  }
+}
+
+const palettes = {
+  /* violet — фигуры за плитками и шапкой: только тёмные тона, ради читаемости.
+     Яркие цвета — у мелких акцентов слева (magenta, cyan, pale). */
+  pink: {
+    violet: ['#9D2BB5', '#3F0A52'],
+    magenta: ['#FF8FC0', '#E0569A'],
+    cyan: ['#8B5CFF', '#4B2BC9'],
+    pale: pale,
+    deep: ['#A21CAF', '#3B0A45'],
+  },
+  teal: {
+    violet: ['#0E7490', '#082F49'],
+    magenta: ['#22D3EE', '#2563EB'],
+    cyan: ['#8B5CFF', '#3A1FA8'],
+    pale: ['#ECFEFF', '#A5F3FC'],
+    deep: ['#0E7490', '#082F49'],
+  },
+  gold: {
+    violet: ['#B45309', '#4A1704'],
+    magenta: ['#FDBA74', '#F97316'],
+    cyan: ['#8B5CFF', '#4B2BC9'],
+    pale: ['#FFF7ED', '#FED7AA'],
+    deep: ['#B45309', '#3B1405'],
+  },
+  indigo: {
+    violet: ['#6D7BFF', '#2A2F9E'],
+    magenta: ['#8B5CFF', '#4B2BC9'],
+    cyan: cyan,
+    pale: pale,
+    deep: ['#3B3FD9', '#12145E'],
+  },
+} satisfies Record<string, Palette>
+
+/** Главная (друзья и лички) */
+export const homeScene: Scene = shift(withPalette(defaultScene, palettes.indigo), 0, 4, 4)
+
+/** Своя сцена у каждого сервера; у неизвестного — сцена по умолчанию */
+export const guildScenes: Record<string, Scene> = {
+  'night-raid': defaultScene,
+  'pixel-party': shift(withPalette(defaultScene, palettes.pink), -5, 7, -8),
+  indie: shift(withPalette(defaultScene, palettes.teal), 4, 9, 6),
+  speedrun: shift(withPalette(defaultScene, palettes.gold), 3, -7, 10),
+}
+
+export const sceneForGuild = (guildId: string) => guildScenes[guildId] ?? defaultScene

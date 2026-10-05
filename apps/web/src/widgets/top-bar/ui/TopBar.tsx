@@ -15,7 +15,16 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
 
   return (
     <GlassPanel as="header" corners className="topbar">
-      <span className="topbar__clan">{guild?.name}</span>
+      {/* key: при смене сервера название клана въезжает заново */}
+      <motion.span
+        key={guildId}
+        className="topbar__clan"
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={spring.snappy}
+      >
+        {guild?.name}
+      </motion.span>
       <span className="topbar__meta">
         {guild?.kind === 'clan' ? 'клан' : 'сообщество'} · <b>{guild?.membersOnline} в сети</b>
       </span>

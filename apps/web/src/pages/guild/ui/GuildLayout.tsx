@@ -1,5 +1,4 @@
 import { Outlet, useParams } from '@tanstack/react-router'
-import { BackgroundScene } from '@/widgets/background-scene'
 import { LiveTiles } from '@/widgets/live-tiles'
 import { ServerRail } from '@/widgets/server-rail'
 import { TopBar } from '@/widgets/top-bar'
@@ -13,15 +12,13 @@ import './GuildLayout.css'
 export function GuildLayout() {
   const { guildId, channelId = '' } = useParams({ strict: false }) as { guildId: string; channelId?: string }
   return (
-    <>
-      <BackgroundScene />
-      <div className="shell">
-        <ServerRail activeGuildId={guildId} />
-        <TopBar guildId={guildId} channelId={channelId} />
-        <Outlet />
-        <LiveTiles guildId={guildId} />
-        <VoiceHud />
-      </div>
-    </>
+    <div className="shell">
+      <ServerRail activeGuildId={guildId} />
+      <TopBar guildId={guildId} channelId={channelId} />
+      <Outlet />
+      {/* key: при смене сервера плитки пересобираются и въезжают каскадом заново */}
+      <LiveTiles key={guildId} guildId={guildId} />
+      <VoiceHud />
+    </div>
   )
 }
