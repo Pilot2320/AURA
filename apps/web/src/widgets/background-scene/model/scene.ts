@@ -2,6 +2,8 @@
  * Описание фона — данные, а не разметка. Чтобы поменять фон, правим этот массив
  * (или подставляем другую сцену для конкретного сервера), компонент трогать не нужно.
  */
+import type { GuildScene } from '@aura/contracts'
+
 export type ShapeKind = 'triangle' | 'chevron' | 'bar' | 'diamond' | 'shard'
 
 /**
@@ -304,12 +306,13 @@ const palettes = {
 /** Главная (друзья и лички) */
 export const homeScene: Scene = shift(withPalette(defaultScene, palettes.indigo), 0, 4, 4)
 
-/** Своя сцена у каждого сервера; у неизвестного — сцена по умолчанию */
-export const guildScenes: Record<string, Scene> = {
-  'night-raid': defaultScene,
-  'pixel-party': shift(withPalette(defaultScene, palettes.pink), -5, 7, -8),
-  indie: shift(withPalette(defaultScene, palettes.teal), 4, 9, 6),
-  speedrun: shift(withPalette(defaultScene, palettes.gold), 3, -7, 10),
+/** Сцены по ключу Guild.scene. Индиго у сервера — тот же цвет, что у главной, но своя раскладка */
+export const scenes: Record<GuildScene, Scene> = {
+  violet: defaultScene,
+  pink: shift(withPalette(defaultScene, palettes.pink), -5, 7, -8),
+  teal: shift(withPalette(defaultScene, palettes.teal), 4, 9, 6),
+  gold: shift(withPalette(defaultScene, palettes.gold), 3, -7, 10),
+  indigo: shift(withPalette(defaultScene, palettes.indigo), -3, -5, -6),
 }
 
-export const sceneForGuild = (guildId: string) => guildScenes[guildId] ?? defaultScene
+export const sceneFor = (key?: GuildScene) => scenes[key ?? 'violet']

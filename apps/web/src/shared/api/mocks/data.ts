@@ -92,18 +92,43 @@ export const users: User[] = [
 ]
 
 export const guilds: Guild[] = [
-  { id: 'night-raid', name: 'Night Raid', short: 'NR', kind: 'clan', membersTotal: 48, membersOnline: 14 },
+  {
+    id: 'night-raid',
+    name: 'Night Raid',
+    short: 'NR',
+    kind: 'clan',
+    scene: 'violet',
+    membersTotal: 48,
+    membersOnline: 14,
+  },
   {
     id: 'pixel-party',
     name: 'Pixel Party',
     short: 'PX',
     kind: 'community',
+    scene: 'pink',
     membersTotal: 320,
     membersOnline: 41,
     unread: 5,
   },
-  { id: 'indie', name: 'Инди-клуб', short: 'ИН', kind: 'community', membersTotal: 90, membersOnline: 7 },
-  { id: 'speedrun', name: 'Speedrun', short: 'SR', kind: 'community', membersTotal: 56, membersOnline: 3 },
+  {
+    id: 'indie',
+    name: 'Инди-клуб',
+    short: 'ИН',
+    kind: 'community',
+    scene: 'teal',
+    membersTotal: 90,
+    membersOnline: 7,
+  },
+  {
+    id: 'speedrun',
+    name: 'Speedrun',
+    short: 'SR',
+    kind: 'community',
+    scene: 'gold',
+    membersTotal: 56,
+    membersOnline: 3,
+  },
 ]
 
 export const channels: Channel[] = [

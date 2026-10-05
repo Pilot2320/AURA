@@ -1,9 +1,10 @@
 export {
   authScene,
   defaultScene,
-  guildScenes,
   homeScene,
   type Scene,
-  sceneForGuild,
+  sceneFor,
+  scenes,
 } from './model/scene'
+export { useScenePreview } from './model/scenePreview'
 export { BackgroundScene } from './ui/BackgroundScene'
