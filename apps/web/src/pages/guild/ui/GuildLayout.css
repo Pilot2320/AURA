@@ -16,7 +16,7 @@
     display: none;
   }
   .shell .topbar,
-  .shell .hud {
+  .shell .hud-slot {
     grid-column: 2 / 3;
   }
   .shell .hud__now {
@@ -36,7 +36,7 @@
     display: none;
   }
   .shell .topbar,
-  .shell .hud {
+  .shell .hud-slot {
     grid-column: 1;
   }
 
@@ -128,9 +128,9 @@
 .shell > .tiles > :nth-child(3) {
   --in-delay: 340ms;
 }
-.shell > .hud {
-  --in-y: 40px;
-  --in-delay: 380ms;
+/* HUD выезжает своей анимацией (VoiceHud) — и при входе в канал, и при открытии страницы */
+.shell > .hud-slot {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .shell > *,

@@ -7,6 +7,7 @@ import type {
   Relationship,
   Tournament,
   User,
+  VoiceRoom,
   VoiceSession,
 } from '@aura/contracts'
 
@@ -143,6 +144,9 @@ export const channels: Channel[] = [
   { id: 'clips', guildId: 'night-raid', name: 'клипы', kind: 'text', unread: 7 },
   { id: 'tournaments', guildId: 'night-raid', name: 'турниры', kind: 'text' },
   { id: 'memes', guildId: 'night-raid', name: 'мемы', kind: 'text' },
+  { id: 'lobby', guildId: 'night-raid', name: 'Лобби', kind: 'voice' },
+  { id: 'ranked', guildId: 'night-raid', name: 'Ранкед 5×5', kind: 'voice' },
+  { id: 'afk', guildId: 'night-raid', name: 'AFK', kind: 'voice' },
   {
     id: 'px-general',
     guildId: 'pixel-party',
@@ -199,13 +203,27 @@ export const messages: Message[] = [
   },
 ]
 
+/** Кто в каких голосовых каналах Night Raid */
+export const voiceRooms: VoiceRoom[] = [
+  {
+    channelId: 'lobby',
+    participantIds: ['u-anya', 'u-den', 'u-lizzy', 'u-max'],
+    mutedIds: ['u-lizzy'],
+    deafenedIds: [],
+    streamerId: 'u-anya',
+    activity: 'Ранкед 5×5 · счёт 9:7 · 24 мин',
+  },
+  { channelId: 'ranked', participantIds: ['u-kirito', 'u-iris'], mutedIds: [], deafenedIds: ['u-iris'] },
+  { channelId: 'afk', participantIds: [], mutedIds: [], deafenedIds: [] },
+]
+
+/** Вы сейчас в лобби Night Raid */
 export const voiceSession: VoiceSession = {
-  channelId: 'lobby',
+  ...(voiceRooms[0] as VoiceRoom),
+  guildId: 'night-raid',
   channelName: 'Лобби',
-  participantIds: ['u-anya', 'u-den', 'u-lizzy', 'u-max'],
   speakingIds: [],
   pingMs: 24,
-  activity: 'Ранкед 5×5 · счёт 9:7 · 24 мин',
 }
 
 export const tournament: Tournament = {

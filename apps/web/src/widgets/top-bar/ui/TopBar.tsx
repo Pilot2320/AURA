@@ -3,8 +3,9 @@ import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries } from '@/entities/guild'
+import { voiceQueries } from '@/entities/voice'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel } from '@/shared/ui'
+import { GlassPanel, Icon } from '@/shared/ui'
 import { TopBarActions } from './TopBarActions'
 import './TopBar.css'
 
@@ -12,6 +13,8 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
   const guild = guilds.find((g) => g.id === guildId)
+  const { data: rooms = [] } = useQuery(voiceQueries.rooms(guildId))
+  const voiceChannels = channels.filter((c) => c.kind === 'voice')
 
   return (
     <GlassPanel as="header" corners className="topbar">
@@ -49,6 +52,29 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
               </span>
             </Link>
           ))}
+        {/* Голосовые каналы — после текстовых, с иконкой и числом людей внутри */}
+        {voiceChannels.length > 0 && <span className="tabs__sep" aria-hidden="true" />}
+        {voiceChannels.map((c) => {
+          const count = rooms.find((r) => r.channelId === c.id)?.participantIds.length ?? 0
+          return (
+            <Link
+              key={c.id}
+              to="/g/$guildId/v/$channelId"
+              params={{ guildId, channelId: c.id }}
+              className="tab tab--voice"
+              aria-current={c.id === channelId ? 'page' : undefined}
+            >
+              {c.id === channelId && (
+                <motion.span layoutId="tab-active" className="tab__plate" transition={spring.snappy} />
+              )}
+              <span className="tab__label">
+                <Icon name="volume" size={14} />
+                {c.name}
+                {count > 0 && <span className="tab__count">{count}</span>}
+              </span>
+            </Link>
+          )
+        })}
       </nav>
       <TopBarActions />
     </GlassPanel>

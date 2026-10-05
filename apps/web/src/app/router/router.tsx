@@ -7,6 +7,7 @@ import { DmPage, HomeLayout } from '@/pages/home'
 import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
+import { VoicePage } from '@/pages/voice-channel'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
 
@@ -16,7 +17,7 @@ import { AppLayout } from '../layouts/AppLayout'
  *
  * root ── /kit, /invite/$code — без входа
  *      ├─ _auth (каркас AuthPage) ── /login, /register   — только для гостей
- *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId
+ *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId, /g/$guildId/v/$channelId
  */
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -110,6 +111,12 @@ const channelRoute = createRoute({
   component: ChannelPage,
 })
 
+const voiceRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/v/$channelId',
+  component: VoicePage,
+})
+
 const routeTree = rootRoute.addChildren([
   kitRoute,
   inviteRoute,
@@ -118,7 +125,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     homeRoute.addChildren([friendsRoute, dmRoute]),
     newGuildRoute,
-    guildRoute.addChildren([guildIndexRoute, channelRoute]),
+    guildRoute.addChildren([guildIndexRoute, channelRoute, voiceRoute]),
   ]),
 ])
 

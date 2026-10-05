@@ -9,7 +9,7 @@
   grid-template-rows: 56px minmax(0, 1fr) 72px;
 }
 .home .home__bar,
-.home .hud {
+.home .hud-slot {
   grid-column: 2 / 5;
 }
 .home > .dms {
@@ -24,7 +24,7 @@
   grid-column: 4;
   grid-row: 2;
 }
-.home .hud {
+.home .hud-slot {
   grid-row: 3;
 }
 
@@ -36,7 +36,7 @@
     display: none;
   }
   .home .home__bar,
-  .home .hud {
+  .home .hud-slot {
     grid-column: 2 / 4;
   }
   .home .hud__now {
@@ -60,7 +60,7 @@
     display: none;
   }
   .home .home__bar,
-  .home .hud,
+  .home .hud-slot,
   .home > main {
     grid-column: 1;
   }
@@ -93,9 +93,8 @@
   --in-y: 0;
   --in-delay: 240ms;
 }
-.home > .hud {
-  --in-y: 40px;
-  --in-delay: 320ms;
+.home > .hud-slot {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .home > * {
