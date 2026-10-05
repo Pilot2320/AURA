@@ -47,7 +47,7 @@
   .shell .rail,
   .shell .topbar__meta,
   .shell .topbar__search span,
-  .shell .hud-btn span {
+  .shell .hud-btn .btn__text {
     display: none;
   }
   .shell .topbar,

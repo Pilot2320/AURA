@@ -54,7 +54,10 @@
   .home > .dms,
   .home .topbar__meta,
   .home .topbar__search span,
-  .home .topbar__search kbd {
+  .home .topbar__search kbd,
+  .home .hud-btn .btn__text,
+  .home .hud__lobby,
+  .home .hud__sep {
     display: none;
   }
   .home .home__bar,

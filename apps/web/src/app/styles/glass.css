@@ -74,21 +74,6 @@
     linear-gradient(#000 0 0) left top / var(--hud-corner) var(--hud-corner) no-repeat,
     linear-gradient(#000 0 0) right bottom / var(--hud-corner) var(--hud-corner) no-repeat;
 }
-/* Срезанные углы в стиле эмблемы */
-.chamfer {
-  clip-path: polygon(
-    var(--chamfer) 0,
-    100% 0,
-    100% calc(100% - var(--chamfer)),
-    calc(100% - var(--chamfer)) 100%,
-    0 100%,
-    0 var(--chamfer)
-  );
-}
-.chamfer:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -4px;
-}
 .surface-soft {
   background: var(--surface-soft);
   border: 1px solid var(--surface-soft-border);

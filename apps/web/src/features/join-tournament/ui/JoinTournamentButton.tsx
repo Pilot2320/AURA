@@ -14,12 +14,7 @@ export function JoinTournamentButton({ tournament }: { tournament: Tournament })
     onSuccess: (t) => qc.setQueryData(tournamentQueries.upcoming(tournament.guildId).queryKey, t),
   })
   return (
-    <Button
-      variant="primary"
-      chamfer
-      disabled={tournament.joined || join.isPending}
-      onClick={() => join.mutate()}
-    >
+    <Button variant="primary" disabled={tournament.joined || join.isPending} onClick={() => join.mutate()}>
       {tournament.joined ? 'Вы в сетке' : 'Участвовать'}
     </Button>
   )

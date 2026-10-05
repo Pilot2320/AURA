@@ -97,7 +97,6 @@ export function RegisterForm({ beforeRedirect }: SignInOptions) {
           type="submit"
           variant="primary"
           size="lg"
-          chamfer
           loading={register.isPending}
           className="auth-form__submit"
         >

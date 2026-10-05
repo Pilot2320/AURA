@@ -79,33 +79,6 @@
   display: flex;
   gap: 8px;
 }
-.hud-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px 10px 14px;
-  border-radius: var(--radius-control);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.hud-btn svg {
-  color: var(--text-sub);
-}
-.hud-btn--leave {
-  background: rgba(255, 59, 92, 0.2);
-  border: 1px solid rgba(255, 59, 92, 0.55);
-  color: var(--danger-text);
-}
-.hud-btn--leave svg {
-  color: var(--danger-text);
-}
-.hud-btn[aria-pressed="true"] {
-  background: rgba(255, 59, 92, 0.18);
-  border-color: rgba(255, 59, 92, 0.5);
-}
-.hud-btn[aria-pressed="true"] svg {
-  color: var(--danger-text);
-}
 @media (prefers-reduced-motion: reduce) {
   .eq i {
     animation: none;

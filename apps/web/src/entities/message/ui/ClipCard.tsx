@@ -1,5 +1,5 @@
 import { formatCompact } from '@/shared/lib'
-import { Icon } from '@/shared/ui'
+import { Button } from '@/shared/ui'
 
 export function ClipCard({
   title,
@@ -14,9 +14,7 @@ export function ClipCard({
   return (
     <div className="clip surface-soft">
       <div className="clip__thumb">
-        <button type="button" className="clip__play chamfer" aria-label="Смотреть клип">
-          <Icon name="play" size={18} />
-        </button>
+        <Button variant="primary" size="lg" icon="play" aria-label="Смотреть клип" />
         <span className="clip__dur">{dur}</span>
       </div>
       <div className="clip__info">

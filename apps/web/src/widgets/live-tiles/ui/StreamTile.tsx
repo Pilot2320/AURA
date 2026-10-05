@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { streamQueries } from '@/entities/stream'
 import { Avatar, useUserMap } from '@/entities/user'
-import { GlassPanel, Icon } from '@/shared/ui'
+import { Button, GlassPanel } from '@/shared/ui'
 
 export function StreamTile({ guildId }: { guildId: string }) {
   const { data: stream } = useQuery(streamQueries.featured(guildId))
@@ -14,9 +14,7 @@ export function StreamTile({ guildId }: { guildId: string }) {
         <span className="badge-live">LIVE</span>
       </div>
       <div className="stream__screen">
-        <button type="button" className="stream__play chamfer" aria-label="Смотреть стрим">
-          <Icon name="play" size={18} />
-        </button>
+        <Button variant="ghost" size="lg" icon="play" aria-label="Смотреть стрим" />
       </div>
       <div className="stream__row">
         {host && <Avatar user={host} size={24} />}

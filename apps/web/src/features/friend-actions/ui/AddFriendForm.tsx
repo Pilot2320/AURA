@@ -42,7 +42,7 @@ export function AddFriendForm() {
         attempt={attempt}
         autoComplete="off"
       />
-      <Button type="submit" variant="primary" chamfer loading={add.isPending} className="add-friend__submit">
+      <Button type="submit" variant="primary" loading={add.isPending} className="add-friend__submit">
         Отправить заявку
       </Button>
     </form>

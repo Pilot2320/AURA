@@ -72,7 +72,6 @@ export function LoginForm({ beforeRedirect }: SignInOptions) {
           type="submit"
           variant="primary"
           size="lg"
-          chamfer
           loading={login.isPending}
           className="auth-form__submit"
         >

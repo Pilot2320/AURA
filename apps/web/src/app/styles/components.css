@@ -53,26 +53,135 @@
 }
 
 .btn {
+  /* Фирменная кнопка «Грань» (shared/ui/Button): две грани, срезанные углы, ромб */
+  --facet: 38%;
+  --c1: #4a4466;
+  --c2: #24203a;
+  --cut: 10px;
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-weight: 700;
-  color: var(--text);
+  color: var(--blade-hi);
+  font: 800 12px / 1 var(--font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  background: linear-gradient(115deg, var(--c1) 0 var(--facet), var(--c2) var(--facet) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
   transition:
-    filter var(--dur-fast) ease,
-    scale var(--dur-fast) var(--ease-out);
+    --facet 420ms var(--ease-out),
+    translate var(--dur-base) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out),
+    filter var(--dur-base) ease;
+}
+@property --facet {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 38%;
+}
+.btn__label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn__gem {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: currentColor;
+  transition: rotate 460ms var(--ease-snap);
 }
 .btn:hover:not(:disabled) {
-  filter: brightness(1.1);
+  --facet: 74%;
+  translate: 0 -2px;
+}
+.btn:hover:not(:disabled) .btn__gem {
+  rotate: 225deg;
 }
 .btn:active:not(:disabled) {
+  translate: 0 1px;
   scale: 0.97;
 }
-.btn--lg {
-  padding: 14px 20px;
-  font-size: 14px;
+.btn:disabled:not([aria-busy]) {
+  opacity: 0.45;
+  filter: saturate(0.5);
 }
+.btn:disabled {
+  cursor: default;
+}
+/* Срезанные углы обрезают внешнюю обводку — фокус с клавиатуры рисуем внутри */
+.btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* Варианты */
+.btn--primary {
+  --c1: #a382ff;
+  --c2: #6a3be8;
+  color: #fff;
+}
+.btn--danger,
+.btn[aria-pressed="true"] {
+  --c1: #ff6b86;
+  --c2: #c8102e;
+  color: #fff;
+}
+.btn--ghost {
+  --c1: rgba(139, 92, 255, 0.16);
+  --c2: rgba(139, 92, 255, 0.06);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 255, 0.35);
+}
+[data-theme="light"] .btn--secondary {
+  --c1: #f4f2fb;
+  --c2: #d9d4ea;
+  color: #2b2640;
+}
+
+/* Размеры */
+.btn--sm {
+  --cut: 7px;
+  padding: 9px 14px 9px 12px;
+  font-size: 11px;
+}
+.btn--md {
+  padding: 12px 20px 12px 16px;
+}
+.btn--lg {
+  --cut: 12px;
+  padding: 16px 26px 16px 22px;
+  font-size: 13px;
+}
+.btn--icon {
+  padding: 0;
+  width: 40px;
+  height: 40px;
+}
+.btn--icon.btn--sm {
+  width: 34px;
+  height: 34px;
+}
+.btn--icon.btn--lg {
+  width: 50px;
+  height: 50px;
+}
+
 /* Загрузка: крутящийся ромб вместо безликого спиннера */
 .btn__spinner {
   width: 9px;
@@ -85,36 +194,6 @@
   to {
     rotate: 405deg;
   }
-}
-.btn:disabled {
-  opacity: 0.7;
-  cursor: default;
-}
-.btn--md {
-  padding: 10px 16px;
-  font-size: 12.5px;
-}
-.btn--sm {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-.btn--primary {
-  color: #fff;
-  /* Выпуклая кнопка: градиент сверху вниз, блик по верхней кромке, затемнение снизу */
-  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #7848f2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-    0 8px 24px rgba(139, 92, 255, 0.35);
-}
-.btn--soft {
-  background: var(--surface-soft);
-  border: 1px solid var(--surface-soft-border);
-}
-.btn--danger {
-  color: var(--danger-text);
-  background: rgba(255, 59, 92, 0.2);
-  border: 1px solid rgba(255, 59, 92, 0.55);
 }
 
 .msg {
@@ -201,14 +280,6 @@
     radial-gradient(160px 100px at 78% 28%, rgba(34, 211, 238, 0.45), transparent 70%),
     linear-gradient(135deg, #1a1245, #08070f);
 }
-.clip__play {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: rgba(139, 92, 255, 0.85);
-}
 .clip__dur {
   position: absolute;
   right: 10px;
@@ -257,14 +328,6 @@
 }
 .composer input::placeholder {
   color: var(--text-muted);
-}
-.composer__send {
-  width: 38px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: var(--accent);
 }
 
 .menu-anchor {

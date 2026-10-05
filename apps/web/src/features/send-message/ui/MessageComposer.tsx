@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Icon } from '@/shared/ui'
+import { Button, Icon } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
 
 export function MessageComposer({ channelId, placeholder }: { channelId: string; placeholder: string }) {
@@ -26,9 +26,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       <button type="button" className="icon-btn" aria-label="GIF">
         <Icon name="gif" size={19} />
       </button>
-      <button type="submit" className="composer__send chamfer" aria-label="Отправить">
-        <Icon name="send" />
-      </button>
+      <Button type="submit" variant="primary" size="sm" icon="send" aria-label="Отправить" />
     </form>
   )
 }
