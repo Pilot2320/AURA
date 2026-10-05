@@ -1,0 +1,104 @@
+.home {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 64px 300px minmax(0, 1fr) 340px;
+  grid-template-rows: 56px minmax(0, 1fr) 72px;
+}
+.home .home__bar,
+.home .hud {
+  grid-column: 2 / 5;
+}
+.home > .dms {
+  grid-column: 2;
+  grid-row: 2;
+}
+.home > main {
+  grid-column: 3;
+  grid-row: 2;
+}
+.home > .now {
+  grid-column: 4;
+  grid-row: 2;
+}
+.home .hud {
+  grid-row: 3;
+}
+
+@media (max-width: 1240px) {
+  .home {
+    grid-template-columns: 64px 280px minmax(0, 1fr);
+  }
+  .home > .now {
+    display: none;
+  }
+  .home .home__bar,
+  .home .hud {
+    grid-column: 2 / 4;
+  }
+  .home .hud__now {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 56px minmax(0, 1fr) 64px;
+    padding: 8px;
+  }
+  .home > .rail,
+  .home > .dms,
+  .home .topbar__meta,
+  .home .topbar__search span,
+  .home .topbar__search kbd,
+  .home .hud-btn .btn__text,
+  .home .hud__lobby,
+  .home .hud__sep {
+    display: none;
+  }
+  .home .home__bar,
+  .home .hud,
+  .home > main {
+    grid-column: 1;
+  }
+}
+
+/* Каскад появления, как у сервера */
+.home > * {
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+.home > .rail {
+  --in-x: -28px;
+  --in-y: 0;
+}
+.home > .home__bar {
+  --in-y: -18px;
+  --in-delay: 70ms;
+}
+.home > .dms {
+  --in-x: -20px;
+  --in-y: 0;
+  --in-delay: 120ms;
+}
+.home > main {
+  --in-y: 18px;
+  --in-scale: 0.985;
+  --in-delay: 170ms;
+}
+.home > .now {
+  --in-x: 32px;
+  --in-y: 0;
+  --in-delay: 240ms;
+}
+.home > .hud {
+  --in-y: 40px;
+  --in-delay: 320ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home > * {
+    animation: none;
+  }
+}

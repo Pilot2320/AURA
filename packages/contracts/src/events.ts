@@ -1,0 +1,29 @@
+import type { Id, Message, PresenceStatus, Reaction } from './domain'
+
+/**
+ * Real-time события, которые приходят из messaging-сервиса (Phoenix Channels).
+ * Имя события = топик + действие. Добавляя новое событие, расширяйте union ниже —
+ * TypeScript подскажет все места, где его нужно обработать.
+ */
+export type RealtimeEvent =
+  | { type: 'message:created'; payload: Message }
+  | { type: 'message:updated'; payload: Message }
+  | { type: 'message:deleted'; payload: { id: Id; channelId: Id } }
+  | {
+      type: 'reaction:changed'
+      payload: {
+        messageId: Id
+        channelId: Id
+        key: Reaction['key']
+        count: number
+        userId: Id
+        reacted: boolean
+      }
+    }
+  | { type: 'typing:started'; payload: { channelId: Id; userId: Id } }
+  | { type: 'typing:stopped'; payload: { channelId: Id; userId: Id } }
+  | { type: 'presence:changed'; payload: { userId: Id; presence: PresenceStatus; activity?: string } }
+  | { type: 'voice:speaking'; payload: { channelId: Id; userId: Id; speaking: boolean } }
+
+export type RealtimeEventType = RealtimeEvent['type']
+export type EventPayload<T extends RealtimeEventType> = Extract<RealtimeEvent, { type: T }>['payload']

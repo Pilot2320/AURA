@@ -1,0 +1,48 @@
+# Локальная инфраструктура. Запуск: docker compose -f infra/docker-compose.yml up -d
+# Сервисы на Elixir добавляются сюда по мере готовности (заготовки закомментированы).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: aura
+      POSTGRES_PASSWORD: aura
+    ports: ["5432:5432"]
+    volumes: ["pg:/var/lib/postgresql/data", "./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+
+  nats:
+    image: nats:2
+    command: ["-js"]
+    ports: ["4222:4222", "8222:8222"]
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: aura
+      MINIO_ROOT_PASSWORD: aura-secret
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio:/data"]
+
+  livekit:
+    image: livekit/livekit-server
+    command: --dev --bind 0.0.0.0
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+
+  gateway:
+    image: caddy:2
+    ports: ["8080:8080"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+
+  # auth:
+  #   build: ../services/auth
+  #   environment: { DATABASE_URL: ecto://aura:aura@postgres/auth, NATS_HOST: nats }
+  # core:
+  #   build: ../services/core
+  # messaging:
+  #   build: ../services/messaging
+  # media:
+  #   build: ../services/media
+
+volumes:
+  pg:
+  minio:

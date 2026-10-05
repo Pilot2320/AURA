@@ -1,0 +1,200 @@
+import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
+import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { useRef, useState } from 'react'
+import { LoginForm, RegisterForm } from '@/features/auth'
+import { env } from '@/shared/config'
+import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
+import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
+import { authScene, BackgroundScene } from '@/widgets/background-scene'
+import './AuthPage.css'
+
+type Mode = 'login' | 'register'
+
+const modes = [
+  { value: 'login', label: 'Вход' },
+  { value: 'register', label: 'Регистрация' },
+] as const
+
+const features = ['Голосовые лобби с живым HUD', 'Турниры и стримы клана', 'Чат в реальном времени']
+
+/** Смена формы: уезжает в сторону переключения, поля новой формы появляются каскадом */
+const formSwap: Variants = {
+  hidden: (dir: number) => ({ opacity: 0, x: 56 * dir, filter: 'blur(6px)' }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    filter: 'blur(0px)',
+    transition: { ...spring.soft, staggerChildren: 0.05, delayChildren: 0.04 },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: -56 * dir,
+    filter: 'blur(6px)',
+    transition: { duration: dur.fast, ease: ease.out },
+  }),
+}
+
+/** Сколько длится уход после успешного входа, мс — потом переход в приложение */
+const LEAVE_MS = 650
+
+/**
+ * Вход и регистрация. Один каркас на оба маршрута (/login, /register): эмблема собирается один раз,
+ * а при переключении меняется только форма.
+ */
+export function AuthPage() {
+  const mode: Mode = useRouterState({
+    select: (s) => (s.location.pathname.startsWith('/register') ? 'register' : 'login'),
+  })
+  const search = useSearch({ strict: false }) as { redirect?: string }
+  const navigate = useNavigate()
+  const tilt = usePointerTilt(7)
+  /** Карточка лишь слегка поворачивается к курсору — чтобы стекло ощущалось предметом, а не картинкой */
+  const cardTilt = usePointerTilt(2)
+  const [leaving, setLeaving] = useState(false)
+  const [warpAt, setWarpAt] = useState({ x: 0, y: 0 })
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  const dir = mode === 'register' ? 1 : -1
+  const switchMode = (next: Mode) =>
+    navigate({ to: next === 'login' ? '/login' : '/register', search, replace: true })
+
+  const beforeRedirect = () => {
+    const r = cardRef.current?.getBoundingClientRect()
+    if (r) setWarpAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
+    setLeaving(true)
+    return new Promise<void>((resolve) => setTimeout(resolve, LEAVE_MS))
+  }
+
+  return (
+    <>
+      <BackgroundScene scene={authScene} />
+      <main className="auth">
+        <motion.section
+          className="auth__hero"
+          aria-label="AURA"
+          animate={leaving ? { opacity: 0, x: -90, filter: 'blur(12px)' } : undefined}
+          transition={{ duration: LEAVE_MS / 1000, ease: ease.out }}
+        >
+          <div className="auth__stage">
+            <motion.div
+              className="auth__emblem-tilt"
+              style={tilt}
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 6, ease: 'easeInOut', repeat: Number.POSITIVE_INFINITY, delay: 1.6 }}
+            >
+              <Emblem intro alive className="auth__emblem" size={440} />
+            </motion.div>
+          </div>
+          <Wordmark intro height={30} />
+          <motion.p
+            className="auth__tagline"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: dur.slow, ease: ease.out, delay: 1.25 }}
+          >
+            Мессенджер для кланов. Голос, турниры и стримы — в одном окне.
+          </motion.p>
+          <motion.ul
+            className="auth__features"
+            initial="hidden"
+            animate="visible"
+            variants={{ visible: { transition: { staggerChildren: 0.08, delayChildren: 1.4 } } }}
+          >
+            {features.map((f) => (
+              <motion.li key={f} variants={fadeUp}>
+                <i aria-hidden="true" />
+                {f}
+              </motion.li>
+            ))}
+          </motion.ul>
+        </motion.section>
+
+        <motion.div
+          ref={cardRef}
+          className="auth__card-wrap"
+          initial={{ opacity: 0, y: 40, scale: 0.94, filter: 'blur(14px)' }}
+          animate={
+            leaving
+              ? { opacity: 0, scale: 1.08, filter: 'blur(16px)', transition: { duration: LEAVE_MS / 1000 } }
+              : {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  filter: 'blur(0px)',
+                  // Любой filter у предка выключает backdrop-filter стекла — после появления снимаем его
+                  transitionEnd: { filter: 'none' },
+                }
+          }
+          transition={{ ...spring.soft, delay: 0.55 }}
+        >
+          <motion.div className="auth__card-tilt" style={cardTilt}>
+            <GlassPanel
+              as="section"
+              corners
+              className="auth__card glass-volume"
+              aria-label="Вход в AURA"
+              glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.h1
+                  key={mode}
+                  className="auth__title"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: dur.fast }}
+                >
+                  {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
+                </motion.h1>
+              </AnimatePresence>
+              <p className="auth__subtitle">
+                {mode === 'login'
+                  ? 'Клан ждёт. Войдите, чтобы продолжить.'
+                  : 'Аккаунт за минуту — и сразу в лобби.'}
+              </p>
+              <Segmented label="Вход или регистрация" options={modes} value={mode} onChange={switchMode} />
+              <motion.div layout transition={spring.soft} className="auth__forms">
+                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                  <motion.div
+                    key={mode}
+                    custom={dir}
+                    variants={formSwap}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  >
+                    {mode === 'login' ? (
+                      <LoginForm beforeRedirect={beforeRedirect} />
+                    ) : (
+                      <RegisterForm beforeRedirect={beforeRedirect} />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            </GlassPanel>
+          </motion.div>
+          {env.mocks('auth') && (
+            <p className="auth__demo">
+              <i aria-hidden="true" />
+              Демо-режим: подойдут любые данные
+            </p>
+          )}
+        </motion.div>
+      </main>
+
+      {/* Переход в приложение: ромб-вспышка расходится от карточки на весь экран */}
+      <AnimatePresence>
+        {leaving && (
+          <motion.div
+            className="auth__warp"
+            aria-hidden="true"
+            style={{ left: warpAt.x, top: warpAt.y }}
+            initial={{ scale: 0, opacity: 0.9 }}
+            animate={{ scale: 6, opacity: [0.9, 0.9, 0] }}
+            transition={{ duration: LEAVE_MS / 1000 + 0.2, ease: [0.7, 0, 0.3, 1], times: [0, 0.7, 1] }}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
