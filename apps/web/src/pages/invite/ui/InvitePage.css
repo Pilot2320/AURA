@@ -1,0 +1,191 @@
+.invite {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 72px 16px 40px;
+}
+.invite__brand {
+  position: absolute;
+  top: 26px;
+  left: clamp(16px, 5vw, 64px);
+  opacity: 0.85;
+  transition: opacity var(--dur-fast) ease;
+}
+.invite__brand:hover {
+  opacity: 1;
+}
+.invite__wrap {
+  width: min(520px, 100%);
+}
+.glass.invite__card {
+  padding: 34px 36px 36px;
+  min-height: 420px;
+  display: grid;
+}
+
+.invite__body {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.invite__from {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-sub);
+}
+.invite__from b {
+  color: var(--text);
+}
+@property --c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8b5cff;
+}
+@property --c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3a1fa8;
+}
+.invite__badge {
+  width: 124px;
+  height: 124px;
+  margin: 8px 0 4px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(115deg, var(--c1) 0 48%, var(--c2) 48% 100%);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--c1) 45%, transparent));
+}
+.invite__name {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.invite__meta {
+  margin-top: -8px;
+  font-size: 13.5px;
+  color: var(--text-sub);
+}
+.invite__meta b {
+  color: var(--success);
+  font-weight: 600;
+}
+.invite__online {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.invite__faces {
+  display: flex;
+}
+.invite__faces > * + * {
+  margin-left: -8px;
+}
+.invite__faces .avatar {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.invite__channels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.invite__channel {
+  padding: 6px 12px;
+  border-radius: var(--radius-small);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+}
+.invite__actions {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.invite__cta {
+  width: 100%;
+}
+.invite__link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.invite__link:hover {
+  text-decoration: underline;
+}
+.invite__note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Загрузка: бегущая диагональная полоса, как в фоне */
+.invite__skeleton {
+  border-radius: var(--radius-control);
+  background: repeating-linear-gradient(135deg, var(--surface-soft) 0 12px, transparent 12px 24px);
+  background-size: 200% 100%;
+  animation: invite-skeleton 1.2s linear infinite;
+  opacity: 0.6;
+}
+@keyframes invite-skeleton {
+  to {
+    background-position: -68px 0;
+  }
+}
+
+.invite__dead {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.invite__dead i {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  rotate: 45deg;
+  background: linear-gradient(115deg, #ff6b86 0 48%, #c8102e 48% 100%);
+  box-shadow: 0 0 26px rgba(255, 59, 92, 0.4);
+}
+.invite__dead h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+.invite__dead p {
+  max-width: 34ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+@media (max-width: 560px) {
+  .glass.invite__card {
+    padding: 26px 20px 28px;
+  }
+  .invite__name {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invite__skeleton {
+    animation: none;
+  }
+}

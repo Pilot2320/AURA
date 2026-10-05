@@ -46,10 +46,13 @@ export function useCreateGuild() {
       return { guild, channels }
     },
     onSuccess: ({ guild, channels }) => {
-      qc.setQueryData(guildQueries.list().queryKey, (old = []) => [
-        ...old.filter((g) => g.id !== guild.id),
-        guild,
-      ])
+      const key = guildQueries.list().queryKey
+      // Список ещё не загружали (пришли по прямой ссылке) — не дописываем в пустой кэш, а перезапрашиваем
+      if (qc.getQueryData(key)) {
+        qc.setQueryData(key, (old = []) => [...old.filter((g) => g.id !== guild.id), guild])
+      } else {
+        qc.invalidateQueries({ queryKey: key })
+      }
       qc.setQueryData(channelQueries.byGuild(guild.id).queryKey, channels)
     },
   })

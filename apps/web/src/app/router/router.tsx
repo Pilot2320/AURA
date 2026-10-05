@@ -4,6 +4,7 @@ import { AuthPage } from '@/pages/auth'
 import { ChannelPage } from '@/pages/channel'
 import { GuildIndexPage, GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
+import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
 import { FriendsPanel } from '@/widgets/friends-panel'
@@ -13,7 +14,8 @@ import { AppLayout } from '../layouts/AppLayout'
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
  * Пример на будущее: /g/$guildId/tournaments/$id, /settings, /dm/$userId.
  *
- * root ── _auth (каркас AuthPage) ── /login, /register   — только для гостей
+ * root ── /kit, /invite/$code — без входа
+ *      ├─ _auth (каркас AuthPage) ── /login, /register   — только для гостей
  *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId
  */
 const rootRoute = createRootRoute({
@@ -24,6 +26,13 @@ const rootRoute = createRootRoute({
 
 /** Витрина UI-кита: доступна без входа, для разработки и выбора стилей */
 const kitRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kit', component: KitPage })
+
+/** Приглашение: открывается и гостям — они видят клан и идут во вход с возвратом сюда */
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/invite/$code',
+  component: InvitePage,
+})
 
 const isAuthenticated = () => useSession.getState().status === 'authenticated'
 
@@ -103,6 +112,7 @@ const channelRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   kitRoute,
+  inviteRoute,
   authLayout.addChildren([loginRoute, registerRoute]),
   appLayout.addChildren([
     indexRoute,
