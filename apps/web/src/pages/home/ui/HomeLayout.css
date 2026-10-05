@@ -7,7 +7,6 @@
   gap: 12px;
   grid-template-columns: 64px 300px minmax(0, 1fr) 340px;
   grid-template-rows: 56px minmax(0, 1fr) 72px;
-  animation: shell-in 520ms var(--ease-out) both;
 }
 .home .home__bar,
 .home .hud {
@@ -66,8 +65,40 @@
     grid-column: 1;
   }
 }
+
+/* Каскад появления, как у сервера */
+.home > * {
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+.home > .rail {
+  --in-x: -28px;
+  --in-y: 0;
+}
+.home > .home__bar {
+  --in-y: -18px;
+  --in-delay: 70ms;
+}
+.home > .dms {
+  --in-x: -20px;
+  --in-y: 0;
+  --in-delay: 120ms;
+}
+.home > main {
+  --in-y: 18px;
+  --in-scale: 0.985;
+  --in-delay: 170ms;
+}
+.home > .now {
+  --in-x: 32px;
+  --in-y: 0;
+  --in-delay: 240ms;
+}
+.home > .hud {
+  --in-y: 40px;
+  --in-delay: 320ms;
+}
 @media (prefers-reduced-motion: reduce) {
-  .home {
+  .home > * {
     animation: none;
   }
 }

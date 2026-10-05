@@ -8,21 +8,6 @@
   grid-template-columns: 64px minmax(0, 1fr) 440px;
   grid-template-rows: 56px minmax(0, 1fr) 72px;
 }
-/* Появление приложения после входа (стык с «вспышкой» на экране входа) */
-.shell {
-  animation: shell-in 520ms var(--ease-out) both;
-}
-@keyframes shell-in {
-  from {
-    opacity: 0;
-    scale: 0.985;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shell {
-    animation: none;
-  }
-}
 @media (max-width: 1240px) {
   .shell {
     grid-template-columns: 64px minmax(0, 1fr);
@@ -106,5 +91,50 @@
 @media (max-width: 480px) {
   .shell .hud__lobby {
     display: none;
+  }
+}
+
+/* Каскад появления: колонка слева, верх сверху, чат снизу, плитки справа по очереди, HUD выезжает снизу */
+.shell > * {
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+.shell > .rail {
+  --in-x: -28px;
+  --in-y: 0;
+}
+.shell > .topbar {
+  --in-y: -18px;
+  --in-delay: 70ms;
+}
+.shell > main {
+  --in-y: 18px;
+  --in-scale: 0.985;
+  --in-delay: 140ms;
+}
+.shell > .tiles {
+  animation: none;
+}
+.shell > .tiles > * {
+  --in-x: 32px;
+  --in-y: 0;
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+.shell > .tiles > :nth-child(1) {
+  --in-delay: 200ms;
+}
+.shell > .tiles > :nth-child(2) {
+  --in-delay: 270ms;
+}
+.shell > .tiles > :nth-child(3) {
+  --in-delay: 340ms;
+}
+.shell > .hud {
+  --in-y: 40px;
+  --in-delay: 380ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell > *,
+  .shell > .tiles > * {
+    animation: none;
   }
 }

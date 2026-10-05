@@ -608,3 +608,22 @@
     opacity: 0;
   }
 }
+
+/* ===== Появление панелей каскадом =====
+   Панель задаёт откуда въезжает (--in-x, --in-y) и задержку (--in-delay). Только transform и opacity:
+   filter у панели сломал бы backdrop-filter стекла. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: var(--in-x, 0) var(--in-y, 14px);
+    scale: var(--in-scale, 1);
+  }
+}
+.panel-in {
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-in {
+    animation: none;
+  }
+}
