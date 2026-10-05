@@ -46,3 +46,20 @@ export interface CreateGuildRequest {
   /** Названия стартовых текстовых каналов, первый — «общий» */
   channels: string[]
 }
+
+/** Кратко об игроке — для превью без полного профиля */
+export type UserBrief = Pick<User, 'id' | 'nickname' | 'initials' | 'color'>
+
+/** GET /invites/:code — превью клана до вступления (без членства, доступно гостям) */
+export interface InvitePreview {
+  code: string
+  guild: Guild
+  /** Кто пригласил */
+  inviter?: UserBrief
+  /** Несколько игроков онлайн для «живого» превью */
+  online: UserBrief[]
+  /** Названия текстовых каналов */
+  channels: string[]
+  /** Текущий пользователь уже в клане (для гостя — false) */
+  alreadyMember: boolean
+}

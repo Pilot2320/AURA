@@ -361,8 +361,8 @@ def apply(_type, _data), do: :skip
 | `GET /guilds/:id/members` | `User[]` с `role` в этом сервере |
 | `GET /guilds/:id/channels`, `POST /guilds/:id/channels` `{ name, kind, topic? }` | `Channel[]` / `201 Channel` (создаёт капитан) |
 | `POST /guilds/:id/invites` | `201 { code, url }` |
-| `GET /invites/:code` | превью `{ guild: Guild, membersOnline }`, без вступления |
-| `POST /invites/:code/accept` | `200 Guild` |
+| `GET /invites/:code` | `InvitePreview` — клан, кто пригласил, несколько игроков онлайн, каналы, `alreadyMember`. Доступно без токена (гостю `alreadyMember: false`). `404 invite_not_found` — недействительный код |
+| `POST /invites/:code/accept` | `200 Guild`; повторное вступление не ошибка — тот же `Guild` |
 | `GET /guilds/:id/tournaments/upcoming` | `Tournament \| null` (`joined` — для текущего пользователя) |
 | `POST /tournaments/:id/join` | `200 Tournament` |
 | `GET /users/me/relationships` | `Relationship[]` — друзья и заявки (`friend`, `incoming`, `outgoing`) |
