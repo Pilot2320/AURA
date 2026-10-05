@@ -56,6 +56,11 @@
   font-weight: 500;
   color: var(--text-sub);
 }
+.typing__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .typing__dots {
   display: flex;
   gap: 3px;

@@ -31,12 +31,22 @@ export function useSendMessage(channelId: string) {
       const tempId = `temp-${Date.now()}`
       qc.setQueryData<Message[]>(key, (old = []) => [
         ...old,
-        { id: tempId, channelId, authorId: me.id, text, createdAt: new Date().toISOString(), pending: true },
+        {
+          id: tempId,
+          clientKey: tempId,
+          channelId,
+          authorId: me.id,
+          text,
+          createdAt: new Date().toISOString(),
+          pending: true,
+        },
       ])
       return { tempId }
     },
     onSuccess: (msg, _text, ctx) => {
-      qc.setQueryData<Message[]>(key, (old = []) => old.map((m) => (m.id === ctx?.tempId ? msg : m)))
+      qc.setQueryData<Message[]>(key, (old = []) =>
+        old.map((m) => (m.id === ctx?.tempId ? { ...msg, clientKey: ctx.tempId } : m)),
+      )
       realtime.emit('message:created', msg)
     },
     onError: (_e, _text, ctx) => {

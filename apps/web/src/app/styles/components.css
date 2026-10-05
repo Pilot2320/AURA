@@ -249,6 +249,8 @@
   gap: 6px;
 }
 .reaction {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -257,6 +259,15 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-sub);
+}
+.reaction__icon {
+  display: grid;
+}
+.reaction__count {
+  position: relative;
+  display: inline-grid;
+  min-width: 1ch;
+  overflow: hidden;
 }
 .reaction[aria-pressed="true"] {
   color: var(--accent-text);
