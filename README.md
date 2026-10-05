@@ -17,53 +17,49 @@ pnpm dev          # http://localhost:5173, бэкенд не нужен
 
 ## Запуск проекта целиком
 
-Версия бэкенда: **0.1.0** (файл [`services/VERSION`](services/VERSION)). При каждом изменении бэкенда номер в этом файле поднимается.
+Версия бэкенда: **0.1.1** (файл [`services/VERSION`](services/VERSION)). При каждом изменении бэкенда номер в этом файле поднимается.
 
-Нужны Elixir 1.18+ (проверяли на 1.20 / OTP 29), Postgres 16+, Node.js 22+, pnpm и `nats-server`. Postgres и NATS можно поднять через Docker, сервисы Elixir запускаются на хосте.
-
-### 1. Postgres и NATS
-
-Четыре базы, пользователь `aura`, пароль `aura`.
-
-Локальный Postgres:
-
-```sql
-CREATE USER aura WITH PASSWORD 'aura' SUPERUSER;
-CREATE DATABASE auth OWNER aura;
-CREATE DATABASE core OWNER aura;
-CREATE DATABASE messaging OWNER aura;
-CREATE DATABASE media OWNER aura;
-```
-
-Либо контейнеры (базы создаст `infra/postgres-init.sql` при первом запуске тома):
+Нужны запущенный Docker, Elixir 1.18+ (проверяли на 1.20 / OTP 29), Node.js 22+ и pnpm. Порты 5432 и 4222 должны быть свободны. Вставьте блок в терминал из любой папки: он скачает ветку `backend`, поднимет Postgres и NATS, четыре сервиса и фронт. Сайт откроется на http://localhost:5173. Первый запуск долгий: Elixir скачивает зависимости и компилирует их. Ctrl+C останавливает и фронт, и сервисы.
 
 ```bash
+bash <<'EOF'
+set -e
+if [ ! -f services/dev.sh ]; then
+  git clone -b backend https://github.com/Pilot2320/AURA.git
+  cd AURA
+fi
+
 docker compose -f infra/docker-compose.yml up -d postgres nats
-```
 
-### 2. Ключ подписи JWT
-
-Приватный ключ в репозиторий не входит. Один раз из корня проекта:
-
-```bash
-mkdir -p services/auth/priv/keys
-openssl genrsa -out services/auth/priv/keys/dev_jwt.pem 2048
-```
-
-Остальные сервисы берут публичный ключ сами: `http://127.0.0.1:4001/auth/.well-known/jwks.json`.
-
-### 3. Сервисы
-
-Из папки `services`:
-
-```bash
-for app in auth core messaging media; do
-  (cd "$app" && mix deps.get && mix ecto.create && mix ecto.migrate)
+echo "Жду Postgres..."
+ready=0
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+  if docker compose -f infra/docker-compose.yml exec -T postgres pg_isready -U aura >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
 done
-sh dev.sh
-```
+[ "$ready" = 1 ]
 
-`dev.sh` поднимает NATS на `127.0.0.1:4222`, если порт ещё свободен, снова накатывает миграции и запускает четыре Phoenix-сервиса:
+mkdir -p services/auth/priv/keys
+[ -f services/auth/priv/keys/dev_jwt.pem ] || openssl genrsa -out services/auth/priv/keys/dev_jwt.pem 2048
+[ -f apps/web/.env ] || cp apps/web/.env.example apps/web/.env
+
+pnpm install
+for app in auth core messaging media; do
+  (cd "services/$app" && mix deps.get && mix ecto.create && mix ecto.migrate)
+done
+
+set -m
+(cd services && exec sh dev.sh) &
+backend_pid=$!
+trap 'kill -TERM -$backend_pid 2>/dev/null || true' INT TERM EXIT
+
+echo "Фронт: http://localhost:5173"
+pnpm dev
+EOF
+```
 
 | Сервис | Порт |
 |---|---|
@@ -71,18 +67,7 @@ sh dev.sh
 | core | 4002 |
 | messaging | 4003 |
 | media | 4004 |
-
-`mix ecto.create` напишет, что база уже есть, если вы создали её в шаге 1. Это нормально, дальше идут миграции.
-
-### 4. Фронтенд на настоящем API
-
-```bash
-cp apps/web/.env.example apps/web/.env
-pnpm install
-pnpm dev
-```
-
-Открыть http://localhost:5173. В примере окружения `VITE_USE_MOCKS=false`. Vite сам проксирует `/api` и `/socket` на порты выше, отдельный шлюз для локальной разработки не нужен.
+| фронт | 5173 |
 
 Сейчас работают регистрация, кланы, каналы, личные сообщения, фото и видео в чате. Голос, демонстрация экрана и стримы оставлены заготовками: `POST /voice/token` отвечает `not_ready`, текущий звонок и плитка стрима отдают `null`.
 
