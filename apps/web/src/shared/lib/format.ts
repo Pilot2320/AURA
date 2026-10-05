@@ -10,3 +10,13 @@ export const formatDuration = (totalSeconds: number) => {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`
 }
+
+/** Время для списков: сегодня — «14:05», вчера — «вчера», раньше — «03.10» */
+export const formatWhen = (iso: string, now = new Date()) => {
+  const date = new Date(iso)
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
+  if (days <= 0) return formatTime(iso)
+  if (days === 1) return 'вчера'
+  return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
+}

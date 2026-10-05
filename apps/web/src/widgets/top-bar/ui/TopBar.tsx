@@ -2,16 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries } from '@/entities/guild'
-import { Avatar, userQueries } from '@/entities/user'
-import { AppearanceMenu } from '@/features/appearance-settings'
-import { LogoutButton } from '@/features/auth'
-import { GlassPanel, Icon } from '@/shared/ui'
+import { GlassPanel } from '@/shared/ui'
+import { TopBarActions } from './TopBarActions'
 import './TopBar.css'
 
 export function TopBar({ guildId, channelId }: { guildId: string; channelId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
-  const { data: me } = useQuery(userQueries.me())
   const guild = guilds.find((g) => g.id === guildId)
 
   return (
@@ -36,17 +33,7 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
             </Link>
           ))}
       </nav>
-      <div className="topbar__search surface-soft">
-        <Icon name="search" size={14} />
-        <span>Поиск</span>
-        <kbd>Ctrl K</kbd>
-      </div>
-      <button type="button" className="icon-btn" aria-label="Уведомления">
-        <Icon name="bell" size={18} />
-      </button>
-      {me && (
-        <AppearanceMenu trigger={<Avatar user={me} size={32} ring="accent" />} extra={<LogoutButton />} />
-      )}
+      <TopBarActions />
     </GlassPanel>
   )
 }

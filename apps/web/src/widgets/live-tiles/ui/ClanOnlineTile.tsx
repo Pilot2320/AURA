@@ -1,17 +1,7 @@
-import type { PresenceStatus } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { guildQueries } from '@/entities/guild'
-import { Avatar, userQueries } from '@/entities/user'
+import { Avatar, presenceOrder as order, presenceColor, userQueries } from '@/entities/user'
 import { GlassPanel } from '@/shared/ui'
-
-const presenceColor: Record<PresenceStatus, string> = {
-  online: 'var(--success)',
-  'in-game': 'var(--accent)',
-  streaming: 'var(--danger)',
-  dnd: 'var(--danger)',
-  offline: 'var(--text-muted)',
-}
-const order: PresenceStatus[] = ['streaming', 'in-game', 'online', 'dnd', 'offline']
 
 export function ClanOnlineTile({ guildId }: { guildId: string }) {
   const { data: users = [] } = useQuery(userQueries.all())

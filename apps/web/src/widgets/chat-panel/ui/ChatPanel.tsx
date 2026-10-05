@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
-import { channelQueries, typingLabel, useTypingUserIds } from '@/entities/channel'
+import { type ReactNode, useEffect, useRef } from 'react'
+import { typingLabel, useTypingUserIds } from '@/entities/channel'
 import { MessageItem, messageQueries } from '@/entities/message'
 import { useUserMap } from '@/entities/user'
 import { MessageComposer } from '@/features/send-message'
@@ -8,11 +8,18 @@ import { ReactionBar } from '@/features/toggle-reaction'
 import { GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
 
-export function ChatPanel({ guildId, channelId }: { guildId: string; channelId: string }) {
-  const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
+interface ChatPanelProps {
+  channelId: string
+  /** Содержимое шапки: «# канал и тема» для сервера, аватар и статус для лички */
+  head: ReactNode
+  /** Подсказка в поле ввода: «Сообщение в #канал» или «Сообщение для @ник» */
+  placeholder: string
+}
+
+/** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
+export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
   const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
-  const channel = channels.find((c) => c.id === channelId)
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const listRef = useRef<HTMLElement>(null)
 
@@ -23,11 +30,7 @@ export function ChatPanel({ guildId, channelId }: { guildId: string; channelId: 
 
   return (
     <GlassPanel as="main" variant="dense" className="chat">
-      <div className="chat__head">
-        <span className="chat__hash">#</span>
-        <h1 className="chat__title">{channel?.name}</h1>
-        {channel?.topic && <span className="chat__topic">{channel.topic}</span>}
-      </div>
+      <div className="chat__head">{head}</div>
       <section className="chat__list" ref={listRef} aria-live="polite">
         {messages.map((m) => (
           <MessageItem
@@ -51,7 +54,7 @@ export function ChatPanel({ guildId, channelId }: { guildId: string; channelId: 
           </>
         )}
       </div>
-      <MessageComposer channelId={channelId} channelName={channel?.name ?? ''} />
+      <MessageComposer channelId={channelId} placeholder={placeholder} />
     </GlassPanel>
   )
 }

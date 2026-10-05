@@ -4,6 +4,7 @@ import { guildQueries } from '@/entities/guild'
 import { GlassPanel, Icon, Logo } from '@/shared/ui'
 import './ServerRail.css'
 
+/** Колонка серверов. activeGuildId = 'home' — открыта главная (друзья и лички). */
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
   return (
@@ -11,9 +12,14 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
       <span className="rail__logo">
         <Logo size={40} />
       </span>
-      <button type="button" className="rail__srv surface-soft" aria-label="Личные сообщения">
+      <Link
+        to="/home"
+        className="rail__srv surface-soft"
+        data-active={activeGuildId === 'home'}
+        aria-label="Главная: друзья и личные сообщения"
+      >
         <Icon name="chat" size={18} />
-      </button>
+      </Link>
       <span className="rail__div" />
       {guilds.map((g) => (
         <Link

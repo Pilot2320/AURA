@@ -3,13 +3,15 @@ import { bootstrapSession, useSession } from '@/entities/session'
 import { AuthPage } from '@/pages/auth'
 import { ChannelPage } from '@/pages/channel'
 import { GuildLayout } from '@/pages/guild'
+import { DmPage, HomeLayout } from '@/pages/home'
+import { FriendsPanel } from '@/widgets/friends-panel'
 
 /**
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
  * Пример на будущее: /g/$guildId/tournaments/$id, /settings, /dm/$userId.
  *
  * root ── _auth (каркас AuthPage) ── /login, /register   — только для гостей
- *      └─ _app (нужен вход) ──────── /, /g/$guildId/c/$channelId
+ *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /g/$guildId/c/$channelId
  */
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -50,6 +52,24 @@ const indexRoute = createRoute({
   },
 })
 
+const homeRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/home',
+  component: HomeLayout,
+})
+
+const friendsRoute = createRoute({
+  getParentRoute: () => homeRoute,
+  path: '/',
+  component: FriendsPanel,
+})
+
+const dmRoute = createRoute({
+  getParentRoute: () => homeRoute,
+  path: '/dm/$userId',
+  component: DmPage,
+})
+
 const guildRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/g/$guildId',
@@ -64,7 +84,11 @@ const channelRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   authLayout.addChildren([loginRoute, registerRoute]),
-  appLayout.addChildren([indexRoute, guildRoute.addChildren([channelRoute])]),
+  appLayout.addChildren([
+    indexRoute,
+    homeRoute.addChildren([friendsRoute, dmRoute]),
+    guildRoute.addChildren([channelRoute]),
+  ]),
 ])
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' })

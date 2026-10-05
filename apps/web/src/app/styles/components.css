@@ -25,8 +25,20 @@
   place-items: center;
   border-radius: 50%;
   corner-shape: round;
+  position: relative;
   color: #fff;
   font-weight: 700;
+}
+.avatar__presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 30%;
+  height: 30%;
+  min-width: 8px;
+  min-height: 8px;
+  rotate: 45deg;
+  box-shadow: 0 0 0 2px var(--bg);
 }
 .avatar--ring-accent {
   box-shadow:

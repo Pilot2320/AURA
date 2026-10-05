@@ -1,4 +1,14 @@
-import type { Channel, Guild, LiveStream, Message, Tournament, User, VoiceSession } from '@aura/contracts'
+import type {
+  Channel,
+  DirectChannel,
+  Guild,
+  LiveStream,
+  Message,
+  Relationship,
+  Tournament,
+  User,
+  VoiceSession,
+} from '@aura/contracts'
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
 
@@ -54,6 +64,30 @@ export const users: User[] = [
     color: '#F08A3C',
     presence: 'in-game',
     activity: 'Тренировка · 1 ч',
+  },
+  {
+    id: 'u-hugin',
+    nickname: 'hugin',
+    initials: 'HG',
+    color: '#5B6BE0',
+    rank: 'Алмаз III',
+    presence: 'online',
+    activity: 'Ищет клан',
+  },
+  {
+    id: 'u-vex',
+    nickname: 'vex',
+    initials: 'VX',
+    color: '#C2410C',
+    presence: 'offline',
+  },
+  {
+    id: 'u-nova',
+    nickname: 'nova',
+    initials: 'NV',
+    color: '#0F9D7A',
+    rank: 'Серебро I',
+    presence: 'offline',
   },
 ]
 
@@ -143,3 +177,61 @@ export const tournament: Tournament = {
 }
 
 export const liveStream: LiveStream = { id: 's1', hostId: 'u-anya', title: 'Ранкед 5×5', viewers: 128 }
+
+/** Друзья и заявки текущего пользователя */
+export const relationships: Relationship[] = [
+  { userId: 'u-lizzy', status: 'friend', since: minutesAgo(60 * 24 * 40) },
+  { userId: 'u-den', status: 'friend', since: minutesAgo(60 * 24 * 21) },
+  { userId: 'u-anya', status: 'friend', since: minutesAgo(60 * 24 * 90) },
+  { userId: 'u-kirito', status: 'friend', since: minutesAgo(60 * 24 * 7) },
+  { userId: 'u-iris', status: 'friend', since: minutesAgo(60 * 24 * 3) },
+  { userId: 'u-nova', status: 'friend', since: minutesAgo(60 * 24 * 120) },
+  { userId: 'u-hugin', status: 'incoming', since: minutesAgo(35) },
+  { userId: 'u-vex', status: 'outgoing', since: minutesAgo(60 * 5) },
+]
+
+export const directChannels: DirectChannel[] = [
+  {
+    id: 'dm-lizzy',
+    userId: 'u-lizzy',
+    lastMessage: 'Ок, тогда в 20:00 в лобби',
+    lastMessageAt: minutesAgo(4),
+    unread: 2,
+  },
+  { id: 'dm-anya', userId: 'u-anya', lastMessage: 'Глянь клип, там жесть 😄', lastMessageAt: minutesAgo(48) },
+  { id: 'dm-den', userId: 'u-den', lastMessage: 'gg', lastMessageAt: minutesAgo(60 * 26) },
+]
+
+messages.push(
+  {
+    id: 'dm1',
+    channelId: 'dm-lizzy',
+    authorId: 'u-lizzy',
+    createdAt: minutesAgo(9),
+    text: 'Привет! Сегодня катаем ранкед?',
+  },
+  {
+    id: 'dm2',
+    channelId: 'dm-lizzy',
+    authorId: 'u-max',
+    createdAt: minutesAgo(7),
+    text: 'Да, только после восьми. Возьмём ещё denchik',
+  },
+  { id: 'dm3', channelId: 'dm-lizzy', authorId: 'u-lizzy', createdAt: minutesAgo(5), text: 'Отлично' },
+  {
+    id: 'dm4',
+    channelId: 'dm-lizzy',
+    authorId: 'u-lizzy',
+    createdAt: minutesAgo(4),
+    text: 'Ок, тогда в 20:00 в лобби',
+  },
+  {
+    id: 'dm5',
+    channelId: 'dm-anya',
+    authorId: 'u-anya',
+    createdAt: minutesAgo(48),
+    text: 'Глянь клип, там жесть 😄',
+    attachments: [{ kind: 'clip', title: 'Эйс на последней секунде', durationSec: 27, views: 840 }],
+  },
+  { id: 'dm6', channelId: 'dm-den', authorId: 'u-den', createdAt: minutesAgo(60 * 26), text: 'gg' },
+)

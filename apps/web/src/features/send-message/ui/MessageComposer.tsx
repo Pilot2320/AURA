@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Icon } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
 
-export function MessageComposer({ channelId, channelName }: { channelId: string; channelName: string }) {
+export function MessageComposer({ channelId, placeholder }: { channelId: string; placeholder: string }) {
   const [text, setText] = useState('')
   const send = useSendMessage(channelId)
   const submit = (e: FormEvent) => {
@@ -20,7 +20,7 @@ export function MessageComposer({ channelId, channelName }: { channelId: string;
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={`Сообщение в #${channelName}`}
+        placeholder={placeholder}
         aria-label="Сообщение"
       />
       <button type="button" className="icon-btn" aria-label="GIF">

@@ -10,6 +10,15 @@
   padding: 18px 22px 16px;
   border-bottom: 1px solid var(--divider);
 }
+.chat__head-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.chat__head-actions .icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .chat__hash {
   color: var(--accent);
   font-size: 20px;
