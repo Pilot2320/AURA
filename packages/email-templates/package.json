@@ -4,6 +4,7 @@
   "private": true,
   "description": "Фирменные шаблоны писем AURA (HTML + текст) для сервиса auth",
   "exports": {
-    "./*": "./templates/*"
+    "./templates/*": "./templates/*",
+    "./assets/*": "./assets/*"
   }
 }

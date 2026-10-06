@@ -15,8 +15,9 @@
   <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
     <!-- Шапка: надпись AURA (Λ — как в логотипе) и шеврон -->
     <tr><td align="center" style="padding:0 0 24px;">
-      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:13px;color:#8b5cff;letter-spacing:6px;">&#9660;</div>
-      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;font-style:italic;letter-spacing:10px;color:#f4f3fa;padding-top:6px;">&Lambda;UR&Lambda;</div>
+      <!-- Эмблема — вложение письма (inline, Content-ID aura-logo): видна, даже когда внешние картинки заблокированы -->
+      <img src="cid:aura-logo" width="150" height="110" alt="AURA" style="display:block;width:150px;height:110px;border:0;outline:none;margin:0 auto;">
+      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:22px;font-weight:800;font-style:italic;letter-spacing:10px;color:#f4f3fa;padding-top:10px;">&Lambda;UR&Lambda;</div>
     </td></tr>
     <!-- Карточка -->
     <tr><td bgcolor="#110f20" style="background:#110f20;border:1px solid #2a2547;border-radius:20px;padding:40px 36px;">
@@ -46,7 +47,7 @@
     </td></tr>
     <!-- Подвал -->
     <tr><td align="center" style="padding:24px 16px 0;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:18px;color:#625d79;">
-      AURA — мессенджер для кланов<br>
+      AURA — больше, чем мессенджер<br>
       <a href="{{support_url}}" style="color:#8b5cff;text-decoration:none;">Поддержка</a>
     </td></tr>
   </table>

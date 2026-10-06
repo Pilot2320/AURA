@@ -4,8 +4,9 @@
 её тоже нужно отправлять — так письма реже попадают в спам).
 
 Вёрстка табличная, стили инлайн: только так письмо одинаково выглядит в Gmail, Outlook, Яндекс и Mail.ru.
-Картинок нет (их блокируют по умолчанию) — логотип набран текстом. Посмотреть все письма с примерами данных:
-`/kit` во фронтенде, раздел «Письма».
+Эмблема — **вложение самого письма** (`assets/aura-logo.png`, inline, Content-ID `aura-logo`), а не ссылка на сервер:
+так её показывают Gmail, Outlook, Яндекс и Mail.ru, даже когда внешние картинки заблокированы.
+Посмотреть все письма с примерами данных: `/kit` во фронтенде, раздел «Письма».
 
 ## Шаблоны
 
@@ -49,6 +50,18 @@ defmodule Auth.Mailer.Templates do
     end)
   end
 end
+```
+
+Эмблему прикладываем к каждому письму как inline-вложение — в HTML она подключена как `cid:aura-logo`:
+
+```elixir
+new()
+|> to(email)
+|> from({"AURA", "no-reply@aura.gg"})
+|> subject("Код подтверждения AURA: #{code}")
+|> html_body(html)
+|> text_body(text)
+|> attachment(Swoosh.Attachment.new(logo_path, type: :inline, cid: "aura-logo", content_type: "image/png"))
 ```
 
 Ячейки кода: `code_1..code_6 = String.graphemes(code)`. Шаблоны копируются в `priv/email-templates` при сборке
