@@ -136,20 +136,6 @@
   color: var(--text-muted);
 }
 
-/* Загрузка: бегущая диагональная полоса, как в фоне */
-.invite__skeleton {
-  border-radius: var(--radius-control);
-  background: repeating-linear-gradient(135deg, var(--surface-soft) 0 12px, transparent 12px 24px);
-  background-size: 200% 100%;
-  animation: invite-skeleton 1.2s linear infinite;
-  opacity: 0.6;
-}
-@keyframes invite-skeleton {
-  to {
-    background-position: -68px 0;
-  }
-}
-
 .invite__dead {
   display: grid;
   justify-items: center;
@@ -182,10 +168,5 @@
   }
   .invite__name {
     font-size: 24px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .invite__skeleton {
-    animation: none;
   }
 }

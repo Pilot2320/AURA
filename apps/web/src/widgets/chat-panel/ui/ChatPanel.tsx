@@ -7,7 +7,7 @@ import { useUserMap } from '@/entities/user'
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel } from '@/shared/ui'
+import { Emblem, GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
 
 interface ChatPanelProps {
@@ -63,7 +63,7 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
             clientKey — чтобы своё сообщение не перерисовывалось, когда сервер подтвердит его настоящим id */}
         {isSuccess && messages.length === 0 && (
           <div className="chat__empty">
-            <i aria-hidden="true" />
+            <Emblem size={110} className="empty-emblem" />
             <b>Здесь пока тихо</b>
             <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
           </div>

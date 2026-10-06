@@ -134,16 +134,31 @@
   font-size: 15px;
 }
 
-/* Переход в приложение: ромб цвета акцента расходится на весь экран */
-.auth__warp {
+/* Переход в приложение: эмблема в центре экрана поверх затемнения */
+.auth__outro {
   position: fixed;
+  inset: 0;
   z-index: 50;
-  width: 60vmax;
-  height: 60vmax;
-  margin: -30vmax 0 0 -30vmax;
+  display: grid;
+  place-items: center;
   pointer-events: none;
-  background: radial-gradient(closest-side, #b69cff, var(--accent) 60%, #3a1fa8);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.auth__outro-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40vw 40vw at 50% 50%, rgba(107, 59, 255, 0.35), transparent 70%), rgba(7, 6, 14, 0.82);
+}
+.auth__outro .auth__emblem {
+  position: relative;
+}
+.auth__lead {
+  margin-top: -10px;
+  max-width: 36ch;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-sub);
 }
 
 /* ===== Узкие экраны: всё в одну колонку по центру ===== */

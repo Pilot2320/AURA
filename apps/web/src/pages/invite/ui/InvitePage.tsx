@@ -8,7 +8,7 @@ import { useSession } from '@/entities/session'
 import { Avatar } from '@/entities/user'
 import { useAcceptInvite } from '@/features/accept-invite'
 import { fadeUp, spring } from '@/shared/lib/motion'
-import { Button, GlassPanel, toast, Wordmark } from '@/shared/ui'
+import { Button, GlassPanel, LogoLoader, toast, Wordmark } from '@/shared/ui'
 import { BackgroundScene, sceneFor } from '@/widgets/background-scene'
 import './InvitePage.css'
 
@@ -62,7 +62,7 @@ export function InvitePage() {
             aria-busy={isPending || undefined}
             glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
           >
-            {isPending && <div className="invite__skeleton" aria-hidden="true" />}
+            {isPending && <LogoLoader label="Ищем клан" size={120} />}
 
             {isError && (
               <div className="invite__dead">

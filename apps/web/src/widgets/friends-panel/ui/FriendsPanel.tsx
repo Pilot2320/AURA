@@ -6,7 +6,7 @@ import { friendQueries } from '@/entities/friend'
 import { Avatar, presenceLabel, presenceOrder, useUserMap } from '@/entities/user'
 import { AddFriendForm, FriendActions } from '@/features/friend-actions'
 import { dur, ease } from '@/shared/lib/motion'
-import { GlassPanel, Icon, Segmented } from '@/shared/ui'
+import { Emblem, GlassPanel, Icon, Segmented } from '@/shared/ui'
 import './FriendsPanel.css'
 
 type Tab = 'online' | 'all' | 'requests'
@@ -97,7 +97,7 @@ export function FriendsPanel() {
 
         {list.length === 0 && (
           <div className="friends__empty">
-            <i aria-hidden="true" />
+            <Emblem size={96} className="empty-emblem" />
             <p>{emptyText[tab]}</p>
           </div>
         )}

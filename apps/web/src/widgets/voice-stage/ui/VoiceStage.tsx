@@ -9,7 +9,7 @@ import { useVoiceSession } from '@/features/voice-session'
 import { realtime } from '@/shared/api'
 import { useMicLevel } from '@/shared/lib/audio'
 import { spring } from '@/shared/lib/motion'
-import { Button, GlassPanel, Icon } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { VoiceTile } from './VoiceTile'
 import './VoiceStage.css'
 
@@ -116,7 +116,7 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
 
         {participants.length === 0 ? (
           <div className="voice__empty">
-            <i aria-hidden="true" />
+            <Emblem size={110} className="empty-emblem" />
             <b>В канале никого</b>
             <p>Зайдите первым — остальные увидят, что вы здесь, и подтянутся.</p>
           </div>

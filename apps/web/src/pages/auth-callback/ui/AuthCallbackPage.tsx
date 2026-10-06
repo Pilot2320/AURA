@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { signInFromCookie } from '@/entities/session'
 import { safeRedirect } from '@/features/auth'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel, toast } from '@/shared/ui'
+import { GlassPanel, LogoLoader, toast } from '@/shared/ui'
 import { authScene, BackgroundScene } from '@/widgets/background-scene'
 import './AuthCallbackPage.css'
 
@@ -60,11 +60,7 @@ export function AuthCallbackPage() {
                 </Link>
               </>
             ) : (
-              <>
-                <i className="oauth-cb__mark" aria-hidden="true" />
-                <h1>Входим через {provider}…</h1>
-                <p>Секунду, проверяем аккаунт</p>
-              </>
+              <LogoLoader label={`Входим через ${provider}`} size={130} />
             )}
           </GlassPanel>
         </motion.div>

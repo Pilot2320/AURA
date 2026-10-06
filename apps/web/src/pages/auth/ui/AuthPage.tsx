@@ -16,7 +16,11 @@ const modes = [
   { value: 'register', label: 'Регистрация' },
 ] as const
 
-const features = ['Голосовые лобби с живым HUD', 'Турниры и стримы клана', 'Чат в реальном времени']
+const features = [
+  'Голосовые лобби с живым HUD',
+  'Своя сцена у каждого клана',
+  'Вход с 2FA, через Steam или Google',
+]
 
 /** Смена формы: уезжает в сторону переключения, поля новой формы появляются каскадом */
 const formSwap: Variants = {
@@ -35,8 +39,8 @@ const formSwap: Variants = {
   }),
 }
 
-/** Сколько длится уход после успешного входа, мс — потом переход в приложение */
-const LEAVE_MS = 650
+/** Сколько длится уход после успешного входа (полёт эмблемы), мс — потом переход в приложение */
+const LEAVE_MS = 1300
 
 /**
  * Вход и регистрация. Один каркас на оба маршрута (/login, /register): эмблема собирается один раз,
@@ -54,7 +58,6 @@ export function AuthPage() {
   const [leaving, setLeaving] = useState(false)
   /** Сервер попросил код из письма (2FA) — вместо формы показываем ввод кода */
   const [challenge, setChallenge] = useState<CodeChallenge | null>(null)
-  const [warpAt, setWarpAt] = useState({ x: 0, y: 0 })
   const cardRef = useRef<HTMLDivElement>(null)
 
   const dir = mode === 'register' ? 1 : -1
@@ -62,8 +65,6 @@ export function AuthPage() {
     navigate({ to: next === 'login' ? '/login' : '/register', search, replace: true })
 
   const beforeRedirect = () => {
-    const r = cardRef.current?.getBoundingClientRect()
-    if (r) setWarpAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
     setLeaving(true)
     return new Promise<void>((resolve) => setTimeout(resolve, LEAVE_MS))
   }
@@ -75,18 +76,28 @@ export function AuthPage() {
         <motion.section
           className="auth__hero"
           aria-label="AURA"
-          animate={leaving ? { opacity: 0, x: -90, filter: 'blur(12px)' } : undefined}
-          transition={{ duration: LEAVE_MS / 1000, ease: ease.out }}
+          animate={leaving ? { opacity: 0, x: -60 } : undefined}
+          transition={{ duration: 0.5, ease: ease.out }}
         >
           <div className="auth__stage">
-            <motion.div
-              className="auth__emblem-tilt"
-              style={tilt}
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 6, ease: 'easeInOut', repeat: Number.POSITIVE_INFINITY, delay: 1.6 }}
-            >
-              <Emblem intro alive className="auth__emblem" size={440} />
-            </motion.div>
+            {/* После входа эмблема улетает отсюда в центр экрана — тот же layoutId у заставки ухода ниже */}
+            {!leaving && (
+              <motion.div layoutId="brand-emblem">
+                <motion.div
+                  className="auth__emblem-tilt"
+                  style={tilt}
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{
+                    duration: 6,
+                    ease: 'easeInOut',
+                    repeat: Number.POSITIVE_INFINITY,
+                    delay: 1.6,
+                  }}
+                >
+                  <Emblem intro alive className="auth__emblem" size={440} />
+                </motion.div>
+              </motion.div>
+            )}
           </div>
           <Wordmark intro height={30} />
           <motion.p
@@ -95,7 +106,15 @@ export function AuthPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur.slow, ease: ease.out, delay: 1.25 }}
           >
-            Мессенджер для кланов. Голос, турниры и стримы — в одном окне.
+            Больше, чем мессенджер.
+          </motion.p>
+          <motion.p
+            className="auth__lead"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: dur.slow, ease: ease.out, delay: 1.32 }}
+          >
+            Голос, чат, турниры и стримы клана — в одном окне.
           </motion.p>
           <motion.ul
             className="auth__features"
@@ -118,7 +137,7 @@ export function AuthPage() {
           initial={{ opacity: 0, y: 40, scale: 0.94, filter: 'blur(14px)' }}
           animate={
             leaving
-              ? { opacity: 0, scale: 1.08, filter: 'blur(16px)', transition: { duration: LEAVE_MS / 1000 } }
+              ? { opacity: 0, scale: 0.94, filter: 'blur(16px)', transition: { duration: 0.45 } }
               : {
                   opacity: 1,
                   y: 0,
@@ -215,19 +234,33 @@ export function AuthPage() {
         </motion.div>
       </main>
 
-      {/* Переход в приложение: ромб-вспышка расходится от карточки на весь экран */}
-      <AnimatePresence>
-        {leaving && (
+      {/* Переход в приложение: эмблема перелетает в центр, вспыхивает — и камера пролетает сквозь неё */}
+      {leaving && (
+        <div className="auth__outro" aria-hidden="true">
           <motion.div
-            className="auth__warp"
-            aria-hidden="true"
-            style={{ left: warpAt.x, top: warpAt.y }}
-            initial={{ scale: 0, opacity: 0.9 }}
-            animate={{ scale: 6, opacity: [0.9, 0.9, 0] }}
-            transition={{ duration: LEAVE_MS / 1000 + 0.2, ease: [0.7, 0, 0.3, 1], times: [0, 0.7, 1] }}
+            className="auth__outro-veil"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
           />
-        )}
-      </AnimatePresence>
+          <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+            <motion.div
+              animate={{
+                scale: [1, 1.08, 1, 16],
+                opacity: [1, 1, 1, 0],
+                filter: ['brightness(1)', 'brightness(1.7)', 'brightness(1.1)', 'brightness(2.2)'],
+              }}
+              transition={{
+                duration: LEAVE_MS / 1000,
+                times: [0, 0.48, 0.62, 1],
+                ease: ['easeOut', 'easeIn', 'easeIn'],
+              }}
+            >
+              <Emblem alive gleamEvery={0.15} className="auth__emblem" size={440} />
+            </motion.div>
+          </motion.div>
+        </div>
+      )}
     </>
   )
 }

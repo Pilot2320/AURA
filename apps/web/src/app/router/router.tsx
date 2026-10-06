@@ -9,6 +9,7 @@ import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
 import { VoicePage } from '@/pages/voice-channel'
+import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
 
@@ -145,7 +146,14 @@ const routeTree = rootRoute.addChildren([
   ]),
 ])
 
-export const router = createRouter({ routeTree, defaultPreload: 'intent' })
+export const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent',
+  // Долгий переход (данные маршрута грузятся) — загрузчик с логотипом; короткие не мигают
+  defaultPendingComponent: () => <LogoLoader fullscreen />,
+  defaultPendingMs: 250,
+  defaultPendingMinMs: 500,
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

@@ -27,14 +27,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.chat__empty i {
-  width: 26px;
-  height: 26px;
-  margin-bottom: 6px;
-  rotate: 45deg;
-  background: linear-gradient(115deg, #a382ff 0 48%, #6a3be8 48% 100%);
-  box-shadow: 0 0 24px rgba(139, 92, 255, 0.45);
-}
 .chat__head-actions {
   margin-left: auto;
   display: flex;

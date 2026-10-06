@@ -1,6 +1,7 @@
-import loginCode from '@aura/email-templates/login-code.html?raw'
-import newLogin from '@aura/email-templates/new-login.html?raw'
-import verifyEmail from '@aura/email-templates/verify-email.html?raw'
+import logo from '@aura/email-templates/assets/aura-logo.png'
+import loginCode from '@aura/email-templates/templates/login-code.html?raw'
+import newLogin from '@aura/email-templates/templates/new-login.html?raw'
+import verifyEmail from '@aura/email-templates/templates/verify-email.html?raw'
 import { useState } from 'react'
 import { GlassPanel, Segmented } from '@/shared/ui'
 
@@ -24,7 +25,9 @@ const sample: Record<string, string> = {
   ...Object.fromEntries([...'482913'].map((d, i) => [`code_${i + 1}`, d])),
 }
 
-const fill = (html: string) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => sample[key] ?? '')
+/** Как сделает бэкенд: подставить переменные; эмблему-вложение (cid:) в превью заменяем на файл */
+const fill = (html: string) =>
+  html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => sample[key] ?? '').replaceAll('cid:aura-logo', logo)
 
 const options = (Object.keys(templates) as TemplateKey[]).map((value) => ({
   value,
