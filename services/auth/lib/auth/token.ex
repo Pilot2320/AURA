@@ -4,6 +4,13 @@ defmodule Auth.Token do
   @impl true
   def token_config, do: default_claims(iss: "aura-auth", aud: "aura", default_exp: 15 * 60)
 
+  def verify_access(token) when is_binary(token) do
+    case verify_and_validate(token, Auth.Keys.signer()) do
+      {:ok, claims} -> {:ok, claims}
+      {:error, _reason} -> :error
+    end
+  end
+
   def issue(user) do
     extra = %{"sub" => user.id, "nickname" => user.nickname}
 

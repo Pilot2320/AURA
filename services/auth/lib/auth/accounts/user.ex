@@ -8,6 +8,8 @@ defmodule Auth.Accounts.User do
     field :nickname, :string
     field :password, :string, virtual: true
     field :password_hash, :string
+    field :email_verified_at, :utc_datetime_usec
+    field :login_two_factor, :boolean, default: false
     timestamps(type: :utc_datetime_usec)
   end
 

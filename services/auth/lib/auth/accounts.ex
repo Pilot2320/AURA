@@ -31,6 +31,22 @@ defmodule Auth.Accounts do
 
   def get_user!(id), do: Repo.get!(User, id)
 
+  def set_login_two_factor(user_id, enabled) when is_boolean(enabled) do
+    user = get_user!(user_id)
+
+    user
+    |> Ecto.Changeset.change(%{login_two_factor: enabled})
+    |> Repo.update()
+    |> case do
+      {:ok, user} ->
+        if enabled, do: Auth.Notices.login_codes_enabled(user.email)
+        {:ok, user}
+
+      other ->
+        other
+    end
+  end
+
   def issue_refresh(user) do
     raw = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
     now = DateTime.utc_now()

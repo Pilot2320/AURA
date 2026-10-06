@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, userQueries } from '@/entities/user'
 import { AppearanceMenu } from '@/features/appearance-settings'
-import { LogoutButton } from '@/features/auth'
+import { LoginTwoFactorItem, LogoutButton } from '@/features/auth'
 import { Icon } from '@/shared/ui'
 
 /** Правая часть любой верхней панели: поиск, уведомления, меню у аватара (тема, прозрачность, выход) */
@@ -18,7 +18,15 @@ export function TopBarActions() {
         <Icon name="bell" size={18} />
       </button>
       {me && (
-        <AppearanceMenu trigger={<Avatar user={me} size={32} ring="accent" />} extra={<LogoutButton />} />
+        <AppearanceMenu
+          trigger={<Avatar user={me} size={32} ring="accent" />}
+          extra={
+            <>
+              <LoginTwoFactorItem />
+              <LogoutButton />
+            </>
+          }
+        />
       )}
     </>
   )

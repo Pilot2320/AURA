@@ -27,6 +27,9 @@ config :auth,
   start_nats: false,
   jwt_private_key_path: Path.expand("../test/support/keys/jwt_test.pem", __DIR__)
 
+config :auth, :smtp, username: "test@aura.gg", password: "test", from: "test@aura.gg", from_name: "AURA"
+config :auth, Auth.Mailer, adapter: Auth.TestMailer
+
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime
 

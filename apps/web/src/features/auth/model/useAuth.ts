@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
-import { authApi, useSession } from '@/entities/session'
+import { authApi, isEmailChallenge, useSession } from '@/entities/session'
 import { env } from '@/shared/config'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
@@ -28,6 +28,7 @@ export function useLogin(options: SignInOptions = {}) {
   return useMutation({
     mutationFn: authApi.login,
     onSuccess: async (auth) => {
+      if (isEmailChallenge(auth)) return
       signIn(auth)
       if (!env.mocks('core')) await authApi.me().catch(() => undefined)
       await finish()
@@ -40,6 +41,20 @@ export function useRegister(options: SignInOptions = {}) {
   const finish = useFinishSignIn(options)
   return useMutation({
     mutationFn: authApi.register,
+    onSuccess: async (auth) => {
+      if (isEmailChallenge(auth)) return
+      signIn(auth)
+      if (!env.mocks('core')) await authApi.me().catch(() => undefined)
+      await finish()
+    },
+  })
+}
+
+export function useVerifyEmail(options: SignInOptions = {}) {
+  const signIn = useSession((s) => s.signIn)
+  const finish = useFinishSignIn(options)
+  return useMutation({
+    mutationFn: authApi.verifyEmail,
     onSuccess: async (auth) => {
       signIn(auth)
       if (!env.mocks('core')) await authApi.me().catch(() => undefined)

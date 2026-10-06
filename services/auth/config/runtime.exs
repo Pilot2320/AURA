@@ -1,5 +1,52 @@
 import Config
 
+if config_env() != :test do
+  env_file = Path.expand("../.env", __DIR__)
+
+  if File.exists?(env_file) do
+    env_file
+    |> File.read!()
+    |> String.split("\n", trim: true)
+    |> Enum.each(fn line ->
+      case String.split(String.trim(line), "=", parts: 2) do
+        [key, value] when key != "" ->
+          if not String.starts_with?(key, "#") and is_nil(System.get_env(key)) do
+            System.put_env(key, String.trim(value))
+          end
+
+        _ ->
+          :ok
+      end
+    end)
+  end
+
+  password = System.get_env("SMTP_APP_PASSWORD", "") |> String.replace(" ", "")
+  user = System.get_env("SMTP_USER")
+
+  config :auth, :smtp,
+    username: user,
+    password: password,
+    from: System.get_env("SMTP_FROM") || user,
+    from_name: System.get_env("SMTP_FROM_NAME") || "AURA"
+
+  config :auth, Auth.Mailer,
+    adapter: Swoosh.Adapters.SMTP,
+    relay: System.get_env("SMTP_HOST", "smtp.gmail.com"),
+    port: String.to_integer(System.get_env("SMTP_PORT", "587")),
+    username: user,
+    password: password,
+    ssl: false,
+    tls: :always,
+    auth: :always,
+    retries: 1,
+    no_mx_lookups: true,
+    tls_options: [
+      # На macOS проверка отзыва сертификата до smtp.gmail.com зависает,
+      # хотя само соединение STARTTLS уже шифруется. Так же было в diROLL.
+      verify: :verify_none
+    ]
+end
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration

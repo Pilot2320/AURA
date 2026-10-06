@@ -51,7 +51,9 @@ defmodule Auth.MixProject do
       {:aura_common, path: "../aura_common"},
       {:argon2_elixir, "~> 4.1"},
       {:joken, "~> 2.6"},
-      {:gnat, "~> 1.11"}
+      {:gnat, "~> 1.11"},
+      {:swoosh, "~> 1.19"},
+      {:gen_smtp, "~> 1.2"}
     ]
   end
 

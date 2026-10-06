@@ -12,8 +12,10 @@ defmodule AuraCommon.Nats do
         data: data
       })
 
-    case Gnat.request(conn, "aura." <> type, body, receive_timeout: 2_000) do
-      {:ok, _} -> :ok
+    case safe(fn -> Gnat.request(conn, "aura." <> type, body, receive_timeout: 2_000) end) do
+      {:ok, _} ->
+        :ok
+
       {:error, reason} ->
         Logger.error("NATS: не удалось опубликовать #{type}: #{inspect(reason)}")
         {:error, reason}

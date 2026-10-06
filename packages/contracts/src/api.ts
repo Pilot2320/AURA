@@ -27,10 +27,26 @@ export interface RegisterRequest {
   nickname: string
 }
 
-/** Ответ на вход и регистрацию. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
+/** Ответ на вход и на подтверждение кода. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
 export interface AuthResponse {
   accessToken: string
   user: User
+}
+
+/** Регистрация и вход с кодом на почту ещё не выдают сессию. */
+export interface EmailChallenge {
+  challengeId: string
+  purpose: 'register' | 'login'
+}
+
+export interface VerifyEmailRequest {
+  challengeId: string
+  code: string
+}
+
+/** Код при входе выключен, пока человек сам не включит его в меню профиля. */
+export interface AuthSettings {
+  loginTwoFactor: boolean
 }
 
 export interface RefreshResponse {

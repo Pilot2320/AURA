@@ -4,9 +4,9 @@ defmodule AuthWeb.SessionController do
   action_fallback AuthWeb.FallbackController
 
   def register(conn, params) do
-    with {:ok, user} <- Auth.Accounts.register(params) do
-      Auth.Events.publish_registered(user)
-      conn |> put_status(201) |> session(user)
+    with {:ok, challenge, code} <- Auth.Codes.start_register(params),
+         :ok <- Auth.Mail.code(challenge.email, :register, code) do
+      challenge(conn, challenge, 202)
     end
   end
 
@@ -14,8 +14,10 @@ defmodule AuthWeb.SessionController do
     key = login_key(conn, email)
 
     if Auth.RateLimit.allow?(key, 10, 60_000) do
-      with {:ok, user} <- Auth.Accounts.authenticate(email, password) do
-        session(conn, user)
+      case Auth.Accounts.authenticate(email, password) do
+        {:ok, %{login_two_factor: true} = user} -> send_login_code(conn, user)
+        {:ok, user} -> session(conn, user)
+        {:error, reason} -> {:error, reason}
       end
     else
       {:error, :rate_limited}
@@ -23,6 +25,31 @@ defmodule AuthWeb.SessionController do
   end
 
   def login(_conn, _), do: {:error, :invalid_credentials}
+
+  def verify_email(conn, %{"challenge_id" => id, "code" => code}) do
+    case Auth.Codes.verify(id, code) do
+      {:ok, user, :registered} ->
+        Auth.Events.publish_registered(user)
+        session(conn, user)
+
+      {:ok, user, :login} ->
+        session(conn, user)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  def verify_email(_conn, _), do: {:error, :invalid_code}
+
+  def resend_email(conn, %{"challenge_id" => id}) do
+    with {:ok, challenge, code} <- Auth.Codes.resend(id),
+         :ok <- Auth.Mail.code(challenge.email, purpose(challenge.purpose), code) do
+      challenge(conn, challenge, 200)
+    end
+  end
+
+  def resend_email(_conn, _), do: {:error, :not_found}
 
   def refresh(conn, _) do
     with {:ok, {user, raw}} <- Auth.Accounts.rotate_refresh(conn.req_cookies["aura_refresh"]),
@@ -44,6 +71,22 @@ defmodule AuthWeb.SessionController do
   end
 
   def jwks(conn, _), do: json(conn, Auth.Keys.jwks())
+
+  defp send_login_code(conn, user) do
+    with {:ok, challenge, code} <- Auth.Codes.start_login(user),
+         :ok <- Auth.Mail.code(user.email, :login, code) do
+      challenge(conn, challenge, 200)
+    end
+  end
+
+  defp challenge(conn, challenge, status) do
+    conn
+    |> put_status(status)
+    |> json(%{challengeId: challenge.id, purpose: challenge.purpose})
+  end
+
+  defp purpose("register"), do: :register
+  defp purpose("login"), do: :login
 
   defp session(conn, user) do
     {:ok, access} = Auth.Token.issue(user)

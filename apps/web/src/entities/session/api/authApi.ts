@@ -1,4 +1,13 @@
-import type { AuthResponse, LoginRequest, RefreshResponse, RegisterRequest, User } from '@aura/contracts'
+import type {
+  AuthResponse,
+  AuthSettings,
+  EmailChallenge,
+  LoginRequest,
+  RefreshResponse,
+  RegisterRequest,
+  User,
+  VerifyEmailRequest,
+} from '@aura/contracts'
 import { ApiError, http } from '@/shared/api'
 import { me } from '@/shared/api/mocks/data'
 import { delay } from '@/shared/api/mocks/delay'
@@ -19,8 +28,12 @@ async function mockAuth(): Promise<AuthResponse> {
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
+export function isEmailChallenge(value: AuthResponse | EmailChallenge): value is EmailChallenge {
+  return 'challengeId' in value
+}
+
 export const authApi = {
-  async login(body: LoginRequest): Promise<AuthResponse> {
+  async login(body: LoginRequest): Promise<AuthResponse | EmailChallenge> {
     if (!env.mocks('auth')) return http<AuthResponse>('/auth/login', json(body))
     if (body.password === 'wrong-password') {
       await delay(700)
@@ -29,7 +42,7 @@ export const authApi = {
     return mockAuth()
   },
 
-  async register(body: RegisterRequest): Promise<AuthResponse> {
+  async register(body: RegisterRequest): Promise<AuthResponse | EmailChallenge> {
     if (!env.mocks('auth')) return http<AuthResponse>('/auth/register', json(body))
     if (body.email.toLowerCase() === 'taken@aura.gg') {
       await delay(700)
@@ -48,6 +61,29 @@ export const authApi = {
   async logout(): Promise<void> {
     if (env.mocks('auth')) return
     await http<void>('/auth/logout', { method: 'POST' })
+  },
+
+  async verifyEmail(body: VerifyEmailRequest): Promise<AuthResponse> {
+    if (env.mocks('auth')) return mockAuth()
+    return http<AuthResponse>('/auth/email/verify', json(body))
+  },
+
+  async resendEmail(challengeId: string): Promise<EmailChallenge> {
+    if (env.mocks('auth')) {
+      await delay(300)
+      return { challengeId, purpose: 'register' }
+    }
+    return http<EmailChallenge>('/auth/email/resend', json({ challengeId }))
+  },
+
+  async settings(): Promise<AuthSettings> {
+    if (env.mocks('auth')) return { loginTwoFactor: false }
+    return http<AuthSettings>('/auth/settings')
+  },
+
+  async setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
+    if (env.mocks('auth')) return { loginTwoFactor }
+    return http<AuthSettings>('/auth/settings', { method: 'PATCH', body: JSON.stringify({ loginTwoFactor }) })
   },
 
   /** Профиль текущего пользователя живёт в core */

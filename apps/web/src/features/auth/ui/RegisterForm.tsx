@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
+import { isEmailChallenge } from '@/entities/session'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button, Field, toast } from '@/shared/ui'
 import { authErrorToFields } from '../lib/errors'
@@ -11,6 +12,7 @@ import {
   validatePassword,
 } from '../lib/validation'
 import { type SignInOptions, useRegister } from '../model/useAuth'
+import { EmailCodeForm } from './EmailCodeForm'
 import { PasswordStrength } from './PasswordStrength'
 
 type Fields = 'nickname' | 'email' | 'password'
@@ -22,6 +24,7 @@ export function RegisterForm({ beforeRedirect }: SignInOptions) {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors<Fields>>({})
   const [attempt, setAttempt] = useState(0)
+  const [challengeId, setChallengeId] = useState<string | null>(null)
   const register = useRegister({ beforeRedirect })
 
   const fail = (next: FieldErrors<Fields>) => {
@@ -41,16 +44,31 @@ export function RegisterForm({ beforeRedirect }: SignInOptions) {
     register.mutate(
       { nickname: nickname.trim(), email: email.trim(), password },
       {
+        onSuccess: (result) => {
+          if (isEmailChallenge(result)) setChallengeId(result.challengeId)
+        },
         onError: (err) => {
           const fields = authErrorToFields(err, 'password')
           if (fields) return fail(fields)
           toast({
             tone: 'error',
             title: 'Не удалось создать аккаунт',
-            description: 'Сервер не отвечает. Попробуйте ещё раз.',
+            description: err instanceof Error ? err.message : 'Сервер не отвечает. Попробуйте ещё раз.',
           })
         },
       },
+    )
+  }
+
+  if (challengeId) {
+    return (
+      <EmailCodeForm
+        challengeId={challengeId}
+        email={email.trim()}
+        purpose="register"
+        beforeRedirect={beforeRedirect}
+        onBack={() => setChallengeId(null)}
+      />
     )
   }
 
