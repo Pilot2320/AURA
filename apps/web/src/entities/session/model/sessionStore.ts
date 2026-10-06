@@ -88,3 +88,14 @@ export function bootstrapSession(): Promise<void> {
   })()
   return bootstrap
 }
+
+/**
+ * Войти по cookie прямо сейчас — после возврата от Steam или Google: auth уже поставил refresh-cookie,
+ * берём по нему токен и профиль. На моках просто отмечаем сессию.
+ */
+export async function signInFromCookie(): Promise<void> {
+  const accessToken = await authApi.refresh()
+  useSession.setState({ accessToken })
+  const user = await authApi.me()
+  useSession.getState().signIn({ accessToken, user })
+}

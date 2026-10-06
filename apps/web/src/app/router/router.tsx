@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { bootstrapSession, useSession } from '@/entities/session'
 import { AuthPage } from '@/pages/auth'
+import { AuthCallbackPage } from '@/pages/auth-callback'
 import { ChannelPage } from '@/pages/channel'
 import { GuildIndexPage, GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
@@ -15,7 +16,7 @@ import { AppLayout } from '../layouts/AppLayout'
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
  * Пример на будущее: /g/$guildId/tournaments/$id, /settings, /dm/$userId.
  *
- * root ── /kit, /invite/$code — без входа
+ * root ── /kit, /invite/$code, /auth/callback — без входа
  *      ├─ _auth (каркас AuthPage) ── /login, /register   — только для гостей
  *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId, /g/$guildId/v/$channelId
  */
@@ -33,6 +34,20 @@ const inviteRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/invite/$code',
   component: InvitePage,
+})
+
+/** Возврат после входа через Steam или Google (auth делает сюда редирект) */
+const authCallbackRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/callback',
+  component: AuthCallbackPage,
+  validateSearch: (s: Record<string, unknown>) => ({
+    status: typeof s.status === 'string' ? s.status : undefined,
+    provider: typeof s.provider === 'string' ? s.provider : undefined,
+    code: typeof s.code === 'string' ? s.code : undefined,
+    redirect: typeof s.redirect === 'string' ? s.redirect : undefined,
+    new: s.new === '1' || s.new === 1 || s.new === true,
+  }),
 })
 
 const isAuthenticated = () => useSession.getState().status === 'authenticated'
@@ -120,6 +135,7 @@ const voiceRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   kitRoute,
   inviteRoute,
+  authCallbackRoute,
   authLayout.addChildren([loginRoute, registerRoute]),
   appLayout.addChildren([
     indexRoute,

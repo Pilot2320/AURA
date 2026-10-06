@@ -16,13 +16,13 @@ import { PasswordStrength } from './PasswordStrength'
 type Fields = 'nickname' | 'email' | 'password'
 
 /** Поля появляются каскадом, если родитель задаёт variants hidden → visible со staggerChildren */
-export function RegisterForm({ beforeRedirect }: SignInOptions) {
+export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors<Fields>>({})
   const [attempt, setAttempt] = useState(0)
-  const register = useRegister({ beforeRedirect })
+  const register = useRegister({ beforeRedirect, onChallenge })
 
   const fail = (next: FieldErrors<Fields>) => {
     setErrors(next)

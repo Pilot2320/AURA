@@ -9,12 +9,12 @@ import { type SignInOptions, useLogin } from '../model/useAuth'
 type Fields = 'email' | 'password'
 
 /** Поля появляются каскадом, если родитель задаёт variants hidden → visible со staggerChildren */
-export function LoginForm({ beforeRedirect }: SignInOptions) {
+export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors<Fields>>({})
   const [attempt, setAttempt] = useState(0)
-  const login = useLogin({ beforeRedirect })
+  const login = useLogin({ beforeRedirect, onChallenge })
 
   const fail = (next: FieldErrors<Fields>) => {
     setErrors(next)

@@ -1,41 +1,52 @@
-import type { AuthResponse, LoginRequest, RefreshResponse, RegisterRequest, User } from '@aura/contracts'
-import { ApiError, http } from '@/shared/api'
+import type {
+  AuthResult,
+  LoginRequest,
+  OAuthProvider,
+  RefreshResponse,
+  RegisterRequest,
+  ResendCodeResponse,
+  User,
+  VerifyCodeRequest,
+} from '@aura/contracts'
+import { http } from '@/shared/api'
+import { MOCK_TOKEN, mockLogin, mockRegister, mockResend, mockVerify } from '@/shared/api/mocks/auth'
 import { me } from '@/shared/api/mocks/data'
-import { delay } from '@/shared/api/mocks/delay'
 import { env } from '@/shared/config'
-
-/**
- * Мок-правила, чтобы на демо можно было показать ошибки:
- * - вход с паролем «wrong-password» → неверные данные;
- * - регистрация на taken@aura.gg → почта занята.
- * Любые другие данные принимаются, пользователь — мок-«я» (maxwell).
- */
-const MOCK_TOKEN = 'mock-access-token'
-
-async function mockAuth(): Promise<AuthResponse> {
-  await delay(700)
-  return { accessToken: MOCK_TOKEN, user: me }
-}
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
+/**
+ * Сервис auth. Вход и регистрация возвращают либо сразу сессию, либо «нужен код из письма» (2FA):
+ * при регистрации — подтвердить почту, при входе — новое устройство. Мок-правила — shared/api/mocks/auth.ts.
+ */
 export const authApi = {
-  async login(body: LoginRequest): Promise<AuthResponse> {
-    if (!env.mocks('auth')) return http<AuthResponse>('/auth/login', json(body))
-    if (body.password === 'wrong-password') {
-      await delay(700)
-      throw new ApiError(401, 'Неверная почта или пароль', 'invalid_credentials')
-    }
-    return mockAuth()
+  login(body: LoginRequest): Promise<AuthResult> {
+    return env.mocks('auth')
+      ? mockLogin(body.email, body.password)
+      : http<AuthResult>('/auth/login', json(body))
   },
 
-  async register(body: RegisterRequest): Promise<AuthResponse> {
-    if (!env.mocks('auth')) return http<AuthResponse>('/auth/register', json(body))
-    if (body.email.toLowerCase() === 'taken@aura.gg') {
-      await delay(700)
-      throw new ApiError(422, 'Проверьте поля', 'validation_failed', { email: ['Эта почта уже занята'] })
+  register(body: RegisterRequest): Promise<AuthResult> {
+    return env.mocks('auth') ? mockRegister(body.email) : http<AuthResult>('/auth/register', json(body))
+  },
+
+  verify(body: VerifyCodeRequest): Promise<AuthResult> {
+    return env.mocks('auth') ? mockVerify(body) : http<AuthResult>('/auth/verify', json(body))
+  },
+
+  resend(challengeId: string): Promise<ResendCodeResponse> {
+    return env.mocks('auth') ? mockResend() : http<ResendCodeResponse>('/auth/resend', json({ challengeId }))
+  },
+
+  /**
+   * Вход через Steam или Google: уходим на auth, он ведёт к провайдеру и возвращает на /auth/callback.
+   * На моках сразу переходим на страницу возврата, будто провайдер ответил «ок».
+   */
+  oauthUrl(provider: OAuthProvider, redirect: string): string {
+    if (env.mocks('auth')) {
+      return `/auth/callback?status=ok&provider=${provider}&redirect=${encodeURIComponent(redirect)}`
     }
-    return mockAuth()
+    return `${env.apiUrl}/auth/oauth/${provider}?redirect=${encodeURIComponent(redirect)}`
   },
 
   /** Новый access-токен по refresh-cookie. На моках сессия живёт в localStorage (см. sessionStore). */

@@ -1,7 +1,8 @@
+import type { CodeChallenge } from '@aura/contracts'
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
-import { LoginForm, RegisterForm } from '@/features/auth'
+import { CodeStep, LoginForm, OAuthButtons, RegisterForm } from '@/features/auth'
 import { env } from '@/shared/config'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
@@ -51,6 +52,8 @@ export function AuthPage() {
   /** Карточка лишь слегка поворачивается к курсору — чтобы стекло ощущалось предметом, а не картинкой */
   const cardTilt = usePointerTilt(2)
   const [leaving, setLeaving] = useState(false)
+  /** Сервер попросил код из письма (2FA) — вместо формы показываем ввод кода */
+  const [challenge, setChallenge] = useState<CodeChallenge | null>(null)
   const [warpAt, setWarpAt] = useState({ x: 0, y: 0 })
   const cardRef = useRef<HTMLDivElement>(null)
 
@@ -135,38 +138,68 @@ export function AuthPage() {
               aria-label="Вход в AURA"
               glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.h1
-                  key={mode}
-                  className="auth__title"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: dur.fast }}
-                >
-                  {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
-                </motion.h1>
-              </AnimatePresence>
-              <p className="auth__subtitle">
-                {mode === 'login'
-                  ? 'Клан ждёт. Войдите, чтобы продолжить.'
-                  : 'Аккаунт за минуту — и сразу в лобби.'}
-              </p>
-              <Segmented label="Вход или регистрация" options={modes} value={mode} onChange={switchMode} />
-              <motion.div layout transition={spring.soft} className="auth__forms">
-                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+              {/* Пока ждём код из письма, шапка и переключатель сворачиваются */}
+              <AnimatePresence initial={false}>
+                {!challenge && (
                   <motion.div
-                    key={mode}
-                    custom={dir}
+                    key="head"
+                    className="auth__head"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={spring.soft}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.h1
+                        key={mode}
+                        className="auth__title"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: dur.fast }}
+                      >
+                        {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
+                      </motion.h1>
+                    </AnimatePresence>
+                    <p className="auth__subtitle">
+                      {mode === 'login'
+                        ? 'Клан ждёт. Войдите, чтобы продолжить.'
+                        : 'Аккаунт за минуту — и сразу в лобби.'}
+                    </p>
+                    <Segmented
+                      label="Вход или регистрация"
+                      options={modes}
+                      value={mode}
+                      onChange={switchMode}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <motion.div layout transition={spring.soft} className="auth__forms">
+                <AnimatePresence mode="popLayout" initial={false} custom={challenge ? 1 : dir}>
+                  <motion.div
+                    key={challenge ? `code-${challenge.challengeId}` : mode}
+                    custom={challenge ? 1 : dir}
                     variants={formSwap}
                     initial="hidden"
                     animate="visible"
                     exit="exit"
                   >
-                    {mode === 'login' ? (
-                      <LoginForm beforeRedirect={beforeRedirect} />
+                    {challenge ? (
+                      <CodeStep
+                        challenge={challenge}
+                        beforeRedirect={beforeRedirect}
+                        onBack={() => setChallenge(null)}
+                      />
                     ) : (
-                      <RegisterForm beforeRedirect={beforeRedirect} />
+                      <>
+                        {mode === 'login' ? (
+                          <LoginForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
+                        ) : (
+                          <RegisterForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
+                        )}
+                        <OAuthButtons />
+                      </>
                     )}
                   </motion.div>
                 </AnimatePresence>

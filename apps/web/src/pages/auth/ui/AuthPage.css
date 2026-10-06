@@ -179,3 +179,116 @@
     font-size: 26px;
   }
 }
+
+/* Шапка карточки (заголовок, подзаголовок, переключатель) — сворачивается на шаге кода */
+.auth__head {
+  display: grid;
+  gap: 20px;
+  overflow: hidden;
+}
+.auth__head .auth__subtitle {
+  margin-top: -10px;
+}
+
+/* ===== Шаг кода из письма (2FA) ===== */
+.code-step {
+  display: grid;
+  gap: 18px;
+}
+.code-step__head {
+  display: grid;
+  gap: 10px;
+}
+.code-step__head h2 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.code-step__head p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.code-step__head b {
+  color: var(--text);
+}
+/* Конверт в гранёном ромбе */
+.code-step__mail {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(115deg, #a382ff 0 48%, #6a3be8 48% 100%);
+  color: #fff;
+}
+.code-step__submit {
+  width: 100%;
+}
+.code-step__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.code-step__link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.code-step__link:disabled {
+  cursor: default;
+  color: var(--text-muted);
+}
+.code-step__link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.code-step__demo {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.code-step__demo b {
+  color: var(--accent-text);
+  letter-spacing: 0.12em;
+}
+
+/* ===== Вход через Steam и Google ===== */
+.oauth {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.oauth__or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.oauth__or::before,
+.oauth__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--divider);
+}
+.oauth__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.oauth__btn {
+  width: 100%;
+}
+.btn.oauth__btn--steam {
+  --c1: #2a475e;
+  --c2: #1b2838;
+  color: #c7d5e0;
+}
+.btn.oauth__btn--google {
+  --c1: #f4f2fb;
+  --c2: #d9d4ea;
+  color: #1f1d2b;
+}
