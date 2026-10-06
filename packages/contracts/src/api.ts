@@ -27,11 +27,45 @@ export interface RegisterRequest {
   nickname: string
 }
 
-/** Ответ на вход и регистрацию. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
+/** Успешный вход. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
 export interface AuthResponse {
   accessToken: string
   user: User
 }
+
+/**
+ * Нужен код из письма (2FA): после регистрации — подтвердить почту, при входе — новое устройство.
+ * Токенов ещё нет; дальше POST /auth/verify.
+ */
+export interface CodeChallenge {
+  status: 'code_required'
+  challengeId: string
+  reason: 'email_verification' | 'new_device'
+  /** Куда ушло письмо, замаскировано: m***@clan.gg */
+  email: string
+  /** Через сколько секунд можно отправить код ещё раз */
+  resendAfter: number
+  /** Сколько секунд код действителен */
+  expiresIn: number
+}
+
+/** Ответ на вход и регистрацию: либо сразу вход, либо нужен код */
+export type AuthResult = ({ status: 'ok' } & AuthResponse) | CodeChallenge
+
+/** POST /auth/verify. trustDevice — больше не спрашивать код на этом устройстве (cookie устройства) */
+export interface VerifyCodeRequest {
+  challengeId: string
+  code: string
+  trustDevice: boolean
+}
+
+/** POST /auth/resend */
+export interface ResendCodeResponse {
+  resendAfter: number
+}
+
+/** Вход через внешние сервисы: GET /api/auth/oauth/:provider → провайдер → /auth/callback */
+export type OAuthProvider = 'steam' | 'google'
 
 export interface RefreshResponse {
   accessToken: string

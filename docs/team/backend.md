@@ -345,8 +345,11 @@ def apply(_type, _data), do: :skip
 
 | Метод и путь | Тело | Ответ |
 |---|---|---|
-| `POST /auth/register` | `{ email, password, nickname }` | `201 { accessToken, user: User }` + refresh-cookie |
-| `POST /auth/login` | `{ email, password }` | `200 { accessToken, user: User }` + refresh-cookie |
+| `POST /auth/register` | `{ email, password, nickname }` | `202 CodeChallenge` (`reason: email_verification`) — аккаунт создан, письмо с кодом ушло, токенов нет |
+| `POST /auth/login` | `{ email, password }` | знакомое устройство → `200 { status: "ok", accessToken, user }` + refresh-cookie; новое устройство или почта не подтверждена → `202 CodeChallenge` |
+| `POST /auth/verify` | `{ challengeId, code, trustDevice }` | `200 { status: "ok", accessToken, user }` + refresh-cookie (+ cookie устройства, если `trustDevice`). Ошибки ниже |
+| `POST /auth/resend` | `{ challengeId }` | `200 { resendAfter }`; раньше времени → `429 too_early` |
+| `GET /auth/oauth/:provider` | — (`steam` / `google`, `?redirect=`) | `302` к провайдеру; после возврата — `302` на `/auth/callback?status=ok` (refresh-cookie уже стоит) или `?status=error&code=…` |
 | `POST /auth/refresh` | — (cookie) | `200 { accessToken }`, refresh ротируется |
 | `POST /auth/logout` | — (cookie) | `204`, refresh отозван, cookie удалена |
 | `GET /auth/.well-known/jwks.json` | — | JWKS для других сервисов |
@@ -545,6 +548,36 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 - **Брутфорс:** Hammer, не больше 10 попыток входа в минуту на IP + почту → `429 rate_limited`.
 - **События:** после регистрации — `user.registered`.
 - **Для команды:** `mix auth.dev_token <userId> [nickname]` печатает access-токен на сутки — для curl и тестов фронта.
+
+#### 2FA: код на почту (решение команды, 2026-10-06)
+
+- Код нужен **при регистрации** (подтвердить почту) и **при входе с нового устройства**. Со знакомого устройства — сразу вход.
+- Знакомое устройство = httpOnly-cookie `aura_device` (случайный id, 90 дней) + запись в таблице `trusted_devices`
+  (user_id, device_hash, user_agent, last_seen_at). Ставится при `verify` с `trustDevice: true`.
+- Коды: 6 цифр, живут 10 минут, в базе только хэш. Таблица `login_challenges` (id, user_id, reason, code_hash, expires_at,
+  attempts, resend_at). Повторная отправка — не чаще раза в 60 секунд (`resendAfter`).
+- Ответ `202 CodeChallenge`: `{ status: "code_required", challengeId, reason, email: "m***@clan.gg", resendAfter, expiresIn }`.
+- Ошибки `verify`: неверный код → `401 invalid_code` + `fields: { code: ["Неверный код. Осталось попыток: N"] }`;
+  истёк → `410 code_expired`; 5 неудачных попыток → `429 too_many_attempts` (челлендж сгорает, нужно войти заново).
+- После входа с нового устройства — письмо «Новый вход в аккаунт» (шаблон `new-login`).
+
+#### Письма
+
+Готовые фирменные шаблоны — `packages/email-templates/templates` (HTML + текстовая версия), описание переменных —
+в README пакета. Подставляете значения `{{nickname}}`, `{{code}}` и т. д. и отправляете (Swoosh). Шаблоны:
+`verify-email` (код подтверждения почты), `login-code` (код входа с нового устройства), `new-login` (уведомление о входе).
+
+#### Вход через Steam и Google
+
+- `GET /auth/oauth/google` — OAuth 2.0 (библиотека `assent`), берём email (уже подтверждён Google) и имя.
+  `GET /auth/oauth/steam` — Steam OpenID 2.0 (`assent` тоже умеет), почты нет, есть SteamID и ник.
+- Таблица `identities` (user_id, provider, provider_uid unique). Нашли — входим; нет — создаём пользователя
+  (ник из провайдера, при занятости — с цифрами), письмо подтверждения не нужно.
+- По завершении: ставите refresh-cookie и делаете `302` на `{FRONT_URL}/auth/callback?status=ok&provider=steam`
+  (`&new=1`, если аккаунт только что создан). Ошибка — `?status=error&code=oauth_denied|oauth_failed`.
+  Фронт на этой странице сам получает access-токен через `POST /auth/refresh`.
+- Код за внешним входом не спрашиваем: Google и Steam — уже второй фактор.
+
 
 ### core (бэк 2)
 

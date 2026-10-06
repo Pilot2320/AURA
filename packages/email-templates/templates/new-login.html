@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Новый вход в аккаунт — AURA</title>
+</head>
+<body style="margin:0;padding:0;background:#07060e;" bgcolor="#07060e">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#07060e;">В ваш аккаунт AURA вошли с нового устройства: {{device}}, {{location}}.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07060e" style="background:#07060e;">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+    <tr><td align="center" style="padding:0 0 24px;">
+      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:13px;color:#8b5cff;letter-spacing:6px;">&#9660;</div>
+      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;font-style:italic;letter-spacing:10px;color:#f4f3fa;padding-top:6px;">&Lambda;UR&Lambda;</div>
+    </td></tr>
+    <tr><td bgcolor="#110f20" style="background:#110f20;border:1px solid #2a2547;border-radius:20px;padding:40px 36px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="height:3px;background:#3dd68c;border-radius:2px;font-size:0;line-height:0;" bgcolor="#3dd68c">&nbsp;</td></tr>
+        <tr><td style="padding-top:28px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;color:#f4f3fa;">Новый вход в аккаунт</td></tr>
+        <tr><td style="padding-top:12px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:24px;color:#b3afc8;">
+          <b style="color:#f4f3fa;">{{nickname}}</b>, в ваш аккаунт только что вошли с нового устройства. Устройство запомнено — код здесь больше не понадобится.
+        </td></tr>
+        <tr><td style="padding-top:24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1b1830" style="background:#1b1830;border-radius:12px;">
+            <tr><td style="padding:14px 18px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:22px;color:#b3afc8;">
+              <span style="color:#8c88a4;">Устройство:</span> <b style="color:#f4f3fa;">{{device}}</b><br>
+              <span style="color:#8c88a4;">Где:</span> <b style="color:#f4f3fa;">{{location}}</b><br>
+              <span style="color:#8c88a4;">Когда:</span> <b style="color:#f4f3fa;">{{time}}</b>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding-top:24px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:22px;color:#b3afc8;">
+          Если это вы — ничего делать не нужно. Если нет — срочно смените пароль и выйдите со всех устройств:
+        </td></tr>
+        <!-- Кнопка из таблицы: работает во всех почтовых клиентах -->
+        <tr><td style="padding-top:20px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td bgcolor="#c8102e" style="background:#c8102e;border-radius:10px;">
+              <a href="{{secure_url}}" style="display:inline-block;padding:14px 26px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;text-decoration:none;">&#9670;&nbsp; Это был не я</a>
+            </td>
+          </tr></table>
+        </td></tr>
+      </table>
+    </td></tr>
+    <tr><td align="center" style="padding:24px 16px 0;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:18px;color:#625d79;">
+      AURA — мессенджер для кланов<br>
+      <a href="{{support_url}}" style="color:#8b5cff;text-decoration:none;">Поддержка</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
