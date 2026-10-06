@@ -101,3 +101,35 @@
     animation: none;
   }
 }
+
+/* Нет голосовой сессии — ряд HUD схлопывается, контент плавно опускается до низа окна.
+   HUD уезжает своей анимацией (AnimatePresence держит .hud-slot до её конца), потом закрывается место.
+   Нулевой ряд всё равно отделён промежутком сетки: его съедает нижний отступ, а колонка серверов
+   (тянется на все ряды) поднимается на тот же промежуток, чтобы низ совпадал с контентом. */
+.home {
+  transition:
+    grid-template-rows 420ms var(--ease-out),
+    padding-bottom 420ms var(--ease-out);
+}
+.home > .rail {
+  transition: margin-bottom 420ms var(--ease-out);
+}
+.home:not(:has(> .hud-slot)) {
+  grid-template-rows: 56px minmax(0, 1fr) 0px;
+  padding-bottom: 4px;
+}
+.home:not(:has(> .hud-slot)) > .rail {
+  margin-bottom: 12px;
+}
+@media (max-width: 820px) {
+  .home:not(:has(> .hud-slot)) {
+    grid-template-rows: 56px minmax(0, 1fr) 0px;
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home,
+  .home > .rail {
+    transition: none;
+  }
+}

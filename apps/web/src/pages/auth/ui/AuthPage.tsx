@@ -137,7 +137,7 @@ export function AuthPage() {
           initial={{ opacity: 0, y: 40, scale: 0.94, filter: 'blur(14px)' }}
           animate={
             leaving
-              ? { opacity: 0, scale: 0.94, filter: 'blur(16px)', transition: { duration: 0.45 } }
+              ? { opacity: 0, scale: 0.94, transition: { duration: 0.4 } }
               : {
                   opacity: 1,
                   y: 0,
@@ -234,7 +234,9 @@ export function AuthPage() {
         </motion.div>
       </main>
 
-      {/* Переход в приложение: эмблема перелетает в центр, вспыхивает — и камера пролетает сквозь неё */}
+      {/* Переход в приложение: эмблема перелетает в центр, вспыхивает — и камера пролетает сквозь неё.
+          Анимируются только transform и opacity (их ведёт видеокарта): filter на эмблеме, увеличенной
+          в разы, заставлял браузер перерисовывать огромную картинку каждый кадр — заставка лагала. */}
       {leaving && (
         <div className="auth__outro" aria-hidden="true">
           <motion.div
@@ -243,20 +245,23 @@ export function AuthPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           />
+          <motion.div
+            className="auth__outro-flash"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: [0, 0.85, 0.35, 1, 0], scale: [0.6, 1, 0.9, 3, 4] }}
+            transition={{ duration: LEAVE_MS / 1000, times: [0, 0.48, 0.62, 0.9, 1], ease: 'easeOut' }}
+          />
           <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
             <motion.div
-              animate={{
-                scale: [1, 1.08, 1, 16],
-                opacity: [1, 1, 1, 0],
-                filter: ['brightness(1)', 'brightness(1.7)', 'brightness(1.1)', 'brightness(2.2)'],
-              }}
+              className="auth__outro-zoom"
+              animate={{ scale: [1, 1.08, 1, 5], opacity: [1, 1, 1, 0] }}
               transition={{
                 duration: LEAVE_MS / 1000,
                 times: [0, 0.48, 0.62, 1],
                 ease: ['easeOut', 'easeIn', 'easeIn'],
               }}
             >
-              <Emblem alive gleamEvery={0.15} className="auth__emblem" size={440} />
+              <Emblem className="auth__emblem auth__emblem--flat" size={440} />
             </motion.div>
           </motion.div>
         </div>

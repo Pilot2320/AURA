@@ -152,6 +152,30 @@
 .auth__outro .auth__emblem {
   position: relative;
 }
+/* В заставке эмблема без drop-shadow: тень на увеличенной картинке пересчитывается каждый кадр */
+.auth__emblem.auth__emblem--flat {
+  filter: none;
+}
+.auth__outro-zoom {
+  will-change: transform, opacity;
+}
+/* Вспышка за эмблемой — отдельный слой с градиентом вместо filter: brightness */
+.auth__outro > * {
+  grid-area: 1 / 1;
+}
+.auth__outro-flash {
+  width: min(70vmin, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+  background: radial-gradient(
+    closest-side,
+    rgba(236, 228, 255, 0.95),
+    rgba(139, 92, 255, 0.55) 45%,
+    transparent
+  );
+  will-change: transform, opacity;
+}
 .auth__lead {
   margin-top: -10px;
   max-width: 36ch;

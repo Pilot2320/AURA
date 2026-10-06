@@ -30,6 +30,7 @@
       #splash .splash__emblem {
         filter: drop-shadow(0 0 36px rgba(139, 92, 255, 0.4));
         animation: splash-breathe 2.4s ease-in-out infinite;
+        will-change: transform;
       }
       #splash .splash__bar {
         position: relative;
@@ -54,7 +55,7 @@
         color: #8c88a4;
       }
       @keyframes splash-breathe {
-        50% { scale: 1.04; filter: drop-shadow(0 0 52px rgba(139, 92, 255, 0.6)); }
+        50% { scale: 1.04; }
       }
       @keyframes splash-bar {
         from { translate: -120% 0; }

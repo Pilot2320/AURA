@@ -770,11 +770,12 @@
 .logo-loader__emblem {
   filter: drop-shadow(0 0 36px rgba(139, 92, 255, 0.4));
   animation: logo-breathe 2.4s ease-in-out infinite;
+  will-change: transform;
 }
+/* «Дышит» только масштабом: анимированный filter перерисовывается каждый кадр, scale ведёт видеокарта */
 @keyframes logo-breathe {
   50% {
     scale: 1.04;
-    filter: drop-shadow(0 0 52px rgba(139, 92, 255, 0.6));
   }
 }
 /* Стальная полоса: блик-параллелограмм бежит по узкому треку */
