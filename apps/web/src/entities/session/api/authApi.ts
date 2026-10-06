@@ -1,5 +1,9 @@
 import type {
+  AuthResponse,
   AuthResult,
+  AuthSettings,
+  CodeChallenge,
+  EmailChallenge,
   LoginRequest,
   OAuthProvider,
   RefreshResponse,
@@ -7,35 +11,77 @@ import type {
   ResendCodeResponse,
   User,
   VerifyCodeRequest,
+  VerifyEmailRequest,
 } from '@aura/contracts'
 import { http } from '@/shared/api'
-import { MOCK_TOKEN, mockLogin, mockRegister, mockResend, mockVerify } from '@/shared/api/mocks/auth'
+import {
+  MOCK_TOKEN,
+  maskEmail,
+  mockLogin,
+  mockRegister,
+  mockResend,
+  mockVerify,
+} from '@/shared/api/mocks/auth'
 import { me } from '@/shared/api/mocks/data'
+import { delay } from '@/shared/api/mocks/delay'
 import { env } from '@/shared/config'
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
+/** Сколько живёт код в сервисе auth (Auth.Codes @ttl_minutes 10) */
+const CODE_TTL_S = 600
+/** Пауза перед повтором письма — бэкенд её не задаёт, держим на фронте, чтобы не спамить почту */
+const RESEND_AFTER_S = 30
+
+export function isEmailChallenge(value: AuthResponse | EmailChallenge): value is EmailChallenge {
+  return 'challengeId' in value
+}
+
+/** Ответ сервиса auth (сессия или EmailChallenge) → модель экрана: сразу вход или экран кода */
+function toResult(res: AuthResponse | EmailChallenge, email: string): AuthResult {
+  if (!isEmailChallenge(res)) return { status: 'ok', ...res }
+  const challenge: CodeChallenge = {
+    status: 'code_required',
+    challengeId: res.challengeId,
+    reason: res.purpose === 'register' ? 'email_verification' : 'new_device',
+    email: maskEmail(email),
+    resendAfter: RESEND_AFTER_S,
+    expiresIn: CODE_TTL_S,
+  }
+  return challenge
+}
+
 /**
- * Сервис auth. Вход и регистрация возвращают либо сразу сессию, либо «нужен код из письма» (2FA):
- * при регистрации — подтвердить почту, при входе — новое устройство. Мок-правила — shared/api/mocks/auth.ts.
+ * Сервис auth. Регистрация всегда просит код из письма; вход — только если человек включил
+ * «код при входе» в меню профиля (/auth/settings). Мок-правила — shared/api/mocks/auth.ts.
  */
 export const authApi = {
-  login(body: LoginRequest): Promise<AuthResult> {
+  async login(body: LoginRequest): Promise<AuthResult> {
+    if (env.mocks('auth')) return mockLogin(body.email, body.password)
+    return toResult(await http<AuthResponse | EmailChallenge>('/auth/login', json(body)), body.email)
+  },
+
+  async register(body: RegisterRequest): Promise<AuthResult> {
+    if (env.mocks('auth')) return mockRegister(body.email)
+    return toResult(await http<AuthResponse | EmailChallenge>('/auth/register', json(body)), body.email)
+  },
+
+  async verify({ challengeId, code, trustDevice }: VerifyCodeRequest): Promise<AuthResult> {
+    if (env.mocks('auth')) return mockVerify({ challengeId, code, trustDevice })
+    const body: VerifyEmailRequest = { challengeId, code }
+    const res = await http<AuthResponse>('/auth/email/verify', json(body))
+    return { status: 'ok', ...res }
+  },
+
+  async resend(challengeId: string): Promise<ResendCodeResponse> {
+    if (env.mocks('auth')) return mockResend()
+    await http<EmailChallenge>('/auth/email/resend', json({ challengeId }))
+    return { resendAfter: RESEND_AFTER_S }
+  },
+
+  /** Внешний вход есть только на моках: в сервисе auth Steam и Google ещё не подключены */
+  oauthAvailable(): boolean {
     return env.mocks('auth')
-      ? mockLogin(body.email, body.password)
-      : http<AuthResult>('/auth/login', json(body))
-  },
-
-  register(body: RegisterRequest): Promise<AuthResult> {
-    return env.mocks('auth') ? mockRegister(body.email) : http<AuthResult>('/auth/register', json(body))
-  },
-
-  verify(body: VerifyCodeRequest): Promise<AuthResult> {
-    return env.mocks('auth') ? mockVerify(body) : http<AuthResult>('/auth/verify', json(body))
-  },
-
-  resend(challengeId: string): Promise<ResendCodeResponse> {
-    return env.mocks('auth') ? mockResend() : http<ResendCodeResponse>('/auth/resend', json({ challengeId }))
   },
 
   /**
@@ -59,6 +105,20 @@ export const authApi = {
   async logout(): Promise<void> {
     if (env.mocks('auth')) return
     await http<void>('/auth/logout', { method: 'POST' })
+  },
+
+  /** Настройки входа: «код при входе» включается в меню профиля */
+  async settings(): Promise<AuthSettings> {
+    if (env.mocks('auth')) return { loginTwoFactor: false }
+    return http<AuthSettings>('/auth/settings')
+  },
+
+  async setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
+    if (env.mocks('auth')) {
+      await delay(300)
+      return { loginTwoFactor }
+    }
+    return http<AuthSettings>('/auth/settings', { method: 'PATCH', body: JSON.stringify({ loginTwoFactor }) })
   },
 
   /** Профиль текущего пользователя живёт в core */

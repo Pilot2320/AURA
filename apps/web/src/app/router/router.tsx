@@ -1,4 +1,14 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+  useNavigate,
+} from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { guildQueries } from '@/entities/guild'
 import { bootstrapSession, useSession } from '@/entities/session'
 import { AuthPage } from '@/pages/auth'
 import { AuthCallbackPage } from '@/pages/auth-callback'
@@ -9,6 +19,7 @@ import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
 import { VoicePage } from '@/pages/voice-channel'
+import { env } from '@/shared/config'
 import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
@@ -76,12 +87,35 @@ const appLayout = createRoute({
   },
 })
 
+/** Первый сервер и его общий канал. Если серверов нет — главная с личными переписками. */
+function OpenGuild() {
+  const { data: guilds, isSuccess } = useQuery(guildQueries.list())
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (!isSuccess || !guilds) return
+    const guild = guilds.find((g) => g.defaultChannelId) ?? guilds[0]
+    if (guild?.defaultChannelId) {
+      void navigate({
+        to: '/g/$guildId/c/$channelId',
+        params: { guildId: guild.id, channelId: guild.defaultChannelId },
+        replace: true,
+      })
+    } else {
+      void navigate({ to: '/home', replace: true })
+    }
+  }, [guilds, isSuccess, navigate])
+  return null
+}
+
 const indexRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/g/$guildId/c/$channelId', params: { guildId: 'night-raid', channelId: 'lfg' } })
+    if (env.mocks('core')) {
+      throw redirect({ to: '/g/$guildId/c/$channelId', params: { guildId: 'night-raid', channelId: 'lfg' } })
+    }
   },
+  component: OpenGuild,
 })
 
 const homeRoute = createRoute({

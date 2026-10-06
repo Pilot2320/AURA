@@ -1,4 +1,4 @@
-import type { Id, Message, PresenceStatus } from './domain'
+import type { Id, Message, PresenceStatus, Reaction } from './domain'
 
 /**
  * Real-time события, которые приходят из messaging-сервиса (Phoenix Channels).
@@ -7,7 +7,19 @@ import type { Id, Message, PresenceStatus } from './domain'
  */
 export type RealtimeEvent =
   | { type: 'message:created'; payload: Message }
+  | { type: 'message:updated'; payload: Message }
   | { type: 'message:deleted'; payload: { id: Id; channelId: Id } }
+  | {
+      type: 'reaction:changed'
+      payload: {
+        messageId: Id
+        channelId: Id
+        key: Reaction['key']
+        count: number
+        userId: Id
+        reacted: boolean
+      }
+    }
   | { type: 'typing:started'; payload: { channelId: Id; userId: Id } }
   | { type: 'typing:stopped'; payload: { channelId: Id; userId: Id } }
   | { type: 'presence:changed'; payload: { userId: Id; presence: PresenceStatus; activity?: string } }

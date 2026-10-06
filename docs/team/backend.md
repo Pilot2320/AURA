@@ -619,6 +619,26 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
   на публикацию трека с экраном — обновить «стрим» для `GET /guilds/:id/streams/featured`.
 - `VoiceSession.speakingIds` и `pingMs` сервер не знает — фронт берёт их из LiveKit SDK. Сервер отдаёт канал и участников.
 
+## 6.1. Стыковка с фронтом (ветка `prerelease`, бэкенд 0.1.3)
+
+Фронт подстроен под API бэкенда как есть, бэкенд не менялся.
+
+- **Вход и коды.** Фронт работает с `/auth/register`, `/auth/login` (сессия или `{challengeId, purpose}`),
+  `/auth/email/verify`, `/auth/email/resend`, `/auth/settings`. Ответ с `challengeId` фронт превращает в экран
+  ввода кода (`CodeStep`). Код живёт 10 минут; повтор письма на фронте разрешён раз в 30 секунд.
+- **Чего фронту не хватает (по желанию, не блокирует):**
+  - вход через Steam и Google (`GET /auth/oauth/:provider` → провайдер → `/auth/callback?status=ok`) —
+    кнопки пока видны только на моках;
+  - «запомнить устройство» (`trustDevice` при вводе кода) — галочка тоже только на моках;
+  - `POST /guilds` принимает `scene` (сцена фона клана) и `channels` (стартовые текстовые каналы) — сейчас
+    сцена не сохраняется, а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
+  - `membersOnline` в `Guild` — сейчас «в сети» фронт считает по присутствию пользователей.
+- **Запуск на Windows** (проверено): Erlang/OTP 29 (`winget install Erlang.ErlangOTP --source winget`),
+  Elixir 1.20.4 (архив `elixir-otp-29.zip` с GitHub), `argon2_elixir` собирается через MSVC —
+  `mix` запускать из окружения `vcvars64.bat` (Visual Studio с C++). Порт 5432 должен быть свободен:
+  локальный PostgreSQL надо остановить, иначе сервисы стучатся в него, а не в Docker. Письма через VPN
+  могут не уходить: многие VPN режут порты 587/465.
+
 ## 7. Открытые вопросы к фронтенду (закрыть на неделе 1)
 
 1. **Онлайн.** `Guild.membersOnline`, `User.presence` и `activity` знает только `messaging`. Предложение: `core` отдаёт

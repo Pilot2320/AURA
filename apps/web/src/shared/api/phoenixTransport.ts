@@ -26,5 +26,11 @@ export function createPhoenixTransport(token: string, topics: string[]): Realtim
     emit(type, payload) {
       for (const ch of channels) ch.push(type, payload as object)
     },
+    join(topic) {
+      if (channels.some((ch) => ch.topic === topic)) return
+      const ch = socket.channel(topic)
+      ch.join()
+      channels.push(ch)
+    },
   }
 }

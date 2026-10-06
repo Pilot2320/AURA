@@ -1,15 +1,9 @@
-# API Gateway: один адрес для фронтенда, маршрутизация по сервисам.
+# API Gateway: http://localhost:8080
+# В повседневной разработке Vite проксирует /api и /socket сам (apps/web/vite.config.ts).
+{
+	admin off
+}
+
 :8080 {
-	handle_path /api/auth/* {
-		reverse_proxy auth:4000
-	}
-	handle_path /api/media/* {
-		reverse_proxy media:4000
-	}
-	handle /socket/* {
-		reverse_proxy messaging:4000
-	}
-	handle_path /api/* {
-		reverse_proxy core:4000
-	}
+	import gateway.caddy
 }

@@ -10,6 +10,8 @@ type Handler<T extends RealtimeEventType> = (payload: EventPayload<T>) => void
 export interface RealtimeTransport {
   subscribe<T extends RealtimeEventType>(type: T, handler: Handler<T>): () => void
   emit<T extends RealtimeEventType>(type: T, payload: EventPayload<T>): void
+  /** Подписка на топик Phoenix (`channel:<id>`, `guild:<id>`). На моках ничего не делает. */
+  join(topic: string): void
 }
 
 export function createLocalTransport(): RealtimeTransport {
@@ -24,5 +26,6 @@ export function createLocalTransport(): RealtimeTransport {
     emit(type, payload) {
       for (const h of handlers.get(type) ?? []) h(payload)
     },
+    join() {},
   }
 }

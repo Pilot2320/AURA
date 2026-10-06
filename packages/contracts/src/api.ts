@@ -27,15 +27,35 @@ export interface RegisterRequest {
   nickname: string
 }
 
-/** Успешный вход. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
+/** Успешный вход и подтверждение кода. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */
 export interface AuthResponse {
   accessToken: string
   user: User
 }
 
 /**
- * Нужен код из письма (2FA): после регистрации — подтвердить почту, при входе — новое устройство.
- * Токенов ещё нет; дальше POST /auth/verify.
+ * Формат сервиса auth: регистрация (всегда) и вход (если включён код при входе) отвечают не сессией,
+ * а вызовом кода. Дальше POST /auth/email/verify, повтор письма — POST /auth/email/resend.
+ */
+export interface EmailChallenge {
+  challengeId: string
+  purpose: 'register' | 'login'
+}
+
+/** POST /auth/email/verify */
+export interface VerifyEmailRequest {
+  challengeId: string
+  code: string
+}
+
+/** GET/PATCH /auth/settings. Код при входе выключен, пока человек сам не включит его в меню профиля. */
+export interface AuthSettings {
+  loginTwoFactor: boolean
+}
+
+/**
+ * Модель экрана кода на фронте: authApi собирает её из EmailChallenge и введённой почты.
+ * reason: email_verification — после регистрации, new_device — код при входе.
  */
 export interface CodeChallenge {
   status: 'code_required'
@@ -49,22 +69,22 @@ export interface CodeChallenge {
   expiresIn: number
 }
 
-/** Ответ на вход и регистрацию: либо сразу вход, либо нужен код */
+/** Итог входа и регистрации на фронте: либо сразу вход, либо нужен код */
 export type AuthResult = ({ status: 'ok' } & AuthResponse) | CodeChallenge
 
-/** POST /auth/verify. trustDevice — больше не спрашивать код на этом устройстве (cookie устройства) */
+/** Ввод кода на фронте. trustDevice бэкенд пока не поддерживает — галочка видна только на моках */
 export interface VerifyCodeRequest {
   challengeId: string
   code: string
   trustDevice: boolean
 }
 
-/** POST /auth/resend */
+/** Повтор письма: через сколько секунд можно ещё раз */
 export interface ResendCodeResponse {
   resendAfter: number
 }
 
-/** Вход через внешние сервисы: GET /api/auth/oauth/:provider → провайдер → /auth/callback */
+/** Вход через внешние сервисы: GET /api/auth/oauth/:provider → провайдер → /auth/callback (в бэкенде ещё нет) */
 export type OAuthProvider = 'steam' | 'google'
 
 export interface RefreshResponse {

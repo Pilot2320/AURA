@@ -1,6 +1,7 @@
 import type { OAuthProvider } from '@aura/contracts'
 import { motion } from 'motion/react'
 import type { ComponentType } from 'react'
+import { authApi } from '@/entities/session'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button } from '@/shared/ui'
 import { useOAuthStart } from '../model/useAuth'
@@ -25,6 +26,8 @@ const providers: Array<{ id: OAuthProvider; label: string; icon: ComponentType }
 /** «или войти через» + кнопки Steam и Google. Код из письма за ними не нужен: провайдер — уже второй фактор */
 export function OAuthButtons() {
   const start = useOAuthStart()
+  // В сервисе auth Steam и Google ещё не подключены — с настоящим бэкендом кнопки не показываем
+  if (!authApi.oauthAvailable()) return null
   return (
     <motion.div variants={fadeUp} className="oauth">
       <span className="oauth__or">или войти через</span>

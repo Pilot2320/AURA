@@ -340,6 +340,83 @@
 .composer input::placeholder {
   color: var(--text-muted);
 }
+.composer {
+  flex-wrap: wrap;
+}
+.composer__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.composer__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 4px 0;
+}
+.composer__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 2px 8px;
+  border-radius: var(--radius-small);
+  background: rgba(139, 92, 255, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+}
+.composer__file button {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.msg__media {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.msg__image,
+.msg__video {
+  max-width: min(420px, 100%);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+}
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+.modal__card {
+  position: relative;
+  width: min(380px, calc(100vw - 32px));
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.modal__card h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
 .menu-anchor {
   position: relative;

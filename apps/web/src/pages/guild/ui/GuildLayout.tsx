@@ -1,4 +1,6 @@
 import { Outlet, useParams } from '@tanstack/react-router'
+import { useLayoutEffect } from 'react'
+import { realtime } from '@/shared/api'
 import { LiveTiles } from '@/widgets/live-tiles'
 import { ServerRail } from '@/widgets/server-rail'
 import { TopBar } from '@/widgets/top-bar'
@@ -11,6 +13,9 @@ import './GuildLayout.css'
  */
 export function GuildLayout() {
   const { guildId, channelId = '' } = useParams({ strict: false }) as { guildId: string; channelId?: string }
+  useLayoutEffect(() => {
+    if (guildId) realtime.join(`guild:${guildId}`)
+  }, [guildId])
   return (
     <div className="shell">
       <ServerRail activeGuildId={guildId} />

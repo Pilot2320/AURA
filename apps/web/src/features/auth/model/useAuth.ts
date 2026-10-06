@@ -2,6 +2,7 @@ import type { AuthResult, CodeChallenge, OAuthProvider } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { authApi, useSession } from '@/entities/session'
+import { env } from '@/shared/config'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
 export function safeRedirect(target: unknown): string {
@@ -26,6 +27,8 @@ function useHandleResult({ beforeRedirect, onChallenge }: SignInOptions) {
       return
     }
     signIn(result)
+    // core заводит профиль при первом обращении — дёргаем /users/me до перехода в приложение
+    if (!env.mocks('core')) await authApi.me().catch(() => undefined)
     await beforeRedirect?.()
     router.history.push(safeRedirect(redirect))
   }
@@ -41,13 +44,13 @@ export function useRegister(options: SignInOptions = {}) {
   return useMutation({ mutationFn: authApi.register, onSuccess: handle })
 }
 
-/** Ввод кода из письма (POST /auth/verify) */
+/** Ввод кода из письма (POST /auth/email/verify) */
 export function useVerifyCode(options: SignInOptions = {}) {
   const handle = useHandleResult(options)
   return useMutation({ mutationFn: authApi.verify, onSuccess: handle })
 }
 
-/** Отправить код ещё раз (POST /auth/resend) */
+/** Отправить код ещё раз (POST /auth/email/resend) */
 export function useResendCode() {
   return useMutation({ mutationFn: authApi.resend })
 }

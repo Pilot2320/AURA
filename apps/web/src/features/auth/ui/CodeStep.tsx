@@ -20,8 +20,8 @@ const copy = {
     text: 'Отправили 6-значный код на',
   },
   new_device: {
-    title: 'Новое устройство',
-    text: 'Входите с незнакомого устройства. Код для входа отправили на',
+    title: 'Подтвердите вход',
+    text: 'Вход защищён кодом из письма. Отправили его на',
   },
 } as const
 
@@ -50,7 +50,10 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
       {
         onError: (err) => {
           setCode('')
-          if (err instanceof ApiError && (err.code === 'code_expired' || err.code === 'too_many_attempts')) {
+          if (
+            err instanceof ApiError &&
+            (err.code === 'code_expired' || err.code === 'too_many_attempts' || err.code === 'rate_limited')
+          ) {
             toast({ tone: 'error', title: err.message })
             onBack()
             return
@@ -107,9 +110,12 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
       </motion.div>
 
       <motion.div variants={fadeUp}>
-        <Checkbox checked={trustDevice} onChange={(e) => setTrustDevice(e.target.checked)}>
-          Запомнить это устройство — больше не спрашивать код здесь
-        </Checkbox>
+        {/* «Запомнить устройство» бэкенд пока не умеет — галочка только на моках */}
+        {env.mocks('auth') && (
+          <Checkbox checked={trustDevice} onChange={(e) => setTrustDevice(e.target.checked)}>
+            Запомнить это устройство — больше не спрашивать код здесь
+          </Checkbox>
+        )}
       </motion.div>
 
       <motion.div variants={fadeUp}>

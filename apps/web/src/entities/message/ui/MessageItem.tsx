@@ -51,8 +51,20 @@ export function MessageItem({
           {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
           <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
         </div>
-        <p>{renderText(message.text)}</p>
+        {message.text && <p>{renderText(message.text)}</p>}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
+        {message.attachments?.some((a) => a.kind === 'image' || a.kind === 'video') && (
+          <div className="msg__media">
+            {message.attachments.map((a) =>
+              a.kind === 'image' ? (
+                <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
+              ) : a.kind === 'video' ? (
+                // biome-ignore lint/a11y/useMediaCaption: у загруженного ролика нет отдельной дорожки субтитров
+                <video key={a.fileId} className="msg__video" src={a.url} controls preload="metadata" />
+              ) : null,
+            )}
+          </div>
+        )}
         {actions}
       </div>
     </article>

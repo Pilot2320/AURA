@@ -28,13 +28,20 @@ export function configureAuth(options: {
   refreshAccessToken = options.refreshAccessToken
 }
 
+/** Не-JSON ответ (HTML от прокси, обрыв) — понятный текст вместо разметки */
+function plainError(text: string): string {
+  const trimmed = text.trim()
+  if (!trimmed || trimmed.startsWith('<')) return 'Сервер не ответил. Попробуйте ещё раз.'
+  return trimmed.length > 180 ? `${trimmed.slice(0, 180)}…` : trimmed
+}
+
 async function toApiError(res: Response): Promise<ApiError> {
   const text = await res.text()
   try {
     const { error } = JSON.parse(text) as ApiErrorBody
     return new ApiError(res.status, error.message, error.code, error.fields)
   } catch {
-    return new ApiError(res.status, text || res.statusText)
+    return new ApiError(res.status, plainError(text))
   }
 }
 
@@ -56,4 +63,26 @@ export async function http<T>(path: string, init?: RequestInit, retried = false)
   if (!res.ok) throw await toApiError(res)
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
+}
+
+/** Загрузка фото или видео. Content-Type не ставим: браузер сам добавит границу multipart. */
+export async function uploadMedia(file: File): Promise<{
+  kind: 'image' | 'video'
+  fileId: string
+  name: string
+  url: string
+  sizeBytes: number
+  contentType: string
+}> {
+  const body = new FormData()
+  body.append('file', file)
+  const token = getAccessToken()
+  const res = await fetch(`${env.apiUrl}/media/uploads`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body,
+  })
+  if (!res.ok) throw await toApiError(res)
+  return res.json()
 }

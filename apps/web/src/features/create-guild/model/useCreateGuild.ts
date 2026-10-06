@@ -20,6 +20,13 @@ export function useCreateGuild() {
     mutationFn: async (body: CreateGuildRequest): Promise<{ guild: Guild; channels: Channel[] }> => {
       if (!env.mocks('core')) {
         const guild = await http<Guild>('/guilds', { method: 'POST', body: JSON.stringify(body) })
+        // core сам заводит только «общий» — остальные стартовые каналы создаём по одному
+        for (const name of body.channels.slice(1)) {
+          await http<Channel>(`/guilds/${guild.id}/channels`, {
+            method: 'POST',
+            body: JSON.stringify({ name, kind: 'text' }),
+          })
+        }
         const channels = await http<Channel[]>(`/guilds/${guild.id}/channels`)
         return { guild, channels }
       }

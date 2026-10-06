@@ -1,6 +1,7 @@
 import type { AuthResponse, User } from '@aura/contracts'
 import { create } from 'zustand'
 import { configureAuth } from '@/shared/api'
+import { configureRealtimeToken } from '@/shared/api/phoenixApp'
 import { env } from '@/shared/config'
 import { authApi } from '../api/authApi'
 
@@ -67,6 +68,7 @@ function refreshAccessToken(): Promise<boolean> {
 }
 
 configureAuth({ getAccessToken: () => useSession.getState().accessToken, refreshAccessToken })
+configureRealtimeToken(() => useSession.getState().accessToken)
 
 let bootstrap: Promise<void> | null = null
 

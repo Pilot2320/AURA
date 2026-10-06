@@ -1,0 +1,40 @@
+defmodule Media.Auth.Jwks do
+  use JokenJwks.DefaultStrategyTemplate
+
+  def init_opts(opts) do
+    Keyword.merge(opts,
+      jwks_url: Application.fetch_env!(:media, :jwks_url),
+      first_fetch_sync: true
+    )
+  end
+end
+
+defmodule Media.Auth.Token do
+  use Joken.Config
+
+  add_hook(JokenJwks, strategy: Media.Auth.Jwks)
+
+  @impl true
+  def token_config, do: default_claims(iss: "aura-auth", aud: "aura")
+end
+
+defmodule Media.Auth do
+  def verify(token) do
+    result =
+      case Application.get_env(:media, :jwt_test_pem) do
+        nil ->
+          Media.Auth.Token.verify_and_validate(token)
+
+        pem ->
+          Joken.verify_and_validate(
+            Media.Auth.Token.token_config(),
+            token,
+            Joken.Signer.create("RS256", %{"pem" => pem})
+          )
+      end
+
+    with {:ok, %{"sub" => user_id} = claims} <- result do
+      {:ok, %{user_id: user_id, nickname: claims["nickname"]}}
+    end
+  end
+end

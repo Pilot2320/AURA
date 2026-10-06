@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
 import { MessageItem, messageQueries } from '@/entities/message'
 import { useUserMap } from '@/entities/user'
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
+import { realtime } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
 import { Emblem, GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
@@ -24,6 +25,10 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const listRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    realtime.join(`channel:${channelId}`)
+  }, [channelId])
 
   // При открытии канала — сразу вниз, без анимации; дальше к новым сообщениям — плавно
   const instantScroll = useRef(true)

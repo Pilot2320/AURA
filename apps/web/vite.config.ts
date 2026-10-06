@@ -2,7 +2,9 @@ import { fileURLToPath, URL } from 'node:url'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type ProxyOptions } from 'vite'
+
+const stripApi: ProxyOptions['rewrite'] = (path) => path.replace(/^\/api/, '')
 
 export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
@@ -11,10 +13,17 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Один origin с API: запросы идут на gateway (Caddy :8080), CORS не нужен
+    // Один origin с API. В dev Vite сам разводит пути по сервисам, CORS не нужен.
     proxy: {
-      '/api': 'http://localhost:8080',
-      '/socket': { target: 'ws://localhost:8080', ws: true },
+      // Прямо в сервисы на хосте. Caddy на :8080 остаётся для docker-compose.
+      '/api/auth': { target: 'http://127.0.0.1:4001', rewrite: stripApi },
+      '/api/media': { target: 'http://127.0.0.1:4004', rewrite: stripApi },
+      '/api/voice': { target: 'http://127.0.0.1:4004', rewrite: stripApi },
+      '/api/channels': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
+      '/api/messages': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
+      '/api/dms': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
+      '/api': { target: 'http://127.0.0.1:4002', rewrite: stripApi },
+      '/socket': { target: 'ws://127.0.0.1:4003', ws: true },
     },
   },
 })

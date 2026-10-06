@@ -7,16 +7,16 @@ export function ClanOnlineTile({ guildId }: { guildId: string }) {
   const { data: users = [] } = useQuery(userQueries.all())
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const guild = guilds.find((g) => g.id === guildId)
-  const visible = users
+  const online = users
     .filter((u) => u.presence !== 'offline' && u.id !== 'u-max')
     .sort((a, b) => order.indexOf(a.presence) - order.indexOf(b.presence))
-    .slice(0, 5)
+  const visible = online.slice(0, 5)
   return (
     <GlassPanel as="section" className="tile tile--fill">
       <div className="tile__head">
         <span className="caps">Клан онлайн</span>
         <span className="tile__muted">
-          <b>{guild?.membersOnline}</b> из {guild?.membersTotal}
+          <b>{online.length}</b> из {guild?.membersTotal}
         </span>
       </div>
       <div className="online">

@@ -33,6 +33,8 @@ export interface Guild {
   scene?: GuildScene
   membersTotal: number
   membersOnline: number
+  /** Первый текстовый канал — куда открывать сервер */
+  defaultChannelId?: string
   unread?: number
 }
 
@@ -54,6 +56,14 @@ export interface Reaction {
 export type Attachment =
   | { kind: 'clip'; title: string; durationSec: number; views: number }
   | { kind: 'file'; name: string; sizeBytes: number }
+  | {
+      kind: 'image' | 'video'
+      fileId: string
+      name: string
+      url: string
+      sizeBytes: number
+      contentType: string
+    }
 
 export interface Message {
   id: Id
