@@ -8,7 +8,7 @@
 <title>Код для входа — AURA</title>
 </head>
 <body style="margin:0;padding:0;background:#07060e;" bgcolor="#07060e">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#07060e;">Код для входа в AURA: {{code}}. Вход с нового устройства: {{device}}.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#07060e;">Код для входа в AURA: {{code}}. Действует {{expires_minutes}} минут.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07060e" style="background:#07060e;">
 <tr><td align="center" style="padding:40px 16px;">
   <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
@@ -20,9 +20,9 @@
     <tr><td bgcolor="#110f20" style="background:#110f20;border:1px solid #2a2547;border-radius:20px;padding:40px 36px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td style="height:3px;background:#8b5cff;border-radius:2px;font-size:0;line-height:0;" bgcolor="#8b5cff">&nbsp;</td></tr>
-        <tr><td style="padding-top:28px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;color:#f4f3fa;">Вход с нового устройства</td></tr>
+        <tr><td style="padding-top:28px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;color:#f4f3fa;">Код для входа</td></tr>
         <tr><td style="padding-top:12px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:24px;color:#b3afc8;">
-          <b style="color:#f4f3fa;">{{nickname}}</b>, кто-то входит в ваш аккаунт с устройства, которого мы ещё не видели. Если это вы — введите код:
+          <b style="color:#f4f3fa;">{{nickname}}</b>, кто-то входит в ваш аккаунт AURA. У вас включена защита входа, поэтому нужен код из письма. Если это вы — введите его:
         </td></tr>
         <tr><td align="center" style="padding:28px 0 8px;">
           <table role="presentation" cellpadding="0" cellspacing="6" border="0"><tr>
@@ -35,18 +35,8 @@
           </tr></table>
         </td></tr>
         <tr><td align="center" style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;color:#8c88a4;">Код действует {{expires_minutes}} минут</td></tr>
-        <!-- Откуда вход -->
-        <tr><td style="padding-top:28px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1b1830" style="background:#1b1830;border-radius:12px;">
-            <tr><td style="padding:14px 18px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:22px;color:#b3afc8;">
-              <span style="color:#8c88a4;">Устройство:</span> <b style="color:#f4f3fa;">{{device}}</b><br>
-              <span style="color:#8c88a4;">Где:</span> <b style="color:#f4f3fa;">{{location}}</b><br>
-              <span style="color:#8c88a4;">Когда:</span> <b style="color:#f4f3fa;">{{time}}</b>
-            </td></tr>
-          </table>
-        </td></tr>
         <tr><td style="padding-top:24px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:20px;color:#8c88a4;">
-          Это не вы? Никому не сообщайте код и <a href="{{secure_url}}" style="color:#ff8fa3;text-decoration:none;font-weight:700;">смените пароль</a> — без кода войти в аккаунт не получится.
+          Это не вы? Никому не сообщайте код — без него войти в аккаунт не получится. А пароль лучше сменить.
         </td></tr>
       </table>
     </td></tr>
