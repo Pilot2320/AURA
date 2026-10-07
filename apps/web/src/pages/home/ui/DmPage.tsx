@@ -5,8 +5,7 @@ import { useEffect, useRef } from 'react'
 import { dmChannelIdFor, dmKeys, dmQueries } from '@/entities/dm'
 import { Avatar, presenceLabel, useUserMap } from '@/entities/user'
 import { http } from '@/shared/api'
-import { env } from '@/shared/config'
-import { Icon } from '@/shared/ui'
+import { Icon, LogoLoader } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
 
 /** Личная переписка: тот же чат, что в каналах, но в шапке — собеседник и его статус */
@@ -27,17 +26,20 @@ export function DmPage() {
   })
   const { mutate } = openDm
   useEffect(() => {
-    if (
-      env.mocks('messaging') ||
-      !isSuccess ||
-      dms.some((d) => d.userId === userId) ||
-      tried.current === userId
-    )
-      return
+    if (!isSuccess || dms.some((d) => d.userId === userId) || tried.current === userId) return
     tried.current = userId
     mutate(userId)
   }, [dms, isSuccess, mutate, userId])
   const channelId = dmChannelIdFor(userId, dms)
+
+  // Переписку с этим игроком только что создали на бэке — ждём её id
+  if (!channelId) {
+    return (
+      <main className="chat glass glass--dense" aria-busy="true">
+        <LogoLoader label="Открываем переписку" size={120} className="chat__loader" />
+      </main>
+    )
+  }
 
   return (
     <ChatPanel

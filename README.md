@@ -3,14 +3,14 @@
 Мессенджер для игроков: кланы, каналы, голосовые лобби, стримы и турниры.
 Учебный проект, аналог Discord по функциям, но со своим интерфейсом (Liquid Glass, HUD-стиль).
 
-## Быстрый старт (только фронтенд, на моках)
+## Быстрый старт
 
-Нужны Node.js 22+ и pnpm (`npm i -g pnpm`).
+Моков нет: фронт всегда работает с настоящими сервисами. Нужны Node.js 22+ и pnpm (`npm i -g pnpm`),
+плюс запущенный бэкенд — см. «Запуск проекта целиком» ниже.
 
 ```bash
 pnpm install
-# в apps/web/.env поставьте VITE_USE_MOCKS=true
-pnpm dev          # http://localhost:5173, бэкенд не нужен
+pnpm dev          # http://localhost:5173, Vite проксирует /api и /socket в сервисы 4001–4004
 ```
 
 Другие команды: `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format`.

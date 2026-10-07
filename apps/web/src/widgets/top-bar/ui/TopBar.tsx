@@ -7,7 +7,6 @@ import { guildQueries } from '@/entities/guild'
 import { userQueries } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { ApiError, http } from '@/shared/api'
-import { env } from '@/shared/config'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon, toast } from '@/shared/ui'
 import { TopBarActions } from './TopBarActions'
@@ -73,8 +72,7 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
         {guild?.name}
       </motion.span>
       <span className="topbar__meta">
-        {guild?.kind === 'clan' ? 'клан' : 'сообщество'} ·{' '}
-        <b>{env.mocks('core') ? guild?.membersOnline : online} в сети</b>
+        {guild?.kind === 'clan' ? 'клан' : 'сообщество'} · <b>{online} в сети</b>
       </span>
       <nav className="tabs" aria-label="Каналы">
         {channels
@@ -120,26 +118,24 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
             </Link>
           )
         })}
-        {!env.mocks('core') && (
-          <form
-            className="tab-create"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void createChannel()
-            }}
-          >
-            <input
-              value={channelName}
-              onChange={(e) => setChannelName(e.target.value)}
-              placeholder="новый канал"
-              aria-label="Название канала"
-            />
-            <button type="submit">+</button>
-            <button type="button" onClick={() => void invite()}>
-              пригласить
-            </button>
-          </form>
-        )}
+        <form
+          className="tab-create"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void createChannel()
+          }}
+        >
+          <input
+            value={channelName}
+            onChange={(e) => setChannelName(e.target.value)}
+            placeholder="новый канал"
+            aria-label="Название канала"
+          />
+          <button type="submit">+</button>
+          <button type="button" onClick={() => void invite()}>
+            пригласить
+          </button>
+        </form>
       </nav>
       <TopBarActions />
     </GlassPanel>

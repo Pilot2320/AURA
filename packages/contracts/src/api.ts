@@ -72,11 +72,10 @@ export interface CodeChallenge {
 /** Итог входа и регистрации на фронте: либо сразу вход, либо нужен код */
 export type AuthResult = ({ status: 'ok' } & AuthResponse) | CodeChallenge
 
-/** Ввод кода на фронте. trustDevice бэкенд пока не поддерживает — галочка видна только на моках */
+/** Ввод кода на фронте */
 export interface VerifyCodeRequest {
   challengeId: string
   code: string
-  trustDevice: boolean
 }
 
 /** Повтор письма: через сколько секунд можно ещё раз */

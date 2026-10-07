@@ -41,7 +41,7 @@ export function JoinByInviteForm() {
         />
       </motion.div>
       <motion.p variants={fadeUp} className="join-guild__hint">
-        Для демо подойдут коды <b>nightraid</b> и <b>pixel</b>.
+        Вставьте ссылку-приглашение целиком или только код из неё.
       </motion.p>
       <motion.div variants={fadeUp}>
         <Button type="submit" variant="primary" size="lg" className="join-guild__submit">

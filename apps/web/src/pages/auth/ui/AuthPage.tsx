@@ -3,7 +3,6 @@ import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
 import { CodeStep, LoginForm, OAuthButtons, RegisterForm } from '@/features/auth'
-import { env } from '@/shared/config'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
 import { authScene, BackgroundScene } from '@/widgets/background-scene'
@@ -16,11 +15,7 @@ const modes = [
   { value: 'register', label: 'Регистрация' },
 ] as const
 
-const features = [
-  'Голосовые лобби с живым HUD',
-  'Своя сцена у каждого клана',
-  'Вход с 2FA, через Steam или Google',
-]
+const features = ['Голосовые лобби с живым HUD', 'Своя сцена у каждого клана', 'Вход с кодом из письма']
 
 /** Смена формы: уезжает в сторону переключения, поля новой формы появляются каскадом */
 const formSwap: Variants = {
@@ -225,12 +220,6 @@ export function AuthPage() {
               </motion.div>
             </GlassPanel>
           </motion.div>
-          {env.mocks('auth') && (
-            <p className="auth__demo">
-              <i aria-hidden="true" />
-              Демо-режим: подойдут любые данные
-            </p>
-          )}
         </motion.div>
       </main>
 

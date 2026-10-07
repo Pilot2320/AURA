@@ -2,7 +2,6 @@ import type { AuthResult, CodeChallenge, OAuthProvider } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { authApi, useSession } from '@/entities/session'
-import { env } from '@/shared/config'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
 export function safeRedirect(target: unknown): string {
@@ -28,7 +27,7 @@ function useHandleResult({ beforeRedirect, onChallenge }: SignInOptions) {
     }
     signIn(result)
     // core заводит профиль при первом обращении — дёргаем /users/me до перехода в приложение
-    if (!env.mocks('core')) await authApi.me().catch(() => undefined)
+    await authApi.me().catch(() => undefined)
     await beforeRedirect?.()
     router.history.push(safeRedirect(redirect))
   }
@@ -57,14 +56,10 @@ export function useResendCode() {
 
 /** Начать вход через Steam или Google: уходим на auth, он вернёт на /auth/callback */
 export function useOAuthStart() {
-  const router = useRouter()
   const { redirect } = useSearch({ strict: false }) as { redirect?: string }
-  return (provider: OAuthProvider) => {
-    const url = authApi.oauthUrl(provider, safeRedirect(redirect))
-    // На моках это внутренняя страница — без перезагрузки; с бэкендом — настоящий переход на auth
-    if (url.startsWith('/')) router.history.push(url)
-    else window.location.assign(url)
-  }
+  // Настоящий переход на auth (не маршрут приложения): дальше провайдер и возврат на /auth/callback
+  return (provider: OAuthProvider) =>
+    window.location.assign(authApi.oauthUrl(provider, safeRedirect(redirect)))
 }
 
 /** Выход: сервер гасит refresh-cookie, клиент забывает сессию и весь кэш запросов */

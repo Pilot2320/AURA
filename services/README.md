@@ -14,7 +14,7 @@
 
 Как поднять Postgres, ключ JWT, сервисы и фронт — в [корневом README](../README.md), раздел «Запуск проекта целиком».
 Коротко, когда базы и `services/auth/priv/keys/dev_jwt.pem` уже есть: из этой папки `sh dev.sh`.
-Фронт с `VITE_USE_MOCKS=false` ходит в сервисы через прокси Vite.
+Фронт ходит в сервисы через прокси Vite (`apps/web/vite.config.ts`); моков во фронте нет.
 
 Голос, демонстрация экрана и стримы пока не включены. В `media` лежат заготовки LiveKit:
 `POST /voice/token` отвечает `not_ready`, `GET /voice/current` и плитка стрима отдают `null`.

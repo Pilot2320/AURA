@@ -19,7 +19,6 @@ import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
 import { VoicePage } from '@/pages/voice-channel'
-import { env } from '@/shared/config'
 import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
@@ -34,7 +33,7 @@ import { AppLayout } from '../layouts/AppLayout'
  */
 const rootRoute = createRootRoute({
   component: Outlet,
-  // Сессия восстанавливается один раз до первого перехода (refresh-cookie или флаг на моках)
+  // Сессия восстанавливается один раз до первого перехода (по refresh-cookie)
   beforeLoad: () => bootstrapSession(),
 })
 
@@ -110,11 +109,6 @@ function OpenGuild() {
 const indexRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/',
-  beforeLoad: () => {
-    if (env.mocks('core')) {
-      throw redirect({ to: '/g/$guildId/c/$channelId', params: { guildId: 'night-raid', channelId: 'lfg' } })
-    }
-  },
   component: OpenGuild,
 })
 

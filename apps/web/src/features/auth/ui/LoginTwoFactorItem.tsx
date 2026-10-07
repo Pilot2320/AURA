@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { authApi } from '@/entities/session'
 import { ApiError } from '@/shared/api'
-import { env } from '@/shared/config'
 import { toast } from '@/shared/ui'
 
 /** Пункт меню профиля. По умолчанию выключен, пока человек сам не включит. */
@@ -10,7 +9,6 @@ export function LoginTwoFactorItem() {
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    if (env.mocks('auth')) return
     let alive = true
     authApi.settings().then(
       (settings) => {
@@ -22,8 +20,6 @@ export function LoginTwoFactorItem() {
       alive = false
     }
   }, [])
-
-  if (env.mocks('auth')) return null
 
   const toggle = async () => {
     if (pending) return

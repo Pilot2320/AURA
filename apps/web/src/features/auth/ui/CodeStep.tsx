@@ -2,10 +2,8 @@ import type { CodeChallenge } from '@aura/contracts'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api'
-import { MOCK_CODE } from '@/shared/api/mocks/auth'
-import { env } from '@/shared/config'
 import { fadeUp } from '@/shared/lib/motion'
-import { Button, Checkbox, Icon, OtpInput, toast } from '@/shared/ui'
+import { Button, Icon, OtpInput, toast } from '@/shared/ui'
 import { type SignInOptions, useResendCode, useVerifyCode } from '../model/useAuth'
 
 interface CodeStepProps extends SignInOptions {
@@ -30,7 +28,6 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
-  const [trustDevice, setTrustDevice] = useState(true)
   const [wait, setWait] = useState(challenge.resendAfter)
   const verify = useVerifyCode({ beforeRedirect })
   const resend = useResendCode()
@@ -46,7 +43,7 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
     if (value.length !== 6 || verify.isPending) return
     setError(undefined)
     verify.mutate(
-      { challengeId: challenge.challengeId, code: value, trustDevice },
+      { challengeId: challenge.challengeId, code: value },
       {
         onError: (err) => {
           setCode('')
@@ -110,15 +107,6 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
       </motion.div>
 
       <motion.div variants={fadeUp}>
-        {/* «Запомнить устройство» бэкенд пока не умеет — галочка только на моках */}
-        {env.mocks('auth') && (
-          <Checkbox checked={trustDevice} onChange={(e) => setTrustDevice(e.target.checked)}>
-            Запомнить это устройство — больше не спрашивать код здесь
-          </Checkbox>
-        )}
-      </motion.div>
-
-      <motion.div variants={fadeUp}>
         <Button
           variant="primary"
           size="lg"
@@ -144,12 +132,6 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
           {wait > 0 ? `Отправить ещё раз через 0:${String(wait).padStart(2, '0')}` : 'Отправить код ещё раз'}
         </button>
       </motion.div>
-
-      {env.mocks('auth') && (
-        <motion.p variants={fadeUp} className="code-step__demo">
-          Демо-режим: писем нет, код — <b>{MOCK_CODE}</b>
-        </motion.p>
-      )}
     </div>
   )
 }

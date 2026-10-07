@@ -14,16 +14,6 @@ import type {
   VerifyEmailRequest,
 } from '@aura/contracts'
 import { http } from '@/shared/api'
-import {
-  MOCK_TOKEN,
-  maskEmail,
-  mockLogin,
-  mockRegister,
-  mockResend,
-  mockVerify,
-} from '@/shared/api/mocks/auth'
-import { me } from '@/shared/api/mocks/data'
-import { delay } from '@/shared/api/mocks/delay'
 import { env } from '@/shared/config'
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
@@ -32,6 +22,14 @@ const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.strin
 const CODE_TTL_S = 600
 /** Пауза перед повтором письма — бэкенд её не задаёт, держим на фронте, чтобы не спамить почту */
 const RESEND_AFTER_S = 30
+/** Вход через Steam и Google: включить, когда в auth появится GET /auth/oauth/:provider */
+const OAUTH_ENABLED = false
+
+/** m***@clan.gg — так показываем, куда ушло письмо */
+export const maskEmail = (email: string) => {
+  const [name = '', domain = ''] = email.split('@')
+  return `${name.slice(0, 1)}***@${domain}`
+}
 
 export function isEmailChallenge(value: AuthResponse | EmailChallenge): value is EmailChallenge {
   return 'challengeId' in value
@@ -53,76 +51,59 @@ function toResult(res: AuthResponse | EmailChallenge, email: string): AuthResult
 
 /**
  * Сервис auth. Регистрация всегда просит код из письма; вход — только если человек включил
- * «код при входе» в меню профиля (/auth/settings). Мок-правила — shared/api/mocks/auth.ts.
+ * «код при входе» в меню профиля (/auth/settings).
  */
 export const authApi = {
   async login(body: LoginRequest): Promise<AuthResult> {
-    if (env.mocks('auth')) return mockLogin(body.email, body.password)
     return toResult(await http<AuthResponse | EmailChallenge>('/auth/login', json(body)), body.email)
   },
 
   async register(body: RegisterRequest): Promise<AuthResult> {
-    if (env.mocks('auth')) return mockRegister(body.email)
     return toResult(await http<AuthResponse | EmailChallenge>('/auth/register', json(body)), body.email)
   },
 
-  async verify({ challengeId, code, trustDevice }: VerifyCodeRequest): Promise<AuthResult> {
-    if (env.mocks('auth')) return mockVerify({ challengeId, code, trustDevice })
+  async verify({ challengeId, code }: VerifyCodeRequest): Promise<AuthResult> {
     const body: VerifyEmailRequest = { challengeId, code }
     const res = await http<AuthResponse>('/auth/email/verify', json(body))
     return { status: 'ok', ...res }
   },
 
   async resend(challengeId: string): Promise<ResendCodeResponse> {
-    if (env.mocks('auth')) return mockResend()
     await http<EmailChallenge>('/auth/email/resend', json({ challengeId }))
     return { resendAfter: RESEND_AFTER_S }
   },
 
-  /** Внешний вход есть только на моках: в сервисе auth Steam и Google ещё не подключены */
+  /** Steam и Google в сервисе auth ещё не подключены — кнопки не показываем */
   oauthAvailable(): boolean {
-    return env.mocks('auth')
+    return OAUTH_ENABLED
   },
 
-  /**
-   * Вход через Steam или Google: уходим на auth, он ведёт к провайдеру и возвращает на /auth/callback.
-   * На моках сразу переходим на страницу возврата, будто провайдер ответил «ок».
-   */
+  /** Вход через Steam или Google: уходим на auth, он ведёт к провайдеру и возвращает на /auth/callback */
   oauthUrl(provider: OAuthProvider, redirect: string): string {
-    if (env.mocks('auth')) {
-      return `/auth/callback?status=ok&provider=${provider}&redirect=${encodeURIComponent(redirect)}`
-    }
     return `${env.apiUrl}/auth/oauth/${provider}?redirect=${encodeURIComponent(redirect)}`
   },
 
-  /** Новый access-токен по refresh-cookie. На моках сессия живёт в localStorage (см. sessionStore). */
+  /** Новый access-токен по refresh-cookie */
   async refresh(): Promise<string> {
-    if (env.mocks('auth')) return MOCK_TOKEN
     const { accessToken } = await http<RefreshResponse>('/auth/refresh', { method: 'POST' })
     return accessToken
   },
 
   async logout(): Promise<void> {
-    if (env.mocks('auth')) return
     await http<void>('/auth/logout', { method: 'POST' })
   },
 
   /** Настройки входа: «код при входе» включается в меню профиля */
-  async settings(): Promise<AuthSettings> {
-    if (env.mocks('auth')) return { loginTwoFactor: false }
+  settings(): Promise<AuthSettings> {
     return http<AuthSettings>('/auth/settings')
   },
 
-  async setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
-    if (env.mocks('auth')) {
-      await delay(300)
-      return { loginTwoFactor }
-    }
+  setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
     return http<AuthSettings>('/auth/settings', { method: 'PATCH', body: JSON.stringify({ loginTwoFactor }) })
   },
 
   /** Профиль текущего пользователя живёт в core */
-  async me(): Promise<User> {
-    return env.mocks('core') ? me : http<User>('/users/me')
+  me(): Promise<User> {
+    return http<User>('/users/me')
   },
 }

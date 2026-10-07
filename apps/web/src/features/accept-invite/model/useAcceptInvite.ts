@@ -3,19 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { guildQueries } from '@/entities/guild'
 import { inviteKeys } from '@/entities/invite'
 import { http } from '@/shared/api'
-import { delay } from '@/shared/api/mocks/delay'
-import { mockAcceptInvite } from '@/shared/api/mocks/invites'
-import { env } from '@/shared/config'
 
 /** Вступить в клан по приглашению (core: POST /invites/:code/accept) */
 export function useAcceptInvite(code: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (): Promise<Guild> => {
-      if (!env.mocks('core')) return http<Guild>(`/invites/${code}/accept`, { method: 'POST' })
-      await delay(700)
-      return mockAcceptInvite(code)
-    },
+    mutationFn: () => http<Guild>(`/invites/${code}/accept`, { method: 'POST' }),
     onSuccess: (guild) => {
       const key = guildQueries.list().queryKey
       // Список ещё не загружали (пришли по прямой ссылке) — не дописываем в пустой кэш, а перезапрашиваем

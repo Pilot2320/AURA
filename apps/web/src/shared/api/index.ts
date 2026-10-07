@@ -1,7 +1,6 @@
 export { ApiError, configureAuth, http, uploadMedia } from './http'
-export { createPhoenixTransport } from './phoenixTransport'
-export { createLocalTransport, type RealtimeTransport } from './realtime'
+export type { RealtimeTransport } from './realtime'
 
 import { createAppTransport } from './phoenixApp'
-/** Локальная шина на моках, Phoenix Channels — когда messaging настоящий. */
+/** Единый real-time транспорт приложения: Phoenix Channels сервиса messaging */
 export const realtime = createAppTransport()
