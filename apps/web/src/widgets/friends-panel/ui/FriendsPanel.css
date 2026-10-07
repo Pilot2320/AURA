@@ -133,3 +133,24 @@
   color: var(--text-muted);
   font-size: 13.5px;
 }
+
+@media (max-width: 560px) {
+  /* Телефон: заголовок сверху, переключатель на всю ширину вторым рядом */
+  .friends__head {
+    flex-wrap: wrap;
+    padding: 14px 14px 12px 18px;
+  }
+  .friends__head .segmented {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+  .friends__body {
+    padding: 16px 14px;
+  }
+  .add-friend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .add-friend__submit {
+    margin-top: 0;
+  }
+}

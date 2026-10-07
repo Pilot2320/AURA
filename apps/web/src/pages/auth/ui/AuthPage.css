@@ -207,6 +207,29 @@
     font-size: 26px;
   }
 }
+@media (max-width: 560px) {
+  /* Телефон: эмблема и слоган компактнее, чтобы форма входа была видна без прокрутки */
+  .auth {
+    gap: 18px;
+    padding: max(20px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  }
+  .auth__hero {
+    gap: 8px;
+  }
+  .auth__emblem {
+    width: 128px;
+  }
+  .auth__tagline {
+    font-size: 18px;
+  }
+  .auth__lead {
+    display: none;
+  }
+  .glass.auth__card {
+    padding: 22px 18px 24px;
+    gap: 16px;
+  }
+}
 
 /* Шапка карточки (заголовок, подзаголовок, переключатель) — сворачивается на шаге кода */
 .auth__head {

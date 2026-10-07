@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Outlet, useRouterState } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
+import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
 
 /**
@@ -12,6 +14,12 @@ export function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const preview = useScenePreview((s) => s.scene)
+  const closeDrawers = useDrawers((s) => s.close)
+
+  // Перешли по ссылке из шторки (канал, сервер, личка) — шторка закрывается сама
+  useEffect(() => {
+    if (pathname) closeDrawers()
+  }, [pathname, closeDrawers])
 
   const guildId = /^\/g\/([^/]+)/.exec(pathname)?.[1]
   const guild = guilds.find((g) => g.id === guildId)

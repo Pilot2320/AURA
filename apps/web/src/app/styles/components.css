@@ -463,6 +463,8 @@
 .field {
   display: grid;
   gap: 7px;
+  /* Поле может сжиматься в узкой колонке сетки (тег клана, ник рядом с кнопкой) */
+  min-width: 0;
 }
 .field__box {
   display: flex;
@@ -491,6 +493,8 @@
 }
 .field__input {
   flex: 1;
+  /* width: 0 — у input есть своя минимальная ширина (~20 символов), из-за неё поле распирало колонку */
+  width: 0;
   min-width: 0;
   padding: 12px 14px;
   background: none;
@@ -904,4 +908,99 @@
 }
 .chat__loader {
   margin: auto;
+}
+
+/* ===== Шторки мобильной раскладки (shared/ui/Drawer) ===== */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(5, 4, 12, 0.6);
+  cursor: default;
+}
+.drawer__panel {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+}
+.drawer[data-side="left"] .drawer__panel {
+  left: max(8px, env(safe-area-inset-left));
+  width: min(360px, calc(100vw - 56px));
+}
+.drawer[data-side="right"] .drawer__panel {
+  right: max(8px, env(safe-area-inset-right));
+  width: min(380px, calc(100vw - 56px));
+  flex-direction: column;
+}
+/* Левая: колонка серверов + каналы клана (или лички) */
+.nav-drawer > .rail {
+  flex: none;
+  width: 64px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.nav-drawer > :not(.rail) {
+  flex: 1;
+  min-width: 0;
+}
+/* В шторке под стеклом — затемнённый интерфейс: подложка плотнее, чтобы текст читался */
+.drawer__panel .glass {
+  background: var(--glass-dense);
+}
+/* Правая: плитки стопкой, прокручиваются, если не влезают */
+.tiles-drawer > * {
+  flex: 1;
+  min-height: 0;
+}
+.tiles-drawer .tiles {
+  overflow-y: auto;
+}
+/* Шторки есть только там, где их колонок нет в раскладке */
+@media (min-width: 821px) {
+  .drawer[data-side="left"] {
+    display: none;
+  }
+}
+@media (min-width: 1241px) {
+  .drawer[data-side="right"] {
+    display: none;
+  }
+}
+
+/* Кнопки шторок в верхней панели: эмблема слева — на телефоне, «люди» справа — когда нет колонки плиток */
+.topbar__drawer {
+  display: none;
+}
+.topbar__drawer--left {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-left: -6px;
+  border-radius: var(--radius-control);
+  background: #0b0a12;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 16px rgba(139, 92, 255, 0.3);
+}
+@media (max-width: 1240px) {
+  .topbar__drawer--right {
+    display: grid;
+  }
+}
+@media (max-width: 820px) {
+  .topbar__drawer--left {
+    display: grid;
+  }
+  .topbar__admin {
+    display: none;
+  }
 }

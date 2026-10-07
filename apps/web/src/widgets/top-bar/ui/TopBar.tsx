@@ -1,14 +1,14 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries } from '@/entities/guild'
 import { userQueries } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
-import { ApiError, http } from '@/shared/api'
+import { CreateChannelForm, InviteButton } from '@/features/guild-admin'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel, Icon, toast } from '@/shared/ui'
+import { GlassPanel, Icon } from '@/shared/ui'
+import { DrawerToggle } from './DrawerToggle'
 import { TopBarActions } from './TopBarActions'
 import './TopBar.css'
 
@@ -21,46 +21,10 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
   const voiceChannels = channels.filter((c) => c.kind === 'voice')
   // На реальном API «в сети» считаем по присутствию участников (core не отдаёт membersOnline)
   const online = users.filter((u) => u.presence !== 'offline').length
-  const qc = useQueryClient()
-  const [channelName, setChannelName] = useState('')
-
-  const createChannel = async () => {
-    const name = channelName.trim()
-    if (!name) return
-    try {
-      await http(`/guilds/${guildId}/channels`, {
-        method: 'POST',
-        body: JSON.stringify({ name, kind: 'text' }),
-      })
-      setChannelName('')
-      await qc.invalidateQueries({ queryKey: ['channels', guildId] })
-    } catch (err) {
-      toast({
-        tone: 'error',
-        title: 'Канал не создан',
-        description: err instanceof ApiError ? err.message : '',
-      })
-    }
-  }
-
-  const invite = async () => {
-    try {
-      const { code } = await http<{ code: string; url: string }>(`/guilds/${guildId}/invites`, {
-        method: 'POST',
-      })
-      await navigator.clipboard.writeText(code)
-      toast({ tone: 'success', title: 'Код скопирован', description: code })
-    } catch (err) {
-      toast({
-        tone: 'error',
-        title: 'Не удалось создать приглашение',
-        description: err instanceof ApiError ? err.message : '',
-      })
-    }
-  }
 
   return (
     <GlassPanel as="header" corners className="topbar">
+      <DrawerToggle side="left" />
       {/* key: при смене сервера название клана въезжает заново */}
       <motion.span
         key={guildId}
@@ -118,25 +82,13 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
             </Link>
           )
         })}
-        <form
-          className="tab-create"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void createChannel()
-          }}
-        >
-          <input
-            value={channelName}
-            onChange={(e) => setChannelName(e.target.value)}
-            placeholder="новый канал"
-            aria-label="Название канала"
-          />
-          <button type="submit">+</button>
-          <button type="button" onClick={() => void invite()}>
-            пригласить
-          </button>
-        </form>
+        {/* Новый канал и приглашение; на телефоне они в левой шторке */}
+        <span className="topbar__admin">
+          <CreateChannelForm guildId={guildId} />
+          <InviteButton guildId={guildId} />
+        </span>
       </nav>
+      <DrawerToggle side="right" />
       <TopBarActions />
     </GlassPanel>
   )

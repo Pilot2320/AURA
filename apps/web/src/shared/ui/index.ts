@@ -1,5 +1,6 @@
 export { Button } from './Button'
 export { Checkbox } from './Checkbox'
+export { Drawer } from './Drawer'
 export { Emblem } from './Emblem'
 export { Field } from './Field'
 export { GlassPanel } from './GlassPanel'
