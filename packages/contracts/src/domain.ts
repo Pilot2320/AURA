@@ -20,11 +20,17 @@ export interface User {
   activity?: string
 }
 
+/** Сцена фона сервера: палитра и раскладка фигур. Выбирается при создании клана */
+export type GuildScene = 'violet' | 'pink' | 'teal' | 'gold' | 'indigo'
+
 export interface Guild {
   id: Id
   name: string
+  /** Тег 2–4 символа — на иконке в колонке серверов */
   short: string
   kind: 'clan' | 'community'
+  /** Нет — сцена по умолчанию (violet) */
+  scene?: GuildScene
   membersTotal: number
   membersOnline: number
   /** Первый текстовый канал — куда открывать сервер */
@@ -74,13 +80,27 @@ export interface Message {
   clientKey?: string
 }
 
-export interface VoiceSession {
+/** Голосовой канал: кто в нём сейчас. Видно всем участникам сервера, даже если вы не в канале */
+export interface VoiceRoom {
   channelId: Id
-  channelName: string
   participantIds: Id[]
+  /** Микрофон выключен */
+  mutedIds: Id[]
+  /** Звук выключен (не слышит других) */
+  deafenedIds: Id[]
+  /** Кто показывает экран */
+  streamerId?: Id
+  /** Что происходит: «Ранкед 5×5 · счёт 9:7» */
+  activity?: string
+}
+
+/** Голосовой канал, в котором сейчас вы (одновременно — только один) */
+export interface VoiceSession extends VoiceRoom {
+  guildId: Id
+  channelName: string
+  /** Кто говорит прямо сейчас — обновляется событием voice:speaking */
   speakingIds: Id[]
   pingMs: number
-  activity?: string
 }
 
 export interface Tournament {

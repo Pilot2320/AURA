@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { guildQueries } from '@/entities/guild'
-import { GuildSetup } from '@/features/guild-setup'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon, Logo } from '@/shared/ui'
 import './ServerRail.css'
@@ -11,14 +10,6 @@ import './ServerRail.css'
 const ActivePlate = () => (
   <motion.span layoutId="rail-active" className="rail__plate" transition={spring.snappy} aria-hidden="true" />
 )
-
-/** Канал, который открывается при переходе на сервер (позже — последний открытый, из настроек) */
-const defaultChannel: Record<string, string> = {
-  'night-raid': 'lfg',
-  'pixel-party': 'px-general',
-  indie: 'indie-general',
-  speedrun: 'sr-general',
-}
 
 /** Колонка серверов. activeGuildId = 'home' — открыта главная (друзья и лички). */
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
@@ -43,8 +34,8 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
       {guilds.map((g) => (
         <Link
           key={g.id}
-          to="/g/$guildId/c/$channelId"
-          params={{ guildId: g.id, channelId: g.defaultChannelId ?? defaultChannel[g.id] ?? 'general' }}
+          to="/g/$guildId"
+          params={{ guildId: g.id }}
           className="rail__srv"
           data-active={g.id === activeGuildId}
           aria-label={g.name}
@@ -54,7 +45,11 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
           {!!g.unread && <span className="rail__badge">{g.unread}</span>}
         </Link>
       ))}
-      <GuildSetup />
+      <Link to="/new" className="rail__srv rail__add" aria-label="Создать клан или вступить по приглашению">
+        <span className="rail__label">
+          <Icon name="plus" size={18} />
+        </span>
+      </Link>
     </GlassPanel>
   )
 }

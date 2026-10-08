@@ -1,66 +1,65 @@
+import type { AuthResult, CodeChallenge, OAuthProvider } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
-import { authApi, isEmailChallenge, useSession } from '@/entities/session'
-import { env } from '@/shared/config'
+import { authApi, useSession } from '@/entities/session'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
-function safeRedirect(target: unknown): string {
+export function safeRedirect(target: unknown): string {
   return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/'
 }
 
 export interface SignInOptions {
   /** Вызывается после успешного входа до перехода: страница успевает сыграть анимацию ухода */
   beforeRedirect?: () => Promise<void>
+  /** Сервер просит код из письма (2FA): страница показывает шаг ввода кода */
+  onChallenge?: (challenge: CodeChallenge) => void
 }
 
-function useFinishSignIn({ beforeRedirect }: SignInOptions) {
+/** Общий разбор ответа auth: сразу вход или «нужен код» */
+function useHandleResult({ beforeRedirect, onChallenge }: SignInOptions) {
   const router = useRouter()
+  const signIn = useSession((s) => s.signIn)
   const { redirect } = useSearch({ strict: false }) as { redirect?: string }
-  return async () => {
+  return async (result: AuthResult) => {
+    if (result.status === 'code_required') {
+      onChallenge?.(result)
+      return
+    }
+    signIn(result)
+    // core заводит профиль при первом обращении — дёргаем /users/me до перехода в приложение
+    await authApi.me().catch(() => undefined)
     await beforeRedirect?.()
     router.history.push(safeRedirect(redirect))
   }
 }
 
 export function useLogin(options: SignInOptions = {}) {
-  const signIn = useSession((s) => s.signIn)
-  const finish = useFinishSignIn(options)
-  return useMutation({
-    mutationFn: authApi.login,
-    onSuccess: async (auth) => {
-      if (isEmailChallenge(auth)) return
-      signIn(auth)
-      if (!env.mocks('core')) await authApi.me().catch(() => undefined)
-      await finish()
-    },
-  })
+  const handle = useHandleResult(options)
+  return useMutation({ mutationFn: authApi.login, onSuccess: handle })
 }
 
 export function useRegister(options: SignInOptions = {}) {
-  const signIn = useSession((s) => s.signIn)
-  const finish = useFinishSignIn(options)
-  return useMutation({
-    mutationFn: authApi.register,
-    onSuccess: async (auth) => {
-      if (isEmailChallenge(auth)) return
-      signIn(auth)
-      if (!env.mocks('core')) await authApi.me().catch(() => undefined)
-      await finish()
-    },
-  })
+  const handle = useHandleResult(options)
+  return useMutation({ mutationFn: authApi.register, onSuccess: handle })
 }
 
-export function useVerifyEmail(options: SignInOptions = {}) {
-  const signIn = useSession((s) => s.signIn)
-  const finish = useFinishSignIn(options)
-  return useMutation({
-    mutationFn: authApi.verifyEmail,
-    onSuccess: async (auth) => {
-      signIn(auth)
-      if (!env.mocks('core')) await authApi.me().catch(() => undefined)
-      await finish()
-    },
-  })
+/** Ввод кода из письма (POST /auth/email/verify) */
+export function useVerifyCode(options: SignInOptions = {}) {
+  const handle = useHandleResult(options)
+  return useMutation({ mutationFn: authApi.verify, onSuccess: handle })
+}
+
+/** Отправить код ещё раз (POST /auth/email/resend) */
+export function useResendCode() {
+  return useMutation({ mutationFn: authApi.resend })
+}
+
+/** Начать вход через Steam или Google: уходим на auth, он вернёт на /auth/callback */
+export function useOAuthStart() {
+  const { redirect } = useSearch({ strict: false }) as { redirect?: string }
+  // Настоящий переход на auth (не маршрут приложения): дальше провайдер и возврат на /auth/callback
+  return (provider: OAuthProvider) =>
+    window.location.assign(authApi.oauthUrl(provider, safeRedirect(redirect)))
 }
 
 /** Выход: сервер гасит refresh-cookie, клиент забывает сессию и весь кэш запросов */

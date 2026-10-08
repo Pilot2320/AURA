@@ -1,0 +1,29 @@
+.tab-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tab-create input {
+  width: 120px;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 12px var(--font);
+}
+.tab-create button,
+.tab-invite {
+  border: 0;
+  background: rgba(139, 92, 255, 0.18);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: 700 12px var(--font);
+  cursor: pointer;
+}
+.tab-create button:disabled,
+.tab-invite:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -42,11 +42,19 @@ interface EmblemProps {
   intro?: boolean
   /** Жизнь после сборки: блик пробегает по клинку, глаза медленно пульсируют */
   alive?: boolean
+  /** Пауза между бликами по клинку, секунды (загрузчик — чаще, герой — реже) */
+  gleamEvery?: number
   className?: string
 }
 
 /** Полная гранёная эмблема «Клинок» для крупных размеров. Для малых — Logo. */
-export function Emblem({ size = 240, intro = false, alive = false, className }: EmblemProps) {
+export function Emblem({
+  size = 240,
+  intro = false,
+  alive = false,
+  gleamEvery = 5.5,
+  className,
+}: EmblemProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const id = (name: string) => `${uid}-${name}`
 
@@ -180,7 +188,7 @@ export function Emblem({ size = 240, intro = false, alive = false, className }: 
                   duration: 0.9,
                   ease: [0.4, 0, 0.2, 1],
                   repeat: alive ? Number.POSITIVE_INFINITY : 0,
-                  repeatDelay: 5.5,
+                  repeatDelay: gleamEvery,
                 }}
               />
             </g>

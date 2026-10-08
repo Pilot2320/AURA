@@ -184,6 +184,9 @@ importers:
       '@aura/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@aura/email-templates':
+        specifier: workspace:*
+        version: link:../../packages/email-templates
       '@tanstack/react-query':
         specifier: ^5.104.1
         version: 5.104.1(react@19.3.0)
@@ -249,6 +252,8 @@ importers:
   packages/contracts: {}
 
   packages/design-tokens: {}
+
+  packages/email-templates: {}
 
 packages:
 

@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { applySpeaking } from './speaking'
 
 const session: VoiceSession = {
+  guildId: 'night-raid',
   channelId: 'lobby',
   channelName: 'Лобби',
+  mutedIds: [],
+  deafenedIds: [],
   participantIds: ['u-anya', 'u-den'],
   speakingIds: [],
   pingMs: 24,

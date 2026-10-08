@@ -8,7 +8,7 @@ import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel } from '@/shared/ui'
+import { Emblem, GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
 
 interface ChatPanelProps {
@@ -21,7 +21,7 @@ interface ChatPanelProps {
 
 /** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
 export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
-  const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
+  const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const listRef = useRef<HTMLElement>(null)
@@ -66,6 +66,13 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
       >
         {/* initial={false}: при открытии канала лента появляется целиком, въезжают только новые сообщения.
             clientKey — чтобы своё сообщение не перерисовывалось, когда сервер подтвердит его настоящим id */}
+        {isSuccess && messages.length === 0 && (
+          <div className="chat__empty">
+            <Emblem size={110} className="empty-emblem" />
+            <b>Здесь пока тихо</b>
+            <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {messages.map((m) => (
             <motion.div

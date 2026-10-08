@@ -2,7 +2,6 @@ import type { Attachment } from '@aura/contracts'
 import { type FormEvent, useRef, useState } from 'react'
 import { useSession } from '@/entities/session'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
-import { env } from '@/shared/config'
 import { Button, Icon, toast } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
 
@@ -26,18 +25,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
     try {
       const attachments: Attachment[] = []
       for (const file of files) {
-        if (env.mocks('media')) {
-          attachments.push({
-            kind: file.type.startsWith('video/') ? 'video' : 'image',
-            fileId: crypto.randomUUID(),
-            name: file.name,
-            url: URL.createObjectURL(file),
-            sizeBytes: file.size,
-            contentType: file.type,
-          })
-        } else {
-          attachments.push(await uploadMedia(file))
-        }
+        attachments.push(await uploadMedia(file))
       }
       send.mutate({ text: value, attachments })
       setText('')
@@ -97,7 +85,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           onChange={(e) => {
             const value = e.target.value
             setText(value)
-            if (!env.mocks('messaging') && value.trim()) {
+            if (value.trim()) {
               const now = Date.now()
               if (now - typedAt.current > TYPING_EVERY_MS) {
                 typedAt.current = now

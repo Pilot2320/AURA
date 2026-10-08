@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { messageKeys } from '@/entities/message'
 import { http } from '@/shared/api'
-import { env } from '@/shared/config'
 import { spawnBurst, spring } from '@/shared/lib/motion'
 import { Icon, type IconName } from '@/shared/ui'
 
@@ -23,7 +22,7 @@ const names: Record<Reaction['key'], string> = {
   heart: 'Сердце',
 }
 
-/** Реакции под сообщением. На моках меняют кэш, на бэкенде — запрос и событие сокета. */
+/** Реакции под сообщением: запрос в messaging, остальные узнают через событие сокета. */
 export function ReactionBar({ message }: { message: Message }) {
   const qc = useQueryClient()
   const known = new Map((message.reactions ?? []).map((r) => [r.key, r]))
@@ -37,23 +36,6 @@ export function ReactionBar({ message }: { message: Message }) {
     )
 
   const toggle = (key: Reaction['key'], reactedByMe: boolean) => {
-    if (env.mocks('messaging')) {
-      qc.setQueryData<Message[]>(messageKeys.byChannel(message.channelId), (old = []) =>
-        old.map((m) =>
-          m.id !== message.id
-            ? m
-            : {
-                ...m,
-                reactions: visible.map((r) =>
-                  r.key === key
-                    ? { ...r, reactedByMe: !r.reactedByMe, count: r.count + (r.reactedByMe ? -1 : 1) }
-                    : r,
-                ),
-              },
-        ),
-      )
-      return
-    }
     const request = reactedByMe
       ? http<Message>(`/messages/${message.id}/reactions/${key}`, { method: 'DELETE' })
       : http<Message>(`/messages/${message.id}/reactions`, {

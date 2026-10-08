@@ -28,7 +28,8 @@ export function configureAuth(options: {
   refreshAccessToken = options.refreshAccessToken
 }
 
-function plainError(text: string, statusText: string): string {
+/** Не-JSON ответ (HTML от прокси, обрыв) — понятный текст вместо разметки */
+function plainError(text: string): string {
   const trimmed = text.trim()
   if (!trimmed || trimmed.startsWith('<')) return 'Сервер не ответил. Попробуйте ещё раз.'
   return trimmed.length > 180 ? `${trimmed.slice(0, 180)}…` : trimmed
@@ -40,7 +41,7 @@ async function toApiError(res: Response): Promise<ApiError> {
     const { error } = JSON.parse(text) as ApiErrorBody
     return new ApiError(res.status, error.message, error.code, error.fields)
   } catch {
-    return new ApiError(res.status, plainError(text, res.statusText))
+    return new ApiError(res.status, plainError(text))
   }
 }
 

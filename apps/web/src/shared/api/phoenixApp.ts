@@ -1,7 +1,7 @@
 import type { RealtimeEventType } from '@aura/contracts'
 import { type Channel, Socket } from 'phoenix'
 import { env } from '@/shared/config'
-import { createLocalTransport, type RealtimeTransport } from './realtime'
+import type { RealtimeTransport } from './realtime'
 
 type Handler = (payload: unknown) => void
 
@@ -63,5 +63,5 @@ function createLiveTransport(): RealtimeTransport {
 }
 
 export function createAppTransport(): RealtimeTransport {
-  return env.mocks('messaging') ? createLocalTransport() : createLiveTransport()
+  return createLiveTransport()
 }

@@ -23,18 +23,27 @@ defmodule Core.Invites do
   end
 
   def preview(code, user_id) do
-    with {:ok, invite} <- fetch(code),
-         :ok <- Core.Guilds.member?(invite.guild_id, user_id) do
-      # membership check above returns not_found for strangers; preview is allowed for any logged-in user
-      :ok
-    else
-      _ -> :ok
-    end
-
     with {:ok, invite} <- fetch(code) do
       guild = Repo.get!(Core.Guilds.Guild, invite.guild_id)
-      online = 0
-      {:ok, %{guild: guild, members_online: online}}
+
+      channels =
+        from(c in Core.Channels.Channel,
+          where: c.guild_id == ^invite.guild_id,
+          order_by: [asc: c.inserted_at],
+          select: c.name
+        )
+        |> Repo.all()
+
+      already_member = match?(:ok, Core.Guilds.member?(invite.guild_id, user_id))
+
+      {:ok,
+       %{
+         guild: guild,
+         members_online: 0,
+         online: [],
+         channels: channels,
+         already_member: already_member
+       }}
     end
   end
 

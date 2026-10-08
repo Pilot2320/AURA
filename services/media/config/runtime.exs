@@ -21,6 +21,14 @@ if System.get_env("PHX_SERVER") do
 end
 
 if config_env() == :prod do
+  config :media,
+    jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
+    internal_token: System.fetch_env!("INTERNAL_TOKEN"),
+    upload_dir: System.get_env("UPLOAD_DIR", "/var/lib/aura/uploads"),
+    livekit_url: System.get_env("LIVEKIT_URL", "ws://livekit:7880"),
+    livekit_api_key: System.get_env("LIVEKIT_API_KEY", ""),
+    livekit_api_secret: System.get_env("LIVEKIT_API_SECRET", "")
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
@@ -61,7 +69,8 @@ if config_env() == :prod do
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       # See the documentation on https://hexdocs.pm/bandit/Bandit.html#t:options/0
       # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      ip: {0, 0, 0, 0, 0, 0, 0, 0},
+      port: String.to_integer(System.get_env("PORT", "4000"))
     ],
     secret_key_base: secret_key_base
 

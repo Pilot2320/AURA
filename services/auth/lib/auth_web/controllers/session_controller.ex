@@ -5,7 +5,7 @@ defmodule AuthWeb.SessionController do
 
   def register(conn, params) do
     with {:ok, challenge, code} <- Auth.Codes.start_register(params),
-         :ok <- Auth.Mail.code(challenge.email, :register, code) do
+         :ok <- Auth.Mail.code(challenge.email, :register, code, challenge.nickname) do
       challenge(conn, challenge, 202)
     end
   end
@@ -44,7 +44,8 @@ defmodule AuthWeb.SessionController do
 
   def resend_email(conn, %{"challenge_id" => id}) do
     with {:ok, challenge, code} <- Auth.Codes.resend(id),
-         :ok <- Auth.Mail.code(challenge.email, purpose(challenge.purpose), code) do
+         :ok <-
+           Auth.Mail.code(challenge.email, purpose(challenge.purpose), code, nickname(challenge)) do
       challenge(conn, challenge, 200)
     end
   end
@@ -74,7 +75,7 @@ defmodule AuthWeb.SessionController do
 
   defp send_login_code(conn, user) do
     with {:ok, challenge, code} <- Auth.Codes.start_login(user),
-         :ok <- Auth.Mail.code(user.email, :login, code) do
+         :ok <- Auth.Mail.code(user.email, :login, code, user.nickname) do
       challenge(conn, challenge, 200)
     end
   end
@@ -84,6 +85,18 @@ defmodule AuthWeb.SessionController do
     |> put_status(status)
     |> json(%{challengeId: challenge.id, purpose: challenge.purpose})
   end
+
+  # Ник для приветствия в письме: у регистрации он в заявке, у входа — у пользователя
+  defp nickname(%{nickname: nickname}) when is_binary(nickname), do: nickname
+
+  defp nickname(%{user_id: id}) when is_binary(id) do
+    case Auth.Repo.get(Auth.Accounts.User, id) do
+      %{nickname: nickname} -> nickname
+      nil -> nil
+    end
+  end
+
+  defp nickname(_), do: nil
 
   defp purpose("register"), do: :register
   defp purpose("login"), do: :login
