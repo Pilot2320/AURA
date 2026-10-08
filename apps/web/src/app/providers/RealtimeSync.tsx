@@ -1,6 +1,7 @@
 import type { Message, User } from '@aura/contracts'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
@@ -10,10 +11,17 @@ import { realtime } from '@/shared/api'
  * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
  * Сообщения дописываются только в уже загруженные каналы: иначе неоткрытый канал получил бы «историю»
  * из одного сообщения, и при открытии запрос посчитал бы её свежей.
+ *
+ * Онлайн: messaging отмечает игрока «в сети», пока он подключён к топику guild:<id> своего клана, и рассылает
+ * presence:changed остальным участникам. Поэтому после входа подключаемся к топикам всех своих кланов
+ * (и новых — после создания или вступления). Закрыл вкладку — сокет отключился, остальные видят «не в сети».
  */
 export function RealtimeSync() {
   const qc = useQueryClient()
   const meId = useSession((s) => s.user?.id)
+  const signedIn = useSession((s) => s.status === 'authenticated')
+  const { data: guilds = [] } = useQuery({ ...guildQueries.list(), enabled: signedIn })
+  const guildTopics = signedIn ? guilds.map((g) => `guild:${g.id}`).join(' ') : ''
 
   useEffect(() => {
     const offs = [
@@ -76,6 +84,12 @@ export function RealtimeSync() {
       for (const off of offs) off()
     }
   }, [qc, meId])
+
+  // После подписок: при входе в топик сервис сразу присылает, кто из клана уже в сети
+  useEffect(() => {
+    if (!guildTopics) return
+    for (const topic of guildTopics.split(' ')) realtime.join(topic)
+  }, [guildTopics])
 
   return null
 }
