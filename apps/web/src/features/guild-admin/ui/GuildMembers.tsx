@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { guildQueries, useMyRole } from '@/entities/guild'
 import { useSession } from '@/entities/session'
-import { Avatar, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
+import { Avatar, DevBadge, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
 import { Button, Field, Select, SettingsGroup, SettingsRow, Soon } from '@/shared/ui'
 import './GuildSettings.css'
 
@@ -61,6 +61,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
                 <Avatar user={m} size={34} presence={presence} />
                 <span className="gset__member-name">
                   {m.nickname}
+                  <DevBadge user={m} />
                   {self && <span className="gset__you">вы</span>}
                 </span>
               </span>

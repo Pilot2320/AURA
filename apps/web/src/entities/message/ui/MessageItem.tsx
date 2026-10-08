@@ -1,6 +1,6 @@
 import type { Message, User } from '@aura/contracts'
 import type { MouseEvent, ReactNode } from 'react'
-import { Avatar } from '@/entities/user'
+import { Avatar, DevBadge } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
@@ -106,6 +106,7 @@ export function MessageItem({
           ) : (
             name
           )}
+          <DevBadge user={author} />
           {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
           {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
           <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>

@@ -6,7 +6,7 @@ import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { plainText } from '@/entities/message'
 import { useChannelUnread } from '@/entities/unread'
-import { Avatar, useUserMap } from '@/entities/user'
+import { Avatar, DevBadge, useUserMap } from '@/entities/user'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon } from '@/shared/ui'
@@ -62,7 +62,10 @@ export function DmList() {
                 {activeUserId === user.id && plate}
                 <Avatar user={user} size={36} presence={user.presence} />
                 <span className="dm__text">
-                  <b>{user.nickname}</b>
+                  <b>
+                    {user.nickname}
+                    <DevBadge user={user} compact />
+                  </b>
                   <small>{dm.lastMessage && plainText(dm.lastMessage)}</small>
                 </span>
                 <span className="dm__meta">

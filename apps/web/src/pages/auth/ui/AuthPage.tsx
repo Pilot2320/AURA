@@ -35,7 +35,7 @@ const formSwap: Variants = {
 }
 
 /** Сколько длится уход после успешного входа (полёт эмблемы), мс — потом переход в приложение */
-const LEAVE_MS = 800
+const LEAVE_MS = 950
 
 /**
  * Вход и регистрация. Один каркас на оба маршрута (/login, /register): эмблема собирается один раз,
@@ -71,40 +71,28 @@ export function AuthPage() {
         <motion.section
           className="auth__hero"
           aria-label="AURA"
-          animate={
-            leaving ? { opacity: 0, transition: { delay: 0.32, duration: 0.4, ease: ease.out } } : undefined
-          }
+          animate={leaving ? { opacity: 0, x: -60 } : undefined}
+          transition={{ duration: 0.5, ease: ease.out }}
         >
           <div className="auth__stage">
-            {/* После входа эмблема вспыхивает на месте: короткий толчок и свечение за ней */}
-            {leaving && (
-              <motion.div
-                className="auth__flash"
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.55 }}
-                animate={{ opacity: [0, 0.9, 0], scale: [0.55, 1.05, 1.35] }}
-                transition={{ duration: 0.62, times: [0, 0.35, 1], ease: 'easeOut' }}
-              />
-            )}
-            <motion.div
-              className="auth__emblem-pulse"
-              animate={leaving ? { scale: [1, 1.07, 0.97] } : undefined}
-              transition={{ duration: 0.5, times: [0, 0.35, 1], ease: 'easeOut' }}
-            >
-              <motion.div
-                className="auth__emblem-tilt"
-                style={tilt}
-                animate={{ y: [0, -8, 0] }}
-                transition={{
-                  duration: 6,
-                  ease: 'easeInOut',
-                  repeat: Number.POSITIVE_INFINITY,
-                  delay: 1.6,
-                }}
-              >
-                <Emblem intro alive className="auth__emblem" size={440} />
+            {/* После входа эмблема улетает отсюда в центр экрана — тот же layoutId у заставки ухода ниже */}
+            {!leaving && (
+              <motion.div layoutId="brand-emblem">
+                <motion.div
+                  className="auth__emblem-tilt"
+                  style={tilt}
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{
+                    duration: 6,
+                    ease: 'easeInOut',
+                    repeat: Number.POSITIVE_INFINITY,
+                    delay: 1.6,
+                  }}
+                >
+                  <Emblem intro alive className="auth__emblem" size={440} />
+                </motion.div>
               </motion.div>
-            </motion.div>
+            )}
           </div>
           <Wordmark intro height={30} />
           <motion.p
@@ -235,16 +223,37 @@ export function AuthPage() {
         </motion.div>
       </main>
 
-      {/* Переход в приложение: эмблема вспыхнула, экран входа растаял — затемнение до цвета фона приложения,
-          из него интерфейс собирается каскадом. Только opacity и transform: их ведёт видеокарта */}
+      {/* Переход в приложение: эмблема перелетает в центр, вспыхивает — и камера пролетает сквозь неё.
+          Анимируются только transform и opacity (их ведёт видеокарта): filter на эмблеме, увеличенной
+          в разы, заставлял браузер перерисовывать огромную картинку каждый кадр — заставка лагала. */}
       {leaving && (
-        <motion.div
-          className="auth__outro-veil"
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.42, duration: 0.38, ease: ease.out }}
-        />
+        <div className="auth__outro" aria-hidden="true">
+          <motion.div
+            className="auth__outro-veil"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          />
+          <motion.div
+            className="auth__outro-flash"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: [0, 0.85, 0.35, 1, 0], scale: [0.6, 1, 0.9, 3, 4] }}
+            transition={{ duration: LEAVE_MS / 1000, times: [0, 0.48, 0.62, 0.9, 1], ease: 'easeOut' }}
+          />
+          <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 190, damping: 24 }}>
+            <motion.div
+              className="auth__outro-zoom"
+              animate={{ scale: [1, 1.08, 1, 4], opacity: [1, 1, 1, 0] }}
+              transition={{
+                duration: LEAVE_MS / 1000,
+                times: [0, 0.48, 0.62, 1],
+                ease: ['easeOut', 'easeIn', 'easeIn'],
+              }}
+            >
+              <Emblem className="auth__emblem auth__emblem--flat auth__emblem--outro" size={440} />
+            </motion.div>
+          </motion.div>
+        </div>
       )}
     </>
   )

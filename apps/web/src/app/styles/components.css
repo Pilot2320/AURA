@@ -297,6 +297,45 @@
   padding: 1px 7px;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
+/* Отметка разработчика AURA (entities/user DevBadge): шеврон из эмблемы и «DEV» на плашке со срезом, как теги */
+.dev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: linear-gradient(100deg, #a382ff, var(--accent) 55%, #5b2ee0);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.dev-badge__chevron {
+  width: 9px;
+  height: 8px;
+  fill: currentColor;
+}
+/* В тесных списках — только шеврон цвета акцента */
+.dev-badge--compact {
+  padding: 0;
+  margin-left: 5px;
+  color: var(--accent-text);
+  background: none;
+  clip-path: none;
+}
+.dev-badge--compact .dev-badge__chevron {
+  width: 11px;
+  height: 9px;
+}
+/* В карточке игрока — подпись целиком */
+.dev-badge--full {
+  padding: 3px 12px 3px 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
 .tag--rank {
   color: var(--gold);
   background: rgba(245, 196, 81, 0.14);

@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { presenceColor, presenceLabel } from '../lib/presence'
 import { Avatar } from './Avatar'
+import { DevBadge } from './DevBadge'
 import './PlayerCardView.css'
 
 const roleLabel: Record<GuildRole, string> = { captain: 'Капитан', officer: 'Офицер', member: 'Боец' }
@@ -32,6 +33,7 @@ export function PlayerCardView({
       </div>
       <div className="pcard__body">
         <h3 className="pcard__nick">{user.nickname}</h3>
+        <DevBadge user={user} full className="pcard__dev" />
         <p className="pcard__presence">
           <i style={{ background: presenceColor[presence] }} aria-hidden="true" />
           {user.activity || presenceLabel[presence]}

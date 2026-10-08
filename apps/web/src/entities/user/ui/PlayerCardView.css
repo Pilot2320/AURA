@@ -80,3 +80,8 @@
   gap: 8px;
   padding-top: 6px;
 }
+/* Подпись «Разработчик AURA · роль» под ником */
+.pcard__dev {
+  width: fit-content;
+  margin-top: 6px;
+}
