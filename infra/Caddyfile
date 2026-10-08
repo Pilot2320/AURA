@@ -1,9 +1,0 @@
-# API Gateway: http://localhost:8080
-# В повседневной разработке Vite проксирует /api и /socket сам (apps/web/vite.config.ts).
-{
-	admin off
-}
-
-:8080 {
-	import gateway.caddy
-}

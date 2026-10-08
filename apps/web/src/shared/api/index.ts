@@ -1,6 +1,0 @@
-export { ApiError, configureAuth, http, uploadMedia } from './http'
-export type { RealtimeTransport } from './realtime'
-
-import { createAppTransport } from './phoenixApp'
-/** Единый real-time транспорт приложения: Phoenix Channels сервиса messaging */
-export const realtime = createAppTransport()

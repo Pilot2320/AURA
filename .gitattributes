@@ -1,7 +1,0 @@
-# Везде LF: Biome и Elixir-форматтер ждут LF, а Git на Windows иначе выкачивает CRLF
-* text=auto eol=lf
-
-*.png binary
-*.jpg binary
-*.ico binary
-*.woff2 binary
