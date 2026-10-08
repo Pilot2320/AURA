@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Avatar, userQueries } from '@/entities/user'
 import { AppearanceMenu } from '@/features/appearance-settings'
 import { LogoutButton } from '@/features/auth'
+import { NotificationBell } from '@/features/notification-inbox'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Icon } from '@/shared/ui'
 
@@ -16,15 +17,7 @@ export function TopBarActions() {
         <span>Поиск</span>
         <kbd>Ctrl K</kbd>
       </div>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label="Уведомления"
-        title="Уведомления"
-        onClick={() => settings.openUser('notifications')}
-      >
-        <Icon name="bell" size={18} />
-      </button>
+      <NotificationBell />
       {me && (
         <AppearanceMenu
           trigger={<Avatar user={me} size={32} ring="accent" />}

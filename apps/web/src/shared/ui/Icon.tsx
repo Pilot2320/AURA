@@ -46,6 +46,10 @@ const paths = {
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><path d="M14 4v4M8 10v4M16 16v4"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  /* Сердце острыми гранями — в стиле эмблемы, без скруглений */
+  heart: '<path d="M12 21L3 11.5 7 5l5 4 5-4 4 6.5z"/>',
+  reply: '<path d="M10 5L4 11l6 6"/><path d="M4 11h9a7 7 0 017 7v1"/>',
+  pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>',
 } as const
 
 export type IconName = keyof typeof paths

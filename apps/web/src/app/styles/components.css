@@ -197,8 +197,70 @@
 }
 
 .msg {
+  position: relative;
   display: flex;
   gap: 12px;
+  /* Подложка при наведении — как строка в списке: видно, к какому сообщению относится панель действий */
+  margin: 0 -10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  transition: background var(--dur-fast) ease;
+}
+.msg:hover,
+.msg[data-active] {
+  background: var(--surface-soft);
+}
+/* Перешли к сообщению по цитате — короткая подсветка цветом акцента */
+.msg[data-highlighted] {
+  animation: msg-highlight 1.6s var(--ease-out);
+}
+@keyframes msg-highlight {
+  0%,
+  35% {
+    background: rgba(139, 92, 255, 0.24);
+  }
+}
+.msg__edited {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+/* Цитата ответа: ник и начало оригинала, клик — прокрутка к нему */
+.msg__quote {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: min(70ch, 100%);
+  margin: 2px 0 2px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: rgba(139, 92, 255, 0.1);
+  font-size: 12.5px;
+  text-align: left;
+  color: var(--text-sub);
+  transition: background var(--dur-fast) ease;
+}
+.msg__quote:hover:not(:disabled) {
+  background: rgba(139, 92, 255, 0.18);
+}
+.msg__quote:disabled {
+  cursor: default;
+}
+.msg__quote-author {
+  flex: none;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.msg__quote-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg__quote[data-deleted] .msg__quote-text {
+  font-style: italic;
+  color: var(--text-muted);
 }
 .msg__body {
   display: flex;
@@ -247,6 +309,11 @@
 .reactions {
   display: flex;
   gap: 6px;
+}
+.reaction__text {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 .reaction {
   position: relative;
@@ -320,6 +387,7 @@
 .composer {
   margin: 0 16px 16px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 6px 6px 6px 8px;
@@ -349,6 +417,51 @@
   gap: 10px;
   flex: 1;
   min-width: 0;
+}
+/* Плашка «Ответ для …» над полем ввода */
+.composer__reply {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: rgba(139, 92, 255, 0.1);
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+.composer__reply > svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.composer__reply-to {
+  flex: none;
+}
+.composer__reply-to b {
+  color: var(--accent-text);
+}
+.composer__reply-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.composer__reply button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-small);
+  color: var(--text-muted);
+}
+.composer__reply button:hover {
+  color: var(--text);
+  background: var(--surface-soft);
 }
 .composer__files {
   display: flex;
@@ -1315,7 +1428,7 @@
 }
 [data-density="compact"] .msg {
   gap: 10px;
-  padding: 3px 0;
+  padding: 2px 10px;
 }
 /* Размер аватара задан в разметке — компактный режим уменьшает его целиком */
 [data-density="compact"] .msg .avatar {

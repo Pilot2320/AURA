@@ -107,3 +107,6 @@
   min-height: 44px;
   font-size: 14px;
 }
+.chnav__n[data-mention] {
+  background: var(--danger);
+}

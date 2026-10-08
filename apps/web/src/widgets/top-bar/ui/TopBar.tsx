@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries, useHiddenChannels } from '@/entities/guild'
+import { useChannelUnread } from '@/entities/unread'
 import { withLivePresence } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { CreateChannelForm, InviteButton } from '@/features/guild-admin'
@@ -12,6 +13,17 @@ import { GlassPanel, Icon } from '@/shared/ui'
 import { DrawerToggle } from './DrawerToggle'
 import { TopBarActions } from './TopBarActions'
 import './TopBar.css'
+
+/** Непрочитанное во вкладке: красное число — упоминания, обычное — новые сообщения */
+function TabUnread({ channelId }: { channelId: string }) {
+  const unread = useChannelUnread(channelId)
+  if (!unread?.count) return null
+  return (
+    <span className="tab__n" data-mention={unread.mentions > 0 || undefined}>
+      {unread.mentions || (unread.count > 99 ? '99+' : unread.count)}
+    </span>
+  )
+}
 
 export function TopBar({ guildId, channelId }: { guildId: string; channelId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
@@ -69,7 +81,7 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
             )}
             <span className="tab__label">
               #{c.name}
-              {!!c.unread && c.id !== channelId && <span className="tab__n">{c.unread}</span>}
+              {c.id !== channelId && <TabUnread channelId={c.id} />}
             </span>
           </Link>
         ))}

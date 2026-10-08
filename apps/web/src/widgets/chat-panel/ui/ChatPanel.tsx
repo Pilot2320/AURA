@@ -1,9 +1,19 @@
+import type { Message } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
-import { MessageItem, messageQueries } from '@/entities/message'
+import {
+  MessageItem,
+  type MessageQuote,
+  messageQueries,
+  parseReply,
+  plainText,
+  useComposer,
+} from '@/entities/message'
+import { useSession } from '@/entities/session'
 import { useUserMap } from '@/entities/user'
+import { MessageEditor, MessageToolbar } from '@/features/message-actions'
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
@@ -19,14 +29,67 @@ interface ChatPanelProps {
   placeholder: string
   /** Клик по нику или аватару автора: страница открывает карточку игрока */
   onAuthorClick?: (userId: string, anchor: HTMLElement) => void
+  /** Можно удалять чужие сообщения — вы капитан клана */
+  canModerate?: boolean
+}
+
+/** Сколько подсвечивать сообщение, к которому перешли по цитате, мс (как анимация msg-highlight) */
+const HIGHLIGHT_MS = 1600
+
+/** Цитата для ответа: оригинал из загруженной ленты, иначе — то, что прислал сервис (replyTo) */
+function quoteFor(
+  m: Message,
+  byId: Map<string, Message>,
+  users: ReturnType<typeof useUserMap>,
+  jump: (id: string) => void,
+): MessageQuote | undefined {
+  const replyToId = m.replyTo?.id ?? parseReply(m.text).replyToId
+  if (!replyToId) return undefined
+  const original = byId.get(replyToId)
+  if (original) {
+    const text = plainText(original.text) || (original.attachments?.length ? 'Вложение' : '')
+    return { author: users.get(original.authorId), text, onClick: () => jump(replyToId) }
+  }
+  if (m.replyTo) {
+    return {
+      author: users.get(m.replyTo.authorId),
+      text: m.replyTo.deleted ? 'Сообщение удалено' : m.replyTo.text,
+      deleted: m.replyTo.deleted,
+    }
+  }
+  return { text: 'Сообщение удалено или ещё не загружено', deleted: true }
 }
 
 /** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
-export function ChatPanel({ channelId, head, placeholder, onAuthorClick }: ChatPanelProps) {
+export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canModerate }: ChatPanelProps) {
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const listRef = useRef<HTMLElement>(null)
+  const meId = useSession((s) => s.user?.id)
+  const editingId = useComposer((s) => s.editingId)
+  const byId = new Map(messages.map((m) => [m.id, m]))
+  /** К какому сообщению перешли по цитате — подсвечиваем */
+  const [highlightId, setHighlightId] = useState<string>()
+  /** Выбранное тапом сообщение на телефоне: у него видна панель действий */
+  const [activeId, setActiveId] = useState<string>()
+
+  useEffect(() => {
+    if (!highlightId) return
+    const t = setTimeout(() => setHighlightId(undefined), HIGHLIGHT_MS)
+    return () => clearTimeout(t)
+  }, [highlightId])
+
+  const jump = (id: string) => {
+    document.getElementById(`msg-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setHighlightId(id)
+  }
+  // На сенсорном экране наведения нет: тап по сообщению показывает его панель действий, тап по другому — переносит
+  const onTap = (id: string) => (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') return
+    if ((e.target as HTMLElement).closest('button, a, textarea, input, video')) return
+    setActiveId((cur) => (cur === id ? undefined : id))
+  }
 
   useLayoutEffect(() => {
     realtime.join(`channel:${channelId}`)
@@ -83,11 +146,23 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick }: ChatP
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={spring.soft}
               style={{ transformOrigin: 'left bottom' }}
+              onPointerUp={onTap(m.id)}
             >
               <MessageItem
                 message={m}
                 author={users.get(m.authorId)}
+                quote={quoteFor(m, byId, users, jump)}
+                highlighted={highlightId === m.id}
+                active={activeId === m.id}
                 actions={<ReactionBar message={m} />}
+                toolbar={
+                  <MessageToolbar
+                    message={m}
+                    canEdit={m.authorId === meId}
+                    canDelete={m.authorId === meId || !!canModerate}
+                  />
+                }
+                editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
                 onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
               />
             </motion.div>

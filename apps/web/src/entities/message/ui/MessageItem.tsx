@@ -2,6 +2,7 @@ import type { Message, User } from '@aura/contracts'
 import type { MouseEvent, ReactNode } from 'react'
 import { Avatar } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
+import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
 
 const nickColors = ['var(--nick-1)', 'var(--nick-2)', 'var(--nick-3)', 'var(--nick-4)']
@@ -22,22 +23,47 @@ function renderText(text: string) {
   )
 }
 
+/** Цитата сообщения, на которое ответили: виджет находит оригинал и передаёт сюда */
+export interface MessageQuote {
+  author?: User
+  /** Начало текста оригинала; для удалённого — «Сообщение удалено» */
+  text: string
+  deleted?: boolean
+  /** Прокрутить к оригиналу */
+  onClick?: () => void
+}
+
 /**
- * Одно сообщение. Слот `actions` принимает фичи (реакции, ответы и т.д.) —
- * сущность не знает о них, поэтому фичи можно добавлять, не трогая этот файл.
+ * Одно сообщение. Слоты принимают фичи — сущность о них не знает, поэтому фичи можно добавлять, не трогая файл:
+ * `actions` — под текстом (реакции), `toolbar` — панель действий при наведении, `editor` — вместо текста
+ * (правка), `quote` — цитата ответа над текстом.
  */
 export function MessageItem({
   message,
   author,
   actions,
+  toolbar,
+  editor,
+  quote,
+  highlighted,
+  active,
   onAuthorClick,
 }: {
   message: Message
   author?: User
   actions?: ReactNode
+  toolbar?: ReactNode
+  editor?: ReactNode
+  quote?: MessageQuote
+  /** Подсветить — к сообщению только что перешли по цитате */
+  highlighted?: boolean
+  /** Выбрано тапом на телефоне — панель действий видна без наведения */
+  active?: boolean
   /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
   onAuthorClick?: (anchor: HTMLElement) => void
 }) {
+  const { body } = parseReply(message.text)
+  const edited = message.edited || !!message.editedAt
   const clip = message.attachments?.find((a) => a.kind === 'clip')
   const name = (
     <span
@@ -50,7 +76,14 @@ export function MessageItem({
   const open =
     onAuthorClick && author ? (e: MouseEvent<HTMLElement>) => onAuthorClick(e.currentTarget) : undefined
   return (
-    <article className="msg" style={{ opacity: message.pending ? 0.6 : 1 }}>
+    <article
+      id={`msg-${message.id}`}
+      className="msg"
+      data-highlighted={highlighted || undefined}
+      data-active={active || undefined}
+      data-editing={editor ? true : undefined}
+      style={{ opacity: message.pending ? 0.6 : 1 }}
+    >
       {author &&
         (open ? (
           <button
@@ -76,8 +109,25 @@ export function MessageItem({
           {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
           {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
           <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+          {edited && (
+            <span className="msg__edited" title={message.editedAt ? formatTime(message.editedAt) : undefined}>
+              изм.
+            </span>
+          )}
         </div>
-        {message.text && <p>{renderText(message.text)}</p>}
+        {quote && (
+          <button
+            type="button"
+            className="msg__quote"
+            data-deleted={quote.deleted || undefined}
+            onClick={quote.onClick}
+            disabled={!quote.onClick}
+          >
+            <span className="msg__quote-author">{quote.author?.nickname ?? 'Сообщение'}</span>
+            <span className="msg__quote-text">{quote.text}</span>
+          </button>
+        )}
+        {editor ?? (body && <p>{renderText(body)}</p>)}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
         {message.attachments?.some((a) => a.kind === 'image' || a.kind === 'video') && (
           <div className="msg__media">
@@ -93,6 +143,7 @@ export function MessageItem({
         )}
         {actions}
       </div>
+      {toolbar}
     </article>
   )
 }

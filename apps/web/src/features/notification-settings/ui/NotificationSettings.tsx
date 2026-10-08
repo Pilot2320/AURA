@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { playChime } from '@/shared/lib/audio'
+import { playSound } from '@/shared/lib/audio'
 import { Button, SettingsGroup, SettingsRow, Switch, toast } from '@/shared/ui'
 import { useNotifyPrefs } from '../model/notifyPrefsStore'
 
@@ -25,7 +25,7 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
   }
 
   const test = () => {
-    if (prefs.sound) void playChime({ sinkId })
+    if (prefs.sound) void playSound('mention', { sinkId })
     if (prefs.desktop && permission === 'granted') {
       new Notification('AURA', {
         body: 'Так будут выглядеть уведомления.',

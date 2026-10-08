@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { canPickOutput, playChime, useMicLevel } from '@/shared/lib/audio'
+import { canPickOutput, playSound, useMicLevel } from '@/shared/lib/audio'
 import { Button, Segmented, Select, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import { useMicConstraints, useVoicePrefs, type VoiceMode } from '../model/voicePrefsStore'
 import './VoiceSettings.css'
@@ -102,7 +102,11 @@ export function VoiceSettings() {
                   ...outputs.map((d, i) => ({ value: d.deviceId, label: d.label || `Устройство ${i + 1}` })),
                 ]}
               />
-              <Button size="sm" icon="volume" onClick={() => void playChime({ sinkId: prefs.outputId })}>
+              <Button
+                size="sm"
+                icon="volume"
+                onClick={() => void playSound('dm', { sinkId: prefs.outputId })}
+              >
                 Проверить
               </Button>
             </div>

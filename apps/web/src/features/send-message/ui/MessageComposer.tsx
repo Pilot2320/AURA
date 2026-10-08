@@ -1,6 +1,9 @@
 import type { Attachment } from '@aura/contracts'
-import { type FormEvent, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { messageQueries, plainText, useComposer, withReply } from '@/entities/message'
 import { useSession } from '@/entities/session'
+import { useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
 import { Button, Icon, toast } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
@@ -18,6 +21,32 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const typedAt = useRef(0)
   const meId = useSession((s) => s.user?.id ?? '')
   const send = useSendMessage(channelId)
+  const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
+  const users = useUserMap()
+  const replyToId = useComposer((s) => s.replyTo[channelId])
+  const { cancelReply, startEdit } = useComposer()
+  const replyTarget = replyToId ? messages.find((m) => m.id === replyToId) : undefined
+
+  // Нажали «Ответить» — сразу печатаем ответ
+  useEffect(() => {
+    if (replyToId) textRef.current?.focus()
+  }, [replyToId])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Esc — передумали отвечать
+    if (e.key === 'Escape' && replyToId) {
+      e.preventDefault()
+      cancelReply(channelId)
+    }
+    // Стрелка вверх в пустом поле — изменить своё последнее сообщение, как в Discord и Telegram
+    if (e.key === 'ArrowUp' && !text) {
+      const mine = messages.findLast((m) => m.authorId === meId && !m.pending && plainText(m.text))
+      if (mine) {
+        e.preventDefault()
+        startEdit(mine.id)
+      }
+    }
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -29,7 +58,8 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       for (const file of files) {
         attachments.push(await uploadMedia(file))
       }
-      send.mutate({ text: value, attachments })
+      send.mutate({ text: replyToId ? withReply(replyToId, value) : value, attachments })
+      if (replyToId) cancelReply(channelId)
       setText('')
       setFiles([])
       textRef.current?.focus()
@@ -46,6 +76,20 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
 
   return (
     <form className="composer surface-soft" onSubmit={submit} autoComplete="off">
+      {replyToId && (
+        <div className="composer__reply">
+          <Icon name="reply" size={14} />
+          <span className="composer__reply-to">
+            Ответ для <b>{users.get(replyTarget?.authorId ?? '')?.nickname ?? 'сообщения'}</b>
+          </span>
+          <span className="composer__reply-text">
+            {replyTarget ? plainText(replyTarget.text) || 'Вложение' : ''}
+          </span>
+          <button type="button" aria-label="Отменить ответ" onClick={() => cancelReply(channelId)}>
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+      )}
       {files.length > 0 && (
         <div className="composer__files">
           {files.map((file) => (
@@ -87,6 +131,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
         <input
           ref={textRef}
           value={text}
+          onKeyDown={onKeyDown}
           onChange={(e) => {
             const value = e.target.value
             setText(value)

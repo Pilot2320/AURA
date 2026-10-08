@@ -93,6 +93,18 @@
   padding: 1px 5px;
   border-radius: 4px;
 }
+/* Есть новые сообщения без упоминаний — белый ромб у левого края иконки, как индикаторы в остальном интерфейсе */
+.rail__dot {
+  position: absolute;
+  top: 50%;
+  left: -9px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  rotate: 45deg;
+  background: var(--text);
+  pointer-events: none;
+}
 .rail__add {
   border: 1px dashed var(--surface-soft-border);
   color: var(--text-sub);

@@ -1,0 +1,100 @@
+/* ===== Панель действий у сообщения ===== */
+.msg-tools {
+  position: absolute;
+  top: -16px;
+  right: 10px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--glass-dense);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+}
+/* Видна при наведении, при фокусе внутри (клавиатура) и по тапу на телефоне (data-active ставит чат) */
+.msg:hover > .msg-tools,
+.msg:focus-within > .msg-tools,
+.msg[data-active] > .msg-tools {
+  display: flex;
+}
+.msg[data-editing] > .msg-tools {
+  display: none;
+}
+.msg-tools__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-small);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    background var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+.msg-tools__btn b {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.msg-tools__btn:hover {
+  color: var(--text);
+  background: var(--surface-soft);
+}
+.msg-tools__btn--danger:hover,
+.msg-tools__btn--danger[data-confirm] {
+  color: var(--danger-text);
+  background: rgba(255, 59, 92, 0.16);
+}
+.msg-tools__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--divider);
+}
+@media (hover: none) {
+  /* На телефоне кнопки крупнее — под палец */
+  .msg-tools__btn {
+    min-width: 38px;
+    height: 38px;
+  }
+}
+
+/* ===== Правка прямо в сообщении ===== */
+.msg-edit {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+.msg-edit__field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  resize: vertical;
+  font: 500 14px / 1.5 var(--font);
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid rgba(139, 92, 255, 0.6);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 2px 6px var(--field-inset),
+    0 0 0 3px rgba(139, 92, 255, 0.16);
+  outline: none;
+}
+.msg-edit__hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.msg-edit__hint button {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.msg-edit__hint button:hover {
+  text-decoration: underline;
+}

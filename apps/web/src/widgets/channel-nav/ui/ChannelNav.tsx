@@ -2,11 +2,22 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries, useHiddenChannels } from '@/entities/guild'
+import { useChannelUnread } from '@/entities/unread'
 import { voiceQueries } from '@/entities/voice'
 import { CreateChannelForm, InviteButton } from '@/features/guild-admin'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { GlassPanel, Icon } from '@/shared/ui'
 import './ChannelNav.css'
+
+function ChannelUnread({ channelId }: { channelId: string }) {
+  const unread = useChannelUnread(channelId)
+  if (!unread?.count) return null
+  return (
+    <span className="chnav__n" data-mention={unread.mentions > 0 || undefined}>
+      {unread.mentions || unread.count}
+    </span>
+  )
+}
 
 /**
  * Каналы клана списком — для левой шторки на телефоне, где вкладки в верхней панели тесные.
@@ -51,7 +62,7 @@ export function ChannelNav({ guildId, channelId }: { guildId: string; channelId:
           >
             <span className="chnav__hash">#</span>
             {c.name}
-            {!!c.unread && c.id !== channelId && <span className="chnav__n">{c.unread}</span>}
+            {c.id !== channelId && <ChannelUnread channelId={c.id} />}
           </Link>
         ))}
         {voice.length > 0 && <p className="chnav__group">Голосовые</p>}

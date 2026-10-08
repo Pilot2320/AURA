@@ -93,6 +93,9 @@
   padding: 0 5px;
   border-radius: 4px;
 }
+.tab__n[data-mention] {
+  background: var(--danger);
+}
 .topbar__search {
   margin-left: auto;
   display: flex;
