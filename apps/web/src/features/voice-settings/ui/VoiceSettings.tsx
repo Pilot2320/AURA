@@ -35,8 +35,10 @@ export function VoiceSettings() {
     onLevel: (level) => meter.current?.style.setProperty('--level', level.toFixed(3)),
   })
 
-  const inputs = devices.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default')
-  const outputs = devices.filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'default')
+  // Без разрешения на микрофон браузер отдаёт устройства с пустым id — такие совпадали бы с «Как в системе»
+  const usable = (d: MediaDeviceInfo) => d.deviceId !== '' && d.deviceId !== 'default'
+  const inputs = devices.filter((d) => d.kind === 'audioinput' && usable(d))
+  const outputs = devices.filter((d) => d.kind === 'audiooutput' && usable(d))
   const named = devices.some((d) => d.label)
 
   // Сменили микрофон или обработку во время проверки — перезапускаем с новыми настройками
@@ -73,15 +75,12 @@ export function VoiceSettings() {
             <Select
               aria-labelledby={labelId}
               value={prefs.inputId}
-              onChange={(e) => prefs.set({ inputId: e.target.value })}
-            >
-              <option value="">Как в системе</option>
-              {inputs.map((d, i) => (
-                <option key={d.deviceId} value={d.deviceId}>
-                  {d.label || `Микрофон ${i + 1}`}
-                </option>
-              ))}
-            </Select>
+              onChange={(inputId) => prefs.set({ inputId })}
+              options={[
+                { value: '', label: 'Как в системе' },
+                ...inputs.map((d, i) => ({ value: d.deviceId, label: d.label || `Микрофон ${i + 1}` })),
+              ]}
+            />
           )}
         </SettingsRow>
         <SettingsRow
@@ -97,15 +96,12 @@ export function VoiceSettings() {
                 aria-labelledby={labelId}
                 value={prefs.outputId}
                 disabled={!canPickOutput()}
-                onChange={(e) => prefs.set({ outputId: e.target.value })}
-              >
-                <option value="">Как в системе</option>
-                {outputs.map((d, i) => (
-                  <option key={d.deviceId} value={d.deviceId}>
-                    {d.label || `Устройство ${i + 1}`}
-                  </option>
-                ))}
-              </Select>
+                onChange={(outputId) => prefs.set({ outputId })}
+                options={[
+                  { value: '', label: 'Как в системе' },
+                  ...outputs.map((d, i) => ({ value: d.deviceId, label: d.label || `Устройство ${i + 1}` })),
+                ]}
+              />
               <Button size="sm" icon="volume" onClick={() => void playChime({ sinkId: prefs.outputId })}>
                 Проверить
               </Button>

@@ -18,12 +18,25 @@
 [data-theme="light"] .sheet__backdrop {
   background: rgba(40, 24, 96, 0.22);
 }
+/* Окно получает фокус при открытии (для клавиатуры), но без рамки: прямоугольник поверх скруглённой карточки */
+.sheet__frame:focus,
+.sheet__frame:focus-visible {
+  outline: none;
+}
 .sheet__frame {
   position: relative;
   width: min(1040px, 100%);
   /* Высота — от окна, а не от содержимого: длинный раздел прокручивается внутри */
   height: min(760px, calc(100dvh - 48px));
   outline: none;
+}
+/* Плотная плита вместо прозрачного стекла: настройки читаются, а не «прозрачное на прозрачном».
+   Блик сверху как у объёмного стекла, под ним — подложка в цвет темы; размывать под окном нечего. */
+.glass.glass-volume.sheet__card {
+  background:
+    linear-gradient(180deg, var(--glass-sheen), transparent 38%),
+    linear-gradient(var(--glass-dense), var(--glass-dense)), var(--bg);
+  backdrop-filter: none;
 }
 .sheet__card {
   height: 100%;

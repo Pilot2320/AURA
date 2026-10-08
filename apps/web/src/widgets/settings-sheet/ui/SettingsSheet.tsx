@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { dur, ease, spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon, type IconName } from '@/shared/ui'
 import './SettingsSheet.css'
+import { useOverlay } from '@/shared/lib/overlay'
 
 export interface SheetSection<T extends string> {
   id: T
@@ -65,6 +66,8 @@ export function SettingsSheet<T extends string>({
     }
   }, [onClose])
 
+  useOverlay()
+
   return createPortal(
     <div className="sheet">
       <motion.button
@@ -88,7 +91,8 @@ export function SettingsSheet<T extends string>({
         animate={{ opacity: 1, y: 0, scale: 1, transition: spring.soft }}
         exit={{ opacity: 0, y: 16, scale: 0.98, transition: { duration: dur.base, ease: ease.out } }}
       >
-        <GlassPanel corners className="sheet__card glass-volume">
+        {/* Без преломления: окно плотное, а карта преломления под 1040×760 и пересчёт размытия при появлении тормозили */}
+        <GlassPanel corners className="sheet__card glass-volume" glass={{ refraction: 0 }}>
           <nav className="sheet__nav" aria-label="Разделы настроек">
             <header className="sheet__head">
               {badge}

@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries, useHiddenChannels } from '@/entities/guild'
-import { userQueries } from '@/entities/user'
+import { withLivePresence } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { CreateChannelForm, InviteButton } from '@/features/guild-admin'
 import { spring } from '@/shared/lib/motion'
@@ -16,7 +16,7 @@ import './TopBar.css'
 export function TopBar({ guildId, channelId }: { guildId: string; channelId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
-  const { data: users = [] } = useQuery(userQueries.all())
+  const { data: members = [] } = useQuery({ ...guildQueries.members(guildId), select: withLivePresence })
   const guild = guilds.find((g) => g.id === guildId)
   const { data: rooms = [] } = useQuery(voiceQueries.rooms(guildId))
   const voiceChannels = channels.filter((c) => c.kind === 'voice')
@@ -26,8 +26,8 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
     (c) => c.kind === 'text' && (!hidden.includes(c.id) || c.id === channelId),
   )
   const settings = useSettingsNav()
-  // На реальном API «в сети» считаем по присутствию участников (core не отдаёт membersOnline)
-  const online = users.filter((u) => u.presence !== 'offline').length
+  // «В сети» — участники этого клана с живым статусом из сокета (core не отдаёт membersOnline)
+  const online = members.filter((u) => u.presence !== 'offline').length
 
   return (
     <GlassPanel as="header" corners className="topbar">

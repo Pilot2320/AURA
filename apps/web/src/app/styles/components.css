@@ -1161,47 +1161,113 @@
   opacity: 0.55;
 }
 
+/* ===== Выпадающий список (shared/ui/Select): кнопка как поле, список — плотное стекло поверх всего ===== */
 .select {
   position: relative;
   display: flex;
-  min-width: 0;
-}
-.select select {
-  appearance: none;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   min-width: 0;
-  padding: 10px 38px 10px 14px;
+  padding: 10px 14px;
   font: 500 14px var(--font);
+  text-align: left;
   color: var(--text);
   background: var(--field-bg);
   border: 1px solid var(--field-border);
   border-radius: var(--radius-control);
   box-shadow: inset 0 2px 6px var(--field-inset);
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
-.select select:focus-visible {
+.select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.select:focus-visible,
+.select--open {
   outline: none;
   border-color: rgba(139, 92, 255, 0.75);
   box-shadow:
     inset 0 2px 6px var(--field-inset),
     0 0 0 3px rgba(139, 92, 255, 0.22);
 }
-.select select option {
-  color: #14121f;
+.select__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-/* Стрелка — ромб-шеврон, как индикаторы в остальном интерфейсе */
-.select::after {
-  content: "";
-  position: absolute;
-  right: 16px;
-  top: 50%;
+/* Стрелка — ромб-шеврон, как индикаторы в остальном интерфейсе; открыт список — смотрит вверх */
+.select__arrow {
+  flex: none;
   width: 7px;
   height: 7px;
-  margin-top: -6px;
+  margin: -4px 4px 0 0;
   rotate: 45deg;
   border-right: 2px solid var(--text-muted);
   border-bottom: 2px solid var(--text-muted);
-  pointer-events: none;
+  transition:
+    rotate var(--dur-base) var(--ease-snap),
+    margin var(--dur-base) var(--ease-snap);
+}
+.select--open .select__arrow {
+  rotate: 225deg;
+  margin-top: 4px;
+}
+.select__list {
+  position: fixed;
+  /* Над окнами настроек (70) и шторками (60) */
+  z-index: 90;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--radius-control);
+  background: var(--glass-dense);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+.select__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.select__option span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select__option[data-active] {
+  color: var(--text);
+  background: var(--surface-soft);
+}
+.select__option[aria-selected="true"] {
+  color: var(--text);
+  background: rgba(139, 92, 255, 0.22);
+}
+/* Выбранный пункт — ромб цвета акцента */
+.select__check {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--accent);
 }
 
 /* «Анимации: меньше» — то же, что системное «уменьшить движение», но по выбору в настройках */
@@ -1217,30 +1283,54 @@
 }
 
 /* ===== Внешний вид из настроек: плотность и размер текста чата, движение фона ===== */
+/* Размер текста чата: заметная разница между ступенями (раньше 13 / 14 / 16px — на глаз не отличались) */
 [data-chat-text="sm"] .msg p {
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+[data-chat-text="sm"] .msg__name {
+  font-size: 12px;
+}
+[data-chat-text="sm"] .msg__meta time {
+  font-size: 10.5px;
 }
 [data-chat-text="lg"] .msg p {
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.5;
 }
 [data-chat-text="lg"] .msg__name {
-  font-size: 15px;
+  font-size: 16px;
+}
+[data-chat-text="lg"] .msg__meta time {
+  font-size: 13px;
+}
+[data-chat-text="lg"] .msg .avatar {
+  zoom: 1.12;
+}
+/* Компактно: сообщения плотнее друг к другу, аватар меньше, ник и время ближе к тексту,
+   реакции мельче — на экран влезает примерно в полтора раза больше сообщений */
+[data-density="compact"] .chat__list {
+  gap: 4px;
+  padding-top: 10px;
 }
 [data-density="compact"] .msg {
   gap: 10px;
+  padding: 3px 0;
 }
 /* Размер аватара задан в разметке — компактный режим уменьшает его целиком */
 [data-density="compact"] .msg .avatar {
-  zoom: 0.74;
+  zoom: 0.66;
+  margin-top: 2px;
 }
 [data-density="compact"] .msg__body {
-  gap: 2px;
+  gap: 1px;
+}
+[data-density="compact"] .msg .reactions {
+  zoom: 0.86;
+  margin-top: 2px;
 }
 [data-scene-motion="off"] .scene * {
   animation-play-state: paused;
-}
-[data-density="compact"] .chat__list {
-  gap: 8px;
 }
 /* Смена пароля в настройках аккаунта */
 .account-set__password {

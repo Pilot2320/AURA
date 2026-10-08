@@ -70,10 +70,16 @@ export function GuildMembers({ guildId }: { guildId: string }) {
             {captain && !self && m.role !== 'captain' && (
               <>
                 <Soon api="PATCH /guilds/:id/members/:userId, DELETE …" />
-                <Select aria-label={`Роль ${m.nickname}`} value={m.role} disabled onChange={() => undefined}>
-                  <option value="officer">Офицер</option>
-                  <option value="member">Боец</option>
-                </Select>
+                <Select
+                  aria-label={`Роль ${m.nickname}`}
+                  value={m.role}
+                  disabled
+                  onChange={() => undefined}
+                  options={[
+                    { value: 'officer', label: 'Офицер' },
+                    { value: 'member', label: 'Боец' },
+                  ]}
+                />
                 <Button
                   size="sm"
                   variant="ghost"

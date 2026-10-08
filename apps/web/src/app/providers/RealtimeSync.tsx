@@ -1,4 +1,4 @@
-import type { Message, User } from '@aura/contracts'
+import type { GuildMember, Message, User } from '@aura/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
@@ -78,6 +78,11 @@ export function RealtimeSync() {
       realtime.subscribe('presence:changed', ({ userId, presence, activity }) => {
         rememberPresence(userId, presence, activity ?? undefined)
         qc.setQueryData<User[]>(['users'], (old) => (old ? withLivePresence([...old]) : old))
+        // Списки участников кланов («Клан онлайн», «в сети» в шапке) — тоже сразу, без перезапроса
+        qc.setQueriesData<GuildMember[]>(
+          { queryKey: ['guilds'], predicate: (q) => q.queryKey[2] === 'members' },
+          (old) => (old ? withLivePresence(old) : old),
+        )
       }),
     ]
     return () => {

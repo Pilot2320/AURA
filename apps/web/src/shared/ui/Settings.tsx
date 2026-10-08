@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ReactNode, useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { cn } from '@/shared/lib'
 
 /**
@@ -73,14 +73,5 @@ export function SettingsRow({
         <div className="srow__control">{typeof children === 'function' ? children(labelId) : children}</div>
       )}
     </div>
-  )
-}
-
-/** Выпадающий список на стекле — обычный select, чтобы клавиатура и телефоны работали как привыкли */
-export function Select({ className, ...rest }: ComponentPropsWithoutRef<'select'>) {
-  return (
-    <span className={cn('select', className)}>
-      <select {...rest} />
-    </span>
   )
 }

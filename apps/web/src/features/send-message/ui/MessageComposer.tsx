@@ -13,6 +13,8 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  /** Фокус всегда возвращается в поле: иначе Enter нажимал бы «+» (выбор файла) или «Отправить» */
+  const textRef = useRef<HTMLInputElement>(null)
   const typedAt = useRef(0)
   const meId = useSession((s) => s.user?.id ?? '')
   const send = useSendMessage(channelId)
@@ -30,6 +32,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       send.mutate({ text: value, attachments })
       setText('')
       setFiles([])
+      textRef.current?.focus()
     } catch (err) {
       toast({
         tone: 'error',
@@ -78,9 +81,11 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
             const picked = [...(e.target.files ?? [])]
             if (picked.length) setFiles((list) => [...list, ...picked])
             e.target.value = ''
+            textRef.current?.focus()
           }}
         />
         <input
+          ref={textRef}
           value={text}
           onChange={(e) => {
             const value = e.target.value
