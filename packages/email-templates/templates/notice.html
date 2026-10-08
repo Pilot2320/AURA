@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{{title}} — AURA</title>
+</head>
+<body style="margin:0;padding:0;background:#07060e;" bgcolor="#07060e">
+<!-- Прехедер: виден в списке писем рядом с темой -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#07060e;">{{title}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07060e" style="background:#07060e;">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+    <!-- Шапка: надпись AURA (Λ — как в логотипе) и шеврон -->
+    <tr><td align="center" style="padding:0 0 24px;">
+      <!-- Эмблема — вложение письма (inline, Content-ID aura-logo): видна, даже когда внешние картинки заблокированы -->
+      <img src="cid:aura-logo" width="150" height="110" alt="AURA" style="display:block;width:150px;height:110px;border:0;outline:none;margin:0 auto;">
+      <div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:22px;font-weight:800;font-style:italic;letter-spacing:10px;color:#f4f3fa;padding-top:10px;">&Lambda;UR&Lambda;</div>
+    </td></tr>
+    <!-- Карточка -->
+    <tr><td bgcolor="#110f20" style="background:#110f20;border:1px solid #2a2547;border-radius:20px;padding:40px 36px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="height:3px;background:#8b5cff;border-radius:2px;font-size:0;line-height:0;" bgcolor="#8b5cff">&nbsp;</td></tr>
+        <tr><td style="padding-top:28px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:26px;font-weight:800;color:#f4f3fa;">{{title}}</td></tr>
+        <!-- Абзацы письма: сервис подставляет готовые <p> (текст уже экранирован) -->
+        <tr><td style="padding-top:12px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:24px;color:#b3afc8;">
+          {{body_html}}
+        </td></tr>
+        <tr><td style="padding-top:32px;border-bottom:1px solid #2a2547;font-size:0;line-height:0;">&nbsp;</td></tr>
+        <tr><td style="padding-top:20px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:20px;color:#8c88a4;">
+          Служебное письмо AURA. Отвечать на него не нужно.
+        </td></tr>
+      </table>
+    </td></tr>
+    <!-- Подвал -->
+    <tr><td align="center" style="padding:24px 16px 0;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:18px;color:#625d79;">
+      AURA — больше, чем мессенджер<br>
+      <a href="{{support_url}}" style="color:#8b5cff;text-decoration:none;">Поддержка</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
