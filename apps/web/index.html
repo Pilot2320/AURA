@@ -10,8 +10,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Тема из настроек (features/appearance-settings) до первой отрисовки, иначе светлая тема мигает тёмной -->
+    <script>
+      try {
+        const s = JSON.parse(localStorage.getItem('aura-appearance') || '{}').state || {}
+        if (s.theme === 'light') document.documentElement.dataset.theme = 'light'
+        if (s.reduceTransparency) document.documentElement.dataset.solid = 'true'
+      } catch {}
+    </script>
     <!-- Заставка до загрузки JS: тот же вид, что у LogoLoader, поэтому переход к приложению незаметен -->
     <style>
+      body {
+        margin: 0;
+        background: #07060e;
+      }
+      [data-theme="light"] body {
+        background: #eeeaf8;
+      }
       #splash {
         position: fixed;
         inset: 0;
@@ -54,6 +69,16 @@
         text-transform: uppercase;
         color: #8c88a4;
       }
+      [data-theme="light"] #splash {
+        background: radial-gradient(50vw 50vw at 50% 45%, rgba(139, 92, 255, 0.18), transparent 70%), #eeeaf8;
+      }
+      /* Белые вороны → тёмные, фиолетовый остаётся фиолетовым (как --emblem-fill в светлой теме) */
+      [data-theme="light"] #splash svg {
+        filter: invert(1) hue-rotate(180deg);
+      }
+      [data-theme="light"] #splash .splash__label {
+        color: #625d79;
+      }
       @keyframes splash-breathe {
         50% { scale: 1.04; }
       }
@@ -67,7 +92,7 @@
       }
     </style>
   </head>
-  <body style="margin: 0; background: #07060e">
+  <body>
     <div id="splash" role="status" aria-live="polite">
       <div class="splash__emblem">
       <svg xmlns="http://www.w3.org/2000/svg" width="150" height="110" viewBox="0 0 600 440" aria-hidden="true">

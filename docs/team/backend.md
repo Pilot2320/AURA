@@ -632,7 +632,8 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
   - голос: `GET /guilds/:id/voice` (кто в каких голосовых каналах), `POST /voice/join` и `POST /voice/leave` —
     пока их нет, фронт показывает «Голосовые лобби скоро»;
   - `POST /guilds` принимает `scene` (сцена фона клана) и `channels` (стартовые текстовые каналы) — сейчас
-    сцена не сохраняется, а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
+    сцена не сохраняется (фронт с 1.1.0 помнит её в localStorage браузера создателя — `entities/guild/model/localScenes.ts`;
+    когда core начнёт отдавать `Guild.scene`, его значение главнее), а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
   - `membersOnline` в `Guild` — сейчас «в сети» фронт считает по присутствию пользователей.
 - **Запуск на Windows** (проверено): Erlang/OTP 29 (`winget install Erlang.ErlangOTP --source winget`),
   Elixir 1.20.4 (архив `elixir-otp-29.zip` с GitHub), `argon2_elixir` собирается через MSVC —
