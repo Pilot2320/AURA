@@ -1,0 +1,21 @@
+.join-guild {
+  display: grid;
+  gap: 20px;
+}
+.join-guild__submit {
+  width: 100%;
+  margin-top: 4px;
+}
+.join-guild__text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.join-guild__hint {
+  margin-top: -8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.join-guild__hint b {
+  color: var(--accent-text);
+}

@@ -1,0 +1,114 @@
+.topbar {
+  grid-column: 2 / 4;
+  /* Каждая стеклянная панель — свой слой (isolation), поэтому меню у аватара пряталось под чатом и плитками.
+     Панель поднята над соседями, чтобы её выпадающие меню были сверху. */
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px 0 22px;
+}
+.topbar__clan {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.topbar__meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  margin-right: 24px;
+  white-space: nowrap;
+}
+.topbar__meta b {
+  color: var(--success);
+  font-weight: 600;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-sub);
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.tab:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.tab[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+.tab[aria-current="page"]:hover {
+  background: none;
+}
+.tab__plate {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: rgba(139, 92, 255, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 92, 255, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.tabs__sep {
+  flex: none;
+  width: 1px;
+  margin: 6px 4px;
+  background: var(--divider);
+}
+.tab--voice .tab__label svg {
+  color: var(--accent-text);
+}
+.tab__count {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--success);
+}
+.tab__label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab__n {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.topbar__search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.topbar__search kbd {
+  font: 600 10px var(--font);
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+}

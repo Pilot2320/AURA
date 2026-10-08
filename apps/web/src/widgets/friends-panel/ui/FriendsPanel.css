@@ -1,0 +1,156 @@
+.friends {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.friends__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 14px 22px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--accent-text);
+}
+.friends__title {
+  margin-right: auto;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+.friends__head .segmented {
+  min-width: 360px;
+}
+.friends__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-soft-border) transparent;
+  padding: 20px 22px;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.add-friend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+.add-friend__submit {
+  margin-top: 24px;
+  padding-block: 13px;
+}
+
+.friends__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  transition: background var(--dur-fast) ease;
+}
+.friend:hover {
+  background: var(--surface-soft);
+}
+.friend__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.friend__text b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.friend__text small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+.friend__text small[data-presence="in-game"] {
+  color: var(--accent-text);
+}
+.friend__text small[data-presence="streaming"],
+.friend__text small[data-presence="incoming"] {
+  color: var(--danger-text);
+}
+
+.friend-actions {
+  display: flex;
+  gap: 6px;
+}
+.friend-actions__btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-soft-border);
+  transition:
+    background var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    scale var(--dur-fast) var(--ease-out);
+}
+.friend-actions__btn:hover:not(:disabled) {
+  color: var(--text);
+  background: rgba(139, 92, 255, 0.22);
+}
+.friend-actions__btn:active:not(:disabled) {
+  scale: 0.94;
+}
+.friend-actions__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.friend-actions__btn--ok:hover:not(:disabled) {
+  color: var(--success);
+  background: rgba(61, 214, 140, 0.16);
+}
+.friend-actions__btn--danger:hover:not(:disabled) {
+  color: var(--danger-text);
+  background: rgba(255, 59, 92, 0.16);
+}
+
+.friends__empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 560px) {
+  /* Телефон: заголовок сверху, переключатель на всю ширину вторым рядом */
+  .friends__head {
+    flex-wrap: wrap;
+    padding: 14px 14px 12px 18px;
+  }
+  .friends__head .segmented {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+  .friends__body {
+    padding: 16px 14px;
+  }
+  .add-friend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .add-friend__submit {
+    margin-top: 0;
+  }
+}
