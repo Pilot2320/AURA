@@ -100,6 +100,28 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
   useEffect(() => {
     if (channelId) instantScroll.current = true
   }, [channelId])
+  // Картинки и видео догружаются после прокрутки и вытягивают ленту — если были внизу, остаёмся внизу
+  useEffect(() => {
+    // channelId: при смене канала лента пересоздаётся (key), слушатели вешаем на новую
+    const el = channelId ? listRef.current : null
+    if (!el) return
+    let wasAtBottom = true
+    const track = () => {
+      wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160
+    }
+    const onLoad = (e: Event) => {
+      const t = e.target as HTMLElement
+      if ((t.tagName === 'IMG' || t.tagName === 'VIDEO') && wasAtBottom) el.scrollTop = el.scrollHeight
+    }
+    el.addEventListener('scroll', track, { passive: true })
+    el.addEventListener('load', onLoad, true)
+    el.addEventListener('loadedmetadata', onLoad, true)
+    return () => {
+      el.removeEventListener('scroll', track)
+      el.removeEventListener('load', onLoad, true)
+      el.removeEventListener('loadedmetadata', onLoad, true)
+    }
+  }, [channelId])
   const lastMessageId = messages.at(-1)?.id
   useEffect(() => {
     const el = listRef.current

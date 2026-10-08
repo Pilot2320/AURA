@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { guildQueries } from '@/entities/guild'
-import { Avatar, DevBadge, presenceOrder as order, presenceColor, withLivePresence } from '@/entities/user'
+import {
+  Avatar,
+  DevBadge,
+  isTeam,
+  presenceOrder as order,
+  presenceColor,
+  withLivePresence,
+} from '@/entities/user'
 import { GlassPanel } from '@/shared/ui'
 
 export function ClanOnlineTile({ guildId }: { guildId: string }) {
@@ -23,7 +30,7 @@ export function ClanOnlineTile({ guildId }: { guildId: string }) {
           <div key={u.id} className="person">
             <Avatar user={u} size={30} />
             <div className="person__n">
-              <span className="person__nick">
+              <span className={isTeam(u) ? 'person__nick dev-nick' : 'person__nick'}>
                 {u.nickname}
                 <DevBadge user={u} compact />
               </span>

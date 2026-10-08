@@ -297,6 +297,35 @@
   padding: 1px 7px;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
+/* Ник разработчика AURA переливается фирменным градиентом (фиолетовый → бирюзовый → фиолетовый).
+   Цвет ника в чате задан инлайном — text-fill-color главнее него. Вложенные элементы (плашка DEV, «вы»)
+   возвращают себе обычный цвет текста. */
+.dev-nick {
+  --dev-a: #c9b5ff;
+  --dev-b: #8b5cff;
+  --dev-c: #3fd6e0;
+  background:
+    linear-gradient(100deg, var(--dev-a), var(--dev-b) 25%, var(--dev-c) 50%, var(--dev-b) 75%, var(--dev-a))
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: dev-shimmer 6s linear infinite;
+}
+[data-theme="light"] .dev-nick {
+  /* Темнее — чтобы на светлом фоне контраст не падал */
+  --dev-a: #7b4dff;
+  --dev-b: #5b2ee0;
+  --dev-c: #0e8f9a;
+}
+.dev-nick > * {
+  -webkit-text-fill-color: currentColor;
+}
+@keyframes dev-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
 /* Отметка разработчика AURA (entities/user DevBadge): шеврон из эмблемы и «DEV» на плашке со срезом, как теги */
 .dev-badge {
   display: inline-flex;
@@ -307,15 +336,24 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #fff;
-  background: linear-gradient(100deg, #a382ff, var(--accent) 55%, #5b2ee0);
+  /* Плашка переливается вместе с ником */
+  background:
+    linear-gradient(100deg, #a382ff, var(--accent) 25%, #2fb8c4 50%, var(--accent) 75%, #a382ff) 0 0 / 200%
+    100%;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
   white-space: nowrap;
   vertical-align: middle;
+  -webkit-text-fill-color: #fff;
+  animation: dev-shimmer 6s linear infinite;
 }
 .dev-badge__chevron {
   width: 9px;
   height: 8px;
   fill: currentColor;
+}
+/* В строке участника ник и плашка стоят вплотную — небольшой отступ */
+.gset__member-name .dev-badge:not(.dev-badge--compact) {
+  margin: 0 6px;
 }
 /* В тесных списках — только шеврон цвета акцента */
 .dev-badge--compact {
@@ -324,6 +362,19 @@
   color: var(--accent-text);
   background: none;
   clip-path: none;
+  animation: none;
+}
+/* «Меньше движения» — без перелива; под открытыми окнами (настройки, шторка) он замирает, как и фон */
+[data-motion="reduced"] :is(.dev-nick, .dev-badge) {
+  animation: none;
+}
+:root[data-overlay] :is(.dev-nick, .dev-badge) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.dev-nick, .dev-badge) {
+    animation: none;
+  }
 }
 .dev-badge--compact .dev-badge__chevron {
   width: 11px;
@@ -510,21 +561,77 @@
   padding: 4px 4px 0;
 }
 .composer__file {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   max-width: 220px;
-  padding: 2px 8px;
+  padding: 4px 6px 4px 8px;
   border-radius: var(--radius-small);
   background: rgba(139, 92, 255, 0.16);
   font-size: 12px;
   font-weight: 600;
 }
-.composer__file button {
+.composer__file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Картинка — миниатюра, крестик в углу */
+.composer__file[data-image] {
+  padding: 0;
+  background: none;
+}
+.composer__thumb {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--surface-soft-border);
+}
+.composer__remove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
   border: 0;
+  border-radius: 6px;
   background: none;
   color: var(--text-muted);
   cursor: pointer;
+}
+.composer__file[data-image] .composer__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #fff;
+  background: rgba(7, 6, 14, 0.7);
+}
+.composer__remove:hover {
+  color: var(--text);
+}
+/* Файл тащат над чатом — рамка цвета акцента и подсказка над полем ввода */
+.chat[data-dropping] {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    var(--shadow);
+}
+.chat[data-dropping]::after {
+  content: "Отпустите, чтобы прикрепить";
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 5;
+  translate: -50% 0;
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  pointer-events: none;
 }
 .msg__media {
   display: flex;

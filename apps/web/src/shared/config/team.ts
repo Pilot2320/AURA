@@ -14,7 +14,7 @@ export const teamRoleLabel: Record<TeamRole, string> = {
 
 /**
  * Разработчики AURA: ник → роли. У них рядом с ником шеврон и «DEV», в карточке — «DEV · роли».
- * Ники в AURA уникальны (auth не даст занять чужой), регистр не важен. Сменил ник — поправьте здесь.
+ * Сравнение строгое, с учётом регистра: отметку получает только ник символ в символ. Сменил ник — поправьте здесь.
  */
 export const team: Readonly<Record<string, readonly TeamRole[]>> = {
   Alexander: ['frontend', 'ui', 'qa'],

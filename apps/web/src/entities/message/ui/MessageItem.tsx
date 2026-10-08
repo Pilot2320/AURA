@@ -1,6 +1,6 @@
 import type { Message, User } from '@aura/contracts'
 import type { MouseEvent, ReactNode } from 'react'
-import { Avatar, DevBadge } from '@/entities/user'
+import { Avatar, DevBadge, isTeam } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
@@ -67,7 +67,7 @@ export function MessageItem({
   const clip = message.attachments?.find((a) => a.kind === 'clip')
   const name = (
     <span
-      className="msg__name"
+      className={isTeam(author) ? 'msg__name dev-nick' : 'msg__name'}
       style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
     >
       {author?.nickname ?? 'unknown'}
