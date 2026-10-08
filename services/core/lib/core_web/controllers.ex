@@ -92,11 +92,21 @@ defmodule CoreWeb.InviteController do
   def show(conn, %{"code" => code}) do
     _ = conn.assigns.current_user_id
 
-    with {:ok, %{guild: guild, members_online: online}} <-
+    with {:ok, preview} <-
            Core.Invites.preview(code, conn.assigns.current_user_id) do
       json(conn, %{
-        guild: CoreWeb.GuildJSON.data(%{guild: guild, members_total: 0, default_channel_id: nil}),
-        membersOnline: online
+        code: code,
+        guild:
+          CoreWeb.GuildJSON.data(%{
+            guild: preview.guild,
+            members_total: 0,
+            default_channel_id: nil
+          }),
+        inviter: nil,
+        online: preview.online,
+        channels: preview.channels,
+        membersOnline: preview.members_online,
+        alreadyMember: preview.already_member
       })
     end
   end

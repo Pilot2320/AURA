@@ -27,6 +27,9 @@ export function InvitePage() {
   const accept = useAcceptInvite(code)
 
   const guild = invite?.guild
+  const online = invite?.online ?? []
+  const channels = invite?.channels ?? []
+  const alreadyMember = invite?.alreadyMember ?? false
   const [c1, c2] = swatchFor(guild?.scene)?.colors ?? ['#8B5CFF', '#3A1FA8']
   const redirect = `/invite/${code}`
 
@@ -109,7 +112,7 @@ export function InvitePage() {
 
                 <motion.div variants={fadeUp} className="invite__online">
                   <span className="invite__faces">
-                    {invite.online.slice(0, MAX_FACES).map((u, i) => (
+                    {online.slice(0, MAX_FACES).map((u, i) => (
                       <motion.span
                         key={u.id}
                         initial={{ opacity: 0, x: -10 }}
@@ -121,7 +124,7 @@ export function InvitePage() {
                     ))}
                   </span>
                   <span>
-                    {invite.online
+                    {online
                       .slice(0, 2)
                       .map((u) => u.nickname)
                       .join(', ')}
@@ -130,7 +133,7 @@ export function InvitePage() {
                 </motion.div>
 
                 <motion.div variants={fadeUp} className="invite__channels">
-                  {invite.channels.map((ch) => (
+                  {channels.map((ch) => (
                     <span key={ch} className="invite__channel">
                       #{ch}
                     </span>
@@ -152,7 +155,7 @@ export function InvitePage() {
                         Нет аккаунта? Создать за минуту
                       </Link>
                     </>
-                  ) : invite.alreadyMember ? (
+                  ) : alreadyMember ? (
                     <>
                       <Button
                         variant="primary"
