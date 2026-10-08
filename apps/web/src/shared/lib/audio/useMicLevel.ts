@@ -5,6 +5,8 @@ interface MicLevelOptions {
   onLevel?: (level: number) => void
   /** Начал или перестал говорить (с гистерезисом, чтобы не мигало на паузах между словами) */
   onSpeaking?: (speaking: boolean) => void
+  /** Микрофон и обработка звука из настроек «Звук и голос» */
+  constraints?: MediaTrackConstraints
 }
 
 /** Порог «говорит» и «замолчал»: разные, чтобы индикатор не дрожал на границе */
@@ -17,14 +19,14 @@ const HOLD_MS = 350
  * Громкость микрофона в реальном времени (Web Audio). Микрофон включается только по start() —
  * браузер спросит разрешение. С LiveKit уровень будет приходить из SDK, интерфейс тот же.
  */
-export function useMicLevel({ onLevel, onSpeaking }: MicLevelOptions = {}) {
+export function useMicLevel({ onLevel, onSpeaking, constraints }: MicLevelOptions = {}) {
   const [active, setActive] = useState(false)
   const [error, setError] = useState<string>()
   const stopRef = useRef<() => void>(() => {})
   // Обработчики держим в ref: цикл анимации живёт дольше одного рендера и должен видеть свежие
-  const handlers = useRef({ onLevel, onSpeaking })
+  const handlers = useRef({ onLevel, onSpeaking, constraints })
   useEffect(() => {
-    handlers.current = { onLevel, onSpeaking }
+    handlers.current = { onLevel, onSpeaking, constraints }
   })
 
   const stop = useCallback(() => {
@@ -38,7 +40,9 @@ export function useMicLevel({ onLevel, onSpeaking }: MicLevelOptions = {}) {
   const start = useCallback(async () => {
     setError(undefined)
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } })
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, ...handlers.current.constraints },
+      })
       const ctx = new AudioContext()
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 512

@@ -491,6 +491,15 @@
     var(--field-depth),
     0 0 0 3px rgba(255, 59, 92, 0.14);
 }
+/* Поле без видимой подписи: её роль играет подпись строки настроек, скринридер подпись поля слышит */
+.field--bare .field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .field__input {
   flex: 1;
   /* width: 0 — у input есть своя минимальная ширина (~20 символов), из-за неё поле распирало колонку */
@@ -1003,4 +1012,278 @@
   .topbar__admin {
     display: none;
   }
+}
+
+/* ===== Настройки: переключатель, строки, группы, «скоро», выбор ===== */
+.switch {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  box-shadow: inset 0 2px 6px var(--field-inset);
+  transition:
+    background var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+.switch[aria-checked="true"] {
+  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #6a3be8);
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(139, 92, 255, 0.35);
+}
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Ромб-ползунок: в выключенном виде — сталь, во включённом — белый */
+.switch__thumb {
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  rotate: 45deg;
+  border-radius: 3px;
+  background: var(--text-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition:
+    translate 260ms var(--ease-snap),
+    background var(--dur-base) ease;
+}
+.switch[aria-checked="true"] .switch__thumb {
+  translate: 20px 0;
+  background: #fff;
+}
+
+.soon {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  vertical-align: 1px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  background: rgba(139, 92, 255, 0.14);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  cursor: help;
+}
+
+.sgroup {
+  display: grid;
+  gap: 12px;
+}
+.sgroup + .sgroup {
+  margin-top: 28px;
+}
+.sgroup__head {
+  display: grid;
+  gap: 4px;
+}
+.sgroup__title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--text-sub);
+}
+.sgroup__desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+.sgroup__body {
+  display: grid;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-soft-border);
+}
+.sgroup--danger .sgroup__body {
+  border-color: rgba(255, 59, 92, 0.35);
+}
+.sgroup--danger .sgroup__title {
+  color: var(--danger-text);
+}
+
+.srow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.srow + .srow {
+  border-top: 1px solid var(--divider);
+}
+.srow--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.srow__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.srow__label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.srow__desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.srow__control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.srow--stack > .srow__control {
+  flex: auto;
+  display: grid;
+}
+/* Строка ждёт API: подпись остаётся читаемой, управление приглушено */
+.srow--soon .srow__control {
+  opacity: 0.55;
+}
+
+.select {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.select select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 38px 10px 14px;
+  font: 500 14px var(--font);
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 2px 6px var(--field-inset);
+  cursor: pointer;
+}
+.select select:focus-visible {
+  outline: none;
+  border-color: rgba(139, 92, 255, 0.75);
+  box-shadow:
+    inset 0 2px 6px var(--field-inset),
+    0 0 0 3px rgba(139, 92, 255, 0.22);
+}
+.select select option {
+  color: #14121f;
+}
+/* Стрелка — ромб-шеврон, как индикаторы в остальном интерфейсе */
+.select::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  rotate: 45deg;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  pointer-events: none;
+}
+
+/* «Анимации: меньше» — то же, что системное «уменьшить движение», но по выбору в настройках */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: должно перебить анимации любых компонентов, как системная настройка */
+  animation-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: см. выше */
+  animation-iteration-count: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: см. выше */
+  transition-duration: 0.01ms !important;
+}
+
+/* ===== Внешний вид из настроек: плотность и размер текста чата, движение фона ===== */
+[data-chat-text="sm"] .msg p {
+  font-size: 13px;
+}
+[data-chat-text="lg"] .msg p {
+  font-size: 16px;
+}
+[data-chat-text="lg"] .msg__name {
+  font-size: 15px;
+}
+[data-density="compact"] .msg {
+  gap: 10px;
+}
+/* Размер аватара задан в разметке — компактный режим уменьшает его целиком */
+[data-density="compact"] .msg .avatar {
+  zoom: 0.74;
+}
+[data-density="compact"] .msg__body {
+  gap: 2px;
+}
+[data-scene-motion="off"] .scene * {
+  animation-play-state: paused;
+}
+[data-density="compact"] .chat__list {
+  gap: 8px;
+}
+/* Смена пароля в настройках аккаунта */
+.account-set__password {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.account-set__password .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 560px) {
+  .account-set__password {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Образец сообщения в настройках внешнего вида */
+.appearance-set__sample {
+  padding: 16px;
+  border-top: 1px solid var(--divider);
+}
+/* Подпись с иконкой слева: «# общий», «🔊 лобби» в списках настроек */
+.icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.icon-label svg {
+  flex: none;
+  color: var(--text-muted);
+}
+/* Ник и аватар в сообщении — кнопки, открывают карточку игрока */
+.msg__author {
+  align-self: flex-start;
+  border-radius: var(--radius-small);
+}
+.msg__author:hover .msg__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.msg__author:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

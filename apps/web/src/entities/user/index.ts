@@ -1,4 +1,7 @@
 export { userQueries } from './api/userQueries'
+export { avatarPalette, initialsOf } from './lib/initials'
+export { validateNickname } from './lib/nickname'
 export { presenceColor, presenceLabel, presenceOrder } from './lib/presence'
 export { useUserMap } from './model/useUserMap'
 export { Avatar } from './ui/Avatar'
+export { PlayerCardView } from './ui/PlayerCardView'

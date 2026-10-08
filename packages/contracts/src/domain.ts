@@ -14,10 +14,24 @@ export interface User {
   /** Цвет аватара-заглушки, пока нет загруженного изображения */
   color: string
   rank?: string
-  role?: 'captain' | 'member'
+  role?: GuildRole
   presence: PresenceStatus
   /** Короткий статус: «Ранкед · 24 мин», «Ищет пати» */
   activity?: string
+  /** Загруженный аватар; нет — кружок с инициалами цвета color */
+  avatarUrl?: string
+  /** «О себе» в карточке игрока, до 190 символов */
+  bio?: string
+}
+
+/** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
+export type GuildRole = 'captain' | 'officer' | 'member'
+
+/** Участник клана: GET /guilds/:id/members */
+export interface GuildMember extends User {
+  role: GuildRole
+  /** Ник внутри этого клана, если задан */
+  guildNickname?: string
 }
 
 /** Сцена фона сервера: палитра и раскладка фигур. Выбирается при создании клана */

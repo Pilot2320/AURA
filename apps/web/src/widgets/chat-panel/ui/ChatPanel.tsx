@@ -17,10 +17,12 @@ interface ChatPanelProps {
   head: ReactNode
   /** Подсказка в поле ввода: «Сообщение в #канал» или «Сообщение для @ник» */
   placeholder: string
+  /** Клик по нику или аватару автора: страница открывает карточку игрока */
+  onAuthorClick?: (userId: string, anchor: HTMLElement) => void
 }
 
 /** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
-export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
+export function ChatPanel({ channelId, head, placeholder, onAuthorClick }: ChatPanelProps) {
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
@@ -82,7 +84,12 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
               transition={spring.soft}
               style={{ transformOrigin: 'left bottom' }}
             >
-              <MessageItem message={m} author={users.get(m.authorId)} actions={<ReactionBar message={m} />} />
+              <MessageItem
+                message={m}
+                author={users.get(m.authorId)}
+                actions={<ReactionBar message={m} />}
+                onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
+              />
             </motion.div>
           ))}
         </AnimatePresence>

@@ -1,0 +1,69 @@
+/* Выбор сцены фона: создание клана и его настройки */
+/* ===== Выбор сцены: гранёные ромбы ===== */
+.scene-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scene-picker__item {
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 4px 8px;
+  border-radius: var(--radius-control);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  transition:
+    background var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.scene-picker__item:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.scene-picker__item[data-active] {
+  color: var(--text);
+}
+
+.scene-picker__item:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.scene-picker__gem-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.scene-picker__gem {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transition: scale 380ms var(--ease-snap);
+}
+
+.scene-picker__item:hover .scene-picker__gem,
+.scene-picker__item[data-active] .scene-picker__gem {
+  scale: 1.12;
+}
+
+/* Рамка выбранного образца — ромб чуть больше образца позади него, переезжает к новому (layoutId) */
+.scene-picker__ring {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: var(--text);
+}

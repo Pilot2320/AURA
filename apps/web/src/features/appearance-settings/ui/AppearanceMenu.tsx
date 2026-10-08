@@ -1,17 +1,33 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppearance } from '../model/appearanceStore'
 
-/** Меню у аватара: настройки внешнего вида. extra — дополнительные пункты от других фич (например, выход). */
-export function AppearanceMenu({ trigger, extra }: { trigger: ReactNode; extra?: ReactNode }) {
+/**
+ * Меню у аватара. lead — пункты сверху (профиль, настройки), extra — снизу (выход); их дают другие фичи.
+ * Пункт с data-menu-close закрывает меню после нажатия — для переходов; переключатели темы меню не закрывают.
+ */
+export function AppearanceMenu({
+  trigger,
+  lead,
+  extra,
+}: {
+  trigger: ReactNode
+  lead?: ReactNode
+  extra?: ReactNode
+}) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const { theme, reduceTransparency, toggleTheme, toggleTransparency } = useAppearance()
+  const { theme, toggleTheme } = useAppearance()
 
   useEffect(() => {
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
+    const close = (e: globalThis.MouseEvent) =>
+      ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
     document.addEventListener('click', close)
     return () => document.removeEventListener('click', close)
   }, [])
+
+  const onMenuClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest('[data-menu-close]')) setOpen(false)
+  }
 
   return (
     <div className="menu-anchor" ref={ref}>
@@ -25,12 +41,16 @@ export function AppearanceMenu({ trigger, extra }: { trigger: ReactNode; extra?:
         {trigger}
       </button>
       {open && (
-        <div className="menu" role="menu">
+        // biome-ignore lint/a11y/useKeyWithClickEvents: клик только закрывает меню после выбора пункта, клавиатура жмёт сами кнопки
+        <div className="menu" role="menu" onClick={onMenuClick}>
+          {lead && (
+            <>
+              {lead}
+              <hr className="menu__sep" />
+            </>
+          )}
           <button type="button" role="menuitem" onClick={toggleTheme}>
             {theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-          </button>
-          <button type="button" role="menuitem" onClick={toggleTransparency}>
-            {reduceTransparency ? 'Вернуть стекло' : 'Уменьшить прозрачность'}
           </button>
           {extra && (
             <>

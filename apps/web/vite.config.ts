@@ -3,10 +3,13 @@ import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, type ProxyOptions } from 'vite'
+import pkg from './package.json' with { type: 'json' }
 
 const stripApi: ProxyOptions['rewrite'] = (path) => path.replace(/^\/api/, '')
 
 export default defineConfig({
+  // Версия фронтенда из package.json — видна в подвале настроек (правила нумерации — CHANGELOG.md)
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

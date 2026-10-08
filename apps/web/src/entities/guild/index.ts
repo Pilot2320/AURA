@@ -1,3 +1,6 @@
 export { guildQueries } from './api/guildQueries'
 export { sceneSwatches, swatchFor } from './lib/sceneSwatches'
+export { type GuildNotifyLevel, notifyLevelOf, useGuildPrefs, useHiddenChannels } from './model/guildPrefs'
 export { useLocalScenes, withLocalScene } from './model/localScenes'
+export { useMyRole } from './model/useMyRole'
+export { ScenePicker } from './ui/ScenePicker'

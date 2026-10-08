@@ -1,0 +1,231 @@
+/* ===== Настройки поверх приложения ===== */
+.sheet {
+  position: fixed;
+  inset: 0;
+  /* Выше шторок (60), ниже уведомлений (100) */
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  cursor: default;
+  background: rgba(5, 4, 12, 0.55);
+}
+[data-theme="light"] .sheet__backdrop {
+  background: rgba(40, 24, 96, 0.22);
+}
+.sheet__frame {
+  position: relative;
+  width: min(1040px, 100%);
+  /* Высота — от окна, а не от содержимого: длинный раздел прокручивается внутри */
+  height: min(760px, calc(100dvh - 48px));
+  outline: none;
+}
+.sheet__card {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* Колонка разделов */
+.sheet__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 24px 14px 18px;
+  border-right: 1px solid var(--divider);
+}
+.sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  min-width: 0;
+}
+.sheet__titles {
+  min-width: 0;
+}
+.sheet__title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet__subtitle {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet__sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sheet__section {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-sub);
+  transition: color var(--dur-fast) ease;
+}
+.sheet__section > :not(.sheet__plate) {
+  position: relative;
+}
+.sheet__section:hover {
+  color: var(--text);
+}
+.sheet__section[aria-current="page"] {
+  color: var(--text);
+}
+.sheet__section[aria-current="page"] svg {
+  color: var(--accent-text);
+}
+.sheet__section:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* Активный раздел — утопленная плашка с акцентной кромкой слева */
+.sheet__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.sheet__foot {
+  margin-top: auto;
+  padding: 0 12px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Содержимое раздела */
+.sheet__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sheet__content-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 22px 14px 32px;
+}
+.sheet__section-title {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 800;
+}
+.sheet__close {
+  flex: none;
+}
+.sheet__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 32px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-soft-border) transparent;
+}
+.sheet__body {
+  max-width: 760px;
+}
+
+/* Знак рядом с заголовком: тег клана */
+.sheet__badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Телефон: во весь экран, разделы лентой под заголовком */
+@media (max-width: 760px) {
+  .sheet {
+    padding: 0;
+  }
+  .sheet__frame {
+    width: 100%;
+    height: 100dvh;
+  }
+  .sheet__card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    border-radius: 0;
+  }
+  .sheet__card.hud-corners::after {
+    display: none;
+  }
+  .sheet__nav {
+    gap: 12px;
+    padding: max(16px, env(safe-area-inset-top)) 12px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .sheet__head {
+    padding-right: 44px;
+  }
+  .sheet__sections {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+  }
+  .sheet__section {
+    padding: 8px 12px;
+  }
+  .sheet__plate {
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .sheet__foot {
+    display: none;
+  }
+  .sheet__content-head {
+    padding: 14px 16px 8px;
+  }
+  /* Крестик — в углу экрана, над лентой разделов */
+  .sheet__close {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: 12px;
+  }
+  .sheet__section-title {
+    font-size: 19px;
+  }
+  .sheet__scroll {
+    padding: 4px 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .srow {
+    flex-wrap: wrap;
+  }
+}

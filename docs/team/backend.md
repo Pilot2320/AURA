@@ -641,6 +641,54 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
   локальный PostgreSQL надо остановить, иначе сервисы стучатся в него, а не в Docker. Письма через VPN
   могут не уходить: многие VPN режут порты 587/465.
 
+## 6.2. Настройки: что ждёт фронт (фронт 1.2.0)
+
+В интерфейсе есть настройки профиля (меню у аватара → «Профиль», «Настройки») и клана (шестерня у названия клана).
+Что сервис уже умеет, работает по-настоящему: смена ника (`PATCH /users/me { nickname }`), код при входе
+(`/auth/settings`), новый канал, приглашение, список участников с ролями. Остальное фронт показывает с пометкой
+**«скоро»** — кнопки выключены, при наведении на пометку видно, какой эндпоинт нужен. Типы запросов уже лежат в
+`packages/contracts` (`UpdateProfileRequest`, `UpdateGuildRequest`, `UpdateChannelRequest`, `UpdateMemberRequest`,
+`UpdateMyMembershipRequest`, `ChangePasswordRequest`, `ChangeEmailRequest`, `GuildInvite`, `GuildMember`, `GuildRole`).
+
+Как только эндпоинт появится — скажите фронту: включить пункт — дело минут.
+
+**Профиль (core).** Поля добавляются в `User` и отдаются везде, где отдаётся `User`.
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `PATCH /users/me` | `{ nickname?, color?, bio?, avatarFileId? }` | `200 User`. `color` — один из `@palette` (раздел 3, «Общее правило»), иначе `422`; `bio` — до 190 символов; `avatarFileId` — `fileId` из `POST /media/uploads` (картинка до 8 МБ) или `null`, чтобы убрать. В `User` появляются `avatarUrl?` и `bio?`. После смены ника — событие, чтобы `auth` отдавал новый ник при входе |
+
+**Аккаунт (auth).**
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `POST /auth/password` | `{ currentPassword, newPassword }` | `204`; `401 invalid_credentials` — неверный текущий; `422` — новый короче 8. Остальные refresh-токены пользователя отозвать |
+| `POST /auth/email/change` | `{ email, password }` | `202 CodeChallenge` на новую почту (как при регистрации), после `POST /auth/email/verify` почта меняется; `409 email_taken` |
+| `POST /auth/logout/all` | — | `204`, отозвать все refresh-токены пользователя, кроме текущего |
+| `DELETE /users/me` | `{ password }` | `204`; `409 captain_of_guild` — сначала передать капитанство. Событие `aura.user.deleted` для остальных сервисов |
+
+**Клан (core).** Роли: `captain` (один), `officer` (новая — создаёт каналы и приглашения), `member`.
+
+| Эндпоинт | Тело | Кто | Ответ и правила |
+|---|---|---|---|
+| `PATCH /guilds/:id` | `{ name?, short?, kind?, scene? }` | капитан | `200 Guild`; те же проверки, что в `POST /guilds`. Заодно `scene` начинает храниться и отдаваться в `Guild` |
+| `DELETE /guilds/:id` | — | капитан | `204`, событие `aura.guild.deleted` (messaging чистит каналы) |
+| `PATCH /guilds/:id/channels/:channelId` | `{ name?, topic? }` | капитан, офицер | `200 Channel` |
+| `DELETE /guilds/:id/channels/:channelId` | — | капитан, офицер | `204`, событие `aura.channel.deleted`; последний текстовый канал удалить нельзя — `409` |
+| `PATCH /guilds/:id/members/:userId` | `{ role }` (`officer` / `member`; `captain` — передать капитанство, прежний капитан становится офицером) | капитан | `200 GuildMember` |
+| `DELETE /guilds/:id/members/:userId` | — | капитан; офицер — только бойцов | `204`, событие `aura.guild.member_left` |
+| `DELETE /guilds/:id/members/me` | — | любой, кроме капитана (`409 captain_must_transfer`) | `204`, `aura.guild.member_left` |
+| `PATCH /guilds/:id/members/me` | `{ guildNickname }` (до 24 символов, `null` — сбросить) | участник | `200 GuildMember`; ник в клане отдавать в `GET /guilds/:id/members` полем `guildNickname` |
+| `GET /guilds/:id/invites` | — | капитан, офицер | `GuildInvite[]` — `code`, `url`, `createdAt`, `inviterId`, `uses` |
+| `DELETE /invites/:code` | — | капитан, офицер | `204`, код перестаёт работать |
+
+Сейчас `POST /guilds/:id/channels` и `POST /guilds/:id/invites` разрешены только капитану — с ролью офицера их
+стоит открыть и ему.
+
+**Что фронт хранит сам и сервисам не нужно:** тема и прозрачность, анимации и движение фона, плотность и размер
+текста чата, устройства и обработка звука, уведомления (звук, рабочий стол, личные), уровень уведомлений и скрытые
+каналы по кланам. Сцена клана пока тоже в браузере — до `PATCH /guilds/:id { scene }`.
+
 ## 7. Открытые вопросы к фронтенду (закрыть на неделе 1)
 
 1. **Онлайн.** `Guild.membersOnline`, `User.presence` и `activity` знает только `messaging`. Предложение: `core` отдаёт

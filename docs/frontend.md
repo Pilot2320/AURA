@@ -54,6 +54,20 @@ import { MessageItem } from '@/entities/message/ui/MessageItem' // нет
 1. Добавить вариант в union `RealtimeEvent` (`packages/contracts/src/events.ts`).
 2. Подписаться через `realtime.subscribe('тип', handler)` в нужной фиче.
 
+**Новый раздел настроек** (профиль — `?settings=…`, клан — `?clan=…`):
+1. Компонент раздела в фиче: `features/<фича>/ui/<Раздел>Settings.tsx`, собран из `SettingsGroup` и `SettingsRow`
+   (`shared/ui/Settings.tsx`). Переключатель — `Switch`, выбор из вариантов — `Segmented`, список — `Select`.
+2. Ключ раздела — в `userSettingsSections` или `guildSettingsSections` (`shared/lib/settings`), пункт меню
+   с иконкой — в `UserSettings.tsx` или `GuildSettings.tsx` (`widgets/settings-sheet`).
+3. Сервис пункт пока не умеет — `SettingsRow soon="PATCH /…"`, управление выключить. Эндпоинт описать в
+   `docs/team/backend.md`, раздел 6.2, тип запроса — в `packages/contracts`.
+4. Открыть из кода: `useSettingsNav().openUser('voice')` или `.openGuild('members')`.
+
+Личные настройки, которые сервисам не нужны, хранятся в браузере (zustand `persist`): внешний вид —
+`features/appearance-settings`, звук — `features/voice-settings`, уведомления — `features/notification-settings`,
+уровень уведомлений и скрытые каналы клана — `entities/guild` (`guildPrefs`), сцена клана до появления API —
+`entities/guild` (`localScenes`). Уведомления о сообщениях — `app/providers/NotificationSync.tsx`.
+
 **Новую тему или фон:**
 - Тема — блок `[data-theme='имя']` в `packages/design-tokens/tokens.css`.
 - Фон — новая сцена (массив полос и фигур) по образцу `widgets/background-scene/model/scene.ts`;

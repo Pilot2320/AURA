@@ -1,0 +1,23 @@
+.pcard-pop {
+  position: fixed;
+  /* Позицию рядом с ником считает PlayerCard и кладёт в переменные */
+  top: var(--pop-top);
+  bottom: var(--pop-bottom);
+  left: var(--pop-left);
+  z-index: 65;
+  width: 300px;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+  transform-origin: left top;
+}
+/* Телефон: карточка выезжает снизу во всю ширину */
+@media (max-width: 600px) {
+  .pcard-pop {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    transform-origin: center bottom;
+  }
+}

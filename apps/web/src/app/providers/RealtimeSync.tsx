@@ -6,7 +6,11 @@ import { useSession } from '@/entities/session'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
 import { realtime } from '@/shared/api'
 
-/** Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн. */
+/**
+ * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
+ * Сообщения дописываются только в уже загруженные каналы: иначе неоткрытый канал получил бы «историю»
+ * из одного сообщения, и при открытии запрос посчитал бы её свежей.
+ */
 export function RealtimeSync() {
   const qc = useQueryClient()
   const meId = useSession((s) => s.user?.id)
@@ -14,8 +18,8 @@ export function RealtimeSync() {
   useEffect(() => {
     const offs = [
       realtime.subscribe('message:created', (msg) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old = []) => {
-          if (old.some((m) => m.id === msg.id)) return old
+        qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) => {
+          if (!old || old.some((m) => m.id === msg.id)) return old
           const rest = old.filter(
             (m) =>
               !(
@@ -29,13 +33,11 @@ export function RealtimeSync() {
         })
       }),
       realtime.subscribe('message:deleted', ({ id, channelId }) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(channelId), (old = []) =>
-          old.filter((m) => m.id !== id),
-        )
+        qc.setQueryData<Message[]>(messageKeys.byChannel(channelId), (old) => old?.filter((m) => m.id !== id))
       }),
       realtime.subscribe('reaction:changed', (payload) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(payload.channelId), (old = []) =>
-          old.map((m) => {
+        qc.setQueryData<Message[]>(messageKeys.byChannel(payload.channelId), (old) =>
+          old?.map((m) => {
             if (m.id !== payload.messageId) return m
             const reactions = m.reactions ?? []
             const exists = reactions.some((r) => r.key === payload.key)

@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
-import { guildQueries } from '@/entities/guild'
+import { guildQueries, useHiddenChannels } from '@/entities/guild'
 import { userQueries } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { CreateChannelForm, InviteButton } from '@/features/guild-admin'
 import { spring } from '@/shared/lib/motion'
+import { useSettingsNav } from '@/shared/lib/settings'
 import { GlassPanel, Icon } from '@/shared/ui'
 import { DrawerToggle } from './DrawerToggle'
 import { TopBarActions } from './TopBarActions'
@@ -19,6 +20,12 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
   const guild = guilds.find((g) => g.id === guildId)
   const { data: rooms = [] } = useQuery(voiceQueries.rooms(guildId))
   const voiceChannels = channels.filter((c) => c.kind === 'voice')
+  const hidden = useHiddenChannels(guildId)
+  // Скрытые в «Моих настройках» каналы не показываем, кроме открытого сейчас
+  const textChannels = channels.filter(
+    (c) => c.kind === 'text' && (!hidden.includes(c.id) || c.id === channelId),
+  )
+  const settings = useSettingsNav()
   // На реальном API «в сети» считаем по присутствию участников (core не отдаёт membersOnline)
   const online = users.filter((u) => u.presence !== 'offline').length
 
@@ -35,30 +42,37 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
       >
         {guild?.name}
       </motion.span>
+      <button
+        type="button"
+        className="icon-btn topbar__settings"
+        aria-label="Настройки клана"
+        title="Настройки клана"
+        onClick={() => settings.openGuild()}
+      >
+        <Icon name="settings" size={17} />
+      </button>
       <span className="topbar__meta">
         {guild?.kind === 'clan' ? 'клан' : 'сообщество'} · <b>{online} в сети</b>
       </span>
       <nav className="tabs" aria-label="Каналы">
-        {channels
-          .filter((c) => c.kind === 'text')
-          .map((c) => (
-            <Link
-              key={c.id}
-              to="/g/$guildId/c/$channelId"
-              params={{ guildId, channelId: c.id }}
-              className="tab"
-              aria-current={c.id === channelId ? 'page' : undefined}
-            >
-              {/* Подсветка активной вкладки одна на все: при смене канала переезжает пружиной */}
-              {c.id === channelId && (
-                <motion.span layoutId="tab-active" className="tab__plate" transition={spring.snappy} />
-              )}
-              <span className="tab__label">
-                #{c.name}
-                {!!c.unread && c.id !== channelId && <span className="tab__n">{c.unread}</span>}
-              </span>
-            </Link>
-          ))}
+        {textChannels.map((c) => (
+          <Link
+            key={c.id}
+            to="/g/$guildId/c/$channelId"
+            params={{ guildId, channelId: c.id }}
+            className="tab"
+            aria-current={c.id === channelId ? 'page' : undefined}
+          >
+            {/* Подсветка активной вкладки одна на все: при смене канала переезжает пружиной */}
+            {c.id === channelId && (
+              <motion.span layoutId="tab-active" className="tab__plate" transition={spring.snappy} />
+            )}
+            <span className="tab__label">
+              #{c.name}
+              {!!c.unread && c.id !== channelId && <span className="tab__n">{c.unread}</span>}
+            </span>
+          </Link>
+        ))}
         {/* Голосовые каналы — после текстовых, с иконкой и числом людей внутри */}
         {voiceChannels.length > 0 && <span className="tabs__sep" aria-hidden="true" />}
         {voiceChannels.map((c) => {

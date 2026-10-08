@@ -1,5 +1,5 @@
 import type { Message, User } from '@aura/contracts'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Avatar } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { ClipCard } from './ClipCard'
@@ -30,23 +30,49 @@ export function MessageItem({
   message,
   author,
   actions,
+  onAuthorClick,
 }: {
   message: Message
   author?: User
   actions?: ReactNode
+  /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
+  onAuthorClick?: (anchor: HTMLElement) => void
 }) {
   const clip = message.attachments?.find((a) => a.kind === 'clip')
+  const name = (
+    <span
+      className="msg__name"
+      style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
+    >
+      {author?.nickname ?? 'unknown'}
+    </span>
+  )
+  const open =
+    onAuthorClick && author ? (e: MouseEvent<HTMLElement>) => onAuthorClick(e.currentTarget) : undefined
   return (
     <article className="msg" style={{ opacity: message.pending ? 0.6 : 1 }}>
-      {author && <Avatar user={author} size={38} />}
+      {author &&
+        (open ? (
+          <button
+            type="button"
+            className="msg__author"
+            aria-label={`Карточка ${author.nickname}`}
+            onClick={open}
+          >
+            <Avatar user={author} size={38} />
+          </button>
+        ) : (
+          <Avatar user={author} size={38} />
+        ))}
       <div className="msg__body">
         <div className="msg__meta">
-          <span
-            className="msg__name"
-            style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
-          >
-            {author?.nickname ?? 'unknown'}
-          </span>
+          {open ? (
+            <button type="button" className="msg__author" onClick={open}>
+              {name}
+            </button>
+          ) : (
+            name
+          )}
           {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
           {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
           <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
