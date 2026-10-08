@@ -13,10 +13,11 @@ import {
 } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { useUserMap } from '@/entities/user'
-import { MessageEditor, MessageToolbar } from '@/features/message-actions'
+import { MessageActionSheet, MessageEditor, MessageToolbar } from '@/features/message-actions'
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
+import { TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { Emblem, GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
@@ -71,8 +72,11 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
   const byId = new Map(messages.map((m) => [m.id, m]))
   /** К какому сообщению перешли по цитате — подсвечиваем */
   const [highlightId, setHighlightId] = useState<string>()
-  /** Выбранное тапом сообщение на телефоне: у него видна панель действий */
+  /** Сообщение, для которого на телефоне открыто нижнее меню действий */
   const [activeId, setActiveId] = useState<string>()
+  /** Сенсорный экран: вместо панели при наведении — нижнее меню по тапу */
+  const touch = useMediaQuery(TOUCH_QUERY)
+  const active = touch && activeId ? byId.get(activeId) : undefined
 
   useEffect(() => {
     if (!highlightId) return
@@ -84,11 +88,12 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
     document.getElementById(`msg-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     setHighlightId(id)
   }
-  // На сенсорном экране наведения нет: тап по сообщению показывает его панель действий, тап по другому — переносит
+  // На сенсорном экране наведения нет: тап по сообщению (не по кнопке, ссылке или видео) открывает меню действий.
+  // Прокрутка пальцем сюда не попадает — браузер отменяет такое касание (pointercancel), а не завершает его
   const onTap = (id: string) => (e: PointerEvent) => {
-    if (e.pointerType !== 'touch') return
+    if (e.pointerType !== 'touch' || editingId) return
     if ((e.target as HTMLElement).closest('button, a, textarea, input, video')) return
-    setActiveId((cur) => (cur === id ? undefined : id))
+    setActiveId(id)
   }
 
   useLayoutEffect(() => {
@@ -169,20 +174,28 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
               transition={spring.soft}
               style={{ transformOrigin: 'left bottom' }}
               onPointerUp={onTap(m.id)}
+              onContextMenu={(e) => {
+                // Долгое нажатие на телефоне — то же меню, а не системное «копировать/выделить»
+                if (!touch) return
+                e.preventDefault()
+                setActiveId(m.id)
+              }}
             >
               <MessageItem
                 message={m}
                 author={users.get(m.authorId)}
                 quote={quoteFor(m, byId, users, jump)}
                 highlighted={highlightId === m.id}
-                active={activeId === m.id}
+                active={active?.id === m.id}
                 actions={<ReactionBar message={m} />}
                 toolbar={
-                  <MessageToolbar
-                    message={m}
-                    canEdit={m.authorId === meId}
-                    canDelete={m.authorId === meId || !!canModerate}
-                  />
+                  touch ? undefined : (
+                    <MessageToolbar
+                      message={m}
+                      canEdit={m.authorId === meId}
+                      canDelete={m.authorId === meId || !!canModerate}
+                    />
+                  )
                 }
                 editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
                 onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
@@ -213,6 +226,12 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
         </AnimatePresence>
       </div>
       <MessageComposer channelId={channelId} placeholder={placeholder} />
+      <MessageActionSheet
+        message={active}
+        canEdit={active?.authorId === meId}
+        canDelete={active?.authorId === meId || !!canModerate}
+        onClose={() => setActiveId(undefined)}
+      />
     </GlassPanel>
   )
 }

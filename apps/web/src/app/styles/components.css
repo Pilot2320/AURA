@@ -1415,6 +1415,26 @@
   flex: auto;
   display: grid;
 }
+/* Узкий экран: управление, которому не хватает места рядом с подписью (роль, исключить), уходит
+   второй строкой вправо — переключатели помещаются и остаются в той же строке */
+@media (max-width: 560px) {
+  .srow:not(.srow--stack) {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .srow:not(.srow--stack) > .srow__text {
+    flex: 1 1 190px;
+  }
+  .srow:not(.srow--stack) > .srow__control {
+    margin-left: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .srow:not(.srow--stack) > .srow__control > * {
+    flex: none;
+  }
+}
 /* Строка ждёт API: подпись остаётся читаемой, управление приглушено */
 .srow--soon .srow__control {
   opacity: 0.55;
@@ -1527,6 +1547,11 @@
   height: 8px;
   rotate: 45deg;
   background: var(--accent);
+}
+/* Список в строке рядом с подписью (роль участника) — по содержимому; во всю ширину — только в стопке */
+.srow:not(.srow--stack) > .srow__control > .select {
+  width: auto;
+  min-width: 128px;
 }
 
 /* «Анимации: меньше» — то же, что системное «уменьшить движение», но по выбору в настройках */
