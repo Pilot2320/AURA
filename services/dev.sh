@@ -1,5 +1,6 @@
 #!/bin/sh
-# Поднимает NATS и четыре сервиса. Postgres должен уже слушать localhost:5432 (пользователь aura).
+# Поднимает NATS и сервисы, включая desktop (порт 4005, без базы).
+# Postgres должен уже слушать localhost:5432 (пользователь aura).
 set -e
 cd "$(dirname "$0")"
 
@@ -16,4 +17,5 @@ done
 (cd core && mix phx.server) &
 (cd messaging && mix phx.server) &
 (cd media && mix phx.server) &
+(cd desktop && mix phx.server) &
 wait

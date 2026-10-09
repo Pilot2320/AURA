@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Avatar, userQueries } from '@/entities/user'
 import { AppearanceSettings } from '@/features/appearance-settings'
 import { AccountSettings } from '@/features/auth'
+import { DesktopDownload } from '@/features/desktop-download'
 import { ProfileSettings } from '@/features/edit-profile'
 import { NotificationSettings } from '@/features/notification-settings'
 import { useVoicePrefs, VoiceSettings } from '@/features/voice-settings'
@@ -15,6 +16,7 @@ const sections: ReadonlyArray<SheetSection<UserSettingsSection>> = [
   { id: 'appearance', label: 'Внешний вид', icon: 'palette' },
   { id: 'voice', label: 'Звук и голос', icon: 'mic' },
   { id: 'notifications', label: 'Уведомления', icon: 'bell' },
+  { id: 'app', label: 'Приложение', icon: 'download' },
 ]
 
 /** Настройки профиля и приложения: ?settings=<раздел> */
@@ -39,6 +41,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
       {section === 'appearance' && <AppearanceSettings />}
       {section === 'voice' && <VoiceSettings />}
       {section === 'notifications' && <NotificationSettings sinkId={outputId} />}
+      {section === 'app' && <DesktopDownload />}
     </SettingsSheet>
   )
 }

@@ -50,6 +50,7 @@ const paths = {
   heart: '<path d="M12 21L3 11.5 7 5l5 4 5-4 4 6.5z"/>',
   reply: '<path d="M10 5L4 11l6 6"/><path d="M4 11h9a7 7 0 017 7v1"/>',
   pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>',
+  download: '<path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/>',
 } as const
 
 export type IconName = keyof typeof paths

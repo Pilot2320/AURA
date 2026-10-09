@@ -2,7 +2,14 @@ import { useNavigate } from '@tanstack/react-router'
 import { useCallback } from 'react'
 
 /** Разделы настроек профиля: ?settings=profile */
-export const userSettingsSections = ['profile', 'account', 'appearance', 'voice', 'notifications'] as const
+export const userSettingsSections = [
+  'profile',
+  'account',
+  'appearance',
+  'voice',
+  'notifications',
+  'app',
+] as const
 export type UserSettingsSection = (typeof userSettingsSections)[number]
 
 /** Разделы настроек клана: ?clan=overview — для клана из адреса /g/:guildId */

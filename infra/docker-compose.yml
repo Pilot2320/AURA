@@ -27,8 +27,9 @@ services:
       MESSAGING_UPSTREAM: messaging:4000
       MEDIA_UPSTREAM: media:4000
       LIVEKIT_UPSTREAM: livekit:7880
+      DESKTOP_UPSTREAM: desktop:4000
     volumes: [caddy_data:/data]
-    depends_on: [auth, core, messaging, media]
+    depends_on: [auth, core, messaging, media, desktop]
 
   auth:
     <<: *beam
@@ -104,6 +105,25 @@ services:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }
       auth: { condition: service_healthy }
+
+  desktop:
+    restart: unless-stopped
+    env_file: [.env]
+    build:
+      context: ..
+      dockerfile: infra/service.Dockerfile
+      args:
+        APP: desktop
+    environment:
+      MIX_ENV: prod
+      PHX_SERVER: "true"
+      PHX_HOST: ${DOMAIN}
+      PUBLIC_BASE_URL: https://${DOMAIN}
+      DESKTOP_RELEASES_DIR: /aura/services/desktop/priv/releases
+      ERL_FLAGS: "+sbwt none +sbwtdcpu none +sbwtdio none"
+    command: ["mix", "phx.server"]
+    volumes:
+      - ../services/desktop/priv/releases:/aura/services/desktop/priv/releases
 
   postgres:
     image: postgres:17

@@ -27,6 +27,7 @@ export default defineConfig({
       '/api/dms': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
       '/api': { target: 'http://127.0.0.1:4002', rewrite: stripApi },
       '/socket': { target: 'ws://127.0.0.1:4003', ws: true },
+      '/desktop': { target: 'http://127.0.0.1:4005' },
     },
   },
 })
