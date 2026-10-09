@@ -1,7 +1,40 @@
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.web.outputs.web }}
+      services: ${{ steps.services.outputs.changes }}
+      infra: ${{ steps.infra.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: web
+        with:
+          filters: |
+            web: [apps/**, packages/**, package.json, pnpm-lock.yaml, biome.json, turbo.json]
+      - uses: dorny/paths-filter@v3
+        id: services
+        with:
+          filters: |
+            auth: [services/auth/**, services/aura_common/**, .github/workflows/**]
+            core: [services/core/**, services/aura_common/**, .github/workflows/**]
+            messaging: [services/messaging/**, services/aura_common/**, .github/workflows/**]
+            media: [services/media/**, services/aura_common/**, .github/workflows/**]
+      - uses: dorny/paths-filter@v3
+        id: infra
+        with:
+          filters: |
+            infra: [infra/**, .github/workflows/**]
+
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.infra == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,3 +46,60 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  elixir:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: aura, POSTGRES_PASSWORD: aura }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.20.4'
+          otp-version: '29'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            services/${{ matrix.service }}/deps
+            services/${{ matrix.service }}/_build
+          key: mix-${{ matrix.service }}-${{ hashFiles(format('services/{0}/mix.lock', matrix.service)) }}
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: |
+          touch infra/.env
+          docker compose -f infra/docker-compose.yml config --quiet
+
+  ci-ok:
+    if: always()
+    needs: [web, elixir, infra]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            exit 1
+          fi
