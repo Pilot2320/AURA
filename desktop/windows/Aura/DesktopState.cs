@@ -155,6 +155,7 @@ public sealed class DesktopState
         NeedsPasscode = false;
         Changed?.Invoke();
         StartUpdateFeed();
+        _ = CheckUpdatesAsync(false);
     }
 
     public void Present(UpdateOffer offer, bool announce)

@@ -248,7 +248,7 @@ final class AppModel: ObservableObject {
     }
 
     private func persist() {
-        guard let contentKey else { return }
+        guard let contentKey, ProfileVault.settingsWritable else { return }
         try? ProfileVault.save(settings: settings, key: contentKey)
     }
 

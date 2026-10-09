@@ -6,6 +6,13 @@ enum KeychainVault {
     private static let service = "space.auraoff.desktop"
     private static let account = "vault-key"
 
+    /// Ключ лежит в файле с правами только владельца, не в связке «Вход».
+    /// Связка «Вход» показывает пароль macOS при каждой новой подписи приложения,
+    /// а сборка подписывается локально и подпись меняется.
+    private static var fileURL: URL {
+        SettingsStore.defaultDirectory().appendingPathComponent("vault.key")
+    }
+
     static func loadOrCreate() -> Data {
         if let existing = read() { return existing }
         let key = VaultFile.randomKey()
@@ -14,43 +21,66 @@ enum KeychainVault {
     }
 
     static func read() -> Data? {
+        if let key = readFile() { return key }
+        if let legacy = readLoginKeychainSilently() {
+            write(legacy)
+            return legacy
+        }
+        return nil
+    }
+
+    static func write(_ key: Data) {
+        do {
+            let directory = fileURL.deletingLastPathComponent()
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try key.write(to: fileURL, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+        } catch {
+            Log.error("Не удалось записать ключ профиля: \(error.localizedDescription)")
+        }
+        deleteLoginKeychainSilently()
+    }
+
+    static func delete() {
+        try? FileManager.default.removeItem(at: fileURL)
+        deleteLoginKeychainSilently()
+    }
+
+    private static func readFile() -> Data? {
+        guard let data = try? Data(contentsOf: fileURL), data.count == 32 else { return nil }
+        return data
+    }
+
+    /// Старый ключ из связки «Вход». Без диалога: если система хочет спросить пароль, пропускаем.
+    private static func readLoginKeychainSilently() -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
+            kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail,
         ]
         var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data, data.count == 32 else {
-            return nil
-        }
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data, data.count == 32 else { return nil }
         return data
     }
 
-    static func write(_ key: Data) {
-        delete()
+    private static func deleteLoginKeychainSilently() {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-            kSecValueData as String: key,
-        ]
-        SecItemAdd(query as CFDictionary, nil)
-    }
-
-    static func delete() {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
+            kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail,
         ]
         SecItemDelete(query as CFDictionary)
     }
 }
 
 enum ProfileVault {
+    /// false, если файл настроек уже зашифрован другим ключом: пустые настройки его не затирают.
+    static var settingsWritable = true
     static var support: URL { SettingsStore.defaultDirectory() }
     static var settingsVault: URL { support.appendingPathComponent("settings.vault") }
     static var profileVault: URL { support.appendingPathComponent("profile.vault") }
@@ -72,11 +102,18 @@ enum ProfileVault {
         if let sealed = try? Data(contentsOf: settingsVault),
            let plain = try? VaultFile.open(sealed, key: key),
            var settings = try? JSONDecoder().decode(Settings.self, from: plain) {
+            settingsWritable = true
             if settings.updateManifestUrl == "https://auraoff.space/desktop/update.json" {
                 settings.updateManifestUrl = AppVersion.defaultUpdateManifest
             }
             return settings
         }
+        if FileManager.default.fileExists(atPath: settingsVault.path) {
+            settingsWritable = false
+            Log.error("Ключ профиля не открывает сохранённые настройки, файл не перезаписываю")
+            return Settings()
+        }
+        settingsWritable = true
         let legacy = SettingsStore.load()
         if FileManager.default.fileExists(atPath: SettingsStore.fileURL().path) {
             try? save(settings: legacy, key: key)

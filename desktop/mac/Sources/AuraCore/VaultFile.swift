@@ -8,7 +8,7 @@ public enum VaultError: Error, Equatable {
     case badMagic
 }
 
-/// Файл AUR1: AES-GCM кусками. Ключ 32 байта живёт в связке ключей или в обёртке код-пароля, не рядом с данными.
+/// Файл AUR1: AES-GCM кусками. Ключ 32 байта живёт в vault.key или в обёртке код-пароля.
 public enum VaultFile {
     public static let chunkSize = 64 * 1024
     private static let header = 32
