@@ -11,11 +11,16 @@ import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { bootstrapSession, useSession } from '@/entities/session'
 import { AuthPage } from '@/pages/auth'
+import { AuthCallbackPage } from '@/pages/auth-callback'
 import { ChannelPage } from '@/pages/channel'
-import { GuildLayout } from '@/pages/guild'
+import { GuildIndexPage, GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
+import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
-import { env } from '@/shared/config'
+import { NewGuildPage } from '@/pages/new-guild'
+import { VoicePage } from '@/pages/voice-channel'
+import { parseSettingsSearch } from '@/shared/lib/settings'
+import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
 
@@ -23,17 +28,42 @@ import { AppLayout } from '../layouts/AppLayout'
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
  * Пример на будущее: /g/$guildId/tournaments/$id, /settings, /dm/$userId.
  *
- * root ── _auth (каркас AuthPage) ── /login, /register   — только для гостей
- *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /g/$guildId/c/$channelId
+ * root ── /kit, /invite/$code, /auth/callback — без входа
+ *      ├─ _auth (каркас AuthPage) ── /login, /register   — только для гостей
+ *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId, /g/$guildId/v/$channelId
+ *
+ * Настройки — не страница, а панель поверх любой страницы _app: ?settings=<раздел> (профиль и приложение)
+ * и ?clan=<раздел> (клан из /g/$guildId). Разделы — shared/lib/settings, панель — widgets/settings-sheet.
  */
 const rootRoute = createRootRoute({
   component: Outlet,
-  // Сессия восстанавливается один раз до первого перехода (refresh-cookie или флаг на моках)
+  // Сессия восстанавливается один раз до первого перехода (по refresh-cookie)
   beforeLoad: () => bootstrapSession(),
 })
 
 /** Витрина UI-кита: доступна без входа, для разработки и выбора стилей */
 const kitRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kit', component: KitPage })
+
+/** Приглашение: открывается и гостям — они видят клан и идут во вход с возвратом сюда */
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/invite/$code',
+  component: InvitePage,
+})
+
+/** Возврат после входа через Steam или Google (auth делает сюда редирект) */
+const authCallbackRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/callback',
+  component: AuthCallbackPage,
+  validateSearch: (s: Record<string, unknown>) => ({
+    status: typeof s.status === 'string' ? s.status : undefined,
+    provider: typeof s.provider === 'string' ? s.provider : undefined,
+    code: typeof s.code === 'string' ? s.code : undefined,
+    redirect: typeof s.redirect === 'string' ? s.redirect : undefined,
+    new: s.new === '1' || s.new === 1 || s.new === true,
+  }),
+})
 
 const isAuthenticated = () => useSession.getState().status === 'authenticated'
 
@@ -55,6 +85,7 @@ const appLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: '_app',
   component: AppLayout,
+  validateSearch: parseSettingsSearch,
   beforeLoad: ({ location }) => {
     if (!isAuthenticated()) throw redirect({ to: '/login', search: { redirect: location.href } })
   },
@@ -83,11 +114,6 @@ function OpenGuild() {
 const indexRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/',
-  beforeLoad: () => {
-    if (env.mocks('core')) {
-      throw redirect({ to: '/g/$guildId/c/$channelId', params: { guildId: 'night-raid', channelId: 'lfg' } })
-    }
-  },
   component: OpenGuild,
 })
 
@@ -109,10 +135,23 @@ const dmRoute = createRoute({
   component: DmPage,
 })
 
+const newGuildRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/new',
+  component: NewGuildPage,
+})
+
 const guildRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/g/$guildId',
   component: GuildLayout,
+})
+
+/** /g/$guildId без канала — открываем первый канал сервера */
+const guildIndexRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/',
+  component: GuildIndexPage,
 })
 
 const channelRoute = createRoute({
@@ -121,17 +160,33 @@ const channelRoute = createRoute({
   component: ChannelPage,
 })
 
+const voiceRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/v/$channelId',
+  component: VoicePage,
+})
+
 const routeTree = rootRoute.addChildren([
   kitRoute,
+  inviteRoute,
+  authCallbackRoute,
   authLayout.addChildren([loginRoute, registerRoute]),
   appLayout.addChildren([
     indexRoute,
     homeRoute.addChildren([friendsRoute, dmRoute]),
-    guildRoute.addChildren([channelRoute]),
+    newGuildRoute,
+    guildRoute.addChildren([guildIndexRoute, channelRoute, voiceRoute]),
   ]),
 ])
 
-export const router = createRouter({ routeTree, defaultPreload: 'intent' })
+export const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent',
+  // Долгий переход (данные маршрута грузятся) — загрузчик с логотипом; короткие не мигают
+  defaultPendingComponent: () => <LogoLoader fullscreen />,
+  defaultPendingMs: 250,
+  defaultPendingMinMs: 500,
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

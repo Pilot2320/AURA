@@ -3,21 +3,21 @@
 Мессенджер для игроков: кланы, каналы, голосовые лобби, стримы и турниры.
 Учебный проект, аналог Discord по функциям, но со своим интерфейсом (Liquid Glass, HUD-стиль).
 
-## Быстрый старт (только фронтенд, на моках)
+## Быстрый старт
 
-Нужны Node.js 22+ и pnpm (`npm i -g pnpm`).
+Моков нет: фронт всегда работает с настоящими сервисами. Нужны Node.js 22+ и pnpm (`npm i -g pnpm`),
+плюс запущенный бэкенд — см. «Запуск проекта целиком» ниже.
 
 ```bash
 pnpm install
-# в apps/web/.env поставьте VITE_USE_MOCKS=true
-pnpm dev          # http://localhost:5173, бэкенд не нужен
+pnpm dev          # http://localhost:5173, Vite проксирует /api и /socket в сервисы 4001–4004
 ```
 
 Другие команды: `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format`.
 
 ## Запуск проекта целиком
 
-Версия бэкенда: **0.1.3** (файл [`services/VERSION`](services/VERSION)). При каждом изменении бэкенда номер в этом файле поднимается.
+Версия бэкенда: **0.1.6** (файл [`services/VERSION`](services/VERSION)). При каждом изменении бэкенда номер в этом файле поднимается.
 
 Нужны запущенный Docker, Elixir 1.18+ (проверяли на 1.20 / OTP 29), Node.js 22+ и pnpm. Порты 5432 и 4222 должны быть свободны. Вставьте блок в терминал из любой папки: он скачает ветку `backend`, поднимет Postgres и NATS, четыре сервиса и фронт. Сайт откроется на http://localhost:5173. Первый запуск долгий: Elixir скачивает зависимости и компилирует их. Ctrl+C останавливает и фронт, и сервисы.
 
@@ -67,6 +67,7 @@ EOF
 | core | 4002 |
 | messaging | 4003 |
 | media | 4004 |
+| desktop | 4005 |
 | фронт | 5173 |
 
 Сейчас работают регистрация, кланы, каналы, личные сообщения, фото и видео в чате. Голос, демонстрация экрана и стримы оставлены заготовками: `POST /voice/token` отвечает `not_ready`, текущий звонок и плитка стрима отдают `null`.
@@ -77,7 +78,7 @@ EOF
 apps/web/              фронтенд (React 19, Vite 8, TypeScript, Feature-Sliced Design)
 packages/contracts/    общие типы данных и real-time событий (фронт ↔ сервисы)
 packages/design-tokens/ цвета, стекло, отступы для обеих тем + логотипы
-services/              микросервисы на Elixir/Phoenix (версия в services/VERSION)
+services/              микросервисы на Elixir/Phoenix (версия в services/VERSION), включая desktop — скачивание и обновления приложения
 infra/                 Docker Compose: Postgres, NATS, MinIO, LiveKit, Caddy (API Gateway)
 docs/                  архитектура, правила фронтенда, решения (ADR), HTML-прототип дизайна
 ```

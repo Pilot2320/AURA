@@ -1,14 +1,25 @@
+import type { Message } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
-import { MessageItem, messageQueries } from '@/entities/message'
+import {
+  MessageItem,
+  type MessageQuote,
+  messageQueries,
+  parseReply,
+  plainText,
+  useComposer,
+} from '@/entities/message'
+import { useSession } from '@/entities/session'
 import { useUserMap } from '@/entities/user'
+import { MessageActionSheet, MessageEditor, MessageToolbar } from '@/features/message-actions'
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
+import { TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel } from '@/shared/ui'
+import { Emblem, GlassPanel } from '@/shared/ui'
 import './ChatPanel.css'
 
 interface ChatPanelProps {
@@ -17,14 +28,73 @@ interface ChatPanelProps {
   head: ReactNode
   /** Подсказка в поле ввода: «Сообщение в #канал» или «Сообщение для @ник» */
   placeholder: string
+  /** Клик по нику или аватару автора: страница открывает карточку игрока */
+  onAuthorClick?: (userId: string, anchor: HTMLElement) => void
+  /** Можно удалять чужие сообщения — вы капитан клана */
+  canModerate?: boolean
+}
+
+/** Сколько подсвечивать сообщение, к которому перешли по цитате, мс (как анимация msg-highlight) */
+const HIGHLIGHT_MS = 1600
+
+/** Цитата для ответа: оригинал из загруженной ленты, иначе — то, что прислал сервис (replyTo) */
+function quoteFor(
+  m: Message,
+  byId: Map<string, Message>,
+  users: ReturnType<typeof useUserMap>,
+  jump: (id: string) => void,
+): MessageQuote | undefined {
+  const replyToId = m.replyTo?.id ?? parseReply(m.text).replyToId
+  if (!replyToId) return undefined
+  const original = byId.get(replyToId)
+  if (original) {
+    const text = plainText(original.text) || (original.attachments?.length ? 'Вложение' : '')
+    return { author: users.get(original.authorId), text, onClick: () => jump(replyToId) }
+  }
+  if (m.replyTo) {
+    return {
+      author: users.get(m.replyTo.authorId),
+      text: m.replyTo.deleted ? 'Сообщение удалено' : m.replyTo.text,
+      deleted: m.replyTo.deleted,
+    }
+  }
+  return { text: 'Сообщение удалено или ещё не загружено', deleted: true }
 }
 
 /** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
-export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
-  const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
+export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canModerate }: ChatPanelProps) {
+  const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const listRef = useRef<HTMLElement>(null)
+  const meId = useSession((s) => s.user?.id)
+  const editingId = useComposer((s) => s.editingId)
+  const byId = new Map(messages.map((m) => [m.id, m]))
+  /** К какому сообщению перешли по цитате — подсвечиваем */
+  const [highlightId, setHighlightId] = useState<string>()
+  /** Сообщение, для которого на телефоне открыто нижнее меню действий */
+  const [activeId, setActiveId] = useState<string>()
+  /** Сенсорный экран: вместо панели при наведении — нижнее меню по тапу */
+  const touch = useMediaQuery(TOUCH_QUERY)
+  const active = touch && activeId ? byId.get(activeId) : undefined
+
+  useEffect(() => {
+    if (!highlightId) return
+    const t = setTimeout(() => setHighlightId(undefined), HIGHLIGHT_MS)
+    return () => clearTimeout(t)
+  }, [highlightId])
+
+  const jump = (id: string) => {
+    document.getElementById(`msg-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setHighlightId(id)
+  }
+  // На сенсорном экране наведения нет: тап по сообщению (не по кнопке, ссылке или видео) открывает меню действий.
+  // Прокрутка пальцем сюда не попадает — браузер отменяет такое касание (pointercancel), а не завершает его
+  const onTap = (id: string) => (e: PointerEvent) => {
+    if (e.pointerType !== 'touch' || editingId) return
+    if ((e.target as HTMLElement).closest('button, a, textarea, input, video')) return
+    setActiveId(id)
+  }
 
   useLayoutEffect(() => {
     realtime.join(`channel:${channelId}`)
@@ -34,6 +104,28 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
   const instantScroll = useRef(true)
   useEffect(() => {
     if (channelId) instantScroll.current = true
+  }, [channelId])
+  // Картинки и видео догружаются после прокрутки и вытягивают ленту — если были внизу, остаёмся внизу
+  useEffect(() => {
+    // channelId: при смене канала лента пересоздаётся (key), слушатели вешаем на новую
+    const el = channelId ? listRef.current : null
+    if (!el) return
+    let wasAtBottom = true
+    const track = () => {
+      wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160
+    }
+    const onLoad = (e: Event) => {
+      const t = e.target as HTMLElement
+      if ((t.tagName === 'IMG' || t.tagName === 'VIDEO') && wasAtBottom) el.scrollTop = el.scrollHeight
+    }
+    el.addEventListener('scroll', track, { passive: true })
+    el.addEventListener('load', onLoad, true)
+    el.addEventListener('loadedmetadata', onLoad, true)
+    return () => {
+      el.removeEventListener('scroll', track)
+      el.removeEventListener('load', onLoad, true)
+      el.removeEventListener('loadedmetadata', onLoad, true)
+    }
   }, [channelId])
   const lastMessageId = messages.at(-1)?.id
   useEffect(() => {
@@ -66,6 +158,13 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
       >
         {/* initial={false}: при открытии канала лента появляется целиком, въезжают только новые сообщения.
             clientKey — чтобы своё сообщение не перерисовывалось, когда сервер подтвердит его настоящим id */}
+        {isSuccess && messages.length === 0 && (
+          <div className="chat__empty">
+            <Emblem size={110} className="empty-emblem" />
+            <b>Здесь пока тихо</b>
+            <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {messages.map((m) => (
             <motion.div
@@ -74,8 +173,33 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={spring.soft}
               style={{ transformOrigin: 'left bottom' }}
+              onPointerUp={onTap(m.id)}
+              onContextMenu={(e) => {
+                // Долгое нажатие на телефоне — то же меню, а не системное «копировать/выделить»
+                if (!touch) return
+                e.preventDefault()
+                setActiveId(m.id)
+              }}
             >
-              <MessageItem message={m} author={users.get(m.authorId)} actions={<ReactionBar message={m} />} />
+              <MessageItem
+                message={m}
+                author={users.get(m.authorId)}
+                quote={quoteFor(m, byId, users, jump)}
+                highlighted={highlightId === m.id}
+                active={active?.id === m.id}
+                actions={<ReactionBar message={m} />}
+                toolbar={
+                  touch ? undefined : (
+                    <MessageToolbar
+                      message={m}
+                      canEdit={m.authorId === meId}
+                      canDelete={m.authorId === meId || !!canModerate}
+                    />
+                  )
+                }
+                editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
+                onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
+              />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -102,6 +226,12 @@ export function ChatPanel({ channelId, head, placeholder }: ChatPanelProps) {
         </AnimatePresence>
       </div>
       <MessageComposer channelId={channelId} placeholder={placeholder} />
+      <MessageActionSheet
+        message={active}
+        canEdit={active?.authorId === meId}
+        canDelete={active?.authorId === meId || !!canModerate}
+        onClose={() => setActiveId(undefined)}
+      />
     </GlassPanel>
   )
 }

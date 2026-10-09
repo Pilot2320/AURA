@@ -1,93 +1,109 @@
 import type {
   AuthResponse,
+  AuthResult,
   AuthSettings,
+  CodeChallenge,
   EmailChallenge,
   LoginRequest,
+  OAuthProvider,
   RefreshResponse,
   RegisterRequest,
+  ResendCodeResponse,
   User,
+  VerifyCodeRequest,
   VerifyEmailRequest,
 } from '@aura/contracts'
-import { ApiError, http } from '@/shared/api'
-import { me } from '@/shared/api/mocks/data'
-import { delay } from '@/shared/api/mocks/delay'
+import { http } from '@/shared/api'
 import { env } from '@/shared/config'
 
-/**
- * Мок-правила, чтобы на демо можно было показать ошибки:
- * - вход с паролем «wrong-password» → неверные данные;
- * - регистрация на taken@aura.gg → почта занята.
- * Любые другие данные принимаются, пользователь — мок-«я» (maxwell).
- */
-const MOCK_TOKEN = 'mock-access-token'
-
-async function mockAuth(): Promise<AuthResponse> {
-  await delay(700)
-  return { accessToken: MOCK_TOKEN, user: me }
-}
-
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
+
+/** Сколько живёт код в сервисе auth (Auth.Codes @ttl_minutes 10) */
+const CODE_TTL_S = 600
+/** Пауза перед повтором письма — бэкенд её не задаёт, держим на фронте, чтобы не спамить почту */
+const RESEND_AFTER_S = 30
+/** Вход через Steam и Google: включить, когда в auth появится GET /auth/oauth/:provider */
+const OAUTH_ENABLED = false
+
+/** m***@clan.gg — так показываем, куда ушло письмо */
+export const maskEmail = (email: string) => {
+  const [name = '', domain = ''] = email.split('@')
+  return `${name.slice(0, 1)}***@${domain}`
+}
 
 export function isEmailChallenge(value: AuthResponse | EmailChallenge): value is EmailChallenge {
   return 'challengeId' in value
 }
 
+/** Ответ сервиса auth (сессия или EmailChallenge) → модель экрана: сразу вход или экран кода */
+function toResult(res: AuthResponse | EmailChallenge, email: string): AuthResult {
+  if (!isEmailChallenge(res)) return { status: 'ok', ...res }
+  const challenge: CodeChallenge = {
+    status: 'code_required',
+    challengeId: res.challengeId,
+    reason: res.purpose === 'register' ? 'email_verification' : 'new_device',
+    email: maskEmail(email),
+    resendAfter: RESEND_AFTER_S,
+    expiresIn: CODE_TTL_S,
+  }
+  return challenge
+}
+
+/**
+ * Сервис auth. Регистрация всегда просит код из письма; вход — только если человек включил
+ * «код при входе» в меню профиля (/auth/settings).
+ */
 export const authApi = {
-  async login(body: LoginRequest): Promise<AuthResponse | EmailChallenge> {
-    if (!env.mocks('auth')) return http<AuthResponse>('/auth/login', json(body))
-    if (body.password === 'wrong-password') {
-      await delay(700)
-      throw new ApiError(401, 'Неверная почта или пароль', 'invalid_credentials')
-    }
-    return mockAuth()
+  async login(body: LoginRequest): Promise<AuthResult> {
+    return toResult(await http<AuthResponse | EmailChallenge>('/auth/login', json(body)), body.email)
   },
 
-  async register(body: RegisterRequest): Promise<AuthResponse | EmailChallenge> {
-    if (!env.mocks('auth')) return http<AuthResponse>('/auth/register', json(body))
-    if (body.email.toLowerCase() === 'taken@aura.gg') {
-      await delay(700)
-      throw new ApiError(422, 'Проверьте поля', 'validation_failed', { email: ['Эта почта уже занята'] })
-    }
-    return mockAuth()
+  async register(body: RegisterRequest): Promise<AuthResult> {
+    return toResult(await http<AuthResponse | EmailChallenge>('/auth/register', json(body)), body.email)
   },
 
-  /** Новый access-токен по refresh-cookie. На моках сессия живёт в localStorage (см. sessionStore). */
+  async verify({ challengeId, code }: VerifyCodeRequest): Promise<AuthResult> {
+    const body: VerifyEmailRequest = { challengeId, code }
+    const res = await http<AuthResponse>('/auth/email/verify', json(body))
+    return { status: 'ok', ...res }
+  },
+
+  async resend(challengeId: string): Promise<ResendCodeResponse> {
+    await http<EmailChallenge>('/auth/email/resend', json({ challengeId }))
+    return { resendAfter: RESEND_AFTER_S }
+  },
+
+  /** Steam и Google в сервисе auth ещё не подключены — кнопки не показываем */
+  oauthAvailable(): boolean {
+    return OAUTH_ENABLED
+  },
+
+  /** Вход через Steam или Google: уходим на auth, он ведёт к провайдеру и возвращает на /auth/callback */
+  oauthUrl(provider: OAuthProvider, redirect: string): string {
+    return `${env.apiUrl}/auth/oauth/${provider}?redirect=${encodeURIComponent(redirect)}`
+  },
+
+  /** Новый access-токен по refresh-cookie */
   async refresh(): Promise<string> {
-    if (env.mocks('auth')) return MOCK_TOKEN
     const { accessToken } = await http<RefreshResponse>('/auth/refresh', { method: 'POST' })
     return accessToken
   },
 
   async logout(): Promise<void> {
-    if (env.mocks('auth')) return
     await http<void>('/auth/logout', { method: 'POST' })
   },
 
-  async verifyEmail(body: VerifyEmailRequest): Promise<AuthResponse> {
-    if (env.mocks('auth')) return mockAuth()
-    return http<AuthResponse>('/auth/email/verify', json(body))
-  },
-
-  async resendEmail(challengeId: string): Promise<EmailChallenge> {
-    if (env.mocks('auth')) {
-      await delay(300)
-      return { challengeId, purpose: 'register' }
-    }
-    return http<EmailChallenge>('/auth/email/resend', json({ challengeId }))
-  },
-
-  async settings(): Promise<AuthSettings> {
-    if (env.mocks('auth')) return { loginTwoFactor: false }
+  /** Настройки входа: «код при входе» включается в меню профиля */
+  settings(): Promise<AuthSettings> {
     return http<AuthSettings>('/auth/settings')
   },
 
-  async setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
-    if (env.mocks('auth')) return { loginTwoFactor }
+  setLoginTwoFactor(loginTwoFactor: boolean): Promise<AuthSettings> {
     return http<AuthSettings>('/auth/settings', { method: 'PATCH', body: JSON.stringify({ loginTwoFactor }) })
   },
 
   /** Профиль текущего пользователя живёт в core */
-  async me(): Promise<User> {
-    return env.mocks('core') ? me : http<User>('/users/me')
+  me(): Promise<User> {
+    return http<User>('/users/me')
   },
 }

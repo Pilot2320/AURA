@@ -1,7 +1,7 @@
 {
   "name": "@aura/web",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
   "dependencies": {
     "@aura/contracts": "workspace:*",
     "@aura/design-tokens": "workspace:*",
+    "@aura/email-templates": "workspace:*",
     "@tanstack/react-query": "^5.104.1",
     "@tanstack/react-router": "^1.170.0",
     "motion": "^14.0.0",

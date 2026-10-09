@@ -4,9 +4,9 @@
 (шаблон — в разделе 9). Инфраструктура, gateway, CI и деплой — в [architect-devops.md](architect-devops.md),
 сроки — в [../plan.md](../plan.md).
 
-**Главное за минуту.** Фронтенд уже готов и работает на моках. Ваша задача — сервисы, которые отдают **ровно**
-то, что описано в `packages/contracts/src` (`domain.ts`, `api.ts`, `events.ts`). Тогда фронт переключается
-с моков на настоящий API флагом `VITE_REAL_API=auth,core,…` и ничего не ломается. Всё, что ниже, служит этой цели.
+**Главное за минуту.** Фронтенд работает только с настоящими сервисами (моки убраны к релизу 1). Ваша задача —
+сервисы, которые отдают **ровно** то, что описано в `packages/contracts/src` (`domain.ts`, `api.ts`, `events.ts`).
+Чего нет на бэке — того нет и в интерфейсе. Всё, что ниже, служит этой цели.
 
 | Сервис | Владелец | Отвечает за | База | Локальный порт |
 |---|---|---|---|---|
@@ -345,8 +345,11 @@ def apply(_type, _data), do: :skip
 
 | Метод и путь | Тело | Ответ |
 |---|---|---|
-| `POST /auth/register` | `{ email, password, nickname }` | `201 { accessToken, user: User }` + refresh-cookie |
-| `POST /auth/login` | `{ email, password }` | `200 { accessToken, user: User }` + refresh-cookie |
+| `POST /auth/register` | `{ email, password, nickname }` | `202 CodeChallenge` (`reason: email_verification`) — аккаунт создан, письмо с кодом ушло, токенов нет |
+| `POST /auth/login` | `{ email, password }` | знакомое устройство → `200 { status: "ok", accessToken, user }` + refresh-cookie; новое устройство или почта не подтверждена → `202 CodeChallenge` |
+| `POST /auth/verify` | `{ challengeId, code, trustDevice }` | `200 { status: "ok", accessToken, user }` + refresh-cookie (+ cookie устройства, если `trustDevice`). Ошибки ниже |
+| `POST /auth/resend` | `{ challengeId }` | `200 { resendAfter }`; раньше времени → `429 too_early` |
+| `GET /auth/oauth/:provider` | — (`steam` / `google`, `?redirect=`) | `302` к провайдеру; после возврата — `302` на `/auth/callback?status=ok` (refresh-cookie уже стоит) или `?status=error&code=…` |
 | `POST /auth/refresh` | — (cookie) | `200 { accessToken }`, refresh ротируется |
 | `POST /auth/logout` | — (cookie) | `204`, refresh отозван, cookie удалена |
 | `GET /auth/.well-known/jwks.json` | — | JWKS для других сервисов |
@@ -357,12 +360,12 @@ def apply(_type, _data), do: :skip
 |---|---|
 | `GET /users/me`, `PATCH /users/me` | `User` |
 | `GET /guilds` | `Guild[]` — серверы текущего пользователя |
-| `POST /guilds` `{ name, short, kind }` | `201 Guild`; создатель — капитан |
+| `POST /guilds` `{ name, short, kind, scene, channels }` | `201 Guild`; создатель — капитан, текстовые каналы из `channels` создаются сразу (первый — «общий»). `scene` — сцена фона: `violet / pink / teal / gold / indigo`, хранится в `Guild.scene` |
 | `GET /guilds/:id/members` | `User[]` с `role` в этом сервере |
 | `GET /guilds/:id/channels`, `POST /guilds/:id/channels` `{ name, kind, topic? }` | `Channel[]` / `201 Channel` (создаёт капитан) |
 | `POST /guilds/:id/invites` | `201 { code, url }` |
-| `GET /invites/:code` | превью `{ guild: Guild, membersOnline }`, без вступления |
-| `POST /invites/:code/accept` | `200 Guild` |
+| `GET /invites/:code` | `InvitePreview` — клан, кто пригласил, несколько игроков онлайн, каналы, `alreadyMember`. Доступно без токена (гостю `alreadyMember: false`). `404 invite_not_found` — недействительный код |
+| `POST /invites/:code/accept` | `200 Guild`; повторное вступление не ошибка — тот же `Guild` |
 | `GET /guilds/:id/tournaments/upcoming` | `Tournament \| null` (`joined` — для текущего пользователя) |
 | `POST /tournaments/:id/join` | `200 Tournament` |
 | `GET /users/me/relationships` | `Relationship[]` — друзья и заявки (`friend`, `incoming`, `outgoing`) |
@@ -387,7 +390,10 @@ def apply(_type, _data), do: :skip
 |---|---|
 | `POST /media/uploads` `{ filename, contentType, sizeBytes }` | `{ fileId, uploadUrl }` — presigned PUT в MinIO |
 | `POST /voice/token` `{ channelId }` | `{ token, url }` — токен LiveKit |
-| `GET /voice/current` | `VoiceSession \| null` |
+| `GET /voice/current` | `VoiceSession \| null` — голосовой канал, в котором сейчас пользователь |
+| `GET /guilds/:id/voice` | `VoiceRoom[]` — кто в каких голосовых каналах сервера (видно и тем, кто не в канале) |
+| `POST /voice/join` `{ channelId }` | `200 { session: VoiceSession, token, url }` — войти (из прошлого канала выходит сам), токен LiveKit |
+| `POST /voice/leave` | `204` — выйти из голосового канала |
 | `GET /guilds/:id/streams/featured` | `LiveStream \| null` |
 | `POST /voice/webhook` | вебхуки LiveKit, вызывается только самим LiveKit |
 
@@ -543,6 +549,36 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 - **События:** после регистрации — `user.registered`.
 - **Для команды:** `mix auth.dev_token <userId> [nickname]` печатает access-токен на сутки — для curl и тестов фронта.
 
+#### 2FA: код на почту (решение команды, 2026-10-06)
+
+- Код нужен **при регистрации** (подтвердить почту) и **при входе с нового устройства**. Со знакомого устройства — сразу вход.
+- Знакомое устройство = httpOnly-cookie `aura_device` (случайный id, 90 дней) + запись в таблице `trusted_devices`
+  (user_id, device_hash, user_agent, last_seen_at). Ставится при `verify` с `trustDevice: true`.
+- Коды: 6 цифр, живут 10 минут, в базе только хэш. Таблица `login_challenges` (id, user_id, reason, code_hash, expires_at,
+  attempts, resend_at). Повторная отправка — не чаще раза в 60 секунд (`resendAfter`).
+- Ответ `202 CodeChallenge`: `{ status: "code_required", challengeId, reason, email: "m***@clan.gg", resendAfter, expiresIn }`.
+- Ошибки `verify`: неверный код → `401 invalid_code` + `fields: { code: ["Неверный код. Осталось попыток: N"] }`;
+  истёк → `410 code_expired`; 5 неудачных попыток → `429 too_many_attempts` (челлендж сгорает, нужно войти заново).
+- После входа с нового устройства — письмо «Новый вход в аккаунт» (шаблон `new-login`).
+
+#### Письма
+
+Готовые фирменные шаблоны — `packages/email-templates/templates` (HTML + текстовая версия), описание переменных —
+в README пакета. Подставляете значения `{{nickname}}`, `{{code}}` и т. д. и отправляете (Swoosh). Шаблоны:
+`verify-email` (код подтверждения почты), `login-code` (код входа с нового устройства), `new-login` (уведомление о входе).
+
+#### Вход через Steam и Google
+
+- `GET /auth/oauth/google` — OAuth 2.0 (библиотека `assent`), берём email (уже подтверждён Google) и имя.
+  `GET /auth/oauth/steam` — Steam OpenID 2.0 (`assent` тоже умеет), почты нет, есть SteamID и ник.
+- Таблица `identities` (user_id, provider, provider_uid unique). Нашли — входим; нет — создаём пользователя
+  (ник из провайдера, при занятости — с цифрами), письмо подтверждения не нужно.
+- По завершении: ставите refresh-cookie и делаете `302` на `{FRONT_URL}/auth/callback?status=ok&provider=steam`
+  (`&new=1`, если аккаунт только что создан). Ошибка — `?status=error&code=oauth_denied|oauth_failed`.
+  Фронт на этой странице сам получает access-токен через `POST /auth/refresh`.
+- Код за внешним входом не спрашиваем: Google и Steam — уже второй фактор.
+
+
 ### core (бэк 2)
 
 - **Профиль** появляется двумя путями, оба идемпотентны (upsert по id): из события `user.registered` и при первом
@@ -582,6 +618,85 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
   секретом, содержит sha256 тела), на `participant_joined`/`participant_left` — опубликовать `voice.joined`/`voice.left`,
   на публикацию трека с экраном — обновить «стрим» для `GET /guilds/:id/streams/featured`.
 - `VoiceSession.speakingIds` и `pingMs` сервер не знает — фронт берёт их из LiveKit SDK. Сервер отдаёт канал и участников.
+
+## 6.1. Стыковка с фронтом (ветка `prerelease`, бэкенд 0.1.3)
+
+Фронт подстроен под API бэкенда как есть, бэкенд не менялся.
+
+- **Вход и коды.** Фронт работает с `/auth/register`, `/auth/login` (сессия или `{challengeId, purpose}`),
+  `/auth/email/verify`, `/auth/email/resend`, `/auth/settings`. Ответ с `challengeId` фронт превращает в экран
+  ввода кода (`CodeStep`). Код живёт 10 минут; повтор письма на фронте разрешён раз в 30 секунд.
+- **Чего фронту не хватает (по желанию, не блокирует):**
+  - вход через Steam и Google (`GET /auth/oauth/:provider` → провайдер → `/auth/callback?status=ok`) —
+    на фронте всё готово, включается флагом `OAUTH_ENABLED` в `authApi.ts`;
+  - голос: `GET /guilds/:id/voice` (кто в каких голосовых каналах), `POST /voice/join` и `POST /voice/leave` —
+    пока их нет, фронт показывает «Голосовые лобби скоро»;
+  - `POST /guilds` принимает `scene` (сцена фона клана) и `channels` (стартовые текстовые каналы) — сейчас
+    сцена не сохраняется (фронт с 1.1.0 помнит её в localStorage браузера создателя — `entities/guild/model/localScenes.ts`;
+    когда core начнёт отдавать `Guild.scene`, его значение главнее), а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
+  - `membersOnline` в `Guild` — сейчас «в сети» фронт считает по присутствию пользователей.
+- **Запуск на Windows** (проверено): Erlang/OTP 29 (`winget install Erlang.ErlangOTP --source winget`),
+  Elixir 1.20.4 (архив `elixir-otp-29.zip` с GitHub), `argon2_elixir` собирается через MSVC —
+  `mix` запускать из окружения `vcvars64.bat` (Visual Studio с C++). Порт 5432 должен быть свободен:
+  локальный PostgreSQL надо остановить, иначе сервисы стучатся в него, а не в Docker. Письма через VPN
+  могут не уходить: многие VPN режут порты 587/465.
+
+## 6.2. Настройки: что ждёт фронт (фронт 1.2.0)
+
+В интерфейсе есть настройки профиля (меню у аватара → «Профиль», «Настройки») и клана (шестерня у названия клана).
+Что сервис уже умеет, работает по-настоящему: смена ника (`PATCH /users/me { nickname }`), код при входе
+(`/auth/settings`), новый канал, приглашение, список участников с ролями. Остальное фронт показывает с пометкой
+**«скоро»** — кнопки выключены, при наведении на пометку видно, какой эндпоинт нужен. Типы запросов уже лежат в
+`packages/contracts` (`UpdateProfileRequest`, `UpdateGuildRequest`, `UpdateChannelRequest`, `UpdateMemberRequest`,
+`UpdateMyMembershipRequest`, `ChangePasswordRequest`, `ChangeEmailRequest`, `GuildInvite`, `GuildMember`, `GuildRole`).
+
+Как только эндпоинт появится — скажите фронту: включить пункт — дело минут.
+
+**Профиль (core).** Поля добавляются в `User` и отдаются везде, где отдаётся `User`.
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `PATCH /users/me` | `{ nickname?, color?, bio?, avatarFileId? }` | `200 User`. `color` — один из `@palette` (раздел 3, «Общее правило»), иначе `422`; `bio` — до 190 символов; `avatarFileId` — `fileId` из `POST /media/uploads` (картинка до 8 МБ) или `null`, чтобы убрать. В `User` появляются `avatarUrl?` и `bio?`. После смены ника — событие, чтобы `auth` отдавал новый ник при входе |
+
+**Аккаунт (auth).**
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `POST /auth/password` | `{ currentPassword, newPassword }` | `204`; `401 invalid_credentials` — неверный текущий; `422` — новый короче 8. Остальные refresh-токены пользователя отозвать |
+| `POST /auth/email/change` | `{ email, password }` | `202 CodeChallenge` на новую почту (как при регистрации), после `POST /auth/email/verify` почта меняется; `409 email_taken` |
+| `POST /auth/logout/all` | — | `204`, отозвать все refresh-токены пользователя, кроме текущего |
+| `DELETE /users/me` | `{ password }` | `204`; `409 captain_of_guild` — сначала передать капитанство. Событие `aura.user.deleted` для остальных сервисов |
+
+**Клан (core).** Роли: `captain` (один), `officer` (новая — создаёт каналы и приглашения), `member`.
+
+| Эндпоинт | Тело | Кто | Ответ и правила |
+|---|---|---|---|
+| `PATCH /guilds/:id` | `{ name?, short?, kind?, scene? }` | капитан | `200 Guild`; те же проверки, что в `POST /guilds`. Заодно `scene` начинает храниться и отдаваться в `Guild` |
+| `DELETE /guilds/:id` | — | капитан | `204`, событие `aura.guild.deleted` (messaging чистит каналы) |
+| `PATCH /guilds/:id/channels/:channelId` | `{ name?, topic? }` | капитан, офицер | `200 Channel` |
+| `DELETE /guilds/:id/channels/:channelId` | — | капитан, офицер | `204`, событие `aura.channel.deleted`; последний текстовый канал удалить нельзя — `409` |
+| `PATCH /guilds/:id/members/:userId` | `{ role }` (`officer` / `member`; `captain` — передать капитанство, прежний капитан становится офицером) | капитан | `200 GuildMember` |
+| `DELETE /guilds/:id/members/:userId` | — | капитан; офицер — только бойцов | `204`, событие `aura.guild.member_left` |
+| `DELETE /guilds/:id/members/me` | — | любой, кроме капитана (`409 captain_must_transfer`) | `204`, `aura.guild.member_left` |
+| `PATCH /guilds/:id/members/me` | `{ guildNickname }` (до 24 символов, `null` — сбросить) | участник | `200 GuildMember`; ник в клане отдавать в `GET /guilds/:id/members` полем `guildNickname` |
+| `GET /guilds/:id/invites` | — | капитан, офицер | `GuildInvite[]` — `code`, `url`, `createdAt`, `inviterId`, `uses` |
+| `DELETE /invites/:code` | — | капитан, офицер | `204`, код перестаёт работать |
+
+Сейчас `POST /guilds/:id/channels` и `POST /guilds/:id/invites` разрешены только капитану — с ролью офицера их
+стоит открыть и ему.
+
+**Что фронт хранит сам и сервисам не нужно:** тема и прозрачность, анимации и движение фона, плотность и размер
+текста чата, устройства и обработка звука, уведомления (звук, рабочий стол, личные), уровень уведомлений и скрытые
+каналы по кланам. Сцена клана пока тоже в браузере — до `PATCH /guilds/:id { scene }`.
+
+## 6.3. Сообщения и уведомления (фронт 1.3.0)
+
+- Ответы на сообщения — issue [#10](https://github.com/Pilot2320/AURA/issues/10): поле `replyTo` у сообщения
+  и `replyToId` при создании. Пока фронт кладёт ссылку на оригинал маркером «↪<id>» первой строкой текста.
+- Непрочитанное и счётчики — issue [#11](https://github.com/Pilot2320/AURA/issues/11): `PUT /channels/:id/read`,
+  `GET /me/unread`, событие `read:changed`. Пока фронт считает в браузере.
+- Правка: фронт уже использует `PATCH /messages/:id` и `message:updated`. Нужно отдавать `editedAt` в сообщении
+  (в ответах API и в событии) — тогда пометка «изм.» будет видна и после перезагрузки, а не только в сессии.
 
 ## 7. Открытые вопросы к фронтенду (закрыть на неделе 1)
 

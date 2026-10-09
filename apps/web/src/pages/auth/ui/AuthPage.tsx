@@ -1,8 +1,8 @@
+import type { CodeChallenge } from '@aura/contracts'
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
-import { LoginForm, RegisterForm } from '@/features/auth'
-import { env } from '@/shared/config'
+import { CodeStep, LoginForm, OAuthButtons, RegisterForm } from '@/features/auth'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
 import { authScene, BackgroundScene } from '@/widgets/background-scene'
@@ -15,7 +15,7 @@ const modes = [
   { value: 'register', label: 'Регистрация' },
 ] as const
 
-const features = ['Голосовые лобби с живым HUD', 'Турниры и стримы клана', 'Чат в реальном времени']
+const features = ['Голосовые лобби с живым HUD', 'Своя сцена у каждого клана', 'Вход с кодом из письма']
 
 /** Смена формы: уезжает в сторону переключения, поля новой формы появляются каскадом */
 const formSwap: Variants = {
@@ -34,8 +34,8 @@ const formSwap: Variants = {
   }),
 }
 
-/** Сколько длится уход после успешного входа, мс — потом переход в приложение */
-const LEAVE_MS = 650
+/** Сколько длится уход после успешного входа (полёт эмблемы), мс — потом переход в приложение */
+const LEAVE_MS = 950
 
 /**
  * Вход и регистрация. Один каркас на оба маршрута (/login, /register): эмблема собирается один раз,
@@ -51,7 +51,8 @@ export function AuthPage() {
   /** Карточка лишь слегка поворачивается к курсору — чтобы стекло ощущалось предметом, а не картинкой */
   const cardTilt = usePointerTilt(2)
   const [leaving, setLeaving] = useState(false)
-  const [warpAt, setWarpAt] = useState({ x: 0, y: 0 })
+  /** Сервер попросил код из письма (2FA) — вместо формы показываем ввод кода */
+  const [challenge, setChallenge] = useState<CodeChallenge | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
   const dir = mode === 'register' ? 1 : -1
@@ -59,8 +60,6 @@ export function AuthPage() {
     navigate({ to: next === 'login' ? '/login' : '/register', search, replace: true })
 
   const beforeRedirect = () => {
-    const r = cardRef.current?.getBoundingClientRect()
-    if (r) setWarpAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
     setLeaving(true)
     return new Promise<void>((resolve) => setTimeout(resolve, LEAVE_MS))
   }
@@ -72,18 +71,28 @@ export function AuthPage() {
         <motion.section
           className="auth__hero"
           aria-label="AURA"
-          animate={leaving ? { opacity: 0, x: -90, filter: 'blur(12px)' } : undefined}
-          transition={{ duration: LEAVE_MS / 1000, ease: ease.out }}
+          animate={leaving ? { opacity: 0, x: -60 } : undefined}
+          transition={{ duration: 0.5, ease: ease.out }}
         >
           <div className="auth__stage">
-            <motion.div
-              className="auth__emblem-tilt"
-              style={tilt}
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 6, ease: 'easeInOut', repeat: Number.POSITIVE_INFINITY, delay: 1.6 }}
-            >
-              <Emblem intro alive className="auth__emblem" size={440} />
-            </motion.div>
+            {/* После входа эмблема улетает отсюда в центр экрана — тот же layoutId у заставки ухода ниже */}
+            {!leaving && (
+              <motion.div layoutId="brand-emblem">
+                <motion.div
+                  className="auth__emblem-tilt"
+                  style={tilt}
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{
+                    duration: 6,
+                    ease: 'easeInOut',
+                    repeat: Number.POSITIVE_INFINITY,
+                    delay: 1.6,
+                  }}
+                >
+                  <Emblem intro alive className="auth__emblem" size={440} />
+                </motion.div>
+              </motion.div>
+            )}
           </div>
           <Wordmark intro height={30} />
           <motion.p
@@ -92,7 +101,15 @@ export function AuthPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur.slow, ease: ease.out, delay: 1.25 }}
           >
-            Мессенджер для кланов. Голос, турниры и стримы — в одном окне.
+            Больше, чем мессенджер.
+          </motion.p>
+          <motion.p
+            className="auth__lead"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: dur.slow, ease: ease.out, delay: 1.32 }}
+          >
+            Голос, чат, турниры и стримы клана — в одном окне.
           </motion.p>
           <motion.ul
             className="auth__features"
@@ -115,7 +132,7 @@ export function AuthPage() {
           initial={{ opacity: 0, y: 40, scale: 0.94, filter: 'blur(14px)' }}
           animate={
             leaving
-              ? { opacity: 0, scale: 1.08, filter: 'blur(16px)', transition: { duration: LEAVE_MS / 1000 } }
+              ? { opacity: 0, scale: 0.94, transition: { duration: 0.4 } }
               : {
                   opacity: 1,
                   y: 0,
@@ -135,66 +152,109 @@ export function AuthPage() {
               aria-label="Вход в AURA"
               glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.h1
-                  key={mode}
-                  className="auth__title"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: dur.fast }}
-                >
-                  {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
-                </motion.h1>
-              </AnimatePresence>
-              <p className="auth__subtitle">
-                {mode === 'login'
-                  ? 'Клан ждёт. Войдите, чтобы продолжить.'
-                  : 'Аккаунт за минуту — и сразу в лобби.'}
-              </p>
-              <Segmented label="Вход или регистрация" options={modes} value={mode} onChange={switchMode} />
-              <motion.div layout transition={spring.soft} className="auth__forms">
-                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+              {/* Пока ждём код из письма, шапка и переключатель сворачиваются */}
+              <AnimatePresence initial={false}>
+                {!challenge && (
                   <motion.div
-                    key={mode}
-                    custom={dir}
+                    key="head"
+                    className="auth__head"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={spring.soft}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.h1
+                        key={mode}
+                        className="auth__title"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: dur.fast }}
+                      >
+                        {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
+                      </motion.h1>
+                    </AnimatePresence>
+                    <p className="auth__subtitle">
+                      {mode === 'login'
+                        ? 'Клан ждёт. Войдите, чтобы продолжить.'
+                        : 'Аккаунт за минуту — и сразу в лобби.'}
+                    </p>
+                    <Segmented
+                      label="Вход или регистрация"
+                      options={modes}
+                      value={mode}
+                      onChange={switchMode}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <motion.div layout transition={spring.soft} className="auth__forms">
+                <AnimatePresence mode="popLayout" initial={false} custom={challenge ? 1 : dir}>
+                  <motion.div
+                    key={challenge ? `code-${challenge.challengeId}` : mode}
+                    custom={challenge ? 1 : dir}
                     variants={formSwap}
                     initial="hidden"
                     animate="visible"
                     exit="exit"
                   >
-                    {mode === 'login' ? (
-                      <LoginForm beforeRedirect={beforeRedirect} />
+                    {challenge ? (
+                      <CodeStep
+                        challenge={challenge}
+                        beforeRedirect={beforeRedirect}
+                        onBack={() => setChallenge(null)}
+                      />
                     ) : (
-                      <RegisterForm beforeRedirect={beforeRedirect} />
+                      <>
+                        {mode === 'login' ? (
+                          <LoginForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
+                        ) : (
+                          <RegisterForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
+                        )}
+                        <OAuthButtons />
+                      </>
                     )}
                   </motion.div>
                 </AnimatePresence>
               </motion.div>
             </GlassPanel>
           </motion.div>
-          {env.mocks('auth') && (
-            <p className="auth__demo">
-              <i aria-hidden="true" />
-              Демо-режим: подойдут любые данные
-            </p>
-          )}
         </motion.div>
       </main>
 
-      {/* Переход в приложение: ромб-вспышка расходится от карточки на весь экран */}
-      <AnimatePresence>
-        {leaving && (
+      {/* Переход в приложение: эмблема перелетает в центр, вспыхивает — и камера пролетает сквозь неё.
+          Анимируются только transform и opacity (их ведёт видеокарта): filter на эмблеме, увеличенной
+          в разы, заставлял браузер перерисовывать огромную картинку каждый кадр — заставка лагала. */}
+      {leaving && (
+        <div className="auth__outro" aria-hidden="true">
           <motion.div
-            className="auth__warp"
-            aria-hidden="true"
-            style={{ left: warpAt.x, top: warpAt.y }}
-            initial={{ scale: 0, opacity: 0.9 }}
-            animate={{ scale: 6, opacity: [0.9, 0.9, 0] }}
-            transition={{ duration: LEAVE_MS / 1000 + 0.2, ease: [0.7, 0, 0.3, 1], times: [0, 0.7, 1] }}
+            className="auth__outro-veil"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
           />
-        )}
-      </AnimatePresence>
+          <motion.div
+            className="auth__outro-flash"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: [0, 0.85, 0.35, 1, 0], scale: [0.6, 1, 0.9, 3, 4] }}
+            transition={{ duration: LEAVE_MS / 1000, times: [0, 0.48, 0.62, 0.9, 1], ease: 'easeOut' }}
+          />
+          <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 190, damping: 24 }}>
+            <motion.div
+              className="auth__outro-zoom"
+              animate={{ scale: [1, 1.08, 1, 4], opacity: [1, 1, 1, 0] }}
+              transition={{
+                duration: LEAVE_MS / 1000,
+                times: [0, 0.48, 0.62, 1],
+                ease: ['easeOut', 'easeIn', 'easeIn'],
+              }}
+            >
+              <Emblem className="auth__emblem auth__emblem--flat auth__emblem--outro" size={440} />
+            </motion.div>
+          </motion.div>
+        </div>
+      )}
     </>
   )
 }

@@ -7,25 +7,14 @@ defmodule Auth.Mail do
   import Swoosh.Email
   require Logger
 
-  def code(to, purpose, code) when purpose in [:register, :login] do
-    {title, html} = Auth.MailTemplate.code(purpose, code)
-
-    subject =
-      case purpose do
-        :register -> "Код подтверждения AURA"
-        :login -> "Код входа в AURA"
-      end
-
-    text =
-      "#{title}\n\n#{code}\n\nКод действует 10 минут. Если это были не вы, ничего делать не нужно."
-
+  def code(to, purpose, code, nickname \\ nil) when purpose in [:register, :login] do
+    {subject, html, text} = Auth.MailTemplate.code(purpose, code, nickname)
     deliver(to, subject, html, text)
   end
 
   def notice(to, title, paragraphs) when is_list(paragraphs) do
-    html = Auth.MailTemplate.notice(title, paragraphs)
-    text = Enum.join([title | paragraphs], "\n\n")
-    deliver(to, title <> " — AURA", html, text)
+    {subject, html, text} = Auth.MailTemplate.notice(title, paragraphs)
+    deliver(to, subject, html, text)
   end
 
   defp deliver(to, subject, html, text) do
@@ -42,6 +31,7 @@ defmodule Auth.Mail do
         |> subject(subject)
         |> html_body(html)
         |> text_body(text)
+        |> attachment(logo())
 
       case Auth.Mailer.deliver(email) do
         {:ok, _} ->
@@ -52,6 +42,16 @@ defmodule Auth.Mail do
           {:error, :mail_failed}
       end
     end
+  end
+
+  # Эмблема — вложение самого письма: её видно, даже когда почта блокирует внешние картинки
+  defp logo do
+    Swoosh.Attachment.new({:data, Auth.MailTemplate.logo()},
+      filename: "aura-logo.png",
+      content_type: "image/png",
+      type: :inline,
+      cid: "aura-logo"
+    )
   end
 
   defp blank?(value), do: value in [nil, ""]

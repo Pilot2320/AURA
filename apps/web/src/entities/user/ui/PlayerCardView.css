@@ -1,0 +1,87 @@
+/* ===== Карточка игрока ===== */
+.pcard {
+  --pcard-color: var(--accent);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--glass-dense);
+  backdrop-filter: blur(var(--glass-frost-dense)) saturate(170%);
+  border: 1px solid var(--surface-soft-border);
+}
+/* Шапка: две грани — цвет игрока и акцент, как грани на воронах эмблемы */
+.pcard__banner {
+  height: 84px;
+  background:
+    linear-gradient(115deg, transparent 0 58%, rgba(0, 0, 0, 0.22) 58% 100%),
+    linear-gradient(115deg, var(--pcard-color), var(--accent));
+}
+.pcard__avatar {
+  position: absolute;
+  top: 44px;
+  left: 18px;
+  padding: 4px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--glass-dense);
+}
+.pcard__body {
+  display: grid;
+  gap: 8px;
+  padding: 40px 18px 18px;
+}
+.pcard__nick {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.pcard__presence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+.pcard__presence i {
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  flex: none;
+}
+.pcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag--member {
+  color: var(--text-sub);
+  background: var(--surface-soft);
+}
+.pcard__bio {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+.pcard__bio h4 {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.pcard__bio p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+/* Подпись «Разработчик AURA · роль» под ником */
+.pcard__dev {
+  width: fit-content;
+  margin-top: 6px;
+}

@@ -4,6 +4,7 @@ import { fadeUp } from '@/shared/lib/motion'
 import { Field, GlassPanel } from '@/shared/ui'
 import { BackgroundScene } from '@/widgets/background-scene'
 import { BladeButton, FacetButton, HudButton } from './concepts'
+import { EmailPreview } from './EmailPreview'
 import './KitPage.css'
 
 type Concept = ComponentType<{
@@ -81,6 +82,7 @@ export function KitPage() {
             </motion.div>
           ))}
         </motion.div>
+        <EmailPreview />
       </main>
     </>
   )

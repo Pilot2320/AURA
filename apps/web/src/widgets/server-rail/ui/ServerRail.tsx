@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { guildQueries } from '@/entities/guild'
-import { GuildSetup } from '@/features/guild-setup'
+import { type ChannelUnread, useDmUnread, useGuildUnread } from '@/entities/unread'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon, Logo } from '@/shared/ui'
 import './ServerRail.css'
@@ -12,13 +12,15 @@ const ActivePlate = () => (
   <motion.span layoutId="rail-active" className="rail__plate" transition={spring.snappy} aria-hidden="true" />
 )
 
-/** Канал, который открывается при переходе на сервер (позже — последний открытый, из настроек) */
-const defaultChannel: Record<string, string> = {
-  'night-raid': 'lfg',
-  'pixel-party': 'px-general',
-  indie: 'indie-general',
-  speedrun: 'sr-general',
+/** Значок непрочитанного: число — если вас упомянули, ромб слева — если просто есть новые сообщения */
+function UnreadMark({ unread }: { unread: Pick<ChannelUnread, 'count' | 'mentions'> }) {
+  if (unread.mentions > 0) {
+    return <span className="rail__badge">{unread.mentions > 99 ? '99+' : unread.mentions}</span>
+  }
+  return unread.count > 0 ? <span className="rail__dot" aria-hidden="true" /> : null
 }
+const GuildUnread = ({ guildId }: { guildId: string }) => <UnreadMark unread={useGuildUnread(guildId)} />
+const DmUnread = () => <UnreadMark unread={useDmUnread()} />
 
 /** Колонка серверов. activeGuildId = 'home' — открыта главная (друзья и лички). */
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
@@ -38,23 +40,28 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
         <span className="rail__label">
           <Icon name="chat" size={18} />
         </span>
+        {activeGuildId !== 'home' && <DmUnread />}
       </Link>
       <span className="rail__div" />
       {guilds.map((g) => (
         <Link
           key={g.id}
-          to="/g/$guildId/c/$channelId"
-          params={{ guildId: g.id, channelId: g.defaultChannelId ?? defaultChannel[g.id] ?? 'general' }}
+          to="/g/$guildId"
+          params={{ guildId: g.id }}
           className="rail__srv"
           data-active={g.id === activeGuildId}
           aria-label={g.name}
         >
           {g.id === activeGuildId && <ActivePlate />}
           <span className="rail__label">{g.short}</span>
-          {!!g.unread && <span className="rail__badge">{g.unread}</span>}
+          {g.id !== activeGuildId && <GuildUnread guildId={g.id} />}
         </Link>
       ))}
-      <GuildSetup />
+      <Link to="/new" className="rail__srv rail__add" aria-label="Создать клан или вступить по приглашению">
+        <span className="rail__label">
+          <Icon name="plus" size={18} />
+        </span>
+      </Link>
     </GlassPanel>
   )
 }

@@ -1,77 +1,91 @@
 defmodule Auth.MailTemplate do
   @moduledoc """
-  Письмо в тёмном стекле AURA. Вёрстка таблицами: почтовые клиенты не понимают flex и стекло.
+  Фирменные письма AURA из `packages/email-templates` — источник правды там, правим только там.
+
+  Шаблоны и эмблема читаются при компиляции (`@external_resource`): правка шаблона пересобирает модуль.
+  Вёрстка таблицами, стили инлайн; эмблема — inline-вложение письма (`cid:aura-logo`), см. `Auth.Mail`.
+  Подстановка — `{{имя}}`, значения для HTML экранируются.
   """
 
-  def code(purpose, code) do
-    {title, lead} =
+  @dir Path.expand("../../../../packages/email-templates", __DIR__)
+  @names ~w(verify-email login-code notice)
+  @ttl_minutes 10
+
+  for name <- @names, ext <- ~w(html txt) do
+    @external_resource Path.join([@dir, "templates", "#{name}.#{ext}"])
+  end
+
+  @external_resource Path.join([@dir, "assets", "aura-logo.png"])
+
+  @templates Map.new(
+               for name <- @names, ext <- ~w(html txt) do
+                 {{name, ext}, File.read!(Path.join([@dir, "templates", "#{name}.#{ext}"]))}
+               end
+             )
+
+  @logo File.read!(Path.join([@dir, "assets", "aura-logo.png"]))
+
+  @doc "Эмблема для inline-вложения (Content-ID aura-logo)"
+  def logo, do: @logo
+
+  @doc "Письмо с кодом: `{тема, html, текст}`"
+  def code(purpose, code, nickname) do
+    {name, subject} =
       case purpose do
-        :register ->
-          {"Подтвердите почту",
-           "Чтобы открыть аккаунт, введите этот код в AURA. Он действует 10 минут."}
-
-        :login ->
-          {"Вход в AURA",
-           "Кто-то входит в ваш аккаунт. Если это вы, введите код. Он действует 10 минут."}
+        :register -> {"verify-email", "Код подтверждения AURA: #{code}"}
+        :login -> {"login-code", "Код для входа в AURA: #{code}"}
       end
 
-    {title, render(title, lead, code_block(code), "Если это были не вы, ничего делать не нужно.")}
+    digits =
+      code
+      |> to_string()
+      |> String.graphemes()
+      |> Enum.with_index(1)
+      |> Map.new(fn {digit, i} -> {"code_#{i}", digit} end)
+
+    vars =
+      Map.merge(digits, %{
+        "nickname" => nickname || "игрок",
+        "code" => code,
+        "expires_minutes" => @ttl_minutes,
+        "support_url" => support_url()
+      })
+
+    {subject, render(name, "html", vars), render(name, "txt", vars)}
   end
 
+  @doc "Служебное письмо: `{тема, html, текст}`"
   def notice(title, paragraphs) when is_list(paragraphs) do
-    body =
+    body_html =
       paragraphs
-      |> Enum.map(fn text ->
-        ~s(<p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#b3afc8;">#{esc(text)}</p>)
-      end)
-      |> Enum.join()
+      |> Enum.map(&~s(<p style="margin:0 0 14px;">#{esc(&1)}</p>))
+      |> Enum.join("\n")
 
-    render(title, nil, body, "Служебное письмо AURA.")
+    vars = %{
+      "title" => title,
+      "body_html" => {:raw, body_html},
+      "body_text" => Enum.join(paragraphs, "\n\n"),
+      "support_url" => support_url()
+    }
+
+    {title <> " — AURA", render("notice", "html", vars), render("notice", "txt", vars)}
   end
 
-  defp code_block(code) do
-    style =
-      "margin:0;padding:18px 12px;background:#07060e;border:1px solid rgba(255,255,255,0.12);" <>
-        "border-radius:14px;font-size:32px;letter-spacing:0.35em;text-align:center;color:#f4f3fa;font-weight:600;"
+  defp render(name, ext, vars) do
+    escape = if ext == "html", do: &esc/1, else: &to_string/1
 
-    ~s(<p style="#{style}">#{esc(code)}</p>)
-  end
-
-  defp render(title, lead, inner, footer) do
-    lead_html =
-      if lead do
-        ~s(<p style="margin:0 0 22px;font-size:15px;line-height:1.5;color:#b3afc8;">#{esc(lead)}</p>)
-      else
-        ""
+    Regex.replace(~r/\{\{(\w+)\}\}/, Map.fetch!(@templates, {name, ext}), fn _, key ->
+      case Map.get(vars, key, "") do
+        {:raw, html} -> html
+        value -> escape.(value)
       end
+    end)
+  end
 
-    """
-    <!DOCTYPE html>
-    <html lang="ru">
-    <body style="margin:0;padding:0;background:#07060e;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07060e;padding:32px 12px;">
-        <tr>
-          <td align="center">
-            <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#120e22;border:1px solid rgba(255,255,255,0.11);border-radius:28px;overflow:hidden;">
-              <tr>
-                <td style="height:4px;background:#8b5cff;font-size:0;line-height:0;">&nbsp;</td>
-              </tr>
-              <tr>
-                <td style="padding:28px 28px 8px;font-family:Inter,Segoe UI,Roboto,sans-serif;">
-                  <p style="margin:0 0 18px;font-size:12px;letter-spacing:0.22em;color:#c9bcff;">AURA</p>
-                  <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:600;color:#f4f3fa;">#{esc(title)}</h1>
-                  #{lead_html}
-                  #{inner}
-                  <p style="margin:22px 0 0;font-size:12px;line-height:1.45;color:#8c88a4;">#{esc(footer)}</p>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
-    """
+  # Ссылка «Поддержка» в подвале: свой адрес из конфига или почта, с которой уходят письма
+  defp support_url do
+    smtp = Application.get_env(:auth, :smtp, [])
+    Application.get_env(:auth, :support_url) || "mailto:#{smtp[:from] || smtp[:username]}"
   end
 
   defp esc(text) do
@@ -80,5 +94,6 @@ defmodule Auth.MailTemplate do
     |> String.replace("&", "&amp;")
     |> String.replace("<", "&lt;")
     |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
   end
 end

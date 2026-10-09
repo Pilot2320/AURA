@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, PointerEvent } from 'react'
+import type { ComponentPropsWithoutRef, PointerEvent, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { spawnBurst } from '@/shared/lib/motion'
 import { Icon, type IconName } from './Icon'
@@ -9,6 +9,8 @@ type ButtonProps = ComponentPropsWithoutRef<'button'> & {
   size?: 'sm' | 'md' | 'lg'
   /** Иконка слева вместо ромба. Без текста кнопка становится квадратной (не забудьте aria-label) */
   icon?: IconName
+  /** Своя иконка слева (например, логотип Steam) — вместо icon и ромба */
+  leading?: ReactNode
   /** Ромб слева, проворачивается при наведении. По умолчанию есть у кнопок с текстом без иконки */
   gem?: boolean
   /** Идёт запрос: кнопка заблокирована, вместо ромба крутится ромб-спиннер */
@@ -23,6 +25,7 @@ export function Button({
   variant = 'secondary',
   size = 'md',
   icon,
+  leading,
   gem,
   loading = false,
   disabled,
@@ -33,7 +36,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const iconOnly = !children && !!icon
-  const showGem = gem ?? (!icon && !!children)
+  const showGem = gem ?? (!icon && !leading && !!children)
 
   const press = (e: PointerEvent<HTMLButtonElement>) => {
     if (!disabled && !loading) spawnBurst(e)
@@ -52,6 +55,8 @@ export function Button({
       <span className="btn__label">
         {loading ? (
           <span className="btn__spinner" aria-hidden="true" />
+        ) : leading ? (
+          leading
         ) : icon ? (
           <Icon name={icon} size={size === 'sm' ? 15 : 17} />
         ) : (

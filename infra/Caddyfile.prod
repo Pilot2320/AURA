@@ -1,0 +1,21 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	import gateway.caddy
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+lk.{$DOMAIN} {
+	reverse_proxy {$LIVEKIT_UPSTREAM:livekit:7880}
+}
+
+files.{$DOMAIN} {
+	reverse_proxy minio:9000
+}

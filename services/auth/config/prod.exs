@@ -7,10 +7,13 @@ config :auth, AuthWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # paths: ["/health"],
-      hosts: ["localhost", "127.0.0.1"]
+      # Internal service-to-service requests use plain HTTP on the Docker network.
+      hosts: ["localhost", "127.0.0.1", "auth", "auth:4000"],
+      paths: ["/health", "/auth/.well-known/jwks.json"]
     ]
   ]
+
+config :auth, :secure_cookies, true
 
 # Do not print debug messages in production
 config :logger, level: :info

@@ -54,6 +54,23 @@ import { MessageItem } from '@/entities/message/ui/MessageItem' // нет
 1. Добавить вариант в union `RealtimeEvent` (`packages/contracts/src/events.ts`).
 2. Подписаться через `realtime.subscribe('тип', handler)` в нужной фиче.
 
+**Новый раздел настроек** (профиль — `?settings=…`, клан — `?clan=…`):
+1. Компонент раздела в фиче: `features/<фича>/ui/<Раздел>Settings.tsx`, собран из `SettingsGroup` и `SettingsRow`
+   (`shared/ui/Settings.tsx`). Переключатель — `Switch`, выбор из вариантов — `Segmented`, список — `Select`.
+2. Ключ раздела — в `userSettingsSections` или `guildSettingsSections` (`shared/lib/settings`), пункт меню
+   с иконкой — в `UserSettings.tsx` или `GuildSettings.tsx` (`widgets/settings-sheet`).
+3. Сервис пункт пока не умеет — `SettingsRow soon="PATCH /…"`, управление выключить. Эндпоинт описать в
+   `docs/team/backend.md`, раздел 6.2, тип запроса — в `packages/contracts`.
+4. Открыть из кода: `useSettingsNav().openUser('voice')` или `.openGuild('members')`.
+
+Раздел «Приложение» (`?settings=app`) — скачивание Aura Desktop с этого же сайта.
+Кнопки берут `GET /desktop/downloads` у сервиса `desktop`: Mac — образ `.dmg`, Windows — установщик `.exe`.
+
+Личные настройки, которые сервисам не нужны, хранятся в браузере (zustand `persist`): внешний вид —
+`features/appearance-settings`, звук — `features/voice-settings`, уведомления — `features/notification-settings`,
+уровень уведомлений и скрытые каналы клана — `entities/guild` (`guildPrefs`), сцена клана до появления API —
+`entities/guild` (`localScenes`). Уведомления о сообщениях — `app/providers/NotificationSync.tsx`.
+
 **Новую тему или фон:**
 - Тема — блок `[data-theme='имя']` в `packages/design-tokens/tokens.css`.
 - Фон — новая сцена (массив полос и фигур) по образцу `widgets/background-scene/model/scene.ts`;
@@ -69,18 +86,13 @@ import { MessageItem } from '@/entities/message/ui/MessageItem' // нет
 в остальных браузерах остаётся матовое стекло из CSS. Учитываются настройки «уменьшить прозрачность»
 (ручная и системная).
 
-## Моки и настоящий API
+## API
 
-Каждый запрос в `entities/*/api` проверяет `env.mocks('<сервис>')`. Переключаемся на настоящий API
-по одному сервису, в `apps/web/.env.local`:
-
-```bash
-VITE_REAL_API=auth,core      # эти сервисы настоящие, остальные на моках
-VITE_USE_MOCKS=false         # или: всё настоящее
-```
-
-Запросы идут на относительные `/api` и `/socket`. В dev Vite проксирует их на gateway `http://localhost:8080`
-(`vite.config.ts`), поэтому CORS не нужен.
+Моков нет (убраны 2026-10-07): каждый запрос в `entities/*/api` и `features/*/model` идёт в настоящий сервис.
+Запросы — на относительные `/api` и `/socket`. В dev Vite проксирует их прямо в сервисы 4001–4004
+(`vite.config.ts`), в проде Caddy отдаёт фронт и API с одного домена, поэтому CORS не нужен.
+Эндпоинта ещё нет на бэке (голосовые комнаты, вход в голос) — запрос отвечает 404/501, интерфейс показывает
+«пусто» или «скоро», а не ошибку сервера.
 
 ## Сессия и вход
 
@@ -89,8 +101,12 @@ VITE_USE_MOCKS=false         # или: всё настоящее
 - `shared/api/http` подставляет токен и при 401 один раз обновляет его. Сессию он не знает: её регистрирует
   `configureAuth()`.
 - Маршруты: `_auth` (`/login`, `/register`, только для гостей) и `_app` (всё остальное, нужен вход).
-- На моках подходят любые данные. Пароль `wrong-password` показывает ошибку входа, почта `taken@aura.gg` —
-  «почта занята».
+- **Код на почту:** регистрация (всегда) и вход (если включён «Код при входе» в меню профиля) отвечают
+  `{challengeId, purpose}` — `authApi` превращает это в `CodeChallenge`, карточка входа показывает шаг ввода кода
+  (`features/auth/ui/CodeStep`, поле `shared/ui/OtpInput`).
+- **Steam и Google:** готово на фронте (кнопки, `/auth/callback`), но выключено флагом `OAUTH_ENABLED`
+  в `entities/session/api/authApi.ts` — включить, когда в auth появится `GET /auth/oauth/:provider`.
+- **Письма:** шаблоны в `packages/email-templates`, посмотреть — `/kit`, раздел «Письма».
 
 ## Движение и UI-кит
 

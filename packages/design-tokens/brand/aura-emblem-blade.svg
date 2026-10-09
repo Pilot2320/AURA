@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440">
+  <!-- Эмблема AURA «Клинок», версия со стальным клинком и гардой (тёмный фон). Источник — shared/ui/Emblem.tsx -->
+  <defs>
+    <linearGradient id="steel-l" gradientUnits="userSpaceOnUse" x1="276" y1="234" x2="300" y2="432">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#c4bfd6"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="steel-r" gradientUnits="userSpaceOnUse" x1="324" y1="234" x2="300" y2="432">
+      <stop offset="0" stop-color="#c4bfd6"/><stop offset="0.6" stop-color="#57516f"/><stop offset="1" stop-color="#c4bfd6"/>
+    </linearGradient>
+    <mask id="beak-r" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">
+      <rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M66 46.8 L95 50.6 L66 49 Z" fill="#000"/>
+    </mask>
+    <mask id="beak-l" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">
+      <rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M66 46.8 L95 50.6 L66 49 Z" fill="#000"/>
+    </mask>
+  </defs>
+  <!-- Клинок: грани, фаски, дол -->
+  <path d="M276 234 L300 234 L300 432 L283 372 Z" fill="url(#steel-l)"/>
+  <path d="M300 234 L324 234 L317 372 L300 432 Z" fill="url(#steel-r)"/>
+  <path d="M276 234 L281 234 L287 370 L300 418 L300 432 L283 372 Z" fill="#ffffff" opacity="0.85"/>
+  <path d="M319 234 L324 234 L317 372 L300 432 L300 418 L313 370 Z" fill="#c4bfd6" opacity="0.9"/>
+  <path d="M296 244 L304 244 L303 332 L300 342 L297 332 Z" fill="#57516f" opacity="0.75"/>
+  <!-- Гарда-ромб с камнем -->
+  <path d="M254 230 L300 213 L346 230 Z" fill="#ffffff"/>
+  <path d="M254 230 L346 230 L300 247 Z" fill="#57516f"/>
+  <path d="M300 221 L308 230 L300 239 L292 230 Z" fill="#8b5cff"/>
+  <!-- Шеврон -->
+  <path d="M252 48 L300 96 L348 48 L348 78 L300 126 L252 78 Z" fill="#8b5cff"/>
+  <!-- Вороны: Хугин и Мунин -->
+  <g transform="translate(384 150) rotate(22) scale(3) translate(-40 -50)">
+    <path d="M12 48 L22 30 L48 27.5 L60 33.5 L98 46.5 L106 54 L96 52.5 L66 56 L54 63 L40 96 L30 66 Z" mask="url(#beak-r)" fill="#ffffff" stroke="#050507" stroke-width="1.33" stroke-linejoin="miter" paint-order="stroke"/>
+    <path d="M12 48 L22 30 L31 47 Z M30 66 L43 62 L40 96 Z" mask="url(#beak-r)" fill="#cfcbdd"/>
+    <path d="M33 38.5 L53 42.5 L36 46.5 Z" fill="#8b5cff"/>
+  </g>
+  <g transform="translate(216 150) scale(-1 1) rotate(22) scale(3) translate(-40 -50)">
+    <path d="M12 48 L22 30 L48 27.5 L60 33.5 L98 46.5 L106 54 L96 52.5 L66 56 L54 63 L40 96 L30 66 Z" mask="url(#beak-l)" fill="#ffffff" stroke="#050507" stroke-width="1.33" stroke-linejoin="miter" paint-order="stroke"/>
+    <path d="M12 48 L22 30 L31 47 Z M30 66 L43 62 L40 96 Z" mask="url(#beak-l)" fill="#cfcbdd"/>
+    <path d="M33 38.5 L53 42.5 L36 46.5 Z" fill="#8b5cff"/>
+  </g>
+</svg>

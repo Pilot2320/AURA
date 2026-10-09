@@ -328,3 +328,15 @@
     transition: none;
   }
 }
+
+/* ===== Письма ===== */
+.glass.kit__emails {
+  margin-top: 20px;
+}
+.kit__email-frame {
+  width: 100%;
+  height: 780px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: #07060e;
+}
