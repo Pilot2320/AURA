@@ -7,6 +7,7 @@ import { Avatar, presenceLabel, useUserMap } from '@/entities/user'
 import { http } from '@/shared/api'
 import { Icon, LogoLoader } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
+import { usePlayerCard } from '@/widgets/player-card'
 
 /** Личная переписка: тот же чат, что в каналах, но в шапке — собеседник и его статус */
 export function DmPage() {
@@ -31,6 +32,7 @@ export function DmPage() {
     mutate(userId)
   }, [dms, isSuccess, mutate, userId])
   const channelId = dmChannelIdFor(userId, dms)
+  const openCard = usePlayerCard((s) => s.open)
 
   // Переписку с этим игроком только что создали на бэке — ждём её id
   if (!channelId) {
@@ -44,6 +46,7 @@ export function DmPage() {
   return (
     <ChatPanel
       channelId={channelId}
+      onAuthorClick={openCard}
       placeholder={`Сообщение для @${user?.nickname ?? ''}`}
       head={
         user && (

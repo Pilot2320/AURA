@@ -3,16 +3,19 @@ import { authApi } from '@/entities/session'
 import { ApiError } from '@/shared/api'
 import { toast } from '@/shared/ui'
 
-/** Пункт меню профиля. По умолчанию выключен, пока человек сам не включит. */
-export function LoginTwoFactorItem() {
+/** Код на почту при входе (auth: GET/PATCH /auth/settings). По умолчанию выключен, пока человек сам не включит. */
+export function useLoginTwoFactor() {
   const [enabled, setEnabled] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
     let alive = true
     authApi.settings().then(
       (settings) => {
-        if (alive) setEnabled(settings.loginTwoFactor)
+        if (!alive) return
+        setEnabled(settings.loginTwoFactor)
+        setLoaded(true)
       },
       () => undefined,
     )
@@ -21,9 +24,8 @@ export function LoginTwoFactorItem() {
     }
   }, [])
 
-  const toggle = async () => {
+  const set = async (next: boolean) => {
     if (pending) return
-    const next = !enabled
     setPending(true)
     try {
       const settings = await authApi.setLoginTwoFactor(next)
@@ -44,9 +46,5 @@ export function LoginTwoFactorItem() {
     }
   }
 
-  return (
-    <button type="button" role="menuitemcheckbox" aria-checked={enabled} disabled={pending} onClick={toggle}>
-      {enabled ? 'Код при входе включён' : 'Код при входе выключен'}
-    </button>
-  )
+  return { enabled, loaded, pending, set }
 }

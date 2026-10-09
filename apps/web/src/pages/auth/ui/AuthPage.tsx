@@ -35,7 +35,7 @@ const formSwap: Variants = {
 }
 
 /** Сколько длится уход после успешного входа (полёт эмблемы), мс — потом переход в приложение */
-const LEAVE_MS = 1300
+const LEAVE_MS = 950
 
 /**
  * Вход и регистрация. Один каркас на оба маршрута (/login, /register): эмблема собирается один раз,
@@ -240,17 +240,17 @@ export function AuthPage() {
             animate={{ opacity: [0, 0.85, 0.35, 1, 0], scale: [0.6, 1, 0.9, 3, 4] }}
             transition={{ duration: LEAVE_MS / 1000, times: [0, 0.48, 0.62, 0.9, 1], ease: 'easeOut' }}
           />
-          <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+          <motion.div layoutId="brand-emblem" transition={{ type: 'spring', stiffness: 190, damping: 24 }}>
             <motion.div
               className="auth__outro-zoom"
-              animate={{ scale: [1, 1.08, 1, 5], opacity: [1, 1, 1, 0] }}
+              animate={{ scale: [1, 1.08, 1, 4], opacity: [1, 1, 1, 0] }}
               transition={{
                 duration: LEAVE_MS / 1000,
                 times: [0, 0.48, 0.62, 1],
                 ease: ['easeOut', 'easeIn', 'easeIn'],
               }}
             >
-              <Emblem className="auth__emblem auth__emblem--flat" size={440} />
+              <Emblem className="auth__emblem auth__emblem--flat auth__emblem--outro" size={440} />
             </motion.div>
           </motion.div>
         </div>

@@ -1,4 +1,4 @@
-import type { Guild, GuildScene, User } from './domain'
+import type { Guild, GuildRole, GuildScene, User } from './domain'
 
 /**
  * Форма запросов и ответов HTTP API. Соглашения (camelCase, ошибки, пагинация) — docs/team/backend.md.
@@ -115,4 +115,65 @@ export interface InvitePreview {
   channels: string[]
   /** Текущий пользователь уже в клане (для гостя — false) */
   alreadyMember: boolean
+}
+
+/*
+ * Настройки (фронт 1.2.0). Чего ещё нет в сервисах — помечено «нет в API»; фронт показывает такие пункты
+ * с пометкой «скоро». Полный список — docs/team/backend.md, раздел 6.2.
+ */
+
+/** PATCH /users/me. Сейчас core принимает только nickname; color, bio, avatarFileId — нет в API */
+export interface UpdateProfileRequest {
+  nickname?: string
+  /** Цвет кружка-заглушки, один из палитры фронта */
+  color?: string
+  bio?: string
+  /** fileId из POST /media/uploads; null — убрать аватар */
+  avatarFileId?: string | null
+}
+
+/** POST /auth/password — нет в API */
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
+}
+
+/** POST /auth/email/change — нет в API. Дальше код на новую почту, как при регистрации */
+export interface ChangeEmailRequest {
+  email: string
+  password: string
+}
+
+/** PATCH /guilds/:id — капитан; нет в API */
+export interface UpdateGuildRequest {
+  name?: string
+  short?: string
+  kind?: Guild['kind']
+  scene?: GuildScene
+}
+
+/** PATCH /guilds/:id/channels/:channelId — капитан и офицеры; нет в API */
+export interface UpdateChannelRequest {
+  name?: string
+  topic?: string | null
+}
+
+/** PATCH /guilds/:id/members/:userId — сменить роль (капитан); нет в API */
+export interface UpdateMemberRequest {
+  role: Exclude<GuildRole, 'captain'>
+}
+
+/** PATCH /guilds/:id/members/me — свой ник в клане; нет в API */
+export interface UpdateMyMembershipRequest {
+  guildNickname: string | null
+}
+
+/** GET /guilds/:id/invites — нет в API */
+export interface GuildInvite {
+  code: string
+  url: string
+  createdAt: string
+  /** Кто создал */
+  inviterId: string
+  uses: number
 }

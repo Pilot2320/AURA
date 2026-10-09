@@ -1,2 +1,6 @@
+export { deleteMessage, editMessage, toggleReaction } from './api/messageApi'
 export { messageKeys, messageQueries } from './api/messageQueries'
-export { MessageItem } from './ui/MessageItem'
+export { reactionKeys, reactionMeta } from './lib/reactions'
+export { type ParsedText, parseReply, plainText, withReply } from './lib/reply'
+export { useComposer } from './model/composerStore'
+export { MessageItem, type MessageQuote } from './ui/MessageItem'

@@ -4,11 +4,18 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
-import { Avatar, useUserMap } from '@/entities/user'
+import { plainText } from '@/entities/message'
+import { useChannelUnread } from '@/entities/unread'
+import { Avatar, DevBadge, isTeam, useUserMap } from '@/entities/user'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon } from '@/shared/ui'
 import './DmList.css'
+
+function DmUnread({ channelId }: { channelId: string }) {
+  const count = useChannelUnread(channelId)?.count ?? 0
+  return count > 0 ? <span className="dm__unread">{count > 99 ? '99+' : count}</span> : null
+}
 
 /** Левая колонка главной: переход к друзьям и список личных переписок с поиском */
 export function DmList() {
@@ -55,14 +62,17 @@ export function DmList() {
                 {activeUserId === user.id && plate}
                 <Avatar user={user} size={36} presence={user.presence} />
                 <span className="dm__text">
-                  <b>{user.nickname}</b>
-                  <small>{dm.lastMessage}</small>
+                  <b className={isTeam(user) ? 'dev-nick' : undefined}>
+                    {user.nickname}
+                    <DevBadge user={user} compact />
+                  </b>
+                  <small>{dm.lastMessage && plainText(dm.lastMessage)}</small>
                 </span>
                 <span className="dm__meta">
                   {dm.lastMessageAt && (
                     <time dateTime={dm.lastMessageAt}>{formatWhen(dm.lastMessageAt)}</time>
                   )}
-                  {!!dm.unread && <span className="dm__unread">{dm.unread}</span>}
+                  <DmUnread channelId={dm.id} />
                 </span>
               </Link>
             </li>

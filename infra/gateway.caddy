@@ -23,6 +23,14 @@ handle /socket/* {
 	reverse_proxy {$MESSAGING_UPSTREAM:host.docker.internal:4003}
 }
 
+# Приложение для компьютера: проверка обновлений и сами файлы. /api не снимаем.
+# flush_interval -1 — лента обновлений (text/event-stream) уходит сразу, без буфера.
+handle /desktop/* {
+	reverse_proxy {$DESKTOP_UPSTREAM:host.docker.internal:4005} {
+		flush_interval -1
+	}
+}
+
 handle /api/* {
 	uri strip_prefix /api
 

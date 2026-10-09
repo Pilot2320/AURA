@@ -113,3 +113,8 @@
     animation: none;
   }
 }
+
+/* Поверх открыто окно (настройки, шторка): фон замирает — см. shared/lib/overlay */
+:root[data-overlay] .scene * {
+  animation-play-state: paused;
+}

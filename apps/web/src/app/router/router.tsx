@@ -19,6 +19,7 @@ import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
 import { VoicePage } from '@/pages/voice-channel'
+import { parseSettingsSearch } from '@/shared/lib/settings'
 import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
 import { AppLayout } from '../layouts/AppLayout'
@@ -30,6 +31,9 @@ import { AppLayout } from '../layouts/AppLayout'
  * root ── /kit, /invite/$code, /auth/callback — без входа
  *      ├─ _auth (каркас AuthPage) ── /login, /register   — только для гостей
  *      └─ _app (нужен вход) ──────── /, /home (друзья), /home/dm/$userId, /new, /g/$guildId, /g/$guildId/c/$channelId, /g/$guildId/v/$channelId
+ *
+ * Настройки — не страница, а панель поверх любой страницы _app: ?settings=<раздел> (профиль и приложение)
+ * и ?clan=<раздел> (клан из /g/$guildId). Разделы — shared/lib/settings, панель — widgets/settings-sheet.
  */
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -81,6 +85,7 @@ const appLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: '_app',
   component: AppLayout,
+  validateSearch: parseSettingsSearch,
   beforeLoad: ({ location }) => {
     if (!isAuthenticated()) throw redirect({ to: '/login', search: { redirect: location.href } })
   },

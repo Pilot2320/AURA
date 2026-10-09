@@ -6,10 +6,17 @@
   overflow: hidden;
 }
 .chnav__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 12px 14px 18px;
+  border-bottom: 1px solid var(--divider);
+}
+.chnav__titles {
+  flex: 1;
+  min-width: 0;
   display: grid;
   gap: 2px;
-  padding: 18px 18px 14px;
-  border-bottom: 1px solid var(--divider);
 }
 .chnav__head b {
   font-size: 15px;
@@ -99,4 +106,7 @@
 .chnav__invite {
   min-height: 44px;
   font-size: 14px;
+}
+.chnav__n[data-mention] {
+  background: var(--danger);
 }

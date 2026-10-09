@@ -632,13 +632,71 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
   - голос: `GET /guilds/:id/voice` (кто в каких голосовых каналах), `POST /voice/join` и `POST /voice/leave` —
     пока их нет, фронт показывает «Голосовые лобби скоро»;
   - `POST /guilds` принимает `scene` (сцена фона клана) и `channels` (стартовые текстовые каналы) — сейчас
-    сцена не сохраняется, а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
+    сцена не сохраняется (фронт с 1.1.0 помнит её в localStorage браузера создателя — `entities/guild/model/localScenes.ts`;
+    когда core начнёт отдавать `Guild.scene`, его значение главнее), а каналы сверх «общего» фронт создаёт сам через `POST /guilds/:id/channels`;
   - `membersOnline` в `Guild` — сейчас «в сети» фронт считает по присутствию пользователей.
 - **Запуск на Windows** (проверено): Erlang/OTP 29 (`winget install Erlang.ErlangOTP --source winget`),
   Elixir 1.20.4 (архив `elixir-otp-29.zip` с GitHub), `argon2_elixir` собирается через MSVC —
   `mix` запускать из окружения `vcvars64.bat` (Visual Studio с C++). Порт 5432 должен быть свободен:
   локальный PostgreSQL надо остановить, иначе сервисы стучатся в него, а не в Docker. Письма через VPN
   могут не уходить: многие VPN режут порты 587/465.
+
+## 6.2. Настройки: что ждёт фронт (фронт 1.2.0)
+
+В интерфейсе есть настройки профиля (меню у аватара → «Профиль», «Настройки») и клана (шестерня у названия клана).
+Что сервис уже умеет, работает по-настоящему: смена ника (`PATCH /users/me { nickname }`), код при входе
+(`/auth/settings`), новый канал, приглашение, список участников с ролями. Остальное фронт показывает с пометкой
+**«скоро»** — кнопки выключены, при наведении на пометку видно, какой эндпоинт нужен. Типы запросов уже лежат в
+`packages/contracts` (`UpdateProfileRequest`, `UpdateGuildRequest`, `UpdateChannelRequest`, `UpdateMemberRequest`,
+`UpdateMyMembershipRequest`, `ChangePasswordRequest`, `ChangeEmailRequest`, `GuildInvite`, `GuildMember`, `GuildRole`).
+
+Как только эндпоинт появится — скажите фронту: включить пункт — дело минут.
+
+**Профиль (core).** Поля добавляются в `User` и отдаются везде, где отдаётся `User`.
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `PATCH /users/me` | `{ nickname?, color?, bio?, avatarFileId? }` | `200 User`. `color` — один из `@palette` (раздел 3, «Общее правило»), иначе `422`; `bio` — до 190 символов; `avatarFileId` — `fileId` из `POST /media/uploads` (картинка до 8 МБ) или `null`, чтобы убрать. В `User` появляются `avatarUrl?` и `bio?`. После смены ника — событие, чтобы `auth` отдавал новый ник при входе |
+
+**Аккаунт (auth).**
+
+| Эндпоинт | Тело | Ответ и правила |
+|---|---|---|
+| `POST /auth/password` | `{ currentPassword, newPassword }` | `204`; `401 invalid_credentials` — неверный текущий; `422` — новый короче 8. Остальные refresh-токены пользователя отозвать |
+| `POST /auth/email/change` | `{ email, password }` | `202 CodeChallenge` на новую почту (как при регистрации), после `POST /auth/email/verify` почта меняется; `409 email_taken` |
+| `POST /auth/logout/all` | — | `204`, отозвать все refresh-токены пользователя, кроме текущего |
+| `DELETE /users/me` | `{ password }` | `204`; `409 captain_of_guild` — сначала передать капитанство. Событие `aura.user.deleted` для остальных сервисов |
+
+**Клан (core).** Роли: `captain` (один), `officer` (новая — создаёт каналы и приглашения), `member`.
+
+| Эндпоинт | Тело | Кто | Ответ и правила |
+|---|---|---|---|
+| `PATCH /guilds/:id` | `{ name?, short?, kind?, scene? }` | капитан | `200 Guild`; те же проверки, что в `POST /guilds`. Заодно `scene` начинает храниться и отдаваться в `Guild` |
+| `DELETE /guilds/:id` | — | капитан | `204`, событие `aura.guild.deleted` (messaging чистит каналы) |
+| `PATCH /guilds/:id/channels/:channelId` | `{ name?, topic? }` | капитан, офицер | `200 Channel` |
+| `DELETE /guilds/:id/channels/:channelId` | — | капитан, офицер | `204`, событие `aura.channel.deleted`; последний текстовый канал удалить нельзя — `409` |
+| `PATCH /guilds/:id/members/:userId` | `{ role }` (`officer` / `member`; `captain` — передать капитанство, прежний капитан становится офицером) | капитан | `200 GuildMember` |
+| `DELETE /guilds/:id/members/:userId` | — | капитан; офицер — только бойцов | `204`, событие `aura.guild.member_left` |
+| `DELETE /guilds/:id/members/me` | — | любой, кроме капитана (`409 captain_must_transfer`) | `204`, `aura.guild.member_left` |
+| `PATCH /guilds/:id/members/me` | `{ guildNickname }` (до 24 символов, `null` — сбросить) | участник | `200 GuildMember`; ник в клане отдавать в `GET /guilds/:id/members` полем `guildNickname` |
+| `GET /guilds/:id/invites` | — | капитан, офицер | `GuildInvite[]` — `code`, `url`, `createdAt`, `inviterId`, `uses` |
+| `DELETE /invites/:code` | — | капитан, офицер | `204`, код перестаёт работать |
+
+Сейчас `POST /guilds/:id/channels` и `POST /guilds/:id/invites` разрешены только капитану — с ролью офицера их
+стоит открыть и ему.
+
+**Что фронт хранит сам и сервисам не нужно:** тема и прозрачность, анимации и движение фона, плотность и размер
+текста чата, устройства и обработка звука, уведомления (звук, рабочий стол, личные), уровень уведомлений и скрытые
+каналы по кланам. Сцена клана пока тоже в браузере — до `PATCH /guilds/:id { scene }`.
+
+## 6.3. Сообщения и уведомления (фронт 1.3.0)
+
+- Ответы на сообщения — issue [#10](https://github.com/Pilot2320/AURA/issues/10): поле `replyTo` у сообщения
+  и `replyToId` при создании. Пока фронт кладёт ссылку на оригинал маркером «↪<id>» первой строкой текста.
+- Непрочитанное и счётчики — issue [#11](https://github.com/Pilot2320/AURA/issues/11): `PUT /channels/:id/read`,
+  `GET /me/unread`, событие `read:changed`. Пока фронт считает в браузере.
+- Правка: фронт уже использует `PATCH /messages/:id` и `message:updated`. Нужно отдавать `editedAt` в сообщении
+  (в ответах API и в событии) — тогда пометка «изм.» будет видна и после перезагрузки, а не только в сессии.
 
 ## 7. Открытые вопросы к фронтенду (закрыть на неделе 1)
 

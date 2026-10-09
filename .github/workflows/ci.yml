@@ -26,6 +26,7 @@ jobs:
             core: [services/core/**, services/aura_common/**, .github/workflows/**]
             messaging: [services/messaging/**, services/aura_common/**, .github/workflows/**]
             media: [services/media/**, services/aura_common/**, .github/workflows/**]
+            desktop: [services/desktop/**, services/aura_common/**, .github/workflows/**]
       - uses: dorny/paths-filter@v3
         id: infra
         with:

@@ -59,7 +59,9 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
       <motion.div variants={fadeUp}>
         <Field
           label="Ник"
-          autoComplete="username"
+          name="nickname"
+          // Не username: менеджер паролей считает такое поле логином и вставляет туда почту
+          autoComplete="nickname"
           placeholder="maxwell"
           maxLength={24}
           value={nickname}
@@ -72,7 +74,9 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
         <Field
           label="Почта"
           type="email"
-          autoComplete="email"
+          name="email"
+          // Логин для менеджера паролей — почта: сохранит пару «почта + пароль» и подставит её во входе
+          autoComplete="username"
           placeholder="you@clan.gg"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -84,6 +88,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
         <Field
           label="Пароль"
           type="password"
+          name="new-password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

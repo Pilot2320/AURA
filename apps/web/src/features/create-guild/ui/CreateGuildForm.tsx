@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
+import { ScenePicker } from '@/entities/guild'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button, Field, Segmented, toast } from '@/shared/ui'
 import {
@@ -10,7 +11,6 @@ import {
   validateTag,
 } from '../lib/guildDraft'
 import { useCreateGuild } from '../model/useCreateGuild'
-import { ScenePicker } from './ScenePicker'
 import './CreateGuildForm.css'
 
 const kinds = [

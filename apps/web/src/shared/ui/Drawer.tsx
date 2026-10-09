@@ -3,6 +3,7 @@ import { type ReactNode, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
+import { useOverlay } from '@/shared/lib/overlay'
 
 interface DrawerProps {
   side: 'left' | 'right'
@@ -23,6 +24,7 @@ const CLOSE_VELOCITY = 400
  * Закрывается тапом по затемнению, Esc и смахиванием обратно к краю.
  */
 export function Drawer({ side, open, onClose, label, children, className }: DrawerProps) {
+  useOverlay(open)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

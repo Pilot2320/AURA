@@ -48,7 +48,8 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
         <Field
           label="Почта"
           type="email"
-          autoComplete="email"
+          name="email"
+          autoComplete="username"
           placeholder="you@clan.gg"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -60,6 +61,7 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
         <Field
           label="Пароль"
           type="password"
+          name="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useId } from 'react'
+import { TOUCH_QUERY } from '../useMediaQuery'
 import { createDisplacementMap } from './displacementMap'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -47,6 +48,9 @@ export function useLiquidGlass<T extends HTMLElement>(
     const el = ref.current
     if (!el || !enabled || refraction === 0 || !supportsRefraction()) return
     if (window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return
+    // Телефоны и планшеты — только матовое стекло: карта преломления считается на процессоре при каждом
+    // появлении панели (шторка открывалась рывком, кадр до 184 мс), а на маленьком экране преломления не видно
+    if (window.matchMedia(TOUCH_QUERY).matches) return
 
     const filter = document.createElementNS(SVG_NS, 'filter')
     filter.setAttribute('id', id)
