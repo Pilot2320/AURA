@@ -286,6 +286,9 @@
   font-size: 14px;
   line-height: 1.5;
   max-width: 70ch;
+  /* Переносы строк из сообщения сохраняются, длинные ссылки не распирают ленту */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .mention {
   color: var(--accent-text);
@@ -486,16 +489,21 @@
 .composer:focus-within {
   border-color: rgba(139, 92, 255, 0.7);
 }
-.composer input {
+.composer__field {
   flex: 1;
   min-width: 0;
+  /* Многострочное поле: растёт с текстом (высоту ставит MessageComposer), дальше — прокрутка внутри */
+  max-height: min(40vh, 220px);
+  padding: 8px 0;
+  overflow-y: auto;
+  resize: none;
   border: 0;
   outline: 0;
   background: none;
-  font: 500 14px var(--font);
+  font: 500 14px / 1.45 var(--font);
   color: var(--text);
 }
-.composer input::placeholder {
+.composer__field::placeholder {
   color: var(--text-muted);
 }
 .composer {
@@ -503,7 +511,8 @@
 }
 .composer__row {
   display: flex;
-  align-items: center;
+  /* Кнопки «+» и «Отправить» остаются внизу, когда поле выросло на несколько строк */
+  align-items: flex-end;
   gap: 10px;
   flex: 1;
   min-width: 0;
