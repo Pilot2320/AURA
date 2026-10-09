@@ -1,0 +1,7 @@
+#!/bin/bash
+# Регистрирует установленное приложение, чтобы открывались ссылки aura://.
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+if [[ -x "$LSREGISTER" && -d /Applications/AURA.app ]]; then
+  "$LSREGISTER" -f /Applications/AURA.app || true
+fi
+exit 0

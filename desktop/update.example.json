@@ -1,0 +1,10 @@
+{
+  "version": "1.0.1",
+  "notes": "Что изменилось в этой сборке.",
+  "platforms": {
+    "darwin-arm64": { "url": "https://auraoff.space/desktop/Aura-1.0.1-mac-arm64.zip" },
+    "darwin-x64": { "url": "https://auraoff.space/desktop/Aura-1.0.1-mac-x64.zip" },
+    "windows-x64": { "url": "https://auraoff.space/desktop/Aura-1.0.1-win-x64.zip" },
+    "windows-arm64": { "url": "https://auraoff.space/desktop/Aura-1.0.1-win-arm64.zip" }
+  }
+}

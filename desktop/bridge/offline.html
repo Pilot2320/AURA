@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>AURA</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; height: 100%; background: #07060e; color: #f4f3fa; font: 16px/1.45 Inter, -apple-system, "Segoe UI", sans-serif; }
+      main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 32px; }
+      .mark { width: 72px; height: 72px; border-radius: 22px; background: radial-gradient(circle at 50% 40%, #8b5cff, #2a1858 70%); box-shadow: 0 0 40px rgba(139, 92, 255, 0.45); }
+      h1 { font-size: 22px; margin: 8px 0 0; font-weight: 650; }
+      p { margin: 0; max-width: 420px; color: #b3afc8; }
+      button, a { appearance: none; border: 0; cursor: pointer; text-decoration: none; background: #8b5cff; color: white; border-radius: 12px; padding: 10px 18px; font: inherit; font-weight: 600; }
+      .row { display: flex; gap: 10px; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true"></div>
+      <h1>Нет связи с AURA</h1>
+      <p id="reason">{{message}}</p>
+      <div class="row">
+        <button type="button" id="retry">Повторить</button>
+        <a id="site" href="{{server}}">Открыть сайт</a>
+      </div>
+    </main>
+    <script>
+      document.getElementById('retry').addEventListener('click', function () {
+        if (window.auraDesktop && window.auraDesktop.invoke) {
+          window.auraDesktop.invoke('reload').catch(function () { location.href = document.getElementById('site').href })
+        } else {
+          location.href = document.getElementById('site').href
+        }
+      })
+    </script>
+  </body>
+</html>

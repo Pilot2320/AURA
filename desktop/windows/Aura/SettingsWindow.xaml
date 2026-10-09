@@ -1,0 +1,128 @@
+<Window x:Class="Aura.Desktop.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки AURA" Width="720" Height="580" WindowStartupLocation="CenterOwner"
+        Background="#07060E" Foreground="#F4F3FA" UseLayoutRounding="True">
+  <TabControl x:Name="Tabs" Margin="16" Background="#120F1E" BorderBrush="#22FFFFFF" Foreground="#F4F3FA" Padding="8">
+    <TabItem Header="Общие">
+      <StackPanel Margin="16">
+        <TextBlock Text="Сервер" Foreground="#B3AFC8"/>
+        <DockPanel Margin="0,4,0,12">
+          <Button DockPanel.Dock="Right" Content="Открыть" Click="OpenServer"/>
+          <TextBox x:Name="ServerBox"/>
+        </DockPanel>
+        <CheckBox x:Name="LaunchBox" Content="Запускать при входе в Windows"/>
+        <CheckBox x:Name="TrayBox" Content="Закрывать в область уведомлений"/>
+        <CheckBox x:Name="MinimizedBox" Content="Запускать свёрнутым"/>
+        <CheckBox x:Name="TopBox" Content="Поверх других окон"/>
+        <CheckBox x:Name="SpellBox" Content="Проверка орфографии"/>
+        <CheckBox x:Name="GpuBox" Content="Аппаратное ускорение (нужен перезапуск)"/>
+        <DockPanel Margin="0,12,0,0">
+          <Button DockPanel.Dock="Right" Content="Выбрать…" Click="ChooseDownloads"/>
+          <TextBlock x:Name="DownloadLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Голос и видео">
+      <StackPanel Margin="16">
+        <TextBlock Text="Микрофон" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="MicBox" Margin="0,4,0,8"/>
+        <TextBlock Text="Динамики" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="SpeakerBox" Margin="0,4,0,8"/>
+        <TextBlock Text="Камера" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="CameraBox" Margin="0,4,0,8"/>
+        <CheckBox x:Name="EchoBox" Content="Эхоподавление"/>
+        <CheckBox x:Name="NoiseBox" Content="Шумоподавление"/>
+        <CheckBox x:Name="GainBox" Content="Автоуровень"/>
+        <TextBlock Text="Демонстрация" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="SurfaceBox" Margin="0,4,0,8">
+          <ComboBoxItem Content="Спросит система" Tag=""/>
+          <ComboBoxItem Content="Весь экран" Tag="monitor"/>
+          <ComboBoxItem Content="Окно" Tag="window"/>
+        </ComboBox>
+        <TextBlock Text="Экран" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="ScreenBox" Margin="0,4,0,8"/>
+        <TextBlock TextWrapping="Wrap" Foreground="#B3AFC8" Margin="0,0,0,8"
+                   Text="Голос и видео пойдут через LiveKit. Клиент подставляет выбранные устройства и обработку звука в запрос страницы. Демонстрация экрана открывает системный выбор."/>
+        <TextBlock Text="Режим" Foreground="#B3AFC8"/>
+        <ComboBox x:Name="ModeBox" Margin="0,4,0,8">
+          <ComboBoxItem Content="Активация голосом" Tag="voiceActivity"/>
+          <ComboBoxItem Content="Рация" Tag="pushToTalk"/>
+        </ComboBox>
+        <Border x:Name="LevelTrack" Height="8" Background="#221C33" CornerRadius="4" Margin="0,8,0,4">
+          <Border x:Name="LevelFill" HorizontalAlignment="Left" Width="0" Background="#8B5CFF" CornerRadius="4"/>
+        </Border>
+        <TextBlock Text="Полоска — уровень микрофона по умолчанию, пока открыта эта вкладка." Foreground="#B3AFC8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <CheckBox x:Name="GamepadBox" Content="Кнопки геймпада говорят (A и правый курок)"/>
+        <CheckBox x:Name="MediaBox" Content="Клавиша воспроизведения выключает микрофон"/>
+        <Button Content="Обновить список устройств" HorizontalAlignment="Left" Margin="0,8,0,0" Click="RefreshDevices"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Уведомления">
+      <StackPanel Margin="16">
+        <CheckBox x:Name="NotifyBox" Content="Показывать уведомления"/>
+        <CheckBox x:Name="SoundBox" Content="Звук"/>
+        <CheckBox x:Name="HiddenBox" Content="Только когда окно не активно"/>
+        <CheckBox x:Name="DndBox" Content="Не беспокоить"/>
+        <TextBlock Margin="0,12,0,0" Foreground="#B3AFC8" TextWrapping="Wrap"
+                   Text="Новые сообщения приходят из приложения. Пока сайт ещё без этого вызова, клиент замечает их в открытом чате сам."/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Клавиши">
+      <StackPanel Margin="16">
+        <CheckBox x:Name="GlobalMuteBox" Content="Глобально: микрофон"/>
+        <DockPanel Margin="0,4,0,8">
+          <Button DockPanel.Dock="Right" Content="Сброс" Click="ClearMute"/>
+          <Button DockPanel.Dock="Right" x:Name="MuteKeyButton" Content="Назначить" Click="CaptureMute"/>
+          <TextBlock x:Name="MuteLabel" VerticalAlignment="Center"/>
+        </DockPanel>
+        <CheckBox x:Name="GlobalDeafenBox" Content="Глобально: звук"/>
+        <DockPanel Margin="0,4,0,8">
+          <Button DockPanel.Dock="Right" Content="Сброс" Click="ClearDeafen"/>
+          <Button DockPanel.Dock="Right" x:Name="DeafenKeyButton" Content="Назначить" Click="CaptureDeafen"/>
+          <TextBlock x:Name="DeafenLabel" VerticalAlignment="Center"/>
+        </DockPanel>
+        <CheckBox x:Name="PttBox" Content="Рация включена"/>
+        <DockPanel Margin="0,4,0,8">
+          <Button DockPanel.Dock="Right" Content="Сброс" Click="ClearPtt"/>
+          <Button DockPanel.Dock="Right" x:Name="PttKeyButton" Content="Назначить" Click="CapturePtt"/>
+          <TextBlock x:Name="PttLabel" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock Foreground="#B3AFC8" TextWrapping="Wrap"
+                   Text="Глобальные сочетания занимают клавишу во всей системе. Рация сравнивает только выбранную клавишу и не записывает остальные."/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Защита">
+      <StackPanel Margin="16">
+        <TextBlock TextWrapping="Wrap" Foreground="#B3AFC8" Margin="0,0,0,12"
+                   Text="Сессия, куки и настройки шифруются AES-GCM. Ключ защищён DPAPI этой учётной записи Windows и не открывается на другом компьютере. С кодом-паролем ключ стирается: без кода профиль не прочитать."/>
+        <PasswordBox x:Name="NewCode" Margin="0,0,0,6"/>
+        <PasswordBox x:Name="NewCodeAgain" Margin="0,0,0,6"/>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+          <Button Content="Включить код" Click="EnableCode"/>
+          <Button Content="Выключить код" Click="DisableCode"/>
+          <Button Content="Заблокировать" Click="LockNow"/>
+        </StackPanel>
+        <CheckBox x:Name="CaptureBox" Content="Скрывать окно от скриншотов и демонстрации"/>
+        <CheckBox x:Name="ClipboardBox" Content="Очищать буфер, если копию сделали в AURA"/>
+        <TextBlock x:Name="PrivacyMessage" Foreground="#B3AFC8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Обновления">
+      <StackPanel Margin="16">
+        <TextBlock x:Name="VersionLabel"/>
+        <TextBlock x:Name="UpdateLabel" Foreground="#B3AFC8" Margin="0,4,0,8" TextWrapping="Wrap"/>
+        <TextBlock Text="Адрес манифеста" Foreground="#B3AFC8"/>
+        <TextBox x:Name="ManifestBox" Margin="0,4,0,8"/>
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="CheckButton" Content="Проверить сейчас" Click="CheckUpdates"/>
+          <Button Content="Установить" Click="InstallUpdate"/>
+        </StackPanel>
+        <TextBlock Margin="0,12,0,8" Foreground="#B3AFC8" TextWrapping="Wrap"
+                   Text="Манифест описан в desktop/PROTOCOL.md. Архив — zip с Aura.exe в корне. Пример: desktop/update.example.json."/>
+        <Button Content="Открыть журнал" HorizontalAlignment="Left" Click="OpenLog"/>
+        <Button Content="Скопировать сведения для поддержки" HorizontalAlignment="Left" Margin="0,8,0,0" Click="CopySupport"/>
+      </StackPanel>
+    </TabItem>
+  </TabControl>
+</Window>

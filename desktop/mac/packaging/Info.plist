@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>ru</string>
+  <key>CFBundleDisplayName</key>
+  <string>AURA</string>
+  <key>CFBundleExecutable</key>
+  <string>Aura</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundleIdentifier</key>
+  <string>space.auraoff.desktop</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>AURA</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>__VERSION__</string>
+  <key>CFBundleVersion</key>
+  <string>__VERSION__</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>14.0</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.social-networking</string>
+  <key>NSHumanReadableCopyright</key>
+  <string>AURA</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSPrefersDisplaySafeAreaCompatibilityMode</key>
+  <false/>
+  <key>NSPrincipalClass</key>
+  <string>NSApplication</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>AURA использует микрофон в голосовых каналах и чтобы показать уровень ввода в настройках.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>AURA использует камеру для видео и стримов.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>AURA запрашивает запись экрана, чтобы передать демонстрацию в голосовой канал.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>AURA Link</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>aura</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>
