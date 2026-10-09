@@ -145,6 +145,10 @@
 .auth__emblem.auth__emblem--flat {
   filter: none;
 }
+/* В центре экрана эмблема компактная: на весь экран вылетала слишком огромной */
+.auth__emblem.auth__emblem--outro {
+  width: min(220px, 40vw);
+}
 .auth__outro-zoom {
   will-change: transform, opacity;
 }
@@ -153,7 +157,7 @@
   grid-area: 1 / 1;
 }
 .auth__outro-flash {
-  width: min(70vmin, 720px);
+  width: min(44vmin, 440px);
   aspect-ratio: 1;
   border-radius: 50%;
   corner-shape: round;

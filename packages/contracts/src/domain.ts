@@ -14,10 +14,24 @@ export interface User {
   /** Цвет аватара-заглушки, пока нет загруженного изображения */
   color: string
   rank?: string
-  role?: 'captain' | 'member'
+  role?: GuildRole
   presence: PresenceStatus
   /** Короткий статус: «Ранкед · 24 мин», «Ищет пати» */
   activity?: string
+  /** Загруженный аватар; нет — кружок с инициалами цвета color */
+  avatarUrl?: string
+  /** «О себе» в карточке игрока, до 190 символов */
+  bio?: string
+}
+
+/** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
+export type GuildRole = 'captain' | 'officer' | 'member'
+
+/** Участник клана: GET /guilds/:id/members */
+export interface GuildMember extends User {
+  role: GuildRole
+  /** Ник внутри этого клана, если задан */
+  guildNickname?: string
 }
 
 /** Сцена фона сервера: палитра и раскладка фигур. Выбирается при создании клана */
@@ -65,6 +79,16 @@ export type Attachment =
       contentType: string
     }
 
+/** На что отвечает сообщение: начало текста оригинала, чтобы показать цитату без загрузки истории */
+export interface MessageReplyRef {
+  id: Id
+  authorId: Id
+  /** Начало текста оригинала, до 140 символов */
+  text: string
+  /** Оригинал удалён */
+  deleted?: boolean
+}
+
 export interface Message {
   id: Id
   channelId: Id
@@ -73,6 +97,12 @@ export interface Message {
   createdAt: string
   reactions?: Reaction[]
   attachments?: Attachment[]
+  /** Когда сообщение изменили (ждёт messaging; пока фронт отмечает правки из сокета полем edited) */
+  editedAt?: string
+  /** Ответ на сообщение (ждёт messaging, issue #10; пока фронт кладёт ссылку маркером в текст) */
+  replyTo?: MessageReplyRef
+  /** Изменено за эту сессию — пришло событие message:updated. Только на клиенте */
+  edited?: boolean
   /** Сообщение ещё не подтверждено сервером (оптимистичное обновление). Только на клиенте */
   pending?: boolean
   /** Локальный ключ отправки: сохраняется, когда временный id сменяется настоящим, чтобы сообщение

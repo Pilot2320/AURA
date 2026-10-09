@@ -7,7 +7,8 @@ export function rememberPresence(userId: string, presence: PresenceStatus, activ
   live.set(userId, { presence, activity })
 }
 
-export function withLivePresence(users: User[]): User[] {
+/** Живой статус из сокета поверх списка (игроки платформы или участники клана — любой подтип User) */
+export function withLivePresence<T extends User>(users: T[]): T[] {
   if (live.size === 0) return users
   return users.map((user) => {
     const extra = live.get(user.id)

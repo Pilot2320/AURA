@@ -6,6 +6,7 @@ import { userQueries, useUserMap } from '@/entities/user'
 import { useSpeakingSync, voiceQueries } from '@/entities/voice'
 import { useVoiceControls } from '@/features/voice-controls'
 import { useVoiceSession } from '@/features/voice-session'
+import { useMicConstraints } from '@/features/voice-settings'
 import { realtime } from '@/shared/api'
 import { useMicLevel } from '@/shared/lib/audio'
 import { spring } from '@/shared/lib/motion'
@@ -37,7 +38,9 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
 
   const myTile = useRef<HTMLLIElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const constraints = useMicConstraints()
   const mic = useMicLevel({
+    constraints,
     onLevel: (level) => myTile.current?.style.setProperty('--level', level.toFixed(3)),
     onSpeaking: (speaking) =>
       me && realtime.emit('voice:speaking', { channelId, userId: me.id, speaking: speaking && !micMuted }),

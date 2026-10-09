@@ -4,16 +4,19 @@ import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
+import { PlayerCardHost } from '@/widgets/player-card'
+import { SettingsHost } from '@/widgets/settings-sheet'
 
 /**
  * Общий каркас приложения после входа. Фон живёт здесь, а не в страницах: он не пересоздаётся
  * при переходах, и при смене сервера фигуры перетекают в его сцену (Guild.scene).
- * Если страница включила предпросмотр сцены (создание клана), показываем его.
+ * Если страница включила предпросмотр сцены (создание клана, настройки клана), показываем его.
  */
 export function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const preview = useScenePreview((s) => s.scene)
+  const setPreview = useScenePreview((s) => s.set)
   const closeDrawers = useDrawers((s) => s.close)
 
   // Перешли по ссылке из шторки (канал, сервер, личка) — шторка закрывается сама
@@ -29,6 +32,9 @@ export function AppLayout() {
     <>
       <BackgroundScene scene={scene} />
       <Outlet />
+      {/* Настройки профиля и клана поверх страницы; выбор сцены клана сразу перетекает в фон */}
+      <SettingsHost onScenePreview={setPreview} />
+      <PlayerCardHost />
     </>
   )
 }

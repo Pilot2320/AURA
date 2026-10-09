@@ -20,17 +20,17 @@ export function useCreateChannel(guildId: string) {
   })
 }
 
-/** Код приглашения в клан (core: POST /guilds/:id/invites) — сразу в буфер обмена */
+/** Код приглашения в клан (core: POST /guilds/:id/invites, создаёт капитан) — сразу в буфер обмена */
 export function useCreateInvite(guildId: string) {
   return useMutation({
     mutationFn: async () => {
-      const { code } = await http<{ code: string; url: string }>(`/guilds/${guildId}/invites`, {
+      const invite = await http<{ code: string; url: string }>(`/guilds/${guildId}/invites`, {
         method: 'POST',
       })
-      await navigator.clipboard.writeText(code)
-      return code
+      await navigator.clipboard.writeText(invite.code).catch(() => undefined)
+      return invite
     },
-    onSuccess: (code) => toast({ tone: 'success', title: 'Код скопирован', description: code }),
+    onSuccess: ({ code }) => toast({ tone: 'success', title: 'Код скопирован', description: code }),
     onError: (err) =>
       toast({ tone: 'error', title: 'Не удалось создать приглашение', description: reason(err) }),
   })

@@ -1,9 +1,10 @@
 /** Проверки форм входа и регистрации. Возвращают текст ошибки или undefined. */
 
+export { validateNickname } from '@/entities/user'
+
 export type FieldErrors<K extends string> = Partial<Record<K, string>>
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const NICKNAME = /^[\p{L}\p{N}_.-]+$/u
 
 export function validateEmail(value: string): string | undefined {
   const v = value.trim()
@@ -14,13 +15,6 @@ export function validateEmail(value: string): string | undefined {
 export function validatePassword(value: string, { signup = false } = {}): string | undefined {
   if (!value) return 'Введите пароль'
   if (signup && value.length < 8) return 'Минимум 8 символов'
-}
-
-export function validateNickname(value: string): string | undefined {
-  const v = value.trim()
-  if (!v) return 'Придумайте ник'
-  if (v.length < 3 || v.length > 24) return 'От 3 до 24 символов'
-  if (!NICKNAME.test(v)) return 'Только буквы, цифры и знаки _ - .'
 }
 
 export const hasErrors = (errors: FieldErrors<string>) => Object.values(errors).some(Boolean)

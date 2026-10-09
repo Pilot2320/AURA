@@ -1,9 +1,32 @@
 import type { Attachment } from '@aura/contracts'
-import { type FormEvent, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { messageQueries, plainText, useComposer, withReply } from '@/entities/message'
 import { useSession } from '@/entities/session'
+import { useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
 import { Button, Icon, toast } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
+import { AttachmentChip } from './AttachmentChip'
+
+/** Что принимает media (POST /media/uploads): фото и видео */
+const ACCEPT = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]
+
+/** У скриншота из буфера имя всегда «image.png» — даём своё, чтобы несколько вставок не сливались */
+function named(file: File, i: number) {
+  if (!/^image\.(png|jpe?g|gif|webp)$/i.test(file.name)) return file
+  const time = new Date().toTimeString().slice(0, 8).replaceAll(':', '-')
+  const ext = file.name.split('.').pop()
+  return new File([file], `скриншот-${time}-${i + 1}.${ext}`, { type: file.type })
+}
 
 /** Не чаще раза в 3 секунды, как ждёт сервер. */
 const TYPING_EVERY_MS = 3000
@@ -13,9 +36,94 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  /** Фокус всегда возвращается в поле: иначе Enter нажимал бы «+» (выбор файла) или «Отправить» */
+  const textRef = useRef<HTMLInputElement>(null)
   const typedAt = useRef(0)
+  const formRef = useRef<HTMLFormElement>(null)
+  const [dropping, setDropping] = useState(false)
+
+  /** Добавить файлы из любого источника: кнопка «+», вставка Ctrl+V, перетаскивание в чат */
+  const addFiles = (list: File[]) => {
+    const ok = list.filter((f) => ACCEPT.includes(f.type))
+    if (ok.length < list.length) {
+      toast({
+        tone: 'error',
+        title: 'Можно прикрепить только фото и видео',
+        description: 'JPG, PNG, WebP, GIF, MP4, WebM, MOV',
+      })
+    }
+    if (ok.length) setFiles((cur) => [...cur, ...ok.map(named)])
+    textRef.current?.focus()
+  }
+
+  // Картинка из буфера (скриншот, «Копировать изображение») — прямо в сообщение по Ctrl+V
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = [...e.clipboardData.files]
+    if (pasted.length === 0) return
+    e.preventDefault()
+    addFiles(pasted)
+  }
+
+  // Перетаскивание файлов на весь чат, а не только на поле: чат подсвечивается, пока файл над ним
+  useEffect(() => {
+    const zone = formRef.current?.closest('.chat')
+    if (!(zone instanceof HTMLElement)) return
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')
+    const over = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      setDropping(true)
+    }
+    const leave = (e: DragEvent) => {
+      if (!zone.contains(e.relatedTarget as Node | null)) setDropping(false)
+    }
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      setDropping(false)
+      addFiles([...(e.dataTransfer?.files ?? [])])
+    }
+    zone.addEventListener('dragover', over)
+    zone.addEventListener('dragleave', leave)
+    zone.addEventListener('drop', drop)
+    return () => {
+      zone.removeEventListener('dragover', over)
+      zone.removeEventListener('dragleave', leave)
+      zone.removeEventListener('drop', drop)
+    }
+  })
+
+  useEffect(() => {
+    formRef.current?.closest('.chat')?.toggleAttribute('data-dropping', dropping)
+  }, [dropping])
   const meId = useSession((s) => s.user?.id ?? '')
   const send = useSendMessage(channelId)
+  const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
+  const users = useUserMap()
+  const replyToId = useComposer((s) => s.replyTo[channelId])
+  const { cancelReply, startEdit } = useComposer()
+  const replyTarget = replyToId ? messages.find((m) => m.id === replyToId) : undefined
+
+  // Нажали «Ответить» — сразу печатаем ответ
+  useEffect(() => {
+    if (replyToId) textRef.current?.focus()
+  }, [replyToId])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Esc — передумали отвечать
+    if (e.key === 'Escape' && replyToId) {
+      e.preventDefault()
+      cancelReply(channelId)
+    }
+    // Стрелка вверх в пустом поле — изменить своё последнее сообщение, как в Discord и Telegram
+    if (e.key === 'ArrowUp' && !text) {
+      const mine = messages.findLast((m) => m.authorId === meId && !m.pending && plainText(m.text))
+      if (mine) {
+        e.preventDefault()
+        startEdit(mine.id)
+      }
+    }
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -27,9 +135,11 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       for (const file of files) {
         attachments.push(await uploadMedia(file))
       }
-      send.mutate({ text: value, attachments })
+      send.mutate({ text: replyToId ? withReply(replyToId, value) : value, attachments })
+      if (replyToId) cancelReply(channelId)
       setText('')
       setFiles([])
+      textRef.current?.focus()
     } catch (err) {
       toast({
         tone: 'error',
@@ -42,20 +152,29 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   }
 
   return (
-    <form className="composer surface-soft" onSubmit={submit} autoComplete="off">
+    <form ref={formRef} className="composer surface-soft" onSubmit={submit} autoComplete="off">
+      {replyToId && (
+        <div className="composer__reply">
+          <Icon name="reply" size={14} />
+          <span className="composer__reply-to">
+            Ответ для <b>{users.get(replyTarget?.authorId ?? '')?.nickname ?? 'сообщения'}</b>
+          </span>
+          <span className="composer__reply-text">
+            {replyTarget ? plainText(replyTarget.text) || 'Вложение' : ''}
+          </span>
+          <button type="button" aria-label="Отменить ответ" onClick={() => cancelReply(channelId)}>
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+      )}
       {files.length > 0 && (
         <div className="composer__files">
           {files.map((file) => (
-            <span key={`${file.name}-${file.size}`} className="composer__file">
-              {file.name}
-              <button
-                type="button"
-                aria-label={`Убрать ${file.name}`}
-                onClick={() => setFiles((list) => list.filter((item) => item !== file))}
-              >
-                ×
-              </button>
-            </span>
+            <AttachmentChip
+              key={`${file.name}-${file.size}-${file.lastModified}`}
+              file={file}
+              onRemove={() => setFiles((list) => list.filter((item) => item !== file))}
+            />
           ))}
         </div>
       )}
@@ -75,13 +194,15 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           multiple
           hidden
           onChange={(e) => {
-            const picked = [...(e.target.files ?? [])]
-            if (picked.length) setFiles((list) => [...list, ...picked])
+            addFiles([...(e.target.files ?? [])])
             e.target.value = ''
           }}
         />
         <input
+          ref={textRef}
           value={text}
+          onKeyDown={onKeyDown}
+          onPaste={onPaste}
           onChange={(e) => {
             const value = e.target.value
             setText(value)

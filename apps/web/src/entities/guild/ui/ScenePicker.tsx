@@ -1,8 +1,9 @@
 import type { GuildScene } from '@aura/contracts'
 import { motion } from 'motion/react'
 import { useId } from 'react'
-import { sceneSwatches } from '@/entities/guild'
 import { spring } from '@/shared/lib/motion'
+import { sceneSwatches } from '../lib/sceneSwatches'
+import './ScenePicker.css'
 
 /**
  * Выбор сцены фона: гранёные ромбы-образцы. Выбор сразу уходит в предпросмотр — фон приложения перетекает.

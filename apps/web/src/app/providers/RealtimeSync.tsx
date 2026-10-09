@@ -1,21 +1,33 @@
-import type { Message, User } from '@aura/contracts'
-import { useQueryClient } from '@tanstack/react-query'
+import type { GuildMember, Message, User } from '@aura/contracts'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
 import { realtime } from '@/shared/api'
 
-/** Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн. */
+/**
+ * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
+ * Сообщения дописываются только в уже загруженные каналы: иначе неоткрытый канал получил бы «историю»
+ * из одного сообщения, и при открытии запрос посчитал бы её свежей.
+ *
+ * Онлайн: messaging отмечает игрока «в сети», пока он подключён к топику guild:<id> своего клана, и рассылает
+ * presence:changed остальным участникам. Поэтому после входа подключаемся к топикам всех своих кланов
+ * (и новых — после создания или вступления). Закрыл вкладку — сокет отключился, остальные видят «не в сети».
+ */
 export function RealtimeSync() {
   const qc = useQueryClient()
   const meId = useSession((s) => s.user?.id)
+  const signedIn = useSession((s) => s.status === 'authenticated')
+  const { data: guilds = [] } = useQuery({ ...guildQueries.list(), enabled: signedIn })
+  const guildTopics = signedIn ? guilds.map((g) => `guild:${g.id}`).join(' ') : ''
 
   useEffect(() => {
     const offs = [
       realtime.subscribe('message:created', (msg) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old = []) => {
-          if (old.some((m) => m.id === msg.id)) return old
+        qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) => {
+          if (!old || old.some((m) => m.id === msg.id)) return old
           const rest = old.filter(
             (m) =>
               !(
@@ -28,14 +40,18 @@ export function RealtimeSync() {
           return [...rest, msg]
         })
       }),
-      realtime.subscribe('message:deleted', ({ id, channelId }) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(channelId), (old = []) =>
-          old.filter((m) => m.id !== id),
+      // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt сервис пока не отдаёт)
+      realtime.subscribe('message:updated', (msg) => {
+        qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) =>
+          old?.map((m) => (m.id === msg.id ? { ...m, ...msg, clientKey: m.clientKey, edited: true } : m)),
         )
       }),
+      realtime.subscribe('message:deleted', ({ id, channelId }) => {
+        qc.setQueryData<Message[]>(messageKeys.byChannel(channelId), (old) => old?.filter((m) => m.id !== id))
+      }),
       realtime.subscribe('reaction:changed', (payload) => {
-        qc.setQueryData<Message[]>(messageKeys.byChannel(payload.channelId), (old = []) =>
-          old.map((m) => {
+        qc.setQueryData<Message[]>(messageKeys.byChannel(payload.channelId), (old) =>
+          old?.map((m) => {
             if (m.id !== payload.messageId) return m
             const reactions = m.reactions ?? []
             const exists = reactions.some((r) => r.key === payload.key)
@@ -68,12 +84,23 @@ export function RealtimeSync() {
       realtime.subscribe('presence:changed', ({ userId, presence, activity }) => {
         rememberPresence(userId, presence, activity ?? undefined)
         qc.setQueryData<User[]>(['users'], (old) => (old ? withLivePresence([...old]) : old))
+        // Списки участников кланов («Клан онлайн», «в сети» в шапке) — тоже сразу, без перезапроса
+        qc.setQueriesData<GuildMember[]>(
+          { queryKey: ['guilds'], predicate: (q) => q.queryKey[2] === 'members' },
+          (old) => (old ? withLivePresence(old) : old),
+        )
       }),
     ]
     return () => {
       for (const off of offs) off()
     }
   }, [qc, meId])
+
+  // После подписок: при входе в топик сервис сразу присылает, кто из клана уже в сети
+  useEffect(() => {
+    if (!guildTopics) return
+    for (const topic of guildTopics.split(' ')) realtime.join(topic)
+  }, [guildTopics])
 
   return null
 }
