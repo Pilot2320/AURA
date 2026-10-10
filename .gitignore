@@ -11,3 +11,6 @@ deps
 services/auth/priv/keys/*.pem
 services/media/priv/uploads
 services/media/tmp
+infra/secrets/
+*.pem
+!services/**/test/**/keys/*.pem
