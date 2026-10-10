@@ -48,7 +48,7 @@ services:
       SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-AURA}
-    volumes: ["./secrets/jwt.pem:/aura/services/auth/priv/keys/dev_jwt.pem:ro"]
+    volumes: ["./secrets/jwt.pem:/run/secrets/jwt.pem:ro"]
 
   core:
     <<: *beam
@@ -162,7 +162,7 @@ services:
         done
 
   minio:
-    image: minio/minio
+    image: ${MINIO_IMAGE:-quay.io/minio/minio}
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
