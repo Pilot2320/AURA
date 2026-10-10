@@ -26,6 +26,7 @@ config :logger, level: :warning
 config :media,
   start_nats: false,
   start_jwks: false,
+  messaging_url: nil,
   upload_dir: Path.expand("../tmp/test_uploads", __DIR__),
   jwt_test_pem: File.read!(Path.expand("../test/support/keys/jwt_test.pem", __DIR__))
 

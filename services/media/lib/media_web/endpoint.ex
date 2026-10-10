@@ -40,6 +40,7 @@ defmodule MediaWeb.Endpoint do
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
+    body_reader: {MediaWeb.CacheBodyReader, :read_body, []},
     json_decoder: Phoenix.json_library(),
     length: 100_000_000
 

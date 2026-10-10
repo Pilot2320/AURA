@@ -3,6 +3,7 @@ defmodule MessagingWeb.UserSocket do
 
   channel "channel:*", MessagingWeb.ChatChannel
   channel "guild:*", MessagingWeb.GuildChannel
+  channel "user:*", MessagingWeb.UserChannel
 
   @impl true
   def connect(%{"token" => token}, socket, _connect_info) do
@@ -39,6 +40,17 @@ defmodule MessagingWeb.ChatChannel do
   end
 
   def handle_in(_event, _payload, socket), do: {:noreply, socket}
+end
+
+defmodule MessagingWeb.UserChannel do
+  use MessagingWeb, :channel
+
+  @impl true
+  def join("user:" <> user_id, _params, socket) do
+    if user_id == socket.assigns.user_id,
+      do: {:ok, socket},
+      else: {:error, %{reason: "forbidden"}}
+  end
 end
 
 defmodule MessagingWeb.Presence do

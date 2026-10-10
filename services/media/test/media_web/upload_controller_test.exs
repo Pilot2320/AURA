@@ -28,7 +28,18 @@ defmodule MediaWeb.UploadControllerTest do
 
     assert response(get(conn, "/voice/current"), 200) == "null"
 
-    assert %{"error" => %{"code" => "not_ready"}} =
-             json_response(post(conn, "/voice/token", %{"channelId" => "x"}), 501)
+    channel_id = Ecto.UUID.generate()
+
+    assert %{"token" => token, "url" => url, "session" => %{"channelId" => ^channel_id}} =
+             json_response(
+               post(conn, "/voice/join", %{"channelId" => channel_id, "channelName" => "ранкед"}),
+               200
+             )
+
+    assert is_binary(token)
+    assert is_binary(url)
+    assert %{"channelId" => ^channel_id} = json_response(get(conn, "/voice/current"), 200)
+    assert response(post(conn, "/voice/leave"), 204) == ""
+    assert response(get(conn, "/voice/current"), 200) == "null"
   end
 end
