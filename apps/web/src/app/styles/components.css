@@ -220,6 +220,26 @@
     background: rgba(139, 92, 255, 0.24);
   }
 }
+/* Продолжение группы — строки плотнее, как в Discord */
+.msg[data-compact] {
+  padding-block: 2px;
+}
+/* Время слева у продолжения группы — на месте аватара, видно при наведении */
+.msg__gutter {
+  flex: none;
+  width: 38px;
+  padding-top: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.msg:hover .msg__gutter,
+.msg[data-active] .msg__gutter {
+  opacity: 1;
+}
 .msg__edited {
   font-size: 11px;
   font-weight: 600;
@@ -495,7 +515,8 @@
   /* Многострочное поле: растёт с текстом (высоту ставит MessageComposer), дальше — прокрутка внутри */
   max-height: min(40vh, 220px);
   padding: 8px 0;
-  overflow-y: auto;
+  /* Прокрутку включает MessageComposer, только когда текст выше потолка */
+  overflow-y: hidden;
   resize: none;
   border: 0;
   outline: 0;
@@ -503,7 +524,11 @@
   font: 500 14px / 1.45 var(--font);
   color: var(--text);
 }
+/* Подсказка всегда в одну строку: длинное «Сообщение в #канал» не раздувает поле на телефоне */
 .composer__field::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-muted);
 }
 .composer {
@@ -1614,6 +1639,14 @@
 [data-density="compact"] .msg .avatar {
   zoom: 0.66;
   margin-top: 2px;
+}
+[data-density="compact"] .chat__item[data-cont] {
+  margin-top: -3px;
+}
+[data-density="compact"] .msg .msg__gutter {
+  width: 25px;
+  padding-top: 1px;
+  font-size: 9.5px;
 }
 [data-density="compact"] .msg__body {
   gap: 1px;

@@ -1,6 +1,7 @@
 import type { RealtimeEventType } from '@aura/contracts'
 import { type Channel, Socket } from 'phoenix'
 import { env } from '@/shared/config'
+import { setConnectionStatus } from './connection'
 import type { RealtimeTransport } from './realtime'
 
 type Handler = (payload: unknown) => void
@@ -39,17 +40,38 @@ function createLiveTransport(): RealtimeTransport {
   const ensureSocket = () => {
     if (socket) return socket
     socket = new Socket(env.socketUrl, { params: () => ({ token: readToken() ?? '' }) })
+    // Для плашки «Переподключение…»: Phoenix сам пробует снова, мы только показываем, что происходит
+    socket.onOpen(() => setConnectionStatus('online'))
+    socket.onError(() => setConnectionStatus(navigator.onLine ? 'reconnecting' : 'offline'))
+    socket.onClose(() => {
+      if (!intentional) setConnectionStatus(navigator.onLine ? 'reconnecting' : 'offline')
+    })
+    window.addEventListener('offline', () => setConnectionStatus('offline'))
+    // Сеть вернулась: сокет мог и не порваться (короткий обрыв) — тогда мы снова в сети сразу
+    window.addEventListener('online', () =>
+      setConnectionStatus(socket?.isConnected() ? 'online' : 'reconnecting'),
+    )
     socket.connect()
     watchVisibility()
     return socket
   }
 
   let hiddenTimer: ReturnType<typeof setTimeout> | undefined
+  /** Отключились сами (вкладка скрыта или закрывается) — это не обрыв, плашку не показываем */
+  let intentional = false
   const watchVisibility = () => {
-    const goOffline = () => socket?.isConnected() && socket.disconnect()
+    const goOffline = () => {
+      if (!socket?.isConnected()) return
+      intentional = true
+      setConnectionStatus('idle')
+      socket.disconnect()
+    }
     const comeBack = () => {
       clearTimeout(hiddenTimer)
-      if (socket && !socket.isConnected()) socket.connect()
+      if (socket && !socket.isConnected()) {
+        intentional = false
+        socket.connect()
+      }
     }
     window.addEventListener('pagehide', goOffline)
     window.addEventListener('pageshow', comeBack)

@@ -34,6 +34,7 @@ function fitHeight(el: HTMLTextAreaElement | null) {
   if (!el) return
   el.style.height = 'auto'
   el.style.height = `${el.scrollHeight}px`
+  el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'
 }
 
 /** Не чаще раза в 3 секунды, как ждёт сервер. */

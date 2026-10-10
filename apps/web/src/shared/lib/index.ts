@@ -1,3 +1,3 @@
 export { cn } from './cn'
-export { formatCompact, formatDuration, formatTime, formatWhen } from './format'
+export { formatCompact, formatDay, formatDuration, formatTime, formatWhen, sameDay } from './format'
 export { TOUCH_QUERY, useMediaQuery } from './useMediaQuery'

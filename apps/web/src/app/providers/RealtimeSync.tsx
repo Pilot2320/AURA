@@ -5,7 +5,7 @@ import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
-import { realtime } from '@/shared/api'
+import { connection, realtime } from '@/shared/api'
 
 /**
  * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
@@ -95,6 +95,18 @@ export function RealtimeSync() {
       for (const off of offs) off()
     }
   }, [qc, meId])
+
+  // Связь вернулась (обрыв, сон ноутбука, свёрнутая вкладка): пока сокета не было, события не приходили —
+  // перезапрашиваем открытые ленты (подгруженная история сохраняется, см. mergeLatest), участников и лички
+  useEffect(
+    () =>
+      connection.onReconnect(() => {
+        void qc.invalidateQueries({ queryKey: ['messages'] })
+        void qc.invalidateQueries({ queryKey: ['guilds'] })
+        void qc.invalidateQueries({ queryKey: ['dms'] })
+      }),
+    [qc],
+  )
 
   // После подписок: при входе в топик сервис сразу присылает, кто из клана уже в сети
   useEffect(() => {

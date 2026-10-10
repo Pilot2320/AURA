@@ -47,6 +47,7 @@ export function MessageItem({
   quote,
   highlighted,
   active,
+  compact,
   onAuthorClick,
 }: {
   message: Message
@@ -59,6 +60,8 @@ export function MessageItem({
   highlighted?: boolean
   /** Выбрано тапом на телефоне — панель действий видна без наведения */
   active?: boolean
+  /** Продолжение группы того же автора: без аватара и шапки, время — слева при наведении */
+  compact?: boolean
   /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
   onAuthorClick?: (anchor: HTMLElement) => void
 }) {
@@ -82,9 +85,15 @@ export function MessageItem({
       data-highlighted={highlighted || undefined}
       data-active={active || undefined}
       data-editing={editor ? true : undefined}
+      data-compact={compact || undefined}
       style={{ opacity: message.pending ? 0.6 : 1 }}
     >
-      {author &&
+      {compact ? (
+        <time className="msg__gutter" dateTime={message.createdAt}>
+          {formatTime(message.createdAt)}
+        </time>
+      ) : (
+        author &&
         (open ? (
           <button
             type="button"
@@ -96,26 +105,32 @@ export function MessageItem({
           </button>
         ) : (
           <Avatar user={author} size={38} />
-        ))}
+        ))
+      )}
       <div className="msg__body">
-        <div className="msg__meta">
-          {open ? (
-            <button type="button" className="msg__author" onClick={open}>
-              {name}
-            </button>
-          ) : (
-            name
-          )}
-          <DevBadge user={author} />
-          {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
-          {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
-          <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
-          {edited && (
-            <span className="msg__edited" title={message.editedAt ? formatTime(message.editedAt) : undefined}>
-              изм.
-            </span>
-          )}
-        </div>
+        {!compact && (
+          <div className="msg__meta">
+            {open ? (
+              <button type="button" className="msg__author" onClick={open}>
+                {name}
+              </button>
+            ) : (
+              name
+            )}
+            <DevBadge user={author} />
+            {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
+            {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
+            <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+            {edited && (
+              <span
+                className="msg__edited"
+                title={message.editedAt ? formatTime(message.editedAt) : undefined}
+              >
+                изм.
+              </span>
+            )}
+          </div>
+        )}
         {quote && (
           <button
             type="button"
@@ -128,7 +143,13 @@ export function MessageItem({
             <span className="msg__quote-text">{quote.text}</span>
           </button>
         )}
-        {editor ?? (body && <p>{renderText(body)}</p>)}
+        {editor ??
+          (body && (
+            <p>
+              {renderText(body)}
+              {compact && edited && <span className="msg__edited"> (изм.)</span>}
+            </p>
+          ))}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
         {message.attachments?.some((a) => a.kind === 'image' || a.kind === 'video') && (
           <div className="msg__media">

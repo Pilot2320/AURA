@@ -50,9 +50,20 @@
   font-weight: 500;
   color: var(--text-muted);
 }
+/* Лента и плавающая кнопка «вниз» над ней */
+.chat__feed {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .chat__list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  /* Положение при подгрузке истории сверху держит useChatScroll — встроенный якорь браузера сдвинул бы дважды */
+  overflow-anchor: none;
   scrollbar-width: thin;
   scrollbar-color: var(--surface-soft-border) transparent;
   padding: 18px 22px 10px;
@@ -62,6 +73,78 @@
 }
 .chat__list > :first-child {
   margin-top: auto;
+}
+/* Продолжение группы того же автора — вплотную к предыдущему */
+.chat__item[data-cont] {
+  margin-top: -14px;
+}
+/* Разделитель дней: «Сегодня», «Вчера», «8 октября» */
+.chat__day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.chat__day::before,
+.chat__day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--divider);
+}
+/* Верх ленты: «Загружаем историю…» или «Начало истории» */
+.chat__edge {
+  display: flex;
+  justify-content: center;
+  min-height: 16px;
+  padding-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.chat__edge-loading {
+  animation: chat-edge-pulse 1.2s ease-in-out infinite;
+}
+@keyframes chat-edge-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+/* Кнопка «вниз»: стеклянная, справа над полем ввода; с новыми сообщениями — акцентная со счётчиком */
+.chat__down {
+  position: absolute;
+  right: 22px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--glass-dense);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.chat__down[data-unseen] {
+  padding: 0 12px 0 14px;
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+@media (hover: hover) {
+  .chat__down:hover {
+    border-color: rgba(139, 92, 255, 0.7);
+  }
 }
 .typing {
   display: flex;
@@ -105,7 +188,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .typing__dots i {
+  .typing__dots i,
+  .chat__edge-loading {
     animation: none;
   }
 }

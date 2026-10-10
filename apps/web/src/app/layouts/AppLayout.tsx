@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
+import { ConnectionStatus } from '@/widgets/connection-status'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
 
@@ -35,6 +36,7 @@ export function AppLayout() {
       {/* Настройки профиля и клана поверх страницы; выбор сцены клана сразу перетекает в фон */}
       <SettingsHost onScenePreview={setPreview} />
       <PlayerCardHost />
+      <ConnectionStatus />
     </>
   )
 }

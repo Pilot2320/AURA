@@ -1,7 +1,7 @@
 import type { Message } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
 import {
   MessageItem,
@@ -17,9 +17,11 @@ import { MessageActionSheet, MessageEditor, MessageToolbar } from '@/features/me
 import { MessageComposer } from '@/features/send-message'
 import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
-import { TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
+import { formatDay, sameDay, TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
-import { Emblem, GlassPanel } from '@/shared/ui'
+import { Emblem, GlassPanel, Icon } from '@/shared/ui'
+import { continuesGroup } from '../lib/feed'
+import { useChatScroll } from '../model/useChatScroll'
 import './ChatPanel.css'
 
 interface ChatPanelProps {
@@ -66,8 +68,8 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
-  const listRef = useRef<HTMLElement>(null)
   const meId = useSession((s) => s.user?.id)
+  const feed = useChatScroll(channelId, messages, meId)
   const editingId = useComposer((s) => s.editingId)
   const byId = new Map(messages.map((m) => [m.id, m]))
   /** К какому сообщению перешли по цитате — подсвечиваем */
@@ -100,41 +102,6 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
     realtime.join(`channel:${channelId}`)
   }, [channelId])
 
-  // При открытии канала — сразу вниз, без анимации; дальше к новым сообщениям — плавно
-  const instantScroll = useRef(true)
-  useEffect(() => {
-    if (channelId) instantScroll.current = true
-  }, [channelId])
-  // Картинки и видео догружаются после прокрутки и вытягивают ленту — если были внизу, остаёмся внизу
-  useEffect(() => {
-    // channelId: при смене канала лента пересоздаётся (key), слушатели вешаем на новую
-    const el = channelId ? listRef.current : null
-    if (!el) return
-    let wasAtBottom = true
-    const track = () => {
-      wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160
-    }
-    const onLoad = (e: Event) => {
-      const t = e.target as HTMLElement
-      if ((t.tagName === 'IMG' || t.tagName === 'VIDEO') && wasAtBottom) el.scrollTop = el.scrollHeight
-    }
-    el.addEventListener('scroll', track, { passive: true })
-    el.addEventListener('load', onLoad, true)
-    el.addEventListener('loadedmetadata', onLoad, true)
-    return () => {
-      el.removeEventListener('scroll', track)
-      el.removeEventListener('load', onLoad, true)
-      el.removeEventListener('loadedmetadata', onLoad, true)
-    }
-  }, [channelId])
-  const lastMessageId = messages.at(-1)?.id
-  useEffect(() => {
-    const el = listRef.current
-    if (!el || !lastMessageId) return
-    el.scrollTo({ top: el.scrollHeight, behavior: instantScroll.current ? 'auto' : 'smooth' })
-    instantScroll.current = false
-  }, [lastMessageId])
-
   return (
     <GlassPanel as="main" variant="dense" className="chat">
       {/* key: при смене канала шапка и лента въезжают заново */}
@@ -147,63 +114,113 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
       >
         {head}
       </motion.div>
-      <motion.section
-        key={`list-${channelId}`}
-        className="chat__list"
-        ref={listRef}
-        aria-live="polite"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 }}
-      >
-        {/* initial={false}: при открытии канала лента появляется целиком, въезжают только новые сообщения.
-            clientKey — чтобы своё сообщение не перерисовывалось, когда сервер подтвердит его настоящим id */}
-        {isSuccess && messages.length === 0 && (
-          <div className="chat__empty">
-            <Emblem size={110} className="empty-emblem" />
-            <b>Здесь пока тихо</b>
-            <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
-          </div>
-        )}
-        <AnimatePresence initial={false}>
-          {messages.map((m) => (
-            <motion.div
-              key={m.clientKey ?? m.id}
-              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      <div className="chat__feed">
+        <motion.section
+          key={`list-${channelId}`}
+          className="chat__list"
+          ref={feed.listRef}
+          aria-live="polite"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 }}
+        >
+          {isSuccess && messages.length === 0 && (
+            <div className="chat__empty">
+              <Emblem size={110} className="empty-emblem" />
+              <b>Здесь пока тихо</b>
+              <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
+            </div>
+          )}
+          {messages.length > 0 && (
+            <div className="chat__edge" aria-live="off">
+              {feed.loadingOlder ? (
+                <span className="chat__edge-loading">Загружаем историю…</span>
+              ) : feed.hasMore ? null : (
+                <span>Начало истории</span>
+              )}
+            </div>
+          )}
+          {/* initial={false}: при открытии канала лента появляется целиком; въезжают только новые сообщения,
+              подгруженная сверху история — без анимации (иначе лента дёргалась бы при чтении).
+              clientKey — чтобы своё сообщение не перерисовывалось, когда сервер подтвердит его настоящим id.
+              Подряд идущие сообщения автора склеиваются в группу, между днями — разделитель */}
+          <AnimatePresence initial={false}>
+            {messages.flatMap((m, i) => {
+              const prev = messages[i - 1]
+              const newDay = !prev || !sameDay(prev.createdAt, m.createdAt)
+              const compact = !newDay && continuesGroup(prev, m)
+              const item = (
+                <motion.div
+                  key={m.clientKey ?? m.id}
+                  className="chat__item"
+                  data-cont={compact || undefined}
+                  initial={feed.isFresh(m) ? { opacity: 0, y: 18, scale: 0.97 } : false}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={spring.soft}
+                  style={{ transformOrigin: 'left bottom' }}
+                  onPointerUp={onTap(m.id)}
+                  onContextMenu={(e) => {
+                    // Долгое нажатие на телефоне — то же меню, а не системное «копировать/выделить»
+                    if (!touch) return
+                    e.preventDefault()
+                    setActiveId(m.id)
+                  }}
+                >
+                  <MessageItem
+                    message={m}
+                    author={users.get(m.authorId)}
+                    compact={compact}
+                    quote={quoteFor(m, byId, users, jump)}
+                    highlighted={highlightId === m.id}
+                    active={active?.id === m.id}
+                    actions={<ReactionBar message={m} />}
+                    toolbar={
+                      touch ? undefined : (
+                        <MessageToolbar
+                          message={m}
+                          canEdit={m.authorId === meId}
+                          canDelete={m.authorId === meId || !!canModerate}
+                        />
+                      )
+                    }
+                    editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
+                    onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
+                  />
+                </motion.div>
+              )
+              if (!newDay) return [item]
+              const day = new Date(m.createdAt).toDateString()
+              return [
+                <div key={`day-${day}`} className="chat__day">
+                  <time dateTime={m.createdAt}>{formatDay(m.createdAt)}</time>
+                </div>,
+                item,
+              ]
+            })}
+          </AnimatePresence>
+        </motion.section>
+        {/* Читатель ушёл вверх — кнопка вниз; пришли новые — на ней счётчик */}
+        <AnimatePresence>
+          {!feed.atBottom && (
+            <motion.button
+              type="button"
+              className="chat__down"
+              data-unseen={feed.unseen > 0 || undefined}
+              aria-label={
+                feed.unseen > 0 ? `Новых сообщений: ${feed.unseen}. К последним` : 'К последним сообщениям'
+              }
+              onClick={feed.toBottom}
+              initial={{ opacity: 0, y: 12, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.9, transition: { duration: 0.15 } }}
               transition={spring.soft}
-              style={{ transformOrigin: 'left bottom' }}
-              onPointerUp={onTap(m.id)}
-              onContextMenu={(e) => {
-                // Долгое нажатие на телефоне — то же меню, а не системное «копировать/выделить»
-                if (!touch) return
-                e.preventDefault()
-                setActiveId(m.id)
-              }}
             >
-              <MessageItem
-                message={m}
-                author={users.get(m.authorId)}
-                quote={quoteFor(m, byId, users, jump)}
-                highlighted={highlightId === m.id}
-                active={active?.id === m.id}
-                actions={<ReactionBar message={m} />}
-                toolbar={
-                  touch ? undefined : (
-                    <MessageToolbar
-                      message={m}
-                      canEdit={m.authorId === meId}
-                      canDelete={m.authorId === meId || !!canModerate}
-                    />
-                  )
-                }
-                editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
-                onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
-              />
-            </motion.div>
-          ))}
+              {feed.unseen > 0 && <span>{feed.unseen > 99 ? '99+' : feed.unseen} новых</span>}
+              <Icon name="chevronDown" size={16} />
+            </motion.button>
+          )}
         </AnimatePresence>
-      </motion.section>
+      </div>
       {/* Строка всегда занимает место, чтобы чат не прыгал, когда кто-то начинает печатать */}
       <div className="typing" aria-live="polite">
         <AnimatePresence>

@@ -51,6 +51,7 @@ const paths = {
   reply: '<path d="M10 5L4 11l6 6"/><path d="M4 11h9a7 7 0 017 7v1"/>',
   pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>',
   download: '<path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
 } as const
 
 export type IconName = keyof typeof paths
