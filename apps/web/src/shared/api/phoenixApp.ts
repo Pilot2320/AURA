@@ -13,16 +13,24 @@ export function configureRealtimeToken(getToken: () => string | null) {
   readToken = getToken
 }
 
-/** Свернули вкладку (или телефон заблокирован) дольше этого — отключаемся, чтобы остальные увидели «не в сети» */
+/** Телефон: свернули браузер или заблокировали экран дольше этого — отключаемся, остальные видят «не в сети» */
 const HIDDEN_DISCONNECT_MS = 30_000
+
+/**
+ * Скрытая вкладка на компьютере — не уход: браузер считает страницу скрытой и на соседней вкладке, и когда
+ * окно целиком закрыто другим (в Windows — игра на весь экран). Отключаться от этого нельзя: игрок в игре
+ * выглядел бы «не в сети». Поэтому по скрытию отключаемся только на сенсорных устройствах.
+ */
+const disconnectWhenHidden = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
 /**
  * Сокет Phoenix с ленивым входом в топики.
  * События приходят на все уже открытые каналы, «печатает» уходит только в свой канал.
  *
- * Онлайн считается по открытому сокету. Браузер часто держит сокет после закрытия или сворачивания вкладки,
- * и сервер узнаёт об уходе только по таймауту (около минуты) — поэтому при закрытии страницы отключаемся сразу,
- * при сворачивании — через 30 с, а при возвращении подключаемся снова (каналы Phoenix переподключатся сами).
+ * Онлайн считается по открытому сокету. Браузер часто держит сокет после закрытия вкладки, и сервер узнаёт
+ * об уходе только по таймауту (около минуты) — поэтому при закрытии страницы отключаемся сразу. На телефоне —
+ * ещё и через 30 с после сворачивания; при возвращении подключаемся снова (каналы Phoenix переподключатся сами).
  */
 function createLiveTransport(): RealtimeTransport {
   let socket: Socket | null = null
@@ -76,8 +84,9 @@ function createLiveTransport(): RealtimeTransport {
     window.addEventListener('pagehide', goOffline)
     window.addEventListener('pageshow', comeBack)
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(goOffline, HIDDEN_DISCONNECT_MS)
-      else comeBack()
+      if (document.visibilityState === 'hidden') {
+        if (disconnectWhenHidden()) hiddenTimer = setTimeout(goOffline, HIDDEN_DISCONNECT_MS)
+      } else comeBack()
     })
   }
 
