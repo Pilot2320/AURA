@@ -3,12 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { messageQueries, plainText, useComposer } from '@/entities/message'
 import { useSession } from '@/entities/session'
-import { useUserMap } from '@/entities/user'
+import { mentionAt, useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
 import { TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { Button, Icon, toast } from '@/shared/ui'
+import { candidateNick, mentionCandidates } from '../model/mentionCandidates'
 import { useSendMessage } from '../model/useSendMessage'
 import { AttachmentChip } from './AttachmentChip'
+import { MentionSuggest, mentionOptionId } from './MentionSuggest'
 
 /** Что принимает media (POST /media/uploads): фото и видео */
 const ACCEPT = [
@@ -125,7 +127,48 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   // biome-ignore lint/correctness/useExhaustiveDependencies: высоту пересчитываем при каждой смене текста
   useEffect(() => fitHeight(textRef.current), [text])
 
+  // Подсказка @ника: что набирают перед курсором, кого предложить; Esc прячет её до следующего «@»
+  const [caret, setCaret] = useState(0)
+  const [mentionActive, setMentionActive] = useState(0)
+  const [dismissedAt, setDismissedAt] = useState<number>()
+  const token = mentionAt(text, caret)
+  const suggestions =
+    token && token.start !== dismissedAt ? mentionCandidates(token.query, messages, users, meId) : []
+  const suggesting = suggestions.length > 0
+  const active = Math.min(mentionActive, suggestions.length - 1)
+
+  const insertMention = (nick: string) => {
+    if (!token) return
+    const before = `${text.slice(0, token.start)}@${nick} `
+    setText(before + text.slice(caret))
+    setMentionActive(0)
+    // Курсор — сразу после вставленного ника
+    requestAnimationFrame(() => {
+      textRef.current?.setSelectionRange(before.length, before.length)
+      setCaret(before.length)
+    })
+  }
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (suggesting) {
+      const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+      if (step) {
+        e.preventDefault()
+        setMentionActive((active + step + suggestions.length) % suggestions.length)
+        return
+      }
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.nativeEvent.isComposing) {
+        e.preventDefault()
+        const pick = suggestions[active]
+        if (pick) insertMention(candidateNick(pick))
+        return
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setDismissedAt(token?.start)
+        return
+      }
+    }
     // Enter — отправить, Shift+Enter — новая строка; при наборе через IME Enter подтверждает слово
     if (e.key === 'Enter' && !e.shiftKey && !touch && !e.nativeEvent.isComposing) {
       e.preventDefault()
@@ -200,6 +243,14 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           ))}
         </div>
       )}
+      {suggesting && (
+        <MentionSuggest
+          items={suggestions}
+          active={active}
+          onHover={setMentionActive}
+          onPick={insertMention}
+        />
+      )}
       <div className="composer__row">
         <button
           type="button"
@@ -227,9 +278,12 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           value={text}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onChange={(e) => {
             const value = e.target.value
             setText(value)
+            setCaret(e.target.selectionStart)
+            setMentionActive(0)
             if (value.trim()) {
               const now = Date.now()
               if (now - typedAt.current > TYPING_EVERY_MS) {
@@ -240,6 +294,9 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           }}
           placeholder={placeholder}
           aria-label="Сообщение"
+          aria-autocomplete="list"
+          aria-controls={suggesting ? 'mention-list' : undefined}
+          aria-activedescendant={suggesting ? mentionOptionId(active) : undefined}
         />
         <Button
           type="submit"

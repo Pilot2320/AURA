@@ -1,7 +1,7 @@
 import type { Message, User } from '@aura/contracts'
 import { motion } from 'motion/react'
 import type { MouseEvent, ReactNode } from 'react'
-import { Avatar, DevBadge, isTeam } from '@/entities/user'
+import { Avatar, DevBadge, isTeam, MENTION_SPLIT } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { mediaLayoutId } from '@/shared/ui'
 import { parseReply } from '../lib/reply'
@@ -13,8 +13,9 @@ const nickColor = (id: string) =>
 
 /** Подсвечивает @упоминания внутри текста */
 function renderText(text: string) {
-  return text.split(/(@[\w-]+)/g).map((part, i) =>
-    part.startsWith('@') ? (
+  // Ники бывают кириллицей и с точкой — правило общее с уведомлениями (entities/user, mention.ts)
+  return text.split(MENTION_SPLIT).map((part, i) =>
+    i % 2 === 1 ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: части строки статичны
       <span key={i} className="mention">
         {part}

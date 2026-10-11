@@ -512,6 +512,8 @@
 }
 
 .composer {
+  /* Подсказка @ника всплывает над полем */
+  position: relative;
   margin: 0 16px 16px;
   display: flex;
   flex-wrap: wrap;
@@ -555,6 +557,53 @@
   gap: 10px;
   flex: 1;
   min-width: 0;
+}
+/* Подсказка @ника над полем ввода */
+.mention-pop {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  min-width: 220px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  border-radius: var(--radius-control);
+  background: var(--glass-dense);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+}
+.mention-pop__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.mention-pop__item[aria-selected="true"] {
+  background: rgb(var(--accent-rgb) / 0.2);
+}
+.mention-pop__item small {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.mention-pop__all {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 800;
 }
 /* Плашка «Ответ для …» над полем ввода */
 .composer__reply {
