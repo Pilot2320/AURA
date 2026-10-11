@@ -36,6 +36,20 @@ defmodule MediaWeb.Router do
     post "/media/uploads", UploadController, :create
     get "/voice/current", VoiceController, :current
     post "/voice/token", VoiceController, :token
+    post "/voice/join", VoiceController, :join
+    post "/voice/leave", VoiceController, :leave
+    post "/voice/screen", VoiceController, :screen
+    post "/voice/state", VoiceController, :state
+    get "/guilds/:id/voice", VoiceController, :rooms
+    get "/guilds/:id/streams", StreamController, :index
+    post "/guilds/:id/streams", StreamController, :create
     get "/guilds/:id/streams/featured", StreamController, :featured
+    get "/streams/live", StreamController, :live
+    get "/me/following/streams", StreamController, :following
+    get "/streams/:id", StreamController, :show
+    post "/streams/:id/token", StreamController, :token
+    post "/streams/:id/end", StreamController, :stop
+    post "/streams/:id/follow", StreamController, :follow
+    delete "/streams/:id/follow", StreamController, :unfollow
   end
 end

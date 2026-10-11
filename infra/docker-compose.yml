@@ -48,7 +48,7 @@ services:
       SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-AURA}
-    volumes: ["./secrets/jwt.pem:/aura/services/auth/priv/keys/dev_jwt.pem:ro"]
+    volumes: ["./secrets/jwt.pem:/run/secrets/jwt.pem:ro"]
 
   core:
     <<: *beam
@@ -94,8 +94,10 @@ services:
         AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
         INTERNAL_TOKEN: ${INTERNAL_TOKEN}
         LIVEKIT_URL: ws://livekit:7880
+        LIVEKIT_PUBLIC_URL: wss://lk.${DOMAIN}
         LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
         LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+        MESSAGING_URL: http://messaging:4000
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/media
@@ -162,7 +164,7 @@ services:
         done
 
   minio:
-    image: minio/minio
+    image: ${MINIO_IMAGE:-quay.io/minio/minio}
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -174,10 +176,26 @@ services:
   livekit:
     image: livekit/livekit-server
     restart: unless-stopped
-    command: ["--bind", "0.0.0.0", "--node-ip", "${SERVER_IP}"]
+    command: ["--config", "/etc/livekit.yaml", "--bind", "0.0.0.0", "--node-ip", "${SERVER_IP}"]
     ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
     environment:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    configs:
+      - source: livekit_config
+        target: /etc/livekit.yaml
+
+configs:
+  livekit_config:
+    content: |
+      port: 7880
+      rtc:
+        tcp_port: 7881
+        udp_port: 7882
+        use_external_ip: true
+      webhook:
+        api_key: ${LIVEKIT_API_KEY}
+        urls:
+          - http://media:4000/voice/webhook
 
 volumes:
   pg:

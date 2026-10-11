@@ -54,6 +54,8 @@ defmodule Messaging.Chat.Message do
     field :author_id, :binary_id
     field :text, :string, default: ""
     field :attachments, {:array, :map}, default: []
+    field :reply_to_id, :binary_id
+    field :reply, :map, virtual: true
     field :edited_at, :utc_datetime_usec
     field :deleted_at, :utc_datetime_usec
     timestamps(type: :utc_datetime_usec)
@@ -69,6 +71,18 @@ defmodule Messaging.Chat.Reaction do
     field :user_id, :binary_id
     field :key, :string
     timestamps(type: :utc_datetime_usec, updated_at: false)
+  end
+end
+
+defmodule Messaging.Chat.ReadState do
+  use Ecto.Schema
+
+  @primary_key false
+  schema "read_states" do
+    field :user_id, :binary_id, primary_key: true
+    field :channel_id, :binary_id, primary_key: true
+    field :last_read_message_id, :binary_id
+    field :last_read_at, :utc_datetime_usec
   end
 end
 

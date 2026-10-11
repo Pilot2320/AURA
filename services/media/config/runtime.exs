@@ -26,8 +26,14 @@ if config_env() == :prod do
     internal_token: System.fetch_env!("INTERNAL_TOKEN"),
     upload_dir: System.get_env("UPLOAD_DIR", "/var/lib/aura/uploads"),
     livekit_url: System.get_env("LIVEKIT_URL", "ws://livekit:7880"),
+    livekit_public_url:
+      System.get_env(
+        "LIVEKIT_PUBLIC_URL",
+        "wss://lk.#{System.get_env("PHX_HOST", "auraoff.space")}"
+      ),
     livekit_api_key: System.get_env("LIVEKIT_API_KEY", ""),
-    livekit_api_secret: System.get_env("LIVEKIT_API_SECRET", "")
+    livekit_api_secret: System.get_env("LIVEKIT_API_SECRET", ""),
+    messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000")
 
   database_url =
     System.get_env("DATABASE_URL") ||

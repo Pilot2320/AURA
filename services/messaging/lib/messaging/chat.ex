@@ -1,6 +1,7 @@
 defmodule Messaging.Chat do
   import Ecto.Query
-  alias Messaging.Chat.{DirectChannel, Message, Reaction, Read}
+  alias Messaging.Chat.{DirectChannel, Message, Reaction, ReadState}
+  alias Messaging.Directory.{GuildMember, User}
   alias Messaging.Directory.Channel
   alias Messaging.Repo
 
@@ -32,8 +33,8 @@ defmodule Messaging.Chat do
             end
         end
 
-      messages = query |> Repo.all() |> Enum.reverse()
-      mark_read(channel_id, user_id)
+      messages = query |> Repo.all() |> Enum.reverse() |> attach_replies()
+      maybe_mark_page(channel_id, user_id, params, messages)
       {:ok, messages, reaction_map(Enum.map(messages, & &1.id), user_id)}
     else
       {:error, :forbidden}
@@ -57,16 +58,19 @@ defmodule Messaging.Chat do
         {:error, :rate_limited}
 
       true ->
-        with {:ok, attachments} <- Messaging.Files.resolve(file_ids, author_id) do
+        with {:ok, reply_to_id} <- reply_target(channel_id, params["reply_to_id"]),
+             {:ok, attachments} <- Messaging.Files.resolve(file_ids, author_id) do
           message =
             %Message{}
             |> Ecto.Changeset.change(%{
               channel_id: channel_id,
               author_id: author_id,
               text: text,
-              attachments: attachments
+              attachments: attachments,
+              reply_to_id: reply_to_id
             })
             |> Repo.insert!()
+            |> attach_reply()
 
           touch_direct(channel_id, text, message.inserted_at)
           {:ok, message, reaction_map([message.id], author_id)}
@@ -101,7 +105,7 @@ defmodule Messaging.Chat do
               })
               |> Repo.update!()
 
-            {:ok, message, reaction_map([message.id], user_id)}
+            {:ok, attach_reply(message), reaction_map([message.id], user_id)}
         end
     end
   end
@@ -150,9 +154,12 @@ defmodule Messaging.Chat do
             if Messaging.Membership.can_write?(user_id, channel_id) do
               %Reaction{}
               |> Ecto.Changeset.change(%{message_id: message_id, user_id: user_id, key: key})
-              |> Repo.insert(on_conflict: :nothing, conflict_target: [:message_id, :user_id, :key])
+              |> Repo.insert(
+                on_conflict: :nothing,
+                conflict_target: [:message_id, :user_id, :key]
+              )
 
-              {:ok, message, reaction_map([message.id], user_id)}
+              {:ok, attach_reply(message), reaction_map([message.id], user_id)}
             else
               {:error, :forbidden}
             end
@@ -168,7 +175,7 @@ defmodule Messaging.Chat do
       )
       |> Repo.delete_all()
 
-      {:ok, message, reaction_map([message.id], user_id)}
+      {:ok, attach_reply(message), reaction_map([message.id], user_id)}
     else
       nil -> {:error, :not_found}
       %Message{} -> {:error, :not_found}
@@ -252,39 +259,242 @@ defmodule Messaging.Chat do
     end
   end
 
-  defp mark_read(channel_id, user_id) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+  def mark_read(channel_id, user_id, message_id) do
+    cond do
+      not Messaging.Membership.can_read?(user_id, channel_id) ->
+        {:error, :forbidden}
 
-    Repo.insert_all(
-      "reads",
-      [
-        %{
-          channel_id: Ecto.UUID.dump!(channel_id),
-          user_id: Ecto.UUID.dump!(user_id),
-          last_read_at: now
-        }
-      ],
-      on_conflict: {:replace, [:last_read_at]},
-      conflict_target: [:channel_id, :user_id]
-    )
+      true ->
+        case Repo.get(Message, message_id) do
+          %Message{channel_id: ^channel_id} = message ->
+            advance_read(channel_id, user_id, message)
+
+          _ ->
+            {:error, read_changeset()}
+        end
+    end
+  end
+
+  def unread_summary(user_id) do
+    nickname =
+      case Repo.get(User, user_id) do
+        nil -> nil
+        user -> user.nickname
+      end
+
+    channels_for(user_id)
+    |> Enum.map(fn {channel_id, guild_id} ->
+      state = Repo.get_by(ReadState, channel_id: channel_id, user_id: user_id)
+      last_id = state && state.last_read_message_id
+      {unread, mentions} = counts(channel_id, user_id, last_id, nickname)
+
+      %{
+        channelId: channel_id,
+        guildId: guild_id,
+        unread: unread,
+        mentions: mentions,
+        lastReadMessageId: last_id
+      }
+    end)
+  end
+
+  def channel_access(channel_id, user_id) do
+    if Messaging.Membership.can_read?(user_id, channel_id) do
+      channel = Repo.get(Channel, channel_id)
+      {:ok, %{guildId: channel && channel.guild_id, kind: channel && channel.kind}}
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  def guild_member?(guild_id, user_id) do
+    Repo.get_by(GuildMember, guild_id: guild_id, user_id: user_id) != nil
+  end
+
+  defp maybe_mark_page(_channel_id, _user_id, %{"before" => before}, _) when not is_nil(before),
+    do: :ok
+
+  defp maybe_mark_page(channel_id, user_id, _, messages) do
+    case List.last(messages) do
+      nil -> :ok
+      message -> mark_read(channel_id, user_id, message.id)
+    end
+  end
+
+  defp advance_read(channel_id, user_id, %Message{} = message) do
+    current = Repo.get_by(ReadState, channel_id: channel_id, user_id: user_id)
+
+    if newer?(message, current && current.last_read_message_id) do
+      now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+      Repo.insert_all(
+        "read_states",
+        [
+          %{
+            user_id: Ecto.UUID.dump!(user_id),
+            channel_id: Ecto.UUID.dump!(channel_id),
+            last_read_message_id: Ecto.UUID.dump!(message.id),
+            last_read_at: now
+          }
+        ],
+        on_conflict: {:replace, [:last_read_message_id, :last_read_at]},
+        conflict_target: [:user_id, :channel_id]
+      )
+
+      MessagingWeb.Endpoint.broadcast!("user:" <> user_id, "read:changed", %{
+        channelId: channel_id,
+        lastReadMessageId: message.id
+      })
+
+      {:ok, message.id, true}
+    else
+      {:ok, current && current.last_read_message_id, false}
+    end
+  end
+
+  defp newer?(_message, nil), do: true
+
+  defp newer?(message, last_id) do
+    case Repo.get(Message, last_id) do
+      nil -> true
+      last -> DateTime.compare(message.inserted_at, last.inserted_at) == :gt
+    end
+  end
+
+  defp counts(channel_id, user_id, last_id, nickname) do
+    after_cursor =
+      case last_id && Repo.get(Message, last_id) do
+        %Message{inserted_at: at} -> at
+        _ -> nil
+      end
+
+    base =
+      from m in Message,
+        where: m.channel_id == ^channel_id and m.author_id != ^user_id and is_nil(m.deleted_at)
+
+    base =
+      if after_cursor do
+        where(base, [m], m.inserted_at > ^after_cursor)
+      else
+        base
+      end
+
+    unread = base |> select([m], count(m.id)) |> Repo.one() |> cap()
+
+    mentions =
+      base
+      |> where([m], ilike(m.text, ^mention_pattern(nickname)) or ilike(m.text, "%@everyone%"))
+      |> select([m], count(m.id))
+      |> Repo.one()
+      |> cap()
+
+    {unread, mentions}
+  end
+
+  defp mention_pattern(nil), do: "%@\u0000%"
+
+  defp mention_pattern(nickname) do
+    escaped =
+      nickname
+      |> String.replace("\\", "\\\\")
+      |> String.replace("%", "\\%")
+      |> String.replace("_", "\\_")
+
+    "%@" <> escaped <> "%"
+  end
+
+  defp cap(nil), do: 0
+  defp cap(n) when n > 99, do: 99
+  defp cap(n), do: n
+
+  defp channels_for(user_id) do
+    guild_ids = from(m in GuildMember, where: m.user_id == ^user_id, select: m.guild_id)
+
+    guild_channels =
+      from(c in Channel, where: c.guild_id in subquery(guild_ids), select: {c.id, c.guild_id})
+      |> Repo.all()
+
+    dms =
+      from(d in DirectChannel,
+        where: d.user_a == ^user_id or d.user_b == ^user_id,
+        select: {d.channel_id, nil}
+      )
+      |> Repo.all()
+
+    guild_channels ++ dms
   end
 
   defp unread(channel_id, user_id) do
-    read = Repo.get_by(Read, channel_id: channel_id, user_id: user_id)
+    state = Repo.get_by(ReadState, channel_id: channel_id, user_id: user_id)
+    {count, _} = counts(channel_id, user_id, state && state.last_read_message_id, nil)
+    count
+  end
 
-    query =
-      from m in Message,
-        where: m.channel_id == ^channel_id and m.author_id != ^user_id and is_nil(m.deleted_at),
-        select: count(m.id)
+  defp reply_target(_channel_id, nil), do: {:ok, nil}
+  defp reply_target(_channel_id, ""), do: {:ok, nil}
 
-    query =
-      if read do
-        where(query, [m], m.inserted_at > ^read.last_read_at)
+  defp reply_target(channel_id, id) do
+    case Repo.get(Message, id) do
+      %Message{channel_id: ^channel_id, deleted_at: nil} ->
+        {:ok, id}
+
+      _ ->
+        {:error, reply_changeset()}
+    end
+  end
+
+  defp attach_replies(messages) do
+    ids = messages |> Enum.map(& &1.reply_to_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+    originals =
+      if ids == [] do
+        %{}
       else
-        query
+        from(m in Message, where: m.id in ^ids) |> Repo.all() |> Map.new(&{&1.id, &1})
       end
 
-    Repo.one(query) || 0
+    Enum.map(messages, fn message ->
+      %{message | reply: reply_view(message.reply_to_id, originals[message.reply_to_id])}
+    end)
+  end
+
+  defp attach_reply(%Message{reply_to_id: nil} = message), do: %{message | reply: nil}
+
+  defp attach_reply(%Message{} = message) do
+    %{message | reply: reply_view(message.reply_to_id, Repo.get(Message, message.reply_to_id))}
+  end
+
+  defp reply_view(nil, _), do: nil
+
+  defp reply_view(id, nil) do
+    %{id: id, authorId: nil, text: "", deleted: true}
+  end
+
+  defp reply_view(_id, %Message{deleted_at: deleted} = original) when not is_nil(deleted) do
+    %{id: original.id, authorId: original.author_id, text: "", deleted: true}
+  end
+
+  defp reply_view(_id, %Message{} = original) do
+    %{
+      id: original.id,
+      authorId: original.author_id,
+      text: String.slice(original.text || "", 0, 140)
+    }
+  end
+
+  defp reply_changeset do
+    %Message{}
+    |> Ecto.Changeset.change(%{})
+    |> Ecto.Changeset.add_error(
+      :reply_to_id,
+      "Можно ответить только на сообщение из этого канала"
+    )
+  end
+
+  defp read_changeset do
+    %ReadState{}
+    |> Ecto.Changeset.change(%{})
+    |> Ecto.Changeset.add_error(:message_id, "Такого сообщения в канале нет")
   end
 
   defp touch_direct(channel_id, text, at) do

@@ -59,5 +59,16 @@ defmodule Messaging.Projections do
 
   def apply("file.uploaded", data), do: Messaging.Files.upsert(data)
 
+  def apply("voice.changed", %{"guildId" => guild_id, "room" => room}) when is_binary(guild_id) do
+    MessagingWeb.Endpoint.broadcast!("guild:" <> guild_id, "voice:changed", room)
+    :ok
+  end
+
+  def apply("stream.changed", %{"guildId" => guild_id, "stream" => stream})
+      when is_binary(guild_id) do
+    MessagingWeb.Endpoint.broadcast!("guild:" <> guild_id, "stream:changed", stream)
+    :ok
+  end
+
   def apply(_type, _data), do: :skip
 end

@@ -8,7 +8,7 @@ defmodule MessagingWeb.MessageJSON do
   end
 
   def data(message, reactions) do
-    %{
+    body = %{
       id: message.id,
       channelId: message.channel_id,
       authorId: message.author_id,
@@ -17,6 +17,11 @@ defmodule MessagingWeb.MessageJSON do
       reactions: normalize(reactions),
       attachments: Enum.map(message.attachments || [], &atomize/1)
     }
+
+    body =
+      if message.edited_at, do: Map.put(body, :editedAt, message.edited_at), else: body
+
+    if message.reply, do: Map.put(body, :replyTo, message.reply), else: body
   end
 
   defp normalize(reactions) do
