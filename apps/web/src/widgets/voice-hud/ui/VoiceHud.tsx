@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { dmQueries } from '@/entities/dm'
 import { Avatar, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
-import { useVoiceSession, VoiceControls } from '@/features/voice-session'
-import { useMicConstraints } from '@/features/voice-settings'
+import { usePushToTalk, useVoiceSession, VoiceControls } from '@/features/voice-session'
+import { keyLabel, useMicConstraints, useVoicePrefs } from '@/features/voice-settings'
 import { useVoiceRuntime, voiceEngine } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
 import { Button, GlassPanel } from '@/shared/ui'
@@ -37,6 +37,8 @@ function HudPanel() {
   const users = useUserMap()
   const mic = useMicConstraints()
   const { leave } = useVoiceSession(mic)
+  const ptt = useVoicePrefs((s) => (s.mode === 'ptt' ? s.pttKey : undefined))
+  const talking = usePushToTalk({ enabled: !!ptt, code: ptt ?? '', mic })
   // Кто говорит и пинг — из LiveKit: сервер голос не слышит
   const speakingIds = useVoiceRuntime((s) => s.speakingIds)
   const pingMs = useVoiceRuntime((s) => s.pingMs)
@@ -103,7 +105,13 @@ function HudPanel() {
               ? 'ждём собеседника…'
               : `${participantIds.length} ${dm ? 'в звонке' : 'в лобби'}`}
         </b>
-        {session.activity && <small>{session.activity}</small>}
+        {ptt ? (
+          <small className="hud__ptt" data-on={talking || undefined}>
+            {talking ? 'вас слышно' : `зажмите ${keyLabel(ptt)}, чтобы говорить`}
+          </small>
+        ) : (
+          session.activity && <small>{session.activity}</small>
+        )}
       </div>
       {/* Браузер не дал включить звук без нажатия (автозапуск) — одна кнопка, и всех слышно */}
       {audioBlocked && (

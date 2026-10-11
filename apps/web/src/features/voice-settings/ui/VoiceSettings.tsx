@@ -1,13 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { canPickOutput, playSound, useMicLevel } from '@/shared/lib/audio'
 import { Button, Segmented, Select, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
-import { useMicConstraints, useVoicePrefs, type VoiceMode } from '../model/voicePrefsStore'
+import { keyLabel, useMicConstraints, useVoicePrefs, type VoiceMode } from '../model/voicePrefsStore'
 import './VoiceSettings.css'
 
 const modes: ReadonlyArray<{ value: VoiceMode; label: string }> = [
   { value: 'voice', label: 'По голосу' },
   { value: 'ptt', label: 'По клавише' },
 ]
+
+/** Клавиша рации: «Сменить» → следующее нажатие становится клавишей, Esc — передумали */
+function PttKey() {
+  const pttKey = useVoicePrefs((s) => s.pttKey)
+  const set = useVoicePrefs((s) => s.set)
+  const [listening, setListening] = useState(false)
+  useEffect(() => {
+    if (!listening) return
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.code !== 'Escape') set({ pttKey: e.code })
+      setListening(false)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [listening, set])
+  return (
+    <span className="voice-set__key">
+      <kbd>{listening ? 'Нажмите клавишу…' : keyLabel(pttKey)}</kbd>
+      <Button size="sm" variant="ghost" onClick={() => setListening((v) => !v)}>
+        {listening ? 'Отмена' : 'Сменить'}
+      </Button>
+    </span>
+  )
+}
 
 /** Микрофоны и динамики. Названия браузер отдаёт только после разрешения на микрофон. */
 function useDevices() {
@@ -176,19 +202,24 @@ export function VoiceSettings() {
       <SettingsGroup title="Голосовое лобби">
         <SettingsRow
           label="Когда включать микрофон"
-          description="Сейчас микрофон работает по голосу; режим «пока зажата клавиша» — следующим шагом."
-          soon="push-to-talk"
+          description="«По клавише» — как рация: слышно, только пока клавиша зажата. Пока печатаете в чате, она не срабатывает."
           stack
         >
-          <fieldset className="voice-set__mode" disabled>
-            <Segmented
-              label="Режим микрофона"
-              options={modes}
-              value={prefs.mode}
-              onChange={(mode) => prefs.set({ mode })}
-            />
-          </fieldset>
+          <Segmented
+            label="Режим микрофона"
+            options={modes}
+            value={prefs.mode}
+            onChange={(mode) => prefs.set({ mode })}
+          />
         </SettingsRow>
+        {prefs.mode === 'ptt' && (
+          <SettingsRow
+            label="Клавиша рации"
+            description="Любая клавиша — по месту на клавиатуре, раскладка не важна."
+          >
+            <PttKey />
+          </SettingsRow>
+        )}
       </SettingsGroup>
     </>
   )

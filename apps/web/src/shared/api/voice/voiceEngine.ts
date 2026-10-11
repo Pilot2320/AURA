@@ -31,6 +31,8 @@ let leaving = false
 let stoppingScreen = false
 let deafened = false
 let screenTrack: Track | null = null
+/** Очередь включений и выключений микрофона — см. setMic */
+let micQueue: Promise<unknown> = Promise.resolve()
 const audioEls = new Set<HTMLMediaElement>()
 let levelFrame = 0
 let pingTimer: ReturnType<typeof setInterval> | undefined
@@ -176,9 +178,23 @@ export const voiceEngine = {
     if (room === r) cleanup()
   },
 
-  /** Микрофон. Ошибку (нет разрешения, нет устройства) отдаёт наверх — фича покажет понятный текст */
-  async setMic(on: boolean, mic?: MicOptions) {
-    await room?.localParticipant.setMicrophoneEnabled(on, mic)
+  /**
+   * Микрофон. Ошибку (нет разрешения, нет устройства) отдаёт наверх — фича покажет понятный текст.
+   * Вызовы идут строго по очереди: рация выключает микрофон, пока он ещё публикуется после входа, — без очереди
+   * LiveKit оставался в полувключённом состоянии и следующее «включить» не срабатывало
+   */
+  setMic(on: boolean, mic?: MicOptions) {
+    const run = micQueue.then(() => room?.localParticipant.setMicrophoneEnabled(on, mic))
+    micQueue = run.then(
+      () => undefined,
+      () => undefined,
+    )
+    return run.then(() => undefined)
+  },
+
+  /** Микрофон сейчас публикуется и не заглушён */
+  get micOn() {
+    return room?.localParticipant.isMicrophoneEnabled ?? false
   },
 
   /** «Не слышу канал»: глушим воспроизведение у себя, остальные об этом узнают через POST /voice/state */
@@ -231,3 +247,6 @@ export const voiceEngine = {
     }
   },
 }
+
+// Для отладки и e2e в dev: тот же экземпляр, что у приложения (import() из консоли после HMR дал бы другой)
+if (import.meta.env.DEV) (window as unknown as { __auraVoice?: typeof voiceEngine }).__auraVoice = voiceEngine

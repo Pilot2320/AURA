@@ -13,6 +13,8 @@ export interface VoicePrefs {
   echoCancellation: boolean
   autoGain: boolean
   mode: VoiceMode
+  /** Клавиша рации — KeyboardEvent.code (физическая клавиша, раскладка не важна) */
+  pttKey: string
 }
 
 interface VoicePrefsState extends VoicePrefs {
@@ -29,6 +31,7 @@ export const useVoicePrefs = create<VoicePrefsState>()(
       echoCancellation: true,
       autoGain: true,
       mode: 'voice',
+      pttKey: 'Backquote',
       set: (patch) => set(patch),
     }),
     { name: 'aura-voice' },
@@ -54,4 +57,24 @@ export function useMicConstraints() {
   const echoCancellation = useVoicePrefs((s) => s.echoCancellation)
   const autoGain = useVoicePrefs((s) => s.autoGain)
   return micConstraints({ inputId, noiseSuppression, echoCancellation, autoGain })
+}
+
+/** Название клавиши для людей: «KeyV» → «V», «Backquote» → «Ё», «Space» → «Пробел» */
+export function keyLabel(code: string): string {
+  const named: Record<string, string> = {
+    Backquote: 'Ё',
+    Space: 'Пробел',
+    CapsLock: 'Caps Lock',
+    ShiftLeft: 'Левый Shift',
+    ShiftRight: 'Правый Shift',
+    ControlLeft: 'Левый Ctrl',
+    ControlRight: 'Правый Ctrl',
+    AltLeft: 'Левый Alt',
+    AltRight: 'Правый Alt',
+    Tab: 'Tab',
+  }
+  if (named[code]) return named[code]
+  if (code.startsWith('Key')) return code.slice(3)
+  if (code.startsWith('Digit')) return code.slice(5)
+  return code
 }
