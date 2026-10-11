@@ -1,0 +1,26 @@
+.golive {
+  display: grid;
+  gap: 16px;
+  max-width: 460px;
+}
+.golive__row {
+  display: grid;
+  gap: 8px;
+}
+.golive__label {
+  color: var(--text-sub);
+}
+.golive__hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.golive .btn {
+  justify-self: start;
+}
+.host-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

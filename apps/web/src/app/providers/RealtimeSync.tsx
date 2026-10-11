@@ -1,9 +1,10 @@
-import type { GuildMember, Message, User } from '@aura/contracts'
+import type { GuildMember, LiveStream, Message, User } from '@aura/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
+import { applyFeaturedChange, applyStreamChange, streamKeys } from '@/entities/stream'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
 import { connection, realtime } from '@/shared/api'
 
@@ -80,6 +81,16 @@ export function RealtimeSync() {
             return { ...m, reactions: next }
           }),
         )
+      }),
+      // Эфиры клана: плитка «Стрим», открытая страница эфира (зрители, «закончился»), подписки
+      realtime.subscribe('stream:changed', (stream) => {
+        if (stream.guildId) {
+          qc.setQueryData<LiveStream | null>(streamKeys.featured(stream.guildId), (cur) =>
+            applyFeaturedChange(cur, stream),
+          )
+        }
+        qc.setQueryData<LiveStream>(streamKeys.one(stream.id), (cur) => applyStreamChange(cur, stream))
+        void qc.invalidateQueries({ queryKey: streamKeys.following })
       }),
       realtime.subscribe('presence:changed', ({ userId, presence, activity }) => {
         rememberPresence(userId, presence, activity ?? undefined)

@@ -35,6 +35,8 @@ interface ChatPanelProps {
   onAuthorClick?: (userId: string, anchor: HTMLElement) => void
   /** Можно удалять чужие сообщения — вы капитан клана */
   canModerate?: boolean
+  /** Чат как часть другой страницы (например, под эфиром) — тогда это section, а не main */
+  as?: 'main' | 'section'
 }
 
 /** Сколько подсвечивать сообщение, к которому перешли по цитате, мс (как анимация msg-highlight) */
@@ -67,7 +69,14 @@ function quoteFor(
 }
 
 /** Лента сообщений с полем ввода. Один и тот же чат для каналов сервера и личных переписок. */
-export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canModerate }: ChatPanelProps) {
+export function ChatPanel({
+  channelId,
+  head,
+  placeholder,
+  onAuthorClick,
+  canModerate,
+  as = 'main',
+}: ChatPanelProps) {
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
@@ -109,7 +118,7 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
   }, [channelId])
 
   return (
-    <GlassPanel as="main" variant="dense" className="chat">
+    <GlassPanel as={as} variant="dense" className="chat">
       {/* key: при смене канала шапка и лента въезжают заново */}
       <motion.div
         key={`head-${channelId}`}

@@ -53,3 +53,21 @@
   line-height: 1.5;
   color: var(--text-muted);
 }
+/* Эфиры подписок — над «Сейчас играют», строка целиком ведёт на эфир */
+.now__section {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.now__item--link {
+  transition: border-color var(--dur-fast) ease;
+}
+.now__item--link .badge-live {
+  margin-left: auto;
+}
+@media (hover: hover) {
+  .now__item--link:hover {
+    border-color: rgba(139, 92, 255, 0.6);
+  }
+}

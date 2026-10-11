@@ -1,4 +1,5 @@
 import type { AudioCaptureOptions, Participant, Room, Track } from 'livekit-client'
+import { loadLiveKit } from '../livekit'
 import { resetVoiceRuntime, useVoiceRuntime } from './voiceStore'
 
 /**
@@ -20,14 +21,6 @@ export interface VoiceHooks {
   onLocalScreenEnded?: () => void
   /** Соединение потеряно не по нашей воле (сервер выгнал, сеть не вернулась) */
   onLost?: () => void
-}
-
-type LiveKit = typeof import('livekit-client')
-
-let lk: LiveKit | undefined
-const load = async () => {
-  lk ??= await import('livekit-client')
-  return lk
 }
 
 let room: Room | null = null
@@ -86,7 +79,7 @@ export const voiceEngine = {
     opts: { micOn: boolean; mic: MicOptions; hooks?: VoiceHooks },
   ): Promise<{ micError?: unknown }> {
     await voiceEngine.disconnect()
-    const { Room, RoomEvent, Track } = await load()
+    const { Room, RoomEvent, Track } = await loadLiveKit()
     const r = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: opts.mic })
     room = r
     hooks = opts.hooks ?? {}

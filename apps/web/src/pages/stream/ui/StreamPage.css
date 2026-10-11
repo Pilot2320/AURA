@@ -1,0 +1,27 @@
+/* Эфир и его чат делят центральную колонку: сцена крупнее, чат под ней */
+.stream-page {
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.stream-page[data-chat] {
+  grid-template-rows: minmax(0, 1.5fr) minmax(220px, 1fr);
+}
+.stream-golive {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+.stream-golive h1 {
+  font-size: 20px;
+  font-weight: 800;
+}
+.stream-golive > p {
+  max-width: 460px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
