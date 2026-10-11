@@ -20,7 +20,7 @@ import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
 import { formatDay, sameDay, TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
-import { Emblem, GlassPanel, Icon } from '@/shared/ui'
+import { Emblem, GlassPanel, Icon, type MediaItem, MediaViewer } from '@/shared/ui'
 import { continuesGroup } from '../lib/feed'
 import { useChatScroll } from '../model/useChatScroll'
 import './ChatPanel.css'
@@ -90,6 +90,14 @@ export function ChatPanel({
   const [highlightId, setHighlightId] = useState<string>()
   /** Сообщение, для которого на телефоне открыто нижнее меню действий */
   const [activeId, setActiveId] = useState<string>()
+  /** Картинка, открытая на весь экран (fileId вложения) */
+  const [viewing, setViewing] = useState<string>()
+  // Все картинки канала по порядку — в просмотре их листают стрелками и свайпом
+  const media: MediaItem[] = messages.flatMap((m) =>
+    (m.attachments ?? []).flatMap((a) =>
+      a.kind === 'image' ? [{ id: a.fileId, url: a.url, name: a.name }] : [],
+    ),
+  )
   /** Сенсорный экран: вместо панели при наведении — нижнее меню по тапу */
   const touch = useMediaQuery(TOUCH_QUERY)
   const active = touch && activeId ? byId.get(activeId) : undefined
@@ -200,6 +208,7 @@ export function ChatPanel({
                     }
                     editor={editingId === m.id ? <MessageEditor message={m} /> : undefined}
                     onAuthorClick={onAuthorClick && ((anchor) => onAuthorClick(m.authorId, anchor))}
+                    onOpenImage={setViewing}
                   />
                 </motion.div>
               )
@@ -258,6 +267,7 @@ export function ChatPanel({
         </AnimatePresence>
       </div>
       <MessageComposer channelId={channelId} placeholder={placeholder} />
+      <MediaViewer items={media} openId={viewing} onOpen={setViewing} onClose={() => setViewing(undefined)} />
       <MessageActionSheet
         message={active}
         canEdit={active?.authorId === meId}

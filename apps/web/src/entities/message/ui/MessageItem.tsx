@@ -1,7 +1,9 @@
 import type { Message, User } from '@aura/contracts'
+import { motion } from 'motion/react'
 import type { MouseEvent, ReactNode } from 'react'
 import { Avatar, DevBadge, isTeam } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
+import { mediaLayoutId } from '@/shared/ui'
 import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
 
@@ -49,6 +51,7 @@ export function MessageItem({
   active,
   compact,
   onAuthorClick,
+  onOpenImage,
 }: {
   message: Message
   author?: User
@@ -64,6 +67,8 @@ export function MessageItem({
   compact?: boolean
   /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
   onAuthorClick?: (anchor: HTMLElement) => void
+  /** Клик по картинке — открыть её на весь экран (fileId вложения) */
+  onOpenImage?: (fileId: string) => void
 }) {
   const { body } = parseReply(message.text)
   const edited = message.edited || !!message.editedAt
@@ -155,7 +160,24 @@ export function MessageItem({
           <div className="msg__media">
             {message.attachments.map((a) =>
               a.kind === 'image' ? (
-                <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
+                onOpenImage ? (
+                  <button
+                    key={a.fileId}
+                    type="button"
+                    className="msg__image-btn"
+                    aria-label={`Открыть картинку ${a.name}`}
+                    onClick={() => onOpenImage(a.fileId)}
+                  >
+                    <motion.img
+                      layoutId={mediaLayoutId(a.fileId)}
+                      className="msg__image"
+                      src={a.url}
+                      alt={a.name}
+                    />
+                  </button>
+                ) : (
+                  <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
+                )
               ) : a.kind === 'video' ? (
                 // biome-ignore lint/a11y/useMediaCaption: у загруженного ролика нет отдельной дорожки субтитров
                 <video key={a.fileId} className="msg__video" src={a.url} controls preload="metadata" />

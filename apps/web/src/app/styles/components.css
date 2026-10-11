@@ -693,6 +693,22 @@
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.25);
 }
+.msg__image-btn {
+  display: block;
+  width: fit-content;
+  max-width: min(420px, 100%);
+  padding: 0;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+.msg__image-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+.msg__image-btn .msg__image {
+  display: block;
+  max-width: 100%;
+}
 .modal {
   position: fixed;
   inset: 0;
