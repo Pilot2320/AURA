@@ -22,6 +22,8 @@ export interface User {
   avatarUrl?: string
   /** «О себе» в карточке игрока, до 190 символов */
   bio?: string
+  /** Баннер в шапке карточки игрока (картинка); нет — градиент из color */
+  bannerUrl?: string
 }
 
 /** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
@@ -45,6 +47,10 @@ export interface Guild {
   kind: 'clan' | 'community'
   /** Нет — сцена по умолчанию (violet) */
   scene?: GuildScene
+  /** Значок клана в колонке серверов; нет — тег short на ромбе */
+  iconUrl?: string
+  /** Баннер на экране приглашения и в настройках клана */
+  bannerUrl?: string
   membersTotal: number
   membersOnline: number
   /** Первый текстовый канал — куда открывать сервер */

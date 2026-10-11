@@ -68,6 +68,6 @@
 }
 @media (hover: hover) {
   .now__item--link:hover {
-    border-color: rgba(139, 92, 255, 0.6);
+    border-color: rgb(var(--accent-rgb) / 0.6);
   }
 }

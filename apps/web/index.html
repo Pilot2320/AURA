@@ -16,6 +16,9 @@
         const s = JSON.parse(localStorage.getItem('aura-appearance') || '{}').state || {}
         if (s.theme === 'light') document.documentElement.dataset.theme = 'light'
         if (s.reduceTransparency) document.documentElement.dataset.solid = 'true'
+        // Свой акцент — до первой отрисовки, без мелькания фиолетового (переменные сохраняет AppearanceSync)
+        const accent = JSON.parse(localStorage.getItem('aura-accent') || '{}')
+        for (const k in accent) document.documentElement.style.setProperty(k, accent[k])
       } catch {}
     </script>
     <!-- Заставка до загрузки JS: тот же вид, что у LogoLoader, поэтому переход к приложению незаметен -->

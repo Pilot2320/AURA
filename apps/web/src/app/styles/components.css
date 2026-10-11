@@ -132,9 +132,9 @@
 
 /* Варианты */
 .btn--primary {
-  --c1: #a382ff;
-  --c2: #6a3be8;
-  color: #fff;
+  --c1: var(--accent-hi);
+  --c2: var(--accent-lo);
+  color: var(--accent-contrast);
 }
 .btn--danger,
 .btn[aria-pressed="true"] {
@@ -143,10 +143,10 @@
   color: #fff;
 }
 .btn--ghost {
-  --c1: rgba(139, 92, 255, 0.16);
-  --c2: rgba(139, 92, 255, 0.06);
+  --c1: rgb(var(--accent-rgb) / 0.16);
+  --c2: rgb(var(--accent-rgb) / 0.06);
   color: var(--accent-text);
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 255, 0.35);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.35);
 }
 [data-theme="light"] .btn--secondary {
   --c1: #f4f2fb;
@@ -217,7 +217,7 @@
 @keyframes msg-highlight {
   0%,
   35% {
-    background: rgba(139, 92, 255, 0.24);
+    background: rgb(var(--accent-rgb) / 0.24);
   }
 }
 /* Продолжение группы — строки плотнее, как в Discord */
@@ -255,14 +255,14 @@
   padding: 4px 10px;
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--radius-small) var(--radius-small) 0;
-  background: rgba(139, 92, 255, 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
   font-size: 12.5px;
   text-align: left;
   color: var(--text-sub);
   transition: background var(--dur-fast) ease;
 }
 .msg__quote:hover:not(:disabled) {
-  background: rgba(139, 92, 255, 0.18);
+  background: rgb(var(--accent-rgb) / 0.18);
 }
 .msg__quote:disabled {
   cursor: default;
@@ -325,7 +325,7 @@
    возвращают себе обычный цвет текста. */
 .dev-nick {
   --dev-a: #c9b5ff;
-  --dev-b: #8b5cff;
+  --dev-b: var(--accent);
   --dev-c: #3fd6e0;
   background:
     linear-gradient(100deg, var(--dev-a), var(--dev-b) 25%, var(--dev-c) 50%, var(--dev-b) 75%, var(--dev-a))
@@ -361,8 +361,15 @@
   color: #fff;
   /* Плашка переливается вместе с ником */
   background:
-    linear-gradient(100deg, #a382ff, var(--accent) 25%, #2fb8c4 50%, var(--accent) 75%, #a382ff) 0 0 / 200%
-    100%;
+    linear-gradient(
+      100deg,
+      var(--accent-hi),
+      var(--accent) 25%,
+      #2fb8c4 50%,
+      var(--accent) 75%,
+      var(--accent-hi)
+    )
+    0 0 / 200% 100%;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
   white-space: nowrap;
   vertical-align: middle;
@@ -451,8 +458,8 @@
 }
 .reaction[aria-pressed="true"] {
   color: var(--accent-text);
-  background: rgba(139, 92, 255, 0.2);
-  border-color: rgba(139, 92, 255, 0.6);
+  background: rgb(var(--accent-rgb) / 0.2);
+  border-color: rgb(var(--accent-rgb) / 0.6);
 }
 
 .clip {
@@ -467,7 +474,7 @@
   place-items: center;
   background:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 10px),
-    radial-gradient(140px 90px at 30% 70%, rgba(139, 92, 255, 0.6), transparent 70%),
+    radial-gradient(140px 90px at 30% 70%, rgb(var(--accent-rgb) / 0.6), transparent 70%),
     radial-gradient(160px 100px at 78% 28%, rgba(34, 211, 238, 0.45), transparent 70%),
     linear-gradient(135deg, #1a1245, #08070f);
 }
@@ -507,7 +514,7 @@
   border-radius: var(--radius-control);
 }
 .composer:focus-within {
-  border-color: rgba(139, 92, 255, 0.7);
+  border-color: rgb(var(--accent-rgb) / 0.7);
 }
 .composer__field {
   flex: 1;
@@ -552,7 +559,7 @@
   padding: 6px 6px 6px 12px;
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--radius-small) var(--radius-small) 0;
-  background: rgba(139, 92, 255, 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
   font-size: 12.5px;
   color: var(--text-sub);
 }
@@ -602,7 +609,7 @@
   max-width: 220px;
   padding: 4px 6px 4px 8px;
   border-radius: var(--radius-small);
-  background: rgba(139, 92, 255, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   font-size: 12px;
   font-weight: 600;
 }
@@ -773,10 +780,10 @@
     box-shadow var(--dur-base) var(--ease-out);
 }
 .field__box:focus-within {
-  border-color: rgba(139, 92, 255, 0.75);
+  border-color: rgb(var(--accent-rgb) / 0.75);
   box-shadow:
     var(--field-depth),
-    0 0 0 3px rgba(139, 92, 255, 0.22);
+    0 0 0 3px rgb(var(--accent-rgb) / 0.22);
 }
 .field--error .field__box {
   border-color: rgba(255, 59, 92, 0.7);
@@ -902,11 +909,11 @@
   inset: 0;
   border-radius: inherit;
   /* Выпуклая плашка: светлее сверху, блик по верхней кромке, тень вниз */
-  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #7848f2);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent) 55%, #7848f2);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 4px 12px rgba(139, 92, 255, 0.4),
+    0 4px 12px rgb(var(--accent-rgb) / 0.4),
     0 1px 2px rgba(0, 0, 0, 0.3);
 }
 .segmented__label {
@@ -1062,13 +1069,13 @@
     box-shadow var(--dur-base) var(--ease-out);
 }
 .otp__cell[data-filled] {
-  border-color: rgba(139, 92, 255, 0.45);
+  border-color: rgb(var(--accent-rgb) / 0.45);
 }
 .otp__box:focus-within .otp__cell[data-active] {
-  border-color: rgba(139, 92, 255, 0.85);
+  border-color: rgb(var(--accent-rgb) / 0.85);
   box-shadow:
     inset 0 2px 6px var(--field-inset),
-    0 0 0 3px rgba(139, 92, 255, 0.22);
+    0 0 0 3px rgb(var(--accent-rgb) / 0.22);
 }
 /* Мигающий курсор-ромб в пустой активной ячейке */
 .otp__box:focus-within .otp__cell[data-active]:not([data-filled])::after {
@@ -1120,7 +1127,7 @@
   transition: scale 260ms var(--ease-snap);
 }
 .check:has(input:checked) .check__box {
-  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #6a3be8);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent) 55%, var(--accent-lo));
   border-color: transparent;
 }
 .check:has(input:checked) .check__box i {
@@ -1151,7 +1158,7 @@
   background: radial-gradient(50vw 50vw at 50% 45%, rgba(107, 59, 255, 0.22), transparent 70%), var(--bg);
 }
 .logo-loader__emblem {
-  filter: drop-shadow(0 0 36px rgba(139, 92, 255, 0.4));
+  filter: drop-shadow(0 0 36px rgb(var(--accent-rgb) / 0.4));
   animation: logo-breathe 2.4s ease-in-out infinite;
   will-change: transform;
 }
@@ -1167,7 +1174,7 @@
   width: 160px;
   height: 4px;
   overflow: hidden;
-  background: rgba(139, 92, 255, 0.18);
+  background: rgb(var(--accent-rgb) / 0.18);
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 .logo-loader__glint {
@@ -1206,7 +1213,7 @@
   height: auto;
   margin-bottom: 4px;
   opacity: 0.55;
-  filter: drop-shadow(0 0 24px rgba(139, 92, 255, 0.35));
+  filter: drop-shadow(0 0 24px rgb(var(--accent-rgb) / 0.35));
 }
 .chat__loader {
   margin: auto;
@@ -1291,7 +1298,7 @@
   background: #0b0a12;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 0 16px rgba(139, 92, 255, 0.3);
+    0 0 16px rgb(var(--accent-rgb) / 0.3);
 }
 @media (max-width: 1240px) {
   .topbar__drawer--right {
@@ -1325,11 +1332,11 @@
     border-color var(--dur-base) ease;
 }
 .switch[aria-checked="true"] {
-  background: linear-gradient(180deg, #a382ff, var(--accent) 55%, #6a3be8);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent) 55%, var(--accent-lo));
   border-color: transparent;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 4px 12px rgba(139, 92, 255, 0.35);
+    0 4px 12px rgb(var(--accent-rgb) / 0.35);
 }
 .switch:focus-visible {
   outline: 2px solid var(--accent);
@@ -1367,7 +1374,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-text);
-  background: rgba(139, 92, 255, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
   cursor: help;
 }
@@ -1502,10 +1509,10 @@
 .select:focus-visible,
 .select--open {
   outline: none;
-  border-color: rgba(139, 92, 255, 0.75);
+  border-color: rgb(var(--accent-rgb) / 0.75);
   box-shadow:
     inset 0 2px 6px var(--field-inset),
-    0 0 0 3px rgba(139, 92, 255, 0.22);
+    0 0 0 3px rgb(var(--accent-rgb) / 0.22);
 }
 .select__value {
   flex: 1;
@@ -1572,7 +1579,7 @@
 }
 .select__option[aria-selected="true"] {
   color: var(--text);
-  background: rgba(139, 92, 255, 0.22);
+  background: rgb(var(--accent-rgb) / 0.22);
 }
 /* Выбранный пункт — ромб цвета акцента */
 .select__check {
@@ -1675,6 +1682,12 @@
   }
 }
 /* Образец сообщения в настройках внешнего вида */
+.appearance-set__scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
 .appearance-set__sample {
   padding: 16px;
   border-top: 1px solid var(--divider);

@@ -106,7 +106,7 @@
 }
 .friend-actions__btn:hover:not(:disabled) {
   color: var(--text);
-  background: rgba(139, 92, 255, 0.22);
+  background: rgb(var(--accent-rgb) / 0.22);
 }
 .friend-actions__btn:active:not(:disabled) {
   scale: 0.94;

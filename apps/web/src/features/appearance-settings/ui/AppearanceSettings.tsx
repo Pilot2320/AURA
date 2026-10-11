@@ -1,6 +1,7 @@
 import type { Message, User } from '@aura/contracts'
+import { ScenePicker } from '@/entities/guild'
 import { MessageItem } from '@/entities/message'
-import { Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
+import { Button, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
   type ChatTextSize,
@@ -8,6 +9,7 @@ import {
   type Theme,
   useAppearance,
 } from '../model/appearanceStore'
+import { AccentPicker } from './AccentPicker'
 
 const themes: ReadonlyArray<{ value: Theme; label: string }> = [
   { value: 'dark', label: 'Тёмная' },
@@ -52,6 +54,27 @@ export function AppearanceSettings() {
       <SettingsGroup title="Тема">
         <SettingsRow label="Оформление" stack>
           <Segmented label="Тема" options={themes} value={a.theme} onChange={(theme) => a.set({ theme })} />
+        </SettingsRow>
+        <SettingsRow
+          label="Акцент"
+          description="Цвет кнопок, подсветок и вкладок — по всему приложению."
+          stack
+        >
+          <AccentPicker value={a.accent} onChange={(accent) => a.set({ accent })} />
+        </SettingsRow>
+        <SettingsRow
+          label="Фон главной"
+          description="Сцена за друзьями и личками. У кланов — своя, её выбирает капитан."
+          stack
+        >
+          <div className="appearance-set__scene">
+            <ScenePicker value={a.homeScene ?? 'indigo'} onChange={(homeScene) => a.set({ homeScene })} />
+            {a.homeScene && (
+              <Button size="sm" variant="ghost" onClick={() => a.set({ homeScene: null })}>
+                Как было
+              </Button>
+            )}
+          </div>
         </SettingsRow>
         <SettingsRow
           label="Уменьшить прозрачность"

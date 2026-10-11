@@ -66,7 +66,7 @@
 @property --c1 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #8b5cff;
+  initial-value: var(--accent);
 }
 @property --c2 {
   syntax: "<color>";
@@ -133,8 +133,8 @@
 .clan-preview__tab[data-active] {
   color: var(--text);
   font-weight: 700;
-  background: rgba(139, 92, 255, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 255, 0.65);
+  background: rgb(var(--accent-rgb) / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.65);
 }
 .clan-preview__chat {
   display: flex;

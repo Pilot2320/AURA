@@ -110,9 +110,9 @@
 /* ===== A. Клинок ===== */
 .cb {
   --cut: 14px;
-  --c1: #a382ff;
+  --c1: var(--accent-hi);
   --c2: var(--accent);
-  --c3: #6a3be8;
+  --c3: var(--accent-lo);
   padding: 15px calc(24px + var(--cut) / 2);
   color: #fff;
   clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
@@ -192,13 +192,13 @@
 .ch {
   --arm: 12px;
   --line: var(--accent);
-  --fill-a: #a382ff;
+  --fill-a: var(--accent-hi);
   --fill-b: var(--accent);
-  --fill-c: #6a3be8;
+  --fill-c: var(--accent-lo);
   padding: 15px 28px;
   border-radius: var(--radius-small);
   color: var(--accent-text);
-  background: rgba(139, 92, 255, 0.08);
+  background: rgb(var(--accent-rgb) / 0.08);
   backdrop-filter: blur(8px);
   transition:
     --arm 320ms var(--ease-out),
@@ -266,8 +266,8 @@
 }
 .cf {
   --facet: 38%;
-  --c1: #a382ff;
-  --c2: #6a3be8;
+  --c1: var(--accent-hi);
+  --c2: var(--accent-lo);
   --cut: 11px;
   padding: 15px 26px 15px 22px;
   color: #fff;

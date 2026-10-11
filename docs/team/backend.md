@@ -656,7 +656,7 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 
 | Эндпоинт | Тело | Ответ и правила |
 |---|---|---|
-| `PATCH /users/me` | `{ nickname?, color?, bio?, avatarFileId? }` | `200 User`. `color` — один из `@palette` (раздел 3, «Общее правило»), иначе `422`; `bio` — до 190 символов; `avatarFileId` — `fileId` из `POST /media/uploads` (картинка до 8 МБ) или `null`, чтобы убрать. В `User` появляются `avatarUrl?` и `bio?`. После смены ника — событие, чтобы `auth` отдавал новый ник при входе |
+| `PATCH /users/me` | `{ nickname?, color?, bio?, avatarFileId?, bannerFileId? }` | `200 User`. `color` — один из `@palette` (раздел 3, «Общее правило»), иначе `422`; `bio` — до 190 символов; `avatarFileId` и `bannerFileId` — `fileId` из `POST /media/uploads` (картинка до 8 МБ) или `null`, чтобы убрать. В `User` появляются `avatarUrl?`, `bannerUrl?` и `bio?`. После смены ника — событие, чтобы `auth` отдавал новый ник при входе. Задача — #21 |
 
 **Аккаунт (auth).**
 
@@ -671,7 +671,7 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 
 | Эндпоинт | Тело | Кто | Ответ и правила |
 |---|---|---|---|
-| `PATCH /guilds/:id` | `{ name?, short?, kind?, scene? }` | капитан | `200 Guild`; те же проверки, что в `POST /guilds`. Заодно `scene` начинает храниться и отдаваться в `Guild` |
+| `PATCH /guilds/:id` | `{ name?, short?, kind?, scene?, iconFileId?, bannerFileId? }` | капитан | `200 Guild`; те же проверки, что в `POST /guilds`. Заодно `scene` начинает храниться и отдаваться в `Guild`; значок и баннер — `fileId` из `POST /media/uploads` или `null`, в `Guild` — `iconUrl?`, `bannerUrl?`. Задача — #22 |
 | `DELETE /guilds/:id` | — | капитан | `204`, событие `aura.guild.deleted` (messaging чистит каналы) |
 | `PATCH /guilds/:id/channels/:channelId` | `{ name?, topic? }` | капитан, офицер | `200 Channel` |
 | `DELETE /guilds/:id/channels/:channelId` | — | капитан, офицер | `204`, событие `aura.channel.deleted`; последний текстовый канал удалить нельзя — `409` |

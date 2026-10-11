@@ -27,7 +27,7 @@
   color: var(--text-muted);
 }
 .dms__search:focus-within {
-  box-shadow: 0 0 0 2px rgba(139, 92, 255, 0.45);
+  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.45);
 }
 .dms__nav {
   display: flex;
@@ -67,9 +67,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(139, 92, 255, 0.2);
+  background: rgb(var(--accent-rgb) / 0.2);
   box-shadow:
-    inset 0 0 0 1px rgba(139, 92, 255, 0.45),
+    inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .dms__badge,

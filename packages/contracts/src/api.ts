@@ -130,6 +130,8 @@ export interface UpdateProfileRequest {
   bio?: string
   /** fileId из POST /media/uploads; null — убрать аватар */
   avatarFileId?: string | null
+  /** fileId баннера карточки игрока; null — убрать */
+  bannerFileId?: string | null
 }
 
 /** POST /auth/password — нет в API */
@@ -150,6 +152,10 @@ export interface UpdateGuildRequest {
   short?: string
   kind?: Guild['kind']
   scene?: GuildScene
+  /** fileId значка клана из POST /media/uploads; null — убрать */
+  iconFileId?: string | null
+  /** fileId баннера клана; null — убрать */
+  bannerFileId?: string | null
 }
 
 /** PATCH /guilds/:id/channels/:channelId — капитан и офицеры; нет в API */
