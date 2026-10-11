@@ -1,7 +1,6 @@
 import type { UpdateProfileRequest, User } from '@aura/contracts'
 
-/** Картинка в черновике: новый файл (уже обрезанный), «убрать» или без изменений */
-export type ImageDraft = { file: File; url: string } | { remove: true } | undefined
+import { draftUrl, type ImageDraft } from '@/shared/lib/image/draft'
 
 export interface LookDraft {
   avatar: ImageDraft
@@ -24,12 +23,10 @@ export function savedFields(sent: UpdateProfileRequest, me: User) {
 export function withDraft<
   T extends Pick<User, 'color'> & Partial<Pick<User, 'avatarUrl' | 'bannerUrl' | 'bio'>>,
 >(user: T, d: LookDraft): T {
-  const url = (img: ImageDraft, current?: string) =>
-    img === undefined ? current : 'remove' in img ? undefined : img.url
   return {
     ...user,
-    avatarUrl: url(d.avatar, user.avatarUrl),
-    bannerUrl: url(d.banner, user.bannerUrl),
+    avatarUrl: draftUrl(d.avatar, user.avatarUrl),
+    bannerUrl: draftUrl(d.banner, user.bannerUrl),
     color: d.color ?? user.color,
     bio: d.bio ?? user.bio,
   }

@@ -85,6 +85,15 @@ export function InvitePage() {
                 animate="visible"
                 variants={{ visible: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}
               >
+                {/* Баннер клана (бэкенд #22) — шапкой карточки */}
+                {guild.bannerUrl && (
+                  <motion.div
+                    variants={fadeUp}
+                    className="invite__banner"
+                    style={{ backgroundImage: `url("${guild.bannerUrl}")` }}
+                    aria-hidden="true"
+                  />
+                )}
                 <motion.div variants={fadeUp} className="invite__from">
                   {invite.inviter && <Avatar user={invite.inviter} size={26} />}
                   <span>
@@ -100,7 +109,7 @@ export function InvitePage() {
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
                   transition={{ ...spring.snappy, delay: 0.25 }}
                 >
-                  {guild.short}
+                  {guild.iconUrl ? <img src={guild.iconUrl} alt="" draggable={false} /> : guild.short}
                 </motion.div>
 
                 <motion.h1 variants={fadeUp} className="invite__name">

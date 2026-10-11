@@ -1,6 +1,6 @@
 import type { UpdateProfileRequest, User } from '@aura/contracts'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import {
   Avatar,
   avatarPalette,
@@ -10,57 +10,15 @@ import {
   validateNickname,
 } from '@/entities/user'
 import { ApiError, uploadMedia } from '@/shared/api'
-import { Button, Field, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
-import { type ImageDraft, type LookDraft, savedFields, withDraft } from '../model/profileLook'
+import { type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
+import { Button, CropDialog, Field, ImagePick, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
+import { type LookDraft, savedFields, withDraft } from '../model/profileLook'
 import { useUpdateProfile } from '../model/useUpdateProfile'
-import { CropDialog, type CropKind } from './CropDialog'
+
+/** Картинки профиля: аватар и баннер карточки */
+type ProfileImage = 'avatar' | 'banner'
+
 import './ProfileSettings.css'
-
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024
-
-/** Временная ссылка на картинку черновика больше не нужна */
-const release = (img: ImageDraft) => {
-  if (img && 'url' in img) URL.revokeObjectURL(img.url)
-}
-
-/** «Загрузить» / «Заменить» и «Убрать» для аватара или баннера */
-function ImagePick({
-  label,
-  has,
-  onPick,
-  onRemove,
-}: {
-  label: string
-  has: boolean
-  onPick: (file: File) => void
-  onRemove: () => void
-}) {
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <span className="profile-set__pick">
-      <input
-        ref={input}
-        type="file"
-        accept={IMAGE_TYPES.join(',')}
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) onPick(file)
-          e.target.value = ''
-        }}
-      />
-      <Button size="sm" icon="plus" onClick={() => input.current?.click()} aria-label={`Загрузить ${label}`}>
-        {has ? 'Заменить' : 'Загрузить'}
-      </Button>
-      {has && (
-        <Button size="sm" variant="ghost" onClick={onRemove} aria-label={`Убрать ${label}`}>
-          Убрать
-        </Button>
-      )}
-    </span>
-  )
-}
 
 /**
  * Раздел «Профиль»: как вас видят другие. Ник сохраняется сразу; внешность (аватар, баннер, цвет, «о себе») —
@@ -73,7 +31,7 @@ export function ProfileSettings({ me }: { me: User }) {
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
   const [draft, setDraft] = useState<LookDraft>({ avatar: undefined, banner: undefined })
-  const [crop, setCrop] = useState<{ kind: CropKind; url: string }>()
+  const [crop, setCrop] = useState<{ kind: ProfileImage; url: string }>()
 
   const trimmed = nickname.trim()
   const changed = trimmed !== me.nickname
@@ -112,13 +70,10 @@ export function ProfileSettings({ me }: { me: User }) {
 
   // Внешность — черновиком: картинки уже обрезаны, на сервер уходят по «Сохранить внешность»
   const lookDirty = !!(draft.avatar || draft.banner || draft.color || draft.bio !== undefined)
-  const pick = (kind: CropKind, file: File) => {
-    if (!IMAGE_TYPES.includes(file.type)) {
-      toast({ tone: 'error', title: 'Нужна картинка', description: 'PNG, JPG, WebP или GIF.' })
-      return
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast({ tone: 'error', title: 'Файл больше 8 МБ', description: 'Выберите картинку поменьше.' })
+  const pick = (kind: ProfileImage, file: File) => {
+    const problem = imageProblem(file)
+    if (problem) {
+      toast({ tone: 'error', ...problem })
       return
     }
     // GIF не режем — иначе пропадёт анимация
@@ -129,14 +84,14 @@ export function ProfileSettings({ me }: { me: User }) {
     if (crop) URL.revokeObjectURL(crop.url)
     setCrop(undefined)
   }
-  const setImage = (kind: CropKind, file: File) =>
+  const setImage = (kind: ProfileImage, file: File) =>
     setDraft((d) => {
-      release(d[kind])
+      releaseImage(d[kind])
       return { ...d, [kind]: { file, url: URL.createObjectURL(file) } }
     })
   const resetDraft = () => {
-    release(draft.avatar)
-    release(draft.banner)
+    releaseImage(draft.avatar)
+    releaseImage(draft.banner)
     setDraft({ avatar: undefined, banner: undefined })
   }
 

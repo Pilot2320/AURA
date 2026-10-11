@@ -1,17 +1,30 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { spring } from '@/shared/lib/motion'
-import { Button, ImageCropper, type ImageCropperHandle, toast } from '@/shared/ui'
+import { spring } from '../lib/motion'
+import { Button } from './Button'
+import { ImageCropper, type ImageCropperHandle } from './ImageCropper'
+import { toast } from './toast'
+import './CropDialog.css'
 
-export type CropKind = 'avatar' | 'banner'
+export type CropKind = 'avatar' | 'banner' | 'icon'
 
-/** Рамка на экране и размер готового файла: аватар — квадрат 256, баннер — 3:1, 960×320 */
-const geometry: Record<CropKind, { width: number; height: number; out: { width: number; height: number } }> =
-  {
-    avatar: { width: 260, height: 260, out: { width: 256, height: 256 } },
-    banner: { width: 420, height: 140, out: { width: 960, height: 320 } },
-  }
+interface CropGeometry {
+  /** Рамка на экране, px */
+  width: number
+  height: number
+  /** Размер готового файла */
+  out: { width: number; height: number }
+  shape: 'round' | 'wide'
+  title: string
+}
+
+/** Аватар — круг 256, значок клана — квадрат 256, баннер — 3:1, 960×320 */
+const geometry: Record<CropKind, CropGeometry> = {
+  avatar: { width: 260, height: 260, out: { width: 256, height: 256 }, shape: 'round', title: 'Аватар' },
+  icon: { width: 260, height: 260, out: { width: 256, height: 256 }, shape: 'wide', title: 'Значок клана' },
+  banner: { width: 420, height: 140, out: { width: 960, height: 320 }, shape: 'wide', title: 'Баннер' },
+}
 
 /** Окно кадрирования поверх настроек: «Готово» отдаёт обрезанный файл, «Отмена» и Esc — закрыть */
 export function CropDialog({
@@ -71,18 +84,18 @@ export function CropDialog({
             className="crop-dialog__card"
             role="dialog"
             aria-modal="true"
-            aria-label={kind === 'avatar' ? 'Кадр аватара' : 'Кадр баннера'}
+            aria-label={`Кадр: ${geometry[kind].title}`}
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.15 } }}
             transition={spring.soft}
           >
-            <h3>{kind === 'avatar' ? 'Аватар' : 'Баннер карточки'}</h3>
+            <h3>{geometry[kind].title}</h3>
             <p>Перетащите картинку и приблизьте колесом или ползунком.</p>
             <ImageCropper
               ref={cropper}
               src={src}
-              shape={kind === 'avatar' ? 'round' : 'wide'}
+              shape={geometry[kind].shape}
               width={frameFor(geometry[kind]).width}
               height={frameFor(geometry[kind]).height}
             />

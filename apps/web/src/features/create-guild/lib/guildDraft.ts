@@ -40,14 +40,5 @@ export function suggestTag(name: string): string {
   return tag.toUpperCase()
 }
 
-export function validateGuildName(name: string): string | undefined {
-  const v = name.trim()
-  if (!v) return 'Придумайте название'
-  if (v.length < 3 || v.length > 32) return 'От 3 до 32 символов'
-}
-
-export function validateTag(tag: string): string | undefined {
-  if (!tag) return 'Нужен тег'
-  if (tag.length < 2 || tag.length > 4) return 'От 2 до 4 символов'
-  if (!/^[\p{L}\p{N}]+$/u.test(tag)) return 'Только буквы и цифры'
-}
+// Правила названия и тега — в entities/guild: ими же пользуются настройки клана
+export { validateGuildName, validateTag } from '@/entities/guild'

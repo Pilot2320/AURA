@@ -242,3 +242,10 @@
     flex-wrap: wrap;
   }
 }
+/* Значок клана вместо тега (бэкенд #22) */
+.sheet__badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
