@@ -5,6 +5,7 @@ import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
+import { CommandPalette } from '@/widgets/command-palette'
 import { ConnectionStatus } from '@/widgets/connection-status'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
@@ -41,6 +42,7 @@ export function AppLayout() {
       <SettingsHost onScenePreview={setPreview} />
       <PlayerCardHost />
       <ConnectionStatus />
+      <CommandPalette />
     </>
   )
 }

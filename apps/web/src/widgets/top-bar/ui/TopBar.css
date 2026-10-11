@@ -108,6 +108,13 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+.topbar__search {
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+.topbar__search:hover {
+  color: var(--text);
+}
 .topbar__search kbd {
   font: 600 10px var(--font);
   color: var(--text-sub);
