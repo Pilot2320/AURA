@@ -249,4 +249,5 @@ export const voiceEngine = {
 }
 
 // Для отладки и e2e в dev: тот же экземпляр, что у приложения (import() из консоли после HMR дал бы другой)
-if (import.meta.env.DEV) (window as unknown as { __auraVoice?: typeof voiceEngine }).__auraVoice = voiceEngine
+if (import.meta.env.DEV && typeof window !== 'undefined')
+  (window as unknown as { __auraVoice?: typeof voiceEngine }).__auraVoice = voiceEngine
