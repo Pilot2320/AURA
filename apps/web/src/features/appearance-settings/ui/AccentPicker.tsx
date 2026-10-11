@@ -35,7 +35,13 @@ export function AccentPicker({ value, onChange }: { value: AccentId; onChange: (
               )}
               <span
                 className="accent-picker__gem"
-                style={{ '--a': a.hex, '--a-hi': a.hi, '--a-lo': a.lo } as React.CSSProperties}
+                style={
+                  {
+                    '--a-hi': a.hi,
+                    '--a-lo': a.lo,
+                    '--a-glow': `rgb(${a.rgb} / 0.45)`,
+                  } as React.CSSProperties
+                }
               />
             </span>
             <span className="accent-picker__label">{a.label}</span>

@@ -45,7 +45,7 @@
 @property --c1 {
   syntax: "<color>";
   inherits: true;
-  initial-value: var(--accent);
+  initial-value: #8b5cff;
 }
 @property --c2 {
   syntax: "<color>";

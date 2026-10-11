@@ -26,7 +26,7 @@
   rotate: 45deg;
   border-radius: 4px;
   background: linear-gradient(135deg, var(--a-hi) 0 50%, var(--a-lo) 50% 100%);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--a) 45%, transparent);
+  box-shadow: 0 4px 14px var(--a-glow);
   transition: scale var(--dur-fast) var(--ease-out);
 }
 .accent-picker__item:hover .accent-picker__gem {
