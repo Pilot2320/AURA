@@ -13,6 +13,8 @@ interface VoiceRuntime {
   status: VoiceStatus
   /** Кто говорит прямо сейчас — по LiveKit (ActiveSpeakersChanged), identity = userId */
   speakingIds: string[]
+  /** Кто в комнате LiveKit, вы первым. Для звонка в личке это единственный источник (voice:changed нет) */
+  participantIds: string[]
   /** Задержка до сервера LiveKit (сигнальный канал), мс; 0 — ещё не измерили */
   pingMs: number
   screen: ScreenShare | null
@@ -24,10 +26,18 @@ interface VoiceRuntime {
 export const useVoiceRuntime = create<VoiceRuntime>(() => ({
   status: 'idle',
   speakingIds: [],
+  participantIds: [],
   pingMs: 0,
   screen: null,
   audioBlocked: false,
 }))
 
 export const resetVoiceRuntime = () =>
-  useVoiceRuntime.setState({ status: 'idle', speakingIds: [], pingMs: 0, screen: null, audioBlocked: false })
+  useVoiceRuntime.setState({
+    status: 'idle',
+    speakingIds: [],
+    participantIds: [],
+    pingMs: 0,
+    screen: null,
+    audioBlocked: false,
+  })

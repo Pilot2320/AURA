@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
+import { dmQueries } from '@/entities/dm'
 import { Avatar, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { useVoiceSession, VoiceControls } from '@/features/voice-session'
@@ -41,18 +42,29 @@ function HudPanel() {
   const pingMs = useVoiceRuntime((s) => s.pingMs)
   const status = useVoiceRuntime((s) => s.status)
   const audioBlocked = useVoiceRuntime((s) => s.audioBlocked)
+  const roomIds = useVoiceRuntime((s) => s.participantIds)
+  const { data: dms = [] } = useQuery(dmQueries.all())
   if (!session) return null
+  // Звонок в личке: клана нет, состав — из комнаты LiveKit (сервер рассылает voice:changed только кланам)
+  const dm = session.guildId ? undefined : dms.find((d) => d.id === session.channelId)
+  const participantIds = dm && roomIds.length > 0 ? roomIds : session.participantIds
   const speaker = users.get(speakingIds[0] ?? '')
   return (
     <GlassPanel as="section" corners className="hud" aria-label="Голосовой канал">
       <div className="hud__lobby">
-        <Link
-          to="/g/$guildId/v/$channelId"
-          params={{ guildId: session.guildId, channelId: session.channelId }}
-          className="caps hud__room"
-        >
-          {session.channelName}
-        </Link>
+        {session.guildId ? (
+          <Link
+            to="/g/$guildId/v/$channelId"
+            params={{ guildId: session.guildId, channelId: session.channelId }}
+            className="caps hud__room"
+          >
+            {session.channelName}
+          </Link>
+        ) : (
+          <Link to="/home/dm/$userId" params={{ userId: dm?.userId ?? '' }} className="caps hud__room">
+            Звонок · {session.channelName}
+          </Link>
+        )}
         {/* idle при живой сессии — движок ещё не начал подключение (запрос токена) */}
         <span className="hud__ping" data-status={status === 'idle' ? 'connecting' : status}>
           {status === 'connecting' || status === 'idle'
@@ -66,7 +78,7 @@ function HudPanel() {
       </div>
       <span className="hud__sep" />
       <div className="hud__people">
-        {session.participantIds.map((id) => {
+        {participantIds.map((id) => {
           const u = users.get(id)
           return u ? (
             <Avatar key={id} user={u} size={34} ring={speakingIds.includes(id) ? 'speaking' : undefined} />
@@ -84,7 +96,13 @@ function HudPanel() {
         </span>
       )}
       <div className="hud__now">
-        <b>{speaker ? `${speaker.nickname} говорит` : `${session.participantIds.length} в лобби`}</b>
+        <b>
+          {speaker
+            ? `${speaker.nickname} говорит`
+            : dm && participantIds.length < 2
+              ? 'ждём собеседника…'
+              : `${participantIds.length} ${dm ? 'в звонке' : 'в лобби'}`}
+        </b>
         {session.activity && <small>{session.activity}</small>}
       </div>
       {/* Браузер не дал включить звук без нажатия (автозапуск) — одна кнопка, и всех слышно */}

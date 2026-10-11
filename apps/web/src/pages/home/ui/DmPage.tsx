@@ -4,15 +4,18 @@ import { useParams } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { dmChannelIdFor, dmKeys, dmQueries } from '@/entities/dm'
 import { Avatar, presenceLabel, useUserMap } from '@/entities/user'
+import { voiceQueries } from '@/entities/voice'
+import { useVoiceSession } from '@/features/voice-session'
+import { useMicConstraints } from '@/features/voice-settings'
 import { http } from '@/shared/api'
-import { Icon, LogoLoader } from '@/shared/ui'
+import { Button, Icon, LogoLoader, toast } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
 import { usePlayerCard } from '@/widgets/player-card'
 
 /** Личная переписка: тот же чат, что в каналах, но в шапке — собеседник и его статус */
 export function DmPage() {
   const { userId } = useParams({ from: '/_app/home/dm/$userId' })
-  const { data: dms = [], isSuccess } = useQuery(dmQueries.all())
+  const { data: dms = [], isSuccess, isError: listFailed, refetch } = useQuery(dmQueries.all())
   const user = useUserMap().get(userId)
   const qc = useQueryClient()
   const tried = useRef('')
@@ -33,6 +36,34 @@ export function DmPage() {
   }, [dms, isSuccess, mutate, userId])
   const channelId = dmChannelIdFor(userId, dms)
   const openCard = usePlayerCard((s) => s.open)
+  // Звонок в личке — тот же голос, что в каналах клана: комната LiveKit на эту переписку
+  const { data: voice } = useQuery(voiceQueries.current())
+  const { join, leave } = useVoiceSession(useMicConstraints())
+  const inCall = !!channelId && voice?.channelId === channelId
+
+  // Сервис личек ответил ошибкой — не крутим загрузку вечно, а говорим об этом и даём повторить
+  if (!channelId && (listFailed || openDm.isError)) {
+    return (
+      <main className="chat glass glass--dense chat--failed">
+        <div className="chat__empty">
+          <Icon name="chat" size={28} />
+          <b>Не удалось открыть переписку</b>
+          <p>Сервис личных сообщений сейчас не отвечает. Попробуйте ещё раз чуть позже.</p>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              tried.current = ''
+              openDm.reset()
+              void refetch()
+            }}
+          >
+            Повторить
+          </Button>
+        </div>
+      </main>
+    )
+  }
 
   // Переписку с этим игроком только что создали на бэке — ждём её id
   if (!channelId) {
@@ -55,8 +86,32 @@ export function DmPage() {
             <h1 className="chat__title">{user.nickname}</h1>
             <span className="chat__topic">{user.activity ?? presenceLabel[user.presence]}</span>
             <span className="chat__head-actions">
-              <button type="button" className="icon-btn" aria-label={`Позвонить ${user.nickname}`} disabled>
-                <Icon name="phone" size={17} />
+              <button
+                type="button"
+                className="icon-btn"
+                data-call={inCall || undefined}
+                aria-label={inCall ? 'Завершить звонок' : `Позвонить ${user.nickname}`}
+                title={inCall ? 'Завершить звонок' : 'Позвонить'}
+                disabled={join.isPending || leave.isPending}
+                onClick={() =>
+                  inCall
+                    ? leave.mutate()
+                    : join.mutate(
+                        { channelId, channelName: user.nickname },
+                        {
+                          // Сигнала «входящий звонок» у сервера пока нет — собеседник подключается сам
+                          onSuccess: () =>
+                            toast({
+                              tone: 'success',
+                              title: `Вы в звонке с ${user.nickname}`,
+                              description:
+                                'Собеседник подключится, когда тоже нажмёт «Позвонить» в этой переписке.',
+                            }),
+                        },
+                      )
+                }
+              >
+                <Icon name={inCall ? 'leave' : 'phone'} size={17} />
               </button>
             </span>
           </>

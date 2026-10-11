@@ -86,7 +86,18 @@ export const voiceEngine = {
     leaving = false
     set({ status: 'connecting' })
 
-    r.on(RoomEvent.ActiveSpeakersChanged, (speakers) => set({ speakingIds: speakers.map((p) => p.identity) }))
+    const roster = () =>
+      set({
+        participantIds: [
+          r.localParticipant.identity,
+          ...[...r.remoteParticipants.values()].map((p) => p.identity),
+        ],
+      })
+    r.on(RoomEvent.ParticipantConnected, roster)
+      .on(RoomEvent.ParticipantDisconnected, roster)
+      .on(RoomEvent.ActiveSpeakersChanged, (speakers) =>
+        set({ speakingIds: speakers.map((p) => p.identity) }),
+      )
       .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
         if (track.kind === 'audio') {
           // Голос и звук чужого экрана: свой <audio> на каждый трек, «Звук» выключает их все
@@ -140,6 +151,7 @@ export const voiceEngine = {
       throw err
     }
     set({ status: 'connected', audioBlocked: !r.canPlaybackAudio })
+    roster()
     levelFrame = requestAnimationFrame(levelLoop)
     // Пинг — задержка сигнального канала LiveKit; сервер его не знает
     pingTimer = setInterval(() => {
