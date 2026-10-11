@@ -1,4 +1,5 @@
 import { type MicOptions, useVoiceRuntime } from '@/shared/api'
+import { canShareScreen } from '@/shared/lib'
 import { Button } from '@/shared/ui'
 import { toggleDeafen, toggleMic, toggleScreen } from '../model/voiceCall'
 import { useVoiceControls } from '../model/voiceControlsStore'
@@ -35,7 +36,8 @@ export function VoiceControls({ mic, onLeave }: { mic: MicOptions; onLeave?: () 
         className="hud-btn"
         aria-label={sharingScreen ? 'Остановить показ экрана' : 'Показать экран'}
         aria-pressed={sharingScreen}
-        disabled={!connected}
+        disabled={!connected || !canShareScreen()}
+        title={canShareScreen() ? undefined : 'Этот браузер не умеет показывать экран'}
         onClick={() => void toggleScreen()}
       >
         Экран

@@ -1,6 +1,7 @@
 import type { LiveStream } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type StreamSource, streamEngine, useStreamRuntime } from '@/shared/api'
+import { canShareScreen } from '@/shared/lib'
 import { Button, Segmented, toast } from '@/shared/ui'
 import { stopLive } from '../model/broadcast'
 
@@ -22,12 +23,14 @@ export function HostControls({ stream }: { stream: LiveStream }) {
 
   return (
     <div className="host-controls">
-      <Segmented
-        label="Что показывать"
-        options={sources}
-        value={source}
-        onChange={(next) => next !== source && switchSource.mutate(next)}
-      />
+      {canShareScreen() && (
+        <Segmented
+          label="Что показывать"
+          options={sources}
+          value={source}
+          onChange={(next) => next !== source && switchSource.mutate(next)}
+        />
+      )}
       <Button size="sm" variant="danger" icon="leave" loading={stop.isPending} onClick={() => stop.mutate()}>
         Завершить эфир
       </Button>

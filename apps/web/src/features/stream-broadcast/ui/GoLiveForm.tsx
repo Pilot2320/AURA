@@ -4,14 +4,17 @@ import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { streamCategories } from '@/entities/stream'
 import { ApiError, type MicOptions, type StreamSource } from '@/shared/api'
+import { canShareScreen } from '@/shared/lib'
 import { Button, Field, Segmented, Select, toast } from '@/shared/ui'
 import { goLive } from '../model/broadcast'
 import './StreamBroadcast.css'
 
-const sources = [
+const allSources = [
   { value: 'screen', label: 'Экран' },
   { value: 'camera', label: 'Камера' },
 ] as const
+/** На телефоне браузер экран не показывает — остаётся камера */
+const sources = canShareScreen() ? allSources : allSources.filter((s) => s.value === 'camera')
 
 const NO_CHAT = ''
 
@@ -49,7 +52,7 @@ export function GoLiveForm({
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<string>(streamCategories[0].value)
   const [chatId, setChatId] = useState<string>(NO_CHAT)
-  const [source, setSource] = useState<StreamSource>('screen')
+  const [source, setSource] = useState<StreamSource>(sources[0].value)
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
 
