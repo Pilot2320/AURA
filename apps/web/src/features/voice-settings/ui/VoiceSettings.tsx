@@ -176,8 +176,8 @@ export function VoiceSettings() {
       <SettingsGroup title="Голосовое лобби">
         <SettingsRow
           label="Когда включать микрофон"
-          description="Заработает вместе с голосовыми лобби."
-          soon="голос (LiveKit): POST /voice/join"
+          description="Сейчас микрофон работает по голосу; режим «пока зажата клавиша» — следующим шагом."
+          soon="push-to-talk"
           stack
         >
           <fieldset className="voice-set__mode" disabled>

@@ -1,6 +1,5 @@
 import type { User } from '@aura/contracts'
 import { motion } from 'motion/react'
-import type { Ref } from 'react'
 import { Avatar } from '@/entities/user'
 import { spring } from '@/shared/lib/motion'
 import { Icon } from '@/shared/ui'
@@ -12,16 +11,17 @@ interface VoiceTileProps {
   deafened: boolean
   streaming: boolean
   isMe: boolean
-  /** Для своей плитки: сюда пишется --level (громкость микрофона) без перерисовки React */
-  ref?: Ref<HTMLLIElement>
 }
 
-/** Плитка участника голосового канала: кто говорит — подсвечен, ромб вокруг аватара дышит с голосом */
-export function VoiceTile({ user, speaking, muted, deafened, streaming, isMe, ref }: VoiceTileProps) {
+/**
+ * Плитка участника голосового канала: кто говорит — подсвечен, ромб вокруг аватара следует настоящей громкости.
+ * --level пишет движок голоса прямо в элемент (data-voice-level), без перерисовки React
+ */
+export function VoiceTile({ user, speaking, muted, deafened, streaming, isMe }: VoiceTileProps) {
   return (
     <motion.li
-      ref={ref}
       layout
+      data-voice-level={user.id}
       className="vtile"
       data-speaking={speaking || undefined}
       data-me={isMe || undefined}

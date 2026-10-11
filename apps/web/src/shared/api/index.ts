@@ -1,6 +1,7 @@
 export { type ConnectionStatus, connection, useConnectionStatus } from './connection'
 export { ApiError, configureAuth, http, uploadMedia } from './http'
 export type { RealtimeTransport } from './realtime'
+export * from './voice'
 
 import { createAppTransport } from './phoenixApp'
 /** Единый real-time транспорт приложения: Phoenix Channels сервиса messaging */

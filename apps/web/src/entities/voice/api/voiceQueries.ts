@@ -14,10 +14,7 @@ export const voiceQueries = {
       queryKey: voiceKeys.current,
       queryFn: () => http<VoiceSession | null>('/voice/current'),
     }),
-  /**
-   * Кто в каких голосовых каналах сервера (media). Пока голос в media не подключён (LiveKit),
-   * эндпоинта нет — считаем, что в каналах никого.
-   */
+  /** Кто в каких голосовых каналах клана (media); дальше обновляется событием voice:changed. Нет ручки — никого */
   rooms: (guildId: string) =>
     queryOptions({
       queryKey: voiceKeys.rooms(guildId),

@@ -62,7 +62,17 @@
     linear-gradient(135deg, #20165a, #08070f);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
+/* Настоящий экран из LiveKit — поверх заставки, целиком (без обрезки краёв) */
+.voice__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
 .voice__screen .badge-live {
+  z-index: 1;
   position: absolute;
   top: 14px;
   left: 14px;
@@ -74,7 +84,14 @@
 .voice__screen-label b {
   color: #fff;
 }
+.voice__screen[data-live] .voice__screen-label {
+  position: relative;
+  padding: 4px 10px;
+  border-radius: var(--radius-small);
+  background: rgba(0, 0, 0, 0.55);
+}
 .voice__screen .btn {
+  position: relative;
   margin-left: auto;
 }
 
@@ -159,14 +176,6 @@
 .vtile[data-speaking] .vtile__ring {
   border-color: var(--success);
   box-shadow: 0 0 18px rgba(61, 214, 140, 0.45);
-}
-.vtile[data-speaking]:not([data-me]) .vtile__ring {
-  animation: vtile-pulse 1.2s ease-in-out infinite;
-}
-@keyframes vtile-pulse {
-  50% {
-    scale: 1.08;
-  }
 }
 .vtile__name {
   display: flex;

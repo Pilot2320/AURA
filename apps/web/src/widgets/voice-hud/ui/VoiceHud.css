@@ -29,6 +29,11 @@
   margin-top: 3px;
   white-space: nowrap;
 }
+/* Пока подключаемся — приглушённо, без зелёного «всё хорошо» */
+.hud__ping[data-status="connecting"],
+.hud__ping[data-status="reconnecting"] {
+  color: var(--text-muted);
+}
 .hud__sep {
   width: 1px;
   height: 32px;

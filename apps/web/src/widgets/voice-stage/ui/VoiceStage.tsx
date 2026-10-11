@@ -3,21 +3,28 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { userQueries, useUserMap } from '@/entities/user'
-import { useSpeakingSync, voiceQueries } from '@/entities/voice'
-import { useVoiceControls } from '@/features/voice-controls'
-import { useVoiceSession } from '@/features/voice-session'
+import { voiceQueries } from '@/entities/voice'
+import { useVoiceControls, useVoiceSession } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
-import { realtime } from '@/shared/api'
-import { useMicLevel } from '@/shared/lib/audio'
+import { useVoiceRuntime, voiceEngine } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
 import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { VoiceTile } from './VoiceTile'
 import './VoiceStage.css'
 
+/** Экран, который сейчас показывают в комнате (трек LiveKit), в <video>; свой — превью без звука */
+function ScreenVideo({ userId }: { userId: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    return el && userId ? voiceEngine.attachScreen(el) : undefined
+  }, [userId])
+  return <video ref={ref} className="voice__video" autoPlay playsInline muted />
+}
+
 /**
- * Голосовой канал: сцена трансляции экрана, плитки участников, вход и выход.
- * «Проверить микрофон» слушает настоящий голос: ваша плитка, кольцо и HUD реагируют на громкость,
- * а «говорит» уходит событием voice:speaking — как будет с LiveKit.
+ * Голосовой канал: сцена показа экрана, плитки участников, вход и выход.
+ * Голос, громкость и экран — LiveKit (shared/api/voice); кто в канале и значки — сервис media.
  */
 export function VoiceStage({ guildId, channelId }: { guildId: string; channelId: string }) {
   const { data: session } = useQuery(voiceQueries.current())
@@ -25,37 +32,21 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
   const { data: me } = useQuery(userQueries.me())
   const users = useUserMap()
-  const { join, leave } = useVoiceSession()
+  const mic = useMicConstraints()
+  const { join, leave } = useVoiceSession(mic)
   const micMuted = useVoiceControls((s) => s.micMuted)
-  useSpeakingSync()
+  const speakingIds = useVoiceRuntime((s) => s.speakingIds)
+  const screen = useVoiceRuntime((s) => s.screen)
 
   const channel = channels.find((c) => c.id === channelId)
   const inRoom = session?.channelId === channelId
   const room = inRoom ? session : rooms.find((r) => r.channelId === channelId)
   const participants = (room?.participantIds ?? []).flatMap((id) => users.get(id) ?? [])
-  const speakingIds = inRoom ? session.speakingIds : []
-  const streamer = room?.streamerId ? users.get(room.streamerId) : undefined
+  // В комнате экран берём из LiveKit (он и показывает видео); снаружи — только кто показывает, по данным media
+  const streamerId = inRoom ? screen?.userId : room?.streamerId
+  const streamer = streamerId ? users.get(streamerId) : undefined
 
-  const myTile = useRef<HTMLLIElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const constraints = useMicConstraints()
-  const mic = useMicLevel({
-    constraints,
-    onLevel: (level) => myTile.current?.style.setProperty('--level', level.toFixed(3)),
-    onSpeaking: (speaking) =>
-      me && realtime.emit('voice:speaking', { channelId, userId: me.id, speaking: speaking && !micMuted }),
-  })
-
-  // Вышли из канала — проверку микрофона выключаем; выключили микрофон — сразу «молчим»
-  const { active: micActive, stop: stopMic } = mic
-  useEffect(() => {
-    if (!inRoom && micActive) stopMic()
-  }, [inRoom, micActive, stopMic])
-  useEffect(() => {
-    if (micMuted && me) realtime.emit('voice:speaking', { channelId, userId: me.id, speaking: false })
-  }, [micMuted, me, channelId])
-
-  const toggleMic = () => (mic.active ? mic.stop() : mic.start())
   const expand = () => stageRef.current?.requestFullscreen?.()
 
   return (
@@ -67,18 +58,8 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
           {participants.length} в канале{room?.activity ? ` · ${room.activity}` : ''}
         </span>
         <span className="voice__actions">
-          {inRoom && (
-            <Button
-              size="sm"
-              icon={mic.active ? 'micOff' : 'mic'}
-              variant={mic.active ? 'ghost' : 'secondary'}
-              onClick={toggleMic}
-            >
-              {mic.active ? 'Остановить проверку' : 'Проверить микрофон'}
-            </Button>
-          )}
           {inRoom ? (
-            <Button size="sm" variant="danger" icon="leave" onClick={() => leave.mutate(guildId)}>
+            <Button size="sm" variant="danger" icon="leave" onClick={() => leave.mutate()}>
               Выйти
             </Button>
           ) : (
@@ -87,14 +68,13 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
               variant="primary"
               icon="volume"
               loading={join.isPending}
-              onClick={() => join.mutate({ guildId, channelId })}
+              onClick={() => join.mutate({ channelId, channelName: channel?.name })}
             >
               Войти в канал
             </Button>
           )}
         </span>
       </header>
-      {mic.error && <p className="voice__error">{mic.error}</p>}
 
       <div className="voice__body">
         <AnimatePresence initial={false}>
@@ -103,16 +83,29 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
               key="stage"
               ref={stageRef}
               className="voice__screen"
+              data-live={(inRoom && !!screen) || undefined}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={spring.soft}
             >
+              {inRoom && screen && <ScreenVideo userId={screen.userId} />}
               <span className="badge-live">LIVE</span>
               <span className="voice__screen-label">
-                <b>{streamer.nickname}</b> показывает экран
+                {screen?.local ? (
+                  <>
+                    <b>Вы</b> показываете экран
+                  </>
+                ) : (
+                  <>
+                    <b>{streamer.nickname}</b> показывает экран
+                    {inRoom ? '' : ' — войдите в канал, чтобы смотреть'}
+                  </>
+                )}
               </span>
-              <Button size="sm" variant="ghost" icon="expand" aria-label="На весь экран" onClick={expand} />
+              {inRoom && (
+                <Button size="sm" variant="ghost" icon="expand" aria-label="На весь экран" onClick={expand} />
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -129,12 +122,11 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
               {participants.map((u) => (
                 <VoiceTile
                   key={u.id}
-                  ref={u.id === me?.id ? myTile : undefined}
                   user={u}
-                  speaking={speakingIds.includes(u.id)}
+                  speaking={inRoom && speakingIds.includes(u.id)}
                   muted={room?.mutedIds.includes(u.id) || (u.id === me?.id && inRoom && micMuted)}
                   deafened={room?.deafenedIds.includes(u.id) ?? false}
-                  streaming={room?.streamerId === u.id}
+                  streaming={streamerId === u.id}
                   isMe={u.id === me?.id}
                 />
               ))}
