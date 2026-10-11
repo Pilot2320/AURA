@@ -1,0 +1,103 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { spring } from '@/shared/lib/motion'
+import { Button, ImageCropper, type ImageCropperHandle, toast } from '@/shared/ui'
+
+export type CropKind = 'avatar' | 'banner'
+
+/** Рамка на экране и размер готового файла: аватар — квадрат 256, баннер — 3:1, 960×320 */
+const geometry: Record<CropKind, { width: number; height: number; out: { width: number; height: number } }> =
+  {
+    avatar: { width: 260, height: 260, out: { width: 256, height: 256 } },
+    banner: { width: 420, height: 140, out: { width: 960, height: 320 } },
+  }
+
+/** Окно кадрирования поверх настроек: «Готово» отдаёт обрезанный файл, «Отмена» и Esc — закрыть */
+export function CropDialog({
+  kind,
+  src,
+  onDone,
+  onClose,
+}: {
+  kind: CropKind | null
+  src: string | null
+  onDone: (file: File) => void
+  onClose: () => void
+}) {
+  const cropper = useRef<ImageCropperHandle>(null)
+  const [busy, setBusy] = useState(false)
+  const open = !!kind && !!src
+  // Рамка влезает в экран телефона: расчёт кадра идёт от этих же размеров, поэтому CSS её не сжимает
+  const frameFor = (g: (typeof geometry)[CropKind]) => {
+    const k = Math.min(1, (window.innerWidth - 76) / g.width)
+    return { width: Math.round(g.width * k), height: Math.round(g.height * k) }
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  const done = async () => {
+    if (!kind || !cropper.current) return
+    setBusy(true)
+    try {
+      onDone(await cropper.current.export(geometry[kind].out, kind))
+    } catch {
+      toast({ tone: 'error', title: 'Не удалось обрезать картинку', description: 'Попробуйте другой файл.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return createPortal(
+    <AnimatePresence>
+      {open && kind && src && (
+        <div className="crop-dialog" key="crop">
+          <motion.button
+            type="button"
+            tabIndex={-1}
+            aria-label="Закрыть"
+            className="crop-dialog__backdrop"
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.div
+            className="crop-dialog__card"
+            role="dialog"
+            aria-modal="true"
+            aria-label={kind === 'avatar' ? 'Кадр аватара' : 'Кадр баннера'}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.15 } }}
+            transition={spring.soft}
+          >
+            <h3>{kind === 'avatar' ? 'Аватар' : 'Баннер карточки'}</h3>
+            <p>Перетащите картинку и приблизьте колесом или ползунком.</p>
+            <ImageCropper
+              ref={cropper}
+              src={src}
+              shape={kind === 'avatar' ? 'round' : 'wide'}
+              width={frameFor(geometry[kind]).width}
+              height={frameFor(geometry[kind]).height}
+            />
+            <div className="crop-dialog__actions">
+              <Button variant="ghost" size="sm" onClick={onClose}>
+                Отмена
+              </Button>
+              <Button variant="primary" size="sm" loading={busy} onClick={() => void done()}>
+                Готово
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}

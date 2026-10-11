@@ -29,6 +29,13 @@
   color: #fff;
   font-weight: 700;
 }
+.avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  corner-shape: round;
+}
 .avatar__presence {
   position: absolute;
   right: -1px;

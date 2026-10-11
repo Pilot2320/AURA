@@ -20,7 +20,7 @@ export function PlayerCardView({
   className,
 }: {
   user: Pick<User, 'nickname' | 'initials' | 'color'> &
-    Partial<Pick<User, 'presence' | 'activity' | 'bio' | 'rank'>>
+    Partial<Pick<User, 'presence' | 'activity' | 'bio' | 'rank' | 'avatarUrl' | 'bannerUrl'>>
   role?: GuildRole
   actions?: ReactNode
   className?: string
@@ -28,7 +28,12 @@ export function PlayerCardView({
   const presence = user.presence ?? 'offline'
   return (
     <article className={cn('pcard', className)} style={{ '--pcard-color': user.color } as CSSProperties}>
-      <div className="pcard__banner" aria-hidden="true" />
+      <div
+        className="pcard__banner"
+        data-image={user.bannerUrl ? true : undefined}
+        style={user.bannerUrl ? { backgroundImage: `url("${user.bannerUrl}")` } : undefined}
+        aria-hidden="true"
+      />
       <div className="pcard__avatar">
         <Avatar user={user} size={72} presence={presence} />
       </div>

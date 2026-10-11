@@ -15,6 +15,11 @@
     linear-gradient(115deg, transparent 0 58%, rgba(0, 0, 0, 0.22) 58% 100%),
     linear-gradient(115deg, var(--pcard-color), var(--accent));
 }
+/* Свой баннер игрока — картинка на всю шапку вместо граней */
+.pcard__banner[data-image] {
+  background-size: cover;
+  background-position: center;
+}
 .pcard__avatar {
   position: absolute;
   top: 44px;
