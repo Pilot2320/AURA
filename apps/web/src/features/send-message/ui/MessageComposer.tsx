@@ -1,7 +1,7 @@
 import type { Attachment } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { messageQueries, plainText, useComposer, withReply } from '@/entities/message'
+import { messageQueries, plainText, useComposer } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
@@ -157,7 +157,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       for (const file of files) {
         attachments.push(await uploadMedia(file))
       }
-      send.mutate({ text: replyToId ? withReply(replyToId, value) : value, attachments })
+      send.mutate({ text: value, attachments, replyToId })
       if (replyToId) cancelReply(channelId)
       setText('')
       setFiles([])

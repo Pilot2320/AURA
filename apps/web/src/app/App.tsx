@@ -6,6 +6,7 @@ import { AppearanceSync } from './providers/AppearanceSync'
 import { NotificationSync } from './providers/NotificationSync'
 import { QueryProvider } from './providers/QueryProvider'
 import { RealtimeSync } from './providers/RealtimeSync'
+import { UnreadSync } from './providers/UnreadSync'
 import { router } from './router/router'
 import './styles/index.css'
 
@@ -21,6 +22,7 @@ export function App() {
         <AppearanceSync />
         <RealtimeSync />
         <NotificationSync />
+        <UnreadSync />
         <RouterProvider router={router} />
         <Toaster />
       </MotionConfig>

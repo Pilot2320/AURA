@@ -40,7 +40,7 @@ export function RealtimeSync() {
           return [...rest, msg]
         })
       }),
-      // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt сервис пока не отдаёт)
+      // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt приходит в самом сообщении)
       realtime.subscribe('message:updated', (msg) => {
         qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) =>
           old?.map((m) => (m.id === msg.id ? { ...m, ...msg, clientKey: m.clientKey, edited: true } : m)),

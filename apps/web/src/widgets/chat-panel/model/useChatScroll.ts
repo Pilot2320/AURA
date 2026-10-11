@@ -148,6 +148,14 @@ export function useChatScroll(channelId: string, messages: Message[], meId: stri
     loadingOlder,
     /** Сообщение появилось после открытия канала — въезжает анимацией; история — без неё */
     isFresh: (m: Message) => !!m.pending || Date.parse(m.createdAt) > openedAt.current - 30_000,
+    /** Догрузить историю, пока не появится сообщение (переход по цитате к давнему) — не больше 10 страниц */
+    reveal: async (id: string) => {
+      for (let i = 0; i < 10 && !document.getElementById(`msg-${id}`) && state.current.hasMore; i++) {
+        await loadOlder()
+        await new Promise(requestAnimationFrame)
+      }
+      return !!document.getElementById(`msg-${id}`)
+    },
     toBottom: () => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' }),
   }
 }

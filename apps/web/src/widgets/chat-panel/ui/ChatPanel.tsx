@@ -12,6 +12,7 @@ import {
   useComposer,
 } from '@/entities/message'
 import { useSession } from '@/entities/session'
+import { useMarkRead } from '@/entities/unread'
 import { useUserMap } from '@/entities/user'
 import { MessageActionSheet, MessageEditor, MessageToolbar } from '@/features/message-actions'
 import { MessageComposer } from '@/features/send-message'
@@ -44,20 +45,22 @@ function quoteFor(
   m: Message,
   byId: Map<string, Message>,
   users: ReturnType<typeof useUserMap>,
-  jump: (id: string) => void,
+  jump: (id: string) => Promise<void>,
 ): MessageQuote | undefined {
   const replyToId = m.replyTo?.id ?? parseReply(m.text).replyToId
   if (!replyToId) return undefined
   const original = byId.get(replyToId)
   if (original) {
     const text = plainText(original.text) || (original.attachments?.length ? 'Вложение' : '')
-    return { author: users.get(original.authorId), text, onClick: () => jump(replyToId) }
+    return { author: users.get(original.authorId), text, onClick: () => void jump(replyToId) }
   }
   if (m.replyTo) {
+    // Оригинала нет в загруженной ленте: цитата от сервиса, клик догружает историю до него
     return {
       author: users.get(m.replyTo.authorId),
       text: m.replyTo.deleted ? 'Сообщение удалено' : m.replyTo.text,
       deleted: m.replyTo.deleted,
+      onClick: m.replyTo.deleted ? undefined : () => void jump(replyToId),
     }
   }
   return { text: 'Сообщение удалено или ещё не загружено', deleted: true }
@@ -70,6 +73,8 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const meId = useSession((s) => s.user?.id)
   const feed = useChatScroll(channelId, messages, meId)
+  // Дочитали до низа на видимой вкладке — канал прочитан (PUT /read с последним подтверждённым сообщением)
+  useMarkRead(channelId, messages.findLast((m) => !m.pending)?.id, feed.atBottom)
   const editingId = useComposer((s) => s.editingId)
   const byId = new Map(messages.map((m) => [m.id, m]))
   /** К какому сообщению перешли по цитате — подсвечиваем */
@@ -86,7 +91,8 @@ export function ChatPanel({ channelId, head, placeholder, onAuthorClick, canMode
     return () => clearTimeout(t)
   }, [highlightId])
 
-  const jump = (id: string) => {
+  const jump = async (id: string) => {
+    if (!document.getElementById(`msg-${id}`) && !(await feed.reveal(id))) return
     document.getElementById(`msg-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     setHighlightId(id)
   }
