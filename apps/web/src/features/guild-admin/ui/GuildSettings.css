@@ -123,6 +123,10 @@
 .gset__preview-text {
   display: grid;
   gap: 2px;
+  color: var(--text);
+}
+/* Поверх картинки-баннера — белым с тенью; без баннера фон светлый в светлой теме, там обычный цвет текста */
+.gset__preview[data-banner] .gset__preview-text {
   color: #fff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }

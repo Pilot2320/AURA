@@ -250,8 +250,8 @@
 }
 
 @media (max-width: 820px) {
-  .voice__meta,
-  .voice__actions .btn__text {
+  /* Кнопка в шапке одна («Войти в канал» / «Выйти») — подпись помещается и на телефоне */
+  .voice__meta {
     display: none;
   }
   .voice__grid {

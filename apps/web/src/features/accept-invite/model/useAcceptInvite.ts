@@ -17,7 +17,7 @@ export function useAcceptInvite(code: string) {
       } else {
         qc.invalidateQueries({ queryKey: key })
       }
-      qc.invalidateQueries({ queryKey: inviteKeys.preview(code) })
+      qc.invalidateQueries({ queryKey: inviteKeys.preview(code).slice(0, 2) })
     },
   })
 }

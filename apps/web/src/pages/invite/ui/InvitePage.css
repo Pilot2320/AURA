@@ -165,6 +165,10 @@
   background: linear-gradient(115deg, #ff6b86 0 48%, #c8102e 48% 100%);
   box-shadow: 0 0 26px rgba(255, 59, 92, 0.4);
 }
+/* Гостю — не ошибка, а приглашение: ромб в цвет акцента */
+.invite__guest i {
+  background: linear-gradient(115deg, var(--accent-hi) 0 48%, var(--accent-lo) 48% 100%);
+}
 .invite__dead h1 {
   font-size: 22px;
   font-weight: 800;

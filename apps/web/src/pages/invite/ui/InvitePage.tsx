@@ -7,6 +7,7 @@ import { inviteQueries } from '@/entities/invite'
 import { useSession } from '@/entities/session'
 import { Avatar } from '@/entities/user'
 import { useAcceptInvite } from '@/features/accept-invite'
+import { ApiError } from '@/shared/api'
 import { fadeUp, spring } from '@/shared/lib/motion'
 import { Button, GlassPanel, LogoLoader, toast, Wordmark } from '@/shared/ui'
 import { BackgroundScene, sceneFor } from '@/widgets/background-scene'
@@ -22,8 +23,20 @@ const MAX_FACES = 5
 export function InvitePage() {
   const { code } = useParams({ from: '/invite/$code' })
   const navigate = useNavigate()
-  const authed = useSession((s) => s.status === 'authenticated')
-  const { data: invite, isPending, isError } = useQuery(inviteQueries.preview(code))
+  const status = useSession((s) => s.status)
+  const authed = status === 'authenticated'
+  // Пока сессия восстанавливается, не спрашиваем: иначе вошедший на миг выглядел бы гостем
+  const {
+    data: invite,
+    isPending,
+    error,
+  } = useQuery({
+    ...inviteQueries.preview(code, authed),
+    enabled: status !== 'unknown',
+  })
+  /** Гость, а сервис показывает приглашение только после входа (#23) — зовём войти, а не «недействительно» */
+  const needsLogin = !authed && error instanceof ApiError && error.status === 401
+  const isError = !!error && !needsLogin
   const accept = useAcceptInvite(code)
 
   const guild = invite?.guild
@@ -66,6 +79,28 @@ export function InvitePage() {
             glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
           >
             {isPending && <LogoLoader label="Ищем клан" size={120} />}
+
+            {needsLogin && (
+              <div className="invite__dead invite__guest">
+                <i aria-hidden="true" />
+                <h1>Вас пригласили в клан</h1>
+                <p>
+                  Войдите или создайте аккаунт — сразу после этого откроется приглашение, и вы вступите в один
+                  клик.
+                </p>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="invite__cta"
+                  onClick={() => navigate({ to: '/login', search: { redirect } })}
+                >
+                  Войти
+                </Button>
+                <Link to="/register" search={{ redirect }} className="invite__link">
+                  Нет аккаунта? Создать за минуту
+                </Link>
+              </div>
+            )}
 
             {isError && (
               <div className="invite__dead">
