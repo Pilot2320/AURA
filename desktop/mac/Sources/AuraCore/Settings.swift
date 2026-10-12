@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AppVersion {
-    public static let current = "1.0.0"
+    public static let current = "1.2.1"
     public static let defaultServer = "https://auraoff.space"
     public static let defaultUpdateManifest = "https://auraoff.space/desktop/updates/current"
 }
@@ -9,6 +9,20 @@ public enum AppVersion {
 public enum InputMode: String, Codable, Equatable, Sendable {
     case voiceActivity
     case pushToTalk
+}
+
+public enum GraphicsQuality: String, Codable, Equatable, Sendable {
+    case full
+    case balanced
+    case primitive
+
+    public static func parse(_ raw: String) -> GraphicsQuality {
+        switch raw {
+        case "balanced": return .balanced
+        case "primitive": return .primitive
+        default: return .full
+        }
+    }
 }
 
 public struct Shortcut: Codable, Equatable, Sendable {
@@ -73,6 +87,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public var zoom: Double
     public var alwaysOnTop: Bool
     public var hardwareAcceleration: Bool
+    public var graphics: GraphicsQuality
+    public var developerTools: Bool
     public var updateManifestUrl: String
     public var downloadDirectory: String
     public var windowX: Double?
@@ -117,6 +133,8 @@ public struct Settings: Codable, Equatable, Sendable {
         zoom = 1
         alwaysOnTop = false
         hardwareAcceleration = true
+        graphics = .full
+        developerTools = false
         updateManifestUrl = AppVersion.defaultUpdateManifest
         downloadDirectory = ""
         windowX = nil
@@ -139,7 +157,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case pushToTalkEnabled, pushToTalkShortcut
         case globalMuteEnabled, muteShortcut, globalDeafenEnabled, deafenShortcut
         case mediaKeysMute, gamepadPushToTalk, spellcheck, zoom, alwaysOnTop
-        case hardwareAcceleration, updateManifestUrl, downloadDirectory
+        case hardwareAcceleration, graphics, developerTools, updateManifestUrl, downloadDirectory
         case windowX, windowY, windowWidth, windowHeight, windowMaximized
         case lockEnabled, lockAfterMinutes, hideFromCapture, clearClipboard, clipboardSeconds
     }
@@ -178,6 +196,8 @@ public struct Settings: Codable, Equatable, Sendable {
         globalDeafenEnabled = bool(.globalDeafenEnabled, true)
         deafenShortcut = (try? c.decode(Shortcut.self, forKey: .deafenShortcut)) ?? defaults.deafenShortcut
         mediaKeysMute = bool(.mediaKeysMute, false)
+        graphics = GraphicsQuality.parse(string(.graphics, "full"))
+        developerTools = bool(.developerTools, false)
         gamepadPushToTalk = bool(.gamepadPushToTalk, false)
         spellcheck = bool(.spellcheck, true)
         zoom = (try? c.decode(Double.self, forKey: .zoom)) ?? 1
@@ -229,6 +249,8 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(zoom, forKey: .zoom)
         try c.encode(alwaysOnTop, forKey: .alwaysOnTop)
         try c.encode(hardwareAcceleration, forKey: .hardwareAcceleration)
+        try c.encode(graphics, forKey: .graphics)
+        try c.encode(developerTools, forKey: .developerTools)
         try c.encode(updateManifestUrl, forKey: .updateManifestUrl)
         try c.encode(downloadDirectory, forKey: .downloadDirectory)
         try c.encodeIfPresent(windowX, forKey: .windowX)
@@ -278,6 +300,25 @@ public struct Settings: Codable, Equatable, Sendable {
 
     public var serverURL: URL {
         URL(string: serverUrl.trimmingCharacters(in: .whitespacesAndNewlines)) ?? URL(string: AppVersion.defaultServer)!
+    }
+
+    /// То, что можно отдать странице. Пути, клавиши, адрес обновлений и геометрия окна сюда не входят.
+    public func pageFields() -> [String: Any] {
+        [
+            "microphoneName": microphoneName,
+            "speakerName": speakerName,
+            "cameraName": cameraName,
+            "echoCancellation": echoCancellation,
+            "noiseSuppression": noiseSuppression,
+            "autoGain": autoGain,
+            "captureSurface": captureSurface,
+            "captureTargetName": captureTargetName,
+            "inputMode": inputMode.rawValue,
+            "notifyEnabled": notifyEnabled,
+            "doNotDisturb": doNotDisturb,
+            "spellcheck": spellcheck,
+            "graphics": graphics.rawValue,
+        ]
     }
 }
 

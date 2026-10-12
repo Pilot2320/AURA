@@ -10,6 +10,7 @@ protocol WebHost: AnyObject {
     func goBack()
     func goForward()
     func setZoom(_ value: Double)
+    func setDeveloperTools(_ enabled: Bool)
     func emit(event: String, payload: [String: Any])
     func showOffline(_ message: String)
     func startDownload(url: URL, filename: String)
@@ -70,7 +71,8 @@ final class AppModel: ObservableObject {
         }
         gamepads.onPress = { down in
             Task { @MainActor in
-                guard AppModel.shared.settings.gamepadPushToTalk, AppModel.shared.unlocked else { return }
+                guard AppModel.shared.unlocked else { return }
+                if down, !AppModel.shared.settings.gamepadPushToTalk { return }
                 AppModel.shared.handleHotkey(down ? "ptt-down" : "ptt-up")
             }
         }
@@ -312,6 +314,7 @@ final class AppModel: ObservableObject {
         hotkeys.apply(copy)
         LoginItemService.sync(copy.launchAtLogin)
         host?.setZoom(copy.zoom)
+        host?.setDeveloperTools(copy.developerTools)
         host?.window?.level = copy.alwaysOnTop ? .floating : .normal
         applyCapture()
         applyMediaKeys(copy.mediaKeysMute)
@@ -399,12 +402,20 @@ final class AppModel: ObservableObject {
 
     func setBadge(_ count: Int) {
         let safe = max(0, count)
-        NSApp.dockTile.badgeLabel = safe > 0 ? String(safe) : nil
-        let title = safe > 0 ? "(\(safe)) AURA" : "AURA"
-        host?.window?.title = title
-        statusItem?.button?.title = safe > 0 ? " \(safe)" : ""
+        let apply = { [weak self] in
+            guard let self else { return }
+            NSApp.dockTile.badgeLabel = safe > 0 ? String(safe) : nil
+            self.host?.window?.title = safe > 0 ? "(\(safe)) AURA" : "AURA"
+            self.statusItem?.button?.title = safe > 0 ? " \(safe)" : ""
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
     }
 
+    @MainActor
     func handle(_ message: BridgeMessage, webView: WKWebView) async {
         do {
             let value = try await perform(message)
@@ -414,6 +425,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    @MainActor
     private func perform(_ message: BridgeMessage) async throws -> Any? {
         switch message.method {
         case "ready":
@@ -434,6 +446,7 @@ final class AppModel: ObservableObject {
             copy.applyPagePatch(message.params)
             settings = copy
             persist()
+            refreshStatusItem()
             host?.emit(event: "settings", payload: settingsObject(copy))
             return settingsObject(copy)
         case "listDevices":
@@ -477,8 +490,8 @@ final class AppModel: ObservableObject {
             return nil
         case "download":
             guard let url = URL(string: message.string("url")),
-                  let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
-                throw BridgeFailure("Скачивание разрешено только по http и https")
+                  DeepLink.isInternal(url, serverBase: settings.serverURL) else {
+                throw BridgeFailure("Скачивать можно только файлы сервера AURA")
             }
             host?.startDownload(url: url, filename: message.string("filename"))
             return nil
@@ -517,29 +530,41 @@ final class AppModel: ObservableObject {
     }
 
     private func deliver(title: String, body: String, tag: String, url: String) {
-        guard settings.notifyEnabled, !settings.doNotDisturb else { return }
-        let visible = NSApp.isActive && (host?.window?.isKeyWindow ?? false)
-        if settings.notifyOnlyWhenHidden && visible { return }
-        notifications.show(
-            title: title.isEmpty ? "AURA" : title,
-            body: body,
-            tag: tag,
-            url: url,
-            sound: settings.notifySound
-        )
-        if !visible {
-            Task { @MainActor in NSApp.requestUserAttention(.informationalRequest) }
+        let apply = { [weak self] in
+            guard let self, self.settings.notifyEnabled, !self.settings.doNotDisturb else { return }
+            let visible = NSApp.isActive && (self.host?.window?.isKeyWindow ?? false)
+            if self.settings.notifyOnlyWhenHidden && visible { return }
+            self.notifications.show(
+                title: title.isEmpty ? "AURA" : title,
+                body: body,
+                tag: tag,
+                url: url,
+                sound: self.settings.notifySound
+            )
+            if !visible { NSApp.requestUserAttention(.informationalRequest) }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
         }
     }
 
     private func controlWindow(_ action: String) {
-        guard let window = host?.window else { return }
-        switch action {
-        case "minimize": window.miniaturize(nil)
-        case "toggleMaximize": window.zoom(nil)
-        case "fullscreen": window.toggleFullScreen(nil)
-        case "close": hideOrClose()
-        default: break
+        let apply = { [weak self] in
+            guard let self, let window = self.host?.window else { return }
+            switch action {
+            case "minimize": window.miniaturize(nil)
+            case "toggleMaximize": window.zoom(nil)
+            case "fullscreen": window.toggleFullScreen(nil)
+            case "close": self.hideOrClose()
+            default: break
+            }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
         }
     }
 
@@ -566,9 +591,7 @@ final class AppModel: ObservableObject {
     }
 
     private func settingsObject(_ settings: Settings) -> [String: Any] {
-        guard let data = try? JSONEncoder().encode(settings),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
-        return object
+        settings.pageFields()
     }
 
     private func applyMediaKeys(_ enabled: Bool) {
@@ -608,6 +631,10 @@ final class AppModel: ObservableObject {
     }
 
     private func refreshStatusItem() {
+        if !Thread.isMainThread {
+            DispatchQueue.main.async { [weak self] in self?.refreshStatusItem() }
+            return
+        }
         guard let statusItem else { return }
         let menu = NSMenu()
         let header = NSMenuItem(title: "AURA — \(presenceText)", action: nil, keyEquivalent: "")

@@ -31,7 +31,8 @@ public partial class MainWindow : Window, IShell
             Width = width;
             Height = height;
         }
-        if (settings.WindowX is double x && settings.WindowY is double y)
+        if (settings.WindowX is double x && settings.WindowY is double y &&
+            double.IsFinite(x) && double.IsFinite(y))
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
             Left = x;
@@ -40,7 +41,7 @@ public partial class MainWindow : Window, IShell
         if (settings.WindowMaximized) WindowState = WindowState.Maximized;
         Topmost = settings.AlwaysOnTop;
         DesktopState.Current.Shell = this;
-        DesktopState.Current.Changed += () => Dispatcher.Invoke(() => hotkeys.Apply(DesktopState.Current.Settings));
+        DesktopState.Current.Changed += () => Dispatcher.Invoke(ApplyHotkeys);
         SourceInitialized += (_, _) => ApplyWindowChrome();
         Loaded += OnLoaded;
         LocationChanged += (_, _) => Remember();
@@ -96,6 +97,8 @@ public partial class MainWindow : Window, IShell
             : "Открываем защищённое хранилище";
         LockBox.Visibility = DesktopState.Current.NeedsPasscode ? Visibility.Visible : Visibility.Collapsed;
         LockErrorText.Text = DesktopState.Current.LockError;
+        if (Web.CoreWebView2 is not null)
+            Web.CoreWebView2.Settings.AreDevToolsEnabled = DesktopState.Current.Settings.DeveloperTools;
         if (DesktopState.Current.AvailableUpdate is UpdateOffer offer)
         {
             UpdateBar.Visibility = Visibility.Visible;
@@ -127,7 +130,7 @@ public partial class MainWindow : Window, IShell
         {
             var folder = WindowsVault.WebRoot;
             var options = new CoreWebView2EnvironmentOptions();
-            if (!DesktopState.Current.Settings.HardwareAcceleration)
+            if (!DesktopState.Current.Settings.HardwareAcceleration || DesktopState.Current.Settings.Graphics == "primitive")
                 options.AdditionalBrowserArguments = "--disable-gpu";
             environment = await CoreWebView2Environment.CreateAsync(null, folder, options);
             await Web.EnsureCoreWebView2Async(environment);
@@ -140,7 +143,8 @@ public partial class MainWindow : Window, IShell
             return;
         }
         var core = Web.CoreWebView2;
-        core.Settings.AreDevToolsEnabled = true;
+        core.Settings.AreDevToolsEnabled = DesktopState.Current.Settings.DeveloperTools;
+        core.Settings.IsPasswordAutosaveEnabled = false;
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreDefaultContextMenusEnabled = true;
         core.Settings.IsPasswordAutosaveEnabled = true;
@@ -149,10 +153,13 @@ public partial class MainWindow : Window, IShell
             core.Settings.UserAgent += " AURADesktop/" + AppVersion.Current;
         Web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 7, 6, 14);
         Web.ZoomFactor = DesktopState.Current.Settings.Zoom;
-        var boot = "window.__AURA_DESKTOP_BOOT={platform:'windows',version:'" + AppVersion.Current + "'};";
+        var graphics = DesktopState.Current.Settings.Graphics;
+        var boot = "window.__AURA_DESKTOP_BOOT={platform:'windows',version:'" + AppVersion.Current + "',graphics:'" + graphics + "'};";
         await core.AddScriptToExecuteOnDocumentCreatedAsync(boot + "\n" + Embedded("aura-bridge.js"));
         core.WebMessageReceived += async (_, args) =>
         {
+            if (!Uri.TryCreate(args.Source, UriKind.Absolute, out var source) || DeepLink.Resolve(source, DesktopState.Current.Settings.ServerUri) is null)
+                return;
             try
             {
                 using var document = JsonDocument.Parse(args.WebMessageAsJson);
@@ -212,7 +219,11 @@ public partial class MainWindow : Window, IShell
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs args)
     {
         if (!Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri)) return;
-        Loading.Visibility = Visibility.Visible;
+        if (uri.Scheme is "javascript" or "data" or "file")
+        {
+            args.Cancel = true;
+            return;
+        }
         if (uri.Scheme == "aura")
         {
             args.Cancel = true;
@@ -230,7 +241,9 @@ public partial class MainWindow : Window, IShell
         {
             args.Cancel = true;
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            return;
         }
+        Loading.Visibility = Visibility.Visible;
     }
 
     public void Load(string url)
@@ -288,9 +301,44 @@ public partial class MainWindow : Window, IShell
     }
     public void SetBadge(int count)
     {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(() => SetBadge(count));
+            return;
+        }
         Title = count > 0 ? $"({count}) AURA" : "AURA";
         if (TaskbarItemInfo is null) return;
         TaskbarItemInfo.Description = Title;
+        TaskbarItemInfo.Overlay = count > 0 ? BadgeImage(Math.Min(count, 99)) : null;
+    }
+
+    private static System.Windows.Media.ImageSource BadgeImage(int count)
+    {
+        const int size = 32;
+        var text = count.ToString();
+        var visual = new System.Windows.Media.DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawEllipse(
+                new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x8B, 0x5C, 0xFF)),
+                null,
+                new System.Windows.Point(16, 16),
+                15,
+                15);
+            var formatted = new System.Windows.Media.FormattedText(
+                text,
+                System.Globalization.CultureInfo.CurrentCulture,
+                System.Windows.FlowDirection.LeftToRight,
+                new System.Windows.Media.Typeface("Segoe UI"),
+                text.Length > 1 ? 13 : 16,
+                System.Windows.Media.Brushes.White,
+                1);
+            dc.DrawText(formatted, new System.Windows.Point((size - formatted.Width) / 2, (size - formatted.Height) / 2 - 1));
+        }
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(size, size, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
     }
     public void SetAlwaysOnTop(bool value) => Topmost = value;
     public void ShowMain()
@@ -337,9 +385,25 @@ public partial class MainWindow : Window, IShell
         Web.CoreWebView2?.NavigateToString(html);
     }
 
+    private string? hotkeyStamp;
+
+    private void ApplyHotkeys()
+    {
+        var settings = DesktopState.Current.Settings;
+        var stamp = $"{settings.GlobalMuteEnabled}|{Stamp(settings.MuteShortcut)}|{settings.GlobalDeafenEnabled}|{Stamp(settings.DeafenShortcut)}|{settings.PushToTalkEnabled}|{Stamp(settings.PushToTalkShortcut)}|{settings.GamepadPushToTalk}";
+        if (stamp == hotkeyStamp) return;
+        hotkeyStamp = stamp;
+        hotkeys.Apply(settings);
+    }
+
+    private static string Stamp(Shortcut shortcut) =>
+        $"{shortcut.Key}:{shortcut.Command}:{shortcut.Shift}:{shortcut.Option}:{shortcut.Control}";
+
     private void Remember()
     {
         if (WindowState == WindowState.Minimized || fullscreen) return;
+        if (!double.IsFinite(Left) || !double.IsFinite(Top) || !double.IsFinite(Width) || !double.IsFinite(Height)) return;
+        if (Width < 200 || Height < 200) return;
         DesktopState.Current.RememberWindow(Left, Top, Width, Height, WindowState == WindowState.Maximized);
     }
 

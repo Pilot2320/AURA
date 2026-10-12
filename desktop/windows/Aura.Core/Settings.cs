@@ -5,7 +5,7 @@ namespace Aura.Core;
 
 public static class AppVersion
 {
-    public const string Current = "1.0.0";
+    public const string Current = "1.2.1";
     public const string DefaultServer = "https://auraoff.space";
     public const string DefaultUpdateManifest = "https://auraoff.space/desktop/updates/current";
 }
@@ -92,6 +92,9 @@ public sealed class Settings
     public double Zoom { get; set; } = 1;
     public bool AlwaysOnTop { get; set; }
     public bool HardwareAcceleration { get; set; } = true;
+    /// full, balanced или primitive. Страница сама это поле не меняет.
+    public string Graphics { get; set; } = "full";
+    public bool DeveloperTools { get; set; }
     public string UpdateManifestUrl { get; set; } = AppVersion.DefaultUpdateManifest;
     public string DownloadDirectory { get; set; } = "";
     public double? WindowX { get; set; }
@@ -153,12 +156,38 @@ public sealed class Settings
         }
     }
 
+    public void Normalize()
+    {
+        if (Graphics is not ("balanced" or "primitive")) Graphics = "full";
+        Zoom = Math.Clamp(Zoom, 0.7, 1.6);
+        CaptureSurface = AllowedSurface(CaptureSurface);
+    }
+
+    public Dictionary<string, object?> PageFields() => new()
+    {
+        ["microphoneName"] = MicrophoneName,
+        ["speakerName"] = SpeakerName,
+        ["cameraName"] = CameraName,
+        ["echoCancellation"] = EchoCancellation,
+        ["noiseSuppression"] = NoiseSuppression,
+        ["autoGain"] = AutoGain,
+        ["captureSurface"] = CaptureSurface,
+        ["captureTargetName"] = CaptureTargetName,
+        ["inputMode"] = InputMode == InputMode.PushToTalk ? "pushToTalk" : "voiceActivity",
+        ["notifyEnabled"] = NotifyEnabled,
+        ["doNotDisturb"] = DoNotDisturb,
+        ["spellcheck"] = Spellcheck,
+        ["graphics"] = Graphics,
+    };
+
     public static Settings Load(string path)
     {
         try
         {
             if (!File.Exists(path)) return new Settings();
-            return JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), JsonOpts.Options) ?? new Settings();
+            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), JsonOpts.Options) ?? new Settings();
+            settings.Normalize();
+            return settings;
         }
         catch
         {

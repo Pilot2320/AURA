@@ -233,7 +233,7 @@ public sealed class DesktopState
     public void Update(Action<Profile> change)
     {
         change(Settings);
-        Settings.Zoom = Math.Clamp(Settings.Zoom, 0.7, 1.6);
+        Settings.Normalize();
         Persist();
         Shell?.SetZoom(Settings.Zoom);
         Shell?.SetAlwaysOnTop(Settings.AlwaysOnTop);
@@ -302,13 +302,13 @@ public sealed class DesktopState
             case "getInfo":
                 return Json(new { platform = "windows", version = AppVersion.Current, serverUrl = Settings.ServerUrl, mediaTransport = "livekit" });
             case "getSettings":
-                return Json(Settings);
+                return Json(Settings.PageFields());
             case "updateSettings":
                 Settings.ApplyPagePatch(parameters);
                 Persist();
                 EmitSettings();
                 Changed?.Invoke();
-                return Json(Settings);
+                return Json(Settings.PageFields());
             case "listDevices":
                 await RefreshDevicesAsync();
                 return Json(new { devices = Devices.Select(device => new { device.Id, device.Name, device.Kind }) });
@@ -344,8 +344,8 @@ public sealed class DesktopState
                 return null;
             case "download":
                 var fileUrl = Str(parameters, "url");
-                if (!Uri.TryCreate(fileUrl, UriKind.Absolute, out var downloadUri) || downloadUri.Scheme is not ("http" or "https"))
-                    throw new InvalidOperationException("Скачивание разрешено только по http и https");
+                if (!Uri.TryCreate(fileUrl, UriKind.Absolute, out var downloadUri) || DeepLink.Resolve(downloadUri, Settings.ServerUri) is null)
+                    throw new InvalidOperationException("Скачивать можно только файлы сервера AURA");
                 if (Shell is not null) await Shell.DownloadAsync(downloadUri.AbsoluteUri, Str(parameters, "filename"));
                 return null;
             case "windowControl":
@@ -397,7 +397,7 @@ public sealed class DesktopState
         if (!Settings.NotifyEnabled || Settings.DoNotDisturb) return;
         var visible = Shell is MainWindow window && window.IsActive;
         if (Settings.NotifyOnlyWhenHidden && visible) return;
-        NotificationService.Show(string.IsNullOrWhiteSpace(title) ? "AURA" : Clip(title, 80), Clip(body, 180), url);
+        NotificationService.Show(string.IsNullOrWhiteSpace(title) ? "AURA" : Clip(title, 80), Clip(body, 180), url, Settings.NotifySound);
         if (!visible) Shell?.Flash();
     }
 
@@ -455,7 +455,7 @@ public sealed class DesktopState
         }
     }
 
-    public void EmitSettings() => Emit("settings", Settings);
+    public void EmitSettings() => Emit("settings", Settings.PageFields());
 
     public void Find(string query, bool forward) => Emit("find", new { query, forward });
 

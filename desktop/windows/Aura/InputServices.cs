@@ -6,7 +6,17 @@ namespace Aura.Desktop;
 public sealed class HotkeyService : IDisposable
 {
     public static HotkeyService? Current { get; private set; }
-    public bool Capturing { get; set; }
+    private bool capturing;
+    public bool Capturing
+    {
+        get => capturing;
+        set
+        {
+            if (capturing == value) return;
+            capturing = value;
+            if (window != IntPtr.Zero) Apply(DesktopState.Current.Settings);
+        }
+    }
     private IntPtr window;
     private IntPtr hook;
     private HookProc? hookProc;
@@ -21,10 +31,7 @@ public sealed class HotkeyService : IDisposable
     {
         Current = this;
         window = hwnd;
-        hookProc = LowLevel;
-        hook = SetWindowsHookEx(13, hookProc, GetModuleHandle(null), 0);
         gamepads.Tick += (_, _) => PollGamepads();
-        gamepads.Start();
         Apply(DesktopState.Current.Settings);
     }
 
@@ -33,12 +40,48 @@ public sealed class HotkeyService : IDisposable
         if (window == IntPtr.Zero) return;
         UnregisterHotKey(window, 1);
         UnregisterHotKey(window, 2);
-        if (settings.GlobalMuteEnabled) Register(1, settings.MuteShortcut);
-        if (settings.GlobalDeafenEnabled) Register(2, settings.DeafenShortcut);
+        if (!Capturing)
+        {
+            if (settings.GlobalMuteEnabled) Register(1, settings.MuteShortcut);
+            if (settings.GlobalDeafenEnabled) Register(2, settings.DeafenShortcut);
+        }
+        if (settings.PushToTalkEnabled) InstallHook();
+        else RemoveHook();
+        if (settings.GamepadPushToTalk) gamepads.Start();
+        else
+        {
+            gamepads.Stop();
+            if (gamepadDown)
+            {
+                gamepadDown = false;
+                System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => DesktopState.Current.Hotkey("ptt-up"));
+            }
+        }
+    }
+
+    private void InstallHook()
+    {
+        if (hook != IntPtr.Zero) return;
+        hookProc = LowLevel;
+        hook = SetWindowsHookEx(13, hookProc, GetModuleHandle(null), 0);
+    }
+
+    private void RemoveHook()
+    {
+        if (hook == IntPtr.Zero) return;
+        UnhookWindowsHookEx(hook);
+        hook = IntPtr.Zero;
+        hookProc = null;
+        if (pttDown)
+        {
+            pttDown = false;
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => DesktopState.Current.Hotkey("ptt-up"));
+        }
     }
 
     public bool HandleHotkey(IntPtr wParam)
     {
+        if (Capturing) return true;
         var id = wParam.ToInt32();
         if (id == 1) DesktopState.Current.Hotkey("toggle-mute");
         else if (id == 2) DesktopState.Current.Hotkey("toggle-deafen");
@@ -74,19 +117,23 @@ public sealed class HotkeyService : IDisposable
         {
             var data = Marshal.PtrToStructure<Kbd>(lParam);
             var shortcut = DesktopState.Current.Settings.PushToTalkShortcut;
-            if (KeyCodes.TryGet(shortcut.Key, out var key) && data.vkCode == (uint)key)
+            if (KeyCodes.Matches(shortcut.Key, data.vkCode))
             {
                 var message = wParam.ToInt32();
                 var isDown = message is 0x0100 or 0x0104;
                 var isUp = message is 0x0101 or 0x0105;
-                var relevant = KeyCodes.IsModifier(shortcut.Key) || ModifiersMatch(shortcut);
-                if (relevant && (isDown || isUp))
+                if (isUp && pttDown)
                 {
-                    if (isDown != pttDown)
+                    pttDown = false;
+                    System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => DesktopState.Current.Hotkey("ptt-up"));
+                    if (!KeyCodes.IsModifier(shortcut.Key)) return (IntPtr)1;
+                }
+                else if (isDown && (KeyCodes.IsModifier(shortcut.Key) || ModifiersMatch(shortcut)))
+                {
+                    if (!pttDown)
                     {
-                        pttDown = isDown;
-                        var action = isDown ? "ptt-down" : "ptt-up";
-                        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => DesktopState.Current.Hotkey(action));
+                        pttDown = true;
+                        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => DesktopState.Current.Hotkey("ptt-down"));
                     }
                     if (!KeyCodes.IsModifier(shortcut.Key)) return (IntPtr)1;
                 }
@@ -104,7 +151,15 @@ public sealed class HotkeyService : IDisposable
 
     private void PollGamepads()
     {
-        if (!DesktopState.Current.Settings.GamepadPushToTalk) return;
+        if (!DesktopState.Current.Settings.GamepadPushToTalk)
+        {
+            if (gamepadDown)
+            {
+                gamepadDown = false;
+                DesktopState.Current.Hotkey("ptt-up");
+            }
+            return;
+        }
         try
         {
             var down = false;
@@ -166,6 +221,24 @@ public static class KeyCodes
 
     public static bool IsModifier(string name) =>
         name is "Shift" or "RightShift" or "Control" or "RightControl" or "Option" or "RightOption" or "Command" or "RightCommand";
+
+    /// Левый Ctrl в хуке приходит как 0xA2, а в таблице сочетание записано как VK_CONTROL (0x11).
+    public static bool Matches(string name, uint vk)
+    {
+        if (TryGet(name, out var code) && vk == (uint)code) return true;
+        return name switch
+        {
+            "Shift" => vk is 0x10 or 0xA0,
+            "RightShift" => vk == 0xA1,
+            "Control" => vk is 0x11 or 0xA2,
+            "RightControl" => vk == 0xA3,
+            "Option" => vk is 0x12 or 0xA4,
+            "RightOption" => vk == 0xA5,
+            "Command" => vk == 0x5B,
+            "RightCommand" => vk == 0x5C,
+            _ => false,
+        };
+    }
 
     public static string? FromCode(int code) => Map.FirstOrDefault(pair => pair.Value == code).Key;
 }

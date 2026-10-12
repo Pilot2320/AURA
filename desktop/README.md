@@ -25,10 +25,10 @@ scripts/bundle.sh
 ```powershell
 cd desktop\windows
 dotnet test Aura.Core.Tests
-dotnet publish Aura\Aura.csproj -c Release -r win-x64 --self-contained false
+dotnet publish Aura\Aura.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false
 ```
 
-Готовая папка — `Aura\bin\Release\net10.0-windows10.0.17763.0\win-x64\publish`. Её и кладут в zip для обновления. Установщик для текущего пользователя:
+Готовая папка — `Aura\bin\Release\net10.0-windows10.0.17763.0\win-x64\publish`. В ней уже лежит среда .NET, отдельно ставить её на компьютер не нужно. Эту папку и кладут в zip для обновления. Установщик для текущего пользователя:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\install.ps1

@@ -15,25 +15,33 @@ final class HotkeyService {
     private var capturingShortcut = false
 
     func setCapturing(_ value: Bool) {
+        guard value != capturingShortcut else { return }
         capturingShortcut = value
+        apply(settings)
     }
 
     func apply(_ settings: Settings) {
         self.settings = settings
         installHandler()
-        for (id, ref) in hotKeys {
-            UnregisterEventHotKey(ref)
-            hotKeys[id] = nil
-        }
-        if settings.globalMuteEnabled, let code = KeyMap.macKeyCode(settings.muteShortcut.key),
-           !KeyMap.modifierKeys.contains(settings.muteShortcut.key) {
-            register(id: 1, keyCode: code, shortcut: settings.muteShortcut)
-        }
-        if settings.globalDeafenEnabled, let code = KeyMap.macKeyCode(settings.deafenShortcut.key),
-           !KeyMap.modifierKeys.contains(settings.deafenShortcut.key) {
-            register(id: 2, keyCode: code, shortcut: settings.deafenShortcut)
+        unregisterAll()
+        if !capturingShortcut {
+            if settings.globalMuteEnabled, let code = KeyMap.macKeyCode(settings.muteShortcut.key),
+               !KeyMap.modifierKeys.contains(settings.muteShortcut.key) {
+                register(id: 1, keyCode: code, shortcut: settings.muteShortcut)
+            }
+            if settings.globalDeafenEnabled, let code = KeyMap.macKeyCode(settings.deafenShortcut.key),
+               !KeyMap.modifierKeys.contains(settings.deafenShortcut.key) {
+                register(id: 2, keyCode: code, shortcut: settings.deafenShortcut)
+            }
         }
         installMonitors()
+    }
+
+    private func unregisterAll() {
+        for (_, ref) in hotKeys {
+            UnregisterEventHotKey(ref)
+        }
+        hotKeys.removeAll()
     }
 
     private func installHandler() {
@@ -67,6 +75,7 @@ final class HotkeyService {
     }
 
     private func handle(_ event: EventRef) {
+        guard !capturingShortcut else { return }
         var hotKeyID = EventHotKeyID()
         let status = GetEventParameter(
             event,
@@ -83,6 +92,14 @@ final class HotkeyService {
     }
 
     private func installMonitors() {
+        if !settings.pushToTalkEnabled {
+            if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
+            if let localMonitor { NSEvent.removeMonitor(localMonitor) }
+            self.globalMonitor = nil
+            self.localMonitor = nil
+            releasePushToTalk()
+            return
+        }
         guard globalMonitor == nil else { return }
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             self?.handlePushToTalk(event)
@@ -102,15 +119,25 @@ final class HotkeyService {
             guard event.type == .flagsChanged else { return }
             down = modifierDown(event, key: settings.pushToTalkShortcut.key)
         } else {
-            guard modifiersMatch(event, settings.pushToTalkShortcut) else { return }
-            if event.type == .keyDown { down = true }
-            else if event.type == .keyUp { down = false }
-            else { return }
+            if event.type == .keyUp, pttDown {
+                down = false
+            } else {
+                guard modifiersMatch(event, settings.pushToTalkShortcut) else { return }
+                if event.type == .keyDown { down = true }
+                else if event.type == .keyUp { down = false }
+                else { return }
+            }
         }
         guard down != pttDown else { return }
         pttDown = down
         let action = down ? "ptt-down" : "ptt-up"
         DispatchQueue.main.async { [weak self] in self?.onEvent?(action) }
+    }
+
+    private func releasePushToTalk() {
+        guard pttDown else { return }
+        pttDown = false
+        DispatchQueue.main.async { [weak self] in self?.onEvent?("ptt-up") }
     }
 
     private func modifierDown(_ event: NSEvent, key: String) -> Bool {
@@ -136,6 +163,7 @@ final class HotkeyService {
 final class GamepadService {
     var onPress: ((Bool) -> Void)?
     private var down = false
+    private var held = Set<ObjectIdentifier>()
 
     func start() {
         NotificationCenter.default.addObserver(self, selector: #selector(rebind), name: .GCControllerDidConnect, object: nil)
@@ -144,21 +172,44 @@ final class GamepadService {
     }
 
     @objc private func rebind() {
-        for controller in GCController.controllers() {
-            if let pad = controller.extendedGamepad {
-                pad.buttonA.pressedChangedHandler = { [weak self] _, _, pressed in self?.edge(pressed) }
-                pad.rightTrigger.pressedChangedHandler = { [weak self] _, _, pressed in self?.edge(pressed) }
-            } else if let pad = controller.microGamepad {
-                pad.buttonA.pressedChangedHandler = { [weak self] _, _, pressed in self?.edge(pressed) }
+        let apply = { [weak self] in
+            guard let self else { return }
+            var alive = Set<ObjectIdentifier>()
+            for controller in GCController.controllers() {
+                if let pad = controller.extendedGamepad {
+                    alive.insert(ObjectIdentifier(pad.buttonA))
+                    alive.insert(ObjectIdentifier(pad.rightTrigger))
+                    pad.buttonA.pressedChangedHandler = { [weak self] button, _, pressed in
+                        self?.setHeld(ObjectIdentifier(button), pressed)
+                    }
+                    pad.rightTrigger.pressedChangedHandler = { [weak self] button, _, pressed in
+                        self?.setHeld(ObjectIdentifier(button), pressed)
+                    }
+                } else if let pad = controller.microGamepad {
+                    alive.insert(ObjectIdentifier(pad.buttonA))
+                    pad.buttonA.pressedChangedHandler = { [weak self] button, _, pressed in
+                        self?.setHeld(ObjectIdentifier(button), pressed)
+                    }
+                }
             }
+            self.held = self.held.intersection(alive)
+            self.publish()
+        }
+        if Thread.isMainThread { apply() } else { DispatchQueue.main.async(execute: apply) }
+    }
+
+    private func setHeld(_ id: ObjectIdentifier, _ pressed: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if pressed { self.held.insert(id) } else { self.held.remove(id) }
+            self.publish()
         }
     }
 
-    private func edge(_ pressed: Bool) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self, pressed != self.down else { return }
-            self.down = pressed
-            self.onPress?(pressed)
-        }
+    private func publish() {
+        let next = !held.isEmpty
+        guard next != down else { return }
+        down = next
+        onPress?(next)
     }
 }

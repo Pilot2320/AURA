@@ -52,10 +52,12 @@ public static class SingleInstance
 {
     public static bool IsPrimary { get; private set; }
     public static event Action<string>? LaunchRequested;
+    private static Mutex? gate;
 
     public static void Start(string launchText)
     {
-        var mutex = new Mutex(true, @"Local\space.auraoff.desktop", out var created);
+        gate = new Mutex(true, @"Local\space.auraoff.desktop", out var created);
+        _ = gate;
         IsPrimary = created;
         if (!created)
         {
@@ -70,10 +72,8 @@ public static class SingleInstance
             {
                 /* первое окно уже закрывается */
             }
-            GC.KeepAlive(mutex);
             return;
         }
-        GC.KeepAlive(mutex);
         _ = Task.Run(async () =>
         {
             while (true)
@@ -152,6 +152,8 @@ public static class UpdateService
             robocopy "{source}" "{destination}" /E /NFL /NDL /NJH /NJS /nc /ns /np
             start "" "{Path.Combine(destination, "Aura.exe")}"
             """);
+        DesktopState.Current.SealForQuit();
+        MainWindow.AllowExit = true;
         Process.Start(new ProcessStartInfo(script) { UseShellExecute = true, CreateNoWindow = true });
         Environment.Exit(0);
     }
@@ -159,19 +161,9 @@ public static class UpdateService
 
 public static class NotificationService
 {
-    private static string pendingUrl = "";
-
-    public static void Show(string title, string body, string url)
+    public static void Show(string title, string body, string url, bool sound)
     {
-        pendingUrl = url;
-        TrayService.ShowBalloon(title, body);
-    }
-
-    public static void ActivatePending()
-    {
-        var url = pendingUrl;
-        pendingUrl = "";
-        DesktopState.Current.OpenNotification(url);
+        ToastService.Show(title, body, url, sound);
     }
 }
 
@@ -194,14 +186,8 @@ public static class TrayService
             Text = "AURA",
         };
         icon.DoubleClick += (_, _) => DesktopState.Current.Shell?.ShowMain();
-        icon.BalloonTipClicked += (_, _) => NotificationService.ActivatePending();
-        DesktopState.Current.Changed += Rebuild;
+        DesktopState.Current.Changed += OnStateChanged;
         Rebuild();
-    }
-
-    public static void ShowBalloon(string title, string body)
-    {
-        icon?.ShowBalloonTip(4000, title, body, System.Windows.Forms.ToolTipIcon.None);
     }
 
     public static void Dispose()
@@ -211,10 +197,26 @@ public static class TrayService
         icon.Dispose();
     }
 
+    private static string? menuStamp;
+
+    private static void OnStateChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(Rebuild);
+            return;
+        }
+        Rebuild();
+    }
+
     private static void Rebuild()
     {
         if (icon is null) return;
         var state = DesktopState.Current;
+        var stamp = $"{state.Presence}\n{state.Activity}\n{state.Settings.DoNotDisturb}";
+        if (stamp == menuStamp && icon.ContextMenuStrip is not null) return;
+        menuStamp = stamp;
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add($"AURA — {Presence(state.Presence)}").Enabled = false;
         if (!string.IsNullOrWhiteSpace(state.Activity)) menu.Items.Add(state.Activity).Enabled = false;
@@ -233,7 +235,9 @@ public static class TrayService
             MainWindow.AllowExit = true;
             System.Windows.Application.Current.Shutdown();
         });
+        var previous = icon.ContextMenuStrip;
         icon.ContextMenuStrip = menu;
+        previous?.Dispose();
         var tip = string.IsNullOrWhiteSpace(state.Activity) ? $"AURA — {Presence(state.Presence)}" : $"AURA — {state.Activity}";
         icon.Text = tip.Length > 63 ? tip[..63] : tip;
     }

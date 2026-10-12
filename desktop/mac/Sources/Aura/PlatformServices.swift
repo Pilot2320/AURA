@@ -3,42 +3,21 @@ import AuraCore
 import Darwin
 import Foundation
 import ServiceManagement
-import UserNotifications
 
-final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
-    func prepare() {
-        let center = UNUserNotificationCenter.current()
-        center.delegate = self
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
-    }
+final class NotificationService: NSObject {
+    func prepare() {}
 
     func show(title: String, body: String, tag: String, url: String, sound: Bool) {
-        let content = UNMutableNotificationContent()
-        content.title = clip(title, 80)
-        content.body = clip(body, 180)
-        content.userInfo = ["url": url]
-        if sound { content.sound = .default }
-        let request = UNNotificationRequest(
-            identifier: tag.isEmpty ? UUID().uuidString : tag,
-            content: content,
-            trigger: nil
-        )
-        UNUserNotificationCenter.current().add(request)
-    }
-
-    func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
-    }
-
-    func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        let url = response.notification.request.content.userInfo["url"] as? String ?? ""
-        await MainActor.run { AppModel.shared.openFromNotification(url) }
+        let safeTitle = clip(title, 80)
+        let safeBody = clip(body, 180)
+        let present = {
+            ToastCenter.shared.present(title: safeTitle, body: safeBody, url: url, sound: sound)
+        }
+        if Thread.isMainThread {
+            present()
+        } else {
+            DispatchQueue.main.async(execute: present)
+        }
     }
 }
 

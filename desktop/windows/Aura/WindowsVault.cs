@@ -50,6 +50,7 @@ static class WindowsVault
                 var loaded = System.Text.Json.JsonSerializer.Deserialize<Settings>(plain, JsonOpts.Options) ?? new Settings();
                 if (loaded.UpdateManifestUrl == "https://auraoff.space/desktop/update.json")
                     loaded.UpdateManifestUrl = AppVersion.DefaultUpdateManifest;
+                loaded.Normalize();
                 return loaded;
             }
             catch (Exception error)

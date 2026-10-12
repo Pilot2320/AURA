@@ -32,7 +32,7 @@ struct MainWindow: View {
                             .font(.system(size: 28, weight: .semibold))
                         Text("Открываем защищённое хранилище")
                             .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AuraPaint.hint)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color(red: 7 / 255, green: 6 / 255, blue: 14 / 255))
@@ -55,6 +55,36 @@ struct MainWindow: View {
     }
 }
 
+private enum AuraPaint {
+    static let text = Color(red: 0.97, green: 0.96, blue: 0.99)
+    static let hint = Color(red: 0.86, green: 0.84, blue: 0.93)
+    static let accent = Color(red: 0.545, green: 0.361, blue: 1)
+    static let card = Color(red: 18 / 255, green: 15 / 255, blue: 30 / 255)
+}
+
+private struct AuraPrimaryButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(AuraPaint.accent.opacity(configuration.isPressed ? 0.78 : 1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+}
+
+private struct AuraQuietButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(AuraPaint.text)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.white.opacity(configuration.isPressed ? 0.14 : 0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+    }
+}
+
 private struct TitleChrome: View {
     @ObservedObject private var model = AppModel.shared
 
@@ -69,7 +99,7 @@ private struct TitleChrome: View {
             }
             Text(model.activity.isEmpty ? "auraoff.space" : model.activity)
                 .font(.system(size: 12))
-                .foregroundStyle(Color(red: 0.70, green: 0.69, blue: 0.78))
+                .foregroundStyle(AuraPaint.hint)
                 .lineLimit(1)
         }
         .frame(height: 40)
@@ -91,8 +121,9 @@ private struct UpdateBanner: View {
             Button("Обновить") {
                 Task { @MainActor in AppModel.shared.installOfferedUpdate() }
             }
+            .buttonStyle(AuraPrimaryButton())
             Button("Позже") { AppModel.shared.dismissUpdate() }
-                .buttonStyle(.borderless)
+                .buttonStyle(AuraQuietButton())
         }
         .font(.system(size: 12))
         .padding(.horizontal, 14)
@@ -116,12 +147,12 @@ struct FindBar: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AuraPaint.hint)
             TextField("Найти на странице", text: $model.findQuery)
                 .textFieldStyle(.plain)
                 .onSubmit { model.runFind(forward: true) }
-            Button("Далее") { model.runFind(forward: true) }.buttonStyle(.borderless)
-            Button("Назад") { model.runFind(forward: false) }.buttonStyle(.borderless)
+            Button("Далее") { model.runFind(forward: true) }.buttonStyle(AuraQuietButton())
+            Button("Назад") { model.runFind(forward: false) }.buttonStyle(AuraQuietButton())
             Button {
                 model.findVisible = false
                 model.findQuery = ""
@@ -149,7 +180,7 @@ private struct LockScreen: View {
                 .font(.system(size: 22, weight: .semibold))
             Text("Сессия и профиль зашифрованы. Введите код-пароль.")
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AuraPaint.hint)
                 .multilineTextAlignment(.center)
             SecureField("Код-пароль", text: $code)
                 .textFieldStyle(.roundedBorder)
@@ -159,6 +190,7 @@ private struct LockScreen: View {
                 Text(model.lockError).foregroundStyle(.red).font(.caption)
             }
             Button("Открыть") { model.submitPasscode(code) }
+                .buttonStyle(AuraPrimaryButton())
                 .keyboardShortcut(.defaultAction)
         }
         .padding(32)
@@ -180,7 +212,7 @@ struct SettingsRoot: View {
             PrivacySettings().tag(4).tabItem { Label("Защита", systemImage: "lock") }
             UpdateSettings().tag(5).tabItem { Label("Обновления", systemImage: "arrow.triangle.2.circlepath") }
         }
-        .frame(width: 680, height: 540)
+        .frame(width: 760, height: 620)
         .preferredColorScheme(.dark)
         .onChange(of: tab) { _, next in
             if next == 1 { model.meter.start() } else { model.meter.stop() }
@@ -195,22 +227,34 @@ private struct GeneralSettings: View {
         Form {
             TextField("Сервер", text: server)
                 .onSubmit { model.host?.load(model.settings.serverURL) }
-            Text("Сейчас открыт \(model.settings.serverUrl). Enter перезагружает окно.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Сейчас открыт \(model.settings.serverUrl). Enter открывает этот адрес в окне.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             Toggle("Запускать при входе в систему", isOn: bind(\.launchAtLogin))
             Toggle("Закрывать в строку меню", isOn: bind(\.closeToTray))
             Toggle("Запускать свёрнутым", isOn: bind(\.startMinimized))
             Toggle("Поверх других окон", isOn: bind(\.alwaysOnTop))
             Toggle("Проверка орфографии", isOn: bind(\.spellcheck))
+            Picker("Графика", selection: bind(\.graphics)) {
+                Text("Обычная").tag(GraphicsQuality.full)
+                Text("Легче").tag(GraphicsQuality.balanced)
+                Text("Примитивная").tag(GraphicsQuality.primitive)
+            }
+            Text("Легче убирает стекло и размытие. Примитивная ещё выключает тени и живой фон. Сам чат остаётся.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Папка загрузок…") { chooseDownloads() }
+                    .buttonStyle(AuraQuietButton())
                 Text(model.settings.downloadDirectory.isEmpty ? "Спрашивать каждый раз" : model.settings.downloadDirectory)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 
     private var server: Binding<String> {
@@ -257,27 +301,34 @@ private struct VoiceSettings: View {
                 Text("Любой").tag("")
                 ForEach(model.deviceNames(kind: "screen", webKind: "screen"), id: \.self) { Text($0).tag($0) }
             }
-            Text("Голос и видео пойдут через LiveKit. Здесь выбираются устройства и обработка звука: клиент подставляет их в запрос страницы. Демонстрация экрана открывает системный выбор; «весь экран» или «окно» передаётся как предпочтение.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Звонок идёт на сайте через LiveKit. Здесь выбираются микрофон, динамики, камера и обработка звука. Демонстрация открывает системный выбор экрана или окна.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             Picker("Режим", selection: bind(\.inputMode)) {
                 Text("Активация голосом").tag(InputMode.voiceActivity)
                 Text("Рация").tag(InputMode.pushToTalk)
             }
             LevelBar(level: model.inputLevel)
-            Text("Полоска показывает уровень выбранного в системе микрофона, пока открыта эта вкладка.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Полоска — уровень микрофона, пока открыта эта вкладка.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             Toggle("Кнопки геймпада говорят (A и правый курок)", isOn: bind(\.gamepadPushToTalk))
             Toggle("Клавиша воспроизведения выключает микрофон", isOn: bind(\.mediaKeysMute))
             HStack {
                 Button("Разрешить микрофон") { DeviceService.requestMicrophone(); model.refreshDevices() }
+                    .buttonStyle(AuraQuietButton())
                 Button("Разрешить камеру") { DeviceService.requestCamera(); model.refreshDevices() }
+                    .buttonStyle(AuraQuietButton())
                 Button("Запись экрана") { CGRequestScreenCaptureAccess() }
+                    .buttonStyle(AuraQuietButton())
             }
             Button("Обновить список устройств") { model.refreshDevices() }
+                .buttonStyle(AuraQuietButton())
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 }
 
@@ -306,11 +357,13 @@ private struct NotifySettings: View {
             Toggle("Звук", isOn: bind(\.notifySound))
             Toggle("Только когда окно не на экране", isOn: bind(\.notifyOnlyWhenHidden))
             Toggle("Не беспокоить", isOn: bind(\.doNotDisturb))
-            Text("Новые сообщения приходят из приложения. Пока сайт ещё без этого вызова, клиент замечает их в открытом чате сам.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Новое сообщение появляется своим окном в правом верхнем углу. Нажмите его, чтобы открыть чат. Если AURA уже на переднем плане, окно можно не показывать.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 }
 
@@ -326,11 +379,14 @@ private struct ShortcutSettings: View {
             Toggle("Рация включена", isOn: bind(\.pushToTalkEnabled))
             ShortcutEditor(title: "Держать, чтобы говорить", shortcut: bind(\.pushToTalkShortcut))
             Button("Разрешить мониторинг клавиатуры") { CGRequestListenEventAccess() }
-            Text("Глобальные сочетания занимают клавишу во всей системе. Рация из другого приложения требует разрешения «Мониторинг ввода». Пока AURA на переднем плане, она работает и без него.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .buttonStyle(AuraQuietButton())
+            Text("Глобальные сочетания работают во всей системе. Рация из другого приложения просит разрешение «Мониторинг ввода». Пока AURA на переднем плане, она работает и без него.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 }
 
@@ -343,9 +399,11 @@ private struct ShortcutEditor: View {
         HStack {
             Text(title)
             Spacer()
-            Text(shortcut.macDisplay).foregroundStyle(.secondary)
+            Text(shortcut.macDisplay).foregroundStyle(AuraPaint.hint)
             Button(recording ? "Нажмите клавишу…" : "Назначить") { recording = true }
+                .buttonStyle(AuraPrimaryButton())
             Button("Сброс") { shortcut = .unbound }
+                .buttonStyle(AuraQuietButton())
         }
         .background(ShortcutCapture(recording: $recording, shortcut: $shortcut))
     }
@@ -358,10 +416,13 @@ private struct ShortcutCapture: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { NSView() }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        context.coordinator.recording = recording
         context.coordinator.shortcut = $shortcut
         context.coordinator.stop = $recording
-        context.coordinator.sync()
+        context.coordinator.setRecording(recording)
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.setRecording(false)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -371,39 +432,62 @@ private struct ShortcutCapture: NSViewRepresentable {
         var shortcut: Binding<Shortcut>?
         var stop: Binding<Bool>?
         var monitor: Any?
+        /// Сколько редакторов сейчас слушают клавишу. Флаг приложения меняется только по этому счётчику.
+        private static var activeRecorders = 0
 
-        func sync() {
-            AppModel.shared.capturingShortcut = recording
-            if recording, monitor == nil {
-                monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-                    guard let self, self.recording else { return event }
-                    if event.type == .keyDown, event.keyCode == 53 {
-                        DispatchQueue.main.async { self.stop?.wrappedValue = false }
-                        return nil
-                    }
-                    let name = KeyMap.name(forMacKeyCode: UInt32(event.keyCode)) ?? ""
-                    guard !name.isEmpty else { return event }
-                    if event.type == .flagsChanged, !KeyMap.modifierKeys.contains(name) { return event }
-                    let flags = event.modifierFlags
-                    let keyIsModifier = KeyMap.modifierKeys.contains(name)
-                    let next = Shortcut(
-                        key: name,
-                        command: keyIsModifier ? false : flags.contains(.command),
-                        shift: keyIsModifier ? false : flags.contains(.shift),
-                        option: keyIsModifier ? false : flags.contains(.option),
-                        control: keyIsModifier ? false : flags.contains(.control)
-                    )
-                    DispatchQueue.main.async {
-                        self.shortcut?.wrappedValue = next
-                        self.stop?.wrappedValue = false
-                    }
+        func setRecording(_ next: Bool) {
+            guard next != recording else {
+                if next, monitor == nil { installMonitor() }
+                if !next, monitor != nil { removeMonitor() }
+                return
+            }
+            recording = next
+            if next {
+                Self.activeRecorders += 1
+                installMonitor()
+            } else {
+                Self.activeRecorders = max(0, Self.activeRecorders - 1)
+                removeMonitor()
+            }
+            DispatchQueue.main.async {
+                let now = Self.activeRecorders > 0
+                guard AppModel.shared.capturingShortcut != now else { return }
+                AppModel.shared.capturingShortcut = now
+            }
+        }
+
+        private func installMonitor() {
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+                guard let self, self.recording else { return event }
+                if event.type == .keyDown, event.keyCode == 53 {
+                    DispatchQueue.main.async { self.stop?.wrappedValue = false }
                     return nil
                 }
+                let name = KeyMap.name(forMacKeyCode: UInt32(event.keyCode)) ?? ""
+                guard !name.isEmpty else { return event }
+                if event.type == .flagsChanged, !KeyMap.modifierKeys.contains(name) { return event }
+                let flags = event.modifierFlags
+                let keyIsModifier = KeyMap.modifierKeys.contains(name)
+                let next = Shortcut(
+                    key: name,
+                    command: keyIsModifier ? false : flags.contains(.command),
+                    shift: keyIsModifier ? false : flags.contains(.shift),
+                    option: keyIsModifier ? false : flags.contains(.option),
+                    control: keyIsModifier ? false : flags.contains(.control)
+                )
+                DispatchQueue.main.async {
+                    self.shortcut?.wrappedValue = next
+                    self.stop?.wrappedValue = false
+                }
+                return nil
             }
-            if !recording, let monitor {
-                NSEvent.removeMonitor(monitor)
-                self.monitor = nil
-            }
+        }
+
+        private func removeMonitor() {
+            guard let monitor else { return }
+            NSEvent.removeMonitor(monitor)
+            self.monitor = nil
         }
     }
 }
@@ -417,23 +501,28 @@ private struct PrivacySettings: View {
 
     var body: some View {
         Form {
-            Text("На диске сессия, куки и настройки лежат в файле AUR1 (AES-GCM). Ключ хранится в Связке ключей этой учётной записи и не копируется на другие устройства. С кодом-паролем ключ из связки убирается: без кода профиль не открыть.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Сессия и настройки зашифрованы. Без кода-пароля ключ лежит только в файле этого пользователя, и macOS не спрашивает пароль входа. Сайт не видит пути, клавиши и адрес обновлений.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             if ProfileVault.passcodeEnabled {
                 SecureField("Текущий код", text: $current)
                 HStack {
                     Button("Заблокировать сейчас") { model.lockNow() }
+                        .buttonStyle(AuraQuietButton())
                     Button("Выключить код") { turnOff() }
+                        .buttonStyle(AuraQuietButton())
                 }
             } else {
                 SecureField("Новый код", text: $draft)
                 SecureField("Ещё раз", text: $again)
                 Button("Включить код-пароль") { turnOn() }
+                    .buttonStyle(AuraPrimaryButton())
             }
             Stepper(value: bind(\.lockAfterMinutes), in: 0 ... 120) {
                 Text(model.settings.lockAfterMinutes == 0 ? "Автоблокировка выключена" : "Блокировать через \(model.settings.lockAfterMinutes) мин без действий")
             }
+            Toggle("Инструменты разработчика", isOn: bind(\.developerTools))
             Toggle("Скрывать окно от скриншотов и демонстрации экрана", isOn: bind(\.hideFromCapture))
             Toggle("Очищать буфер обмена", isOn: bind(\.clearClipboard))
             if model.settings.clearClipboard {
@@ -442,10 +531,11 @@ private struct PrivacySettings: View {
                 }
             }
             if !message.isEmpty {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).font(.caption).foregroundStyle(AuraPaint.hint)
             }
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 
     private func turnOn() {
@@ -461,7 +551,7 @@ private struct PrivacySettings: View {
             try model.enablePasscode(draft)
             draft = ""
             again = ""
-            message = "Код включён. Ключ больше не лежит в Связке ключей."
+            message = "Код включён. Ключ убран из файла."
         } catch {
             message = "Не удалось включить код"
         }
@@ -471,7 +561,7 @@ private struct PrivacySettings: View {
         do {
             try model.disablePasscode(current)
             current = ""
-            message = "Код выключен. Ключ снова в Связке ключей этой учётной записи."
+            message = "Код выключен. Ключ снова в файле этого пользователя."
         } catch {
             message = "Неверный код"
         }
@@ -484,26 +574,32 @@ private struct UpdateSettings: View {
     var body: some View {
         Form {
             LabeledContent("Версия", value: AppVersion.current)
-            Text(model.updateLabel).foregroundStyle(.secondary)
+            Text(model.updateLabel).foregroundStyle(AuraPaint.hint)
             TextField("Адрес манифеста", text: bind(\.updateManifestUrl))
             HStack {
                 Button(model.updateBusy ? "Проверяю…" : "Проверить сейчас") {
                     Task { await model.checkForUpdates(interactive: true) }
                 }
+                .buttonStyle(AuraPrimaryButton())
                 .disabled(model.updateBusy)
                 Button("Установить") { model.installOfferedUpdate() }
+                    .buttonStyle(AuraPrimaryButton())
                     .disabled(model.updateBusy || !model.updateLabel.hasPrefix("Доступна"))
             }
-            Text("Манифест описан в desktop/PROTOCOL.md. Архив — zip с Aura.app. Пример: desktop/update.example.json.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text("Адрес манифеста обновлений. Архив — zip с Aura.app внутри.")
+                .font(.system(size: 13))
+                .foregroundStyle(AuraPaint.hint)
+                .fixedSize(horizontal: false, vertical: true)
             Button("Открыть журнал") { NSWorkspace.shared.open(Log.directory) }
+                .buttonStyle(AuraQuietButton())
             Button("Скопировать сведения для поддержки") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(model.supportInfo, forType: .string)
             }
+            .buttonStyle(AuraQuietButton())
         }
-        .padding(20)
+        .padding(22)
+        .font(.system(size: 14))
     }
 }
 

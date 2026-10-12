@@ -104,7 +104,8 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = "AURADesktop/\(AppVersion.current)"
         config.preferences.isElementFullscreenEnabled = true
-        let boot = "window.__AURA_DESKTOP_BOOT={platform:'mac',version:'\(AppVersion.current)'};"
+        let graphics = AppModel.shared.settings.graphics.rawValue
+        let boot = "window.__AURA_DESKTOP_BOOT={platform:'mac',version:'\(AppVersion.current)',graphics:'\(graphics)'};"
         config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         let bridge = BridgeFiles.text("aura-bridge.js")
         if !bridge.isEmpty {
@@ -114,7 +115,7 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsMagnification = true
         webView.underPageBackgroundColor = NSColor(srgbRed: 7 / 255, green: 6 / 255, blue: 14 / 255, alpha: 1)
-        webView.isInspectable = true
+        webView.isInspectable = AppModel.shared.settings.developerTools
         return webView
     }
 
@@ -145,6 +146,13 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
 
     func reloadFromServer() {
         load(AppModel.shared.settings.serverURL)
+    }
+
+    func setDeveloperTools(_ enabled: Bool) {
+        webView?.isInspectable = enabled
+        for popup in popups {
+            popup.1.isInspectable = enabled
+        }
     }
 
     func goBack() { webView?.goBack() }
@@ -181,6 +189,8 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "aura", let parsed = BridgeMessage.parse(message.body), let webView = message.webView else { return }
+        guard let frame = message.frameInfo.request.url,
+              DeepLink.isInternal(frame, serverBase: AppModel.shared.settings.serverURL) else { return }
         if parsed.method == "ready" { pageReady = true }
         Task { @MainActor in
             await AppModel.shared.handle(parsed, webView: webView)
@@ -193,7 +203,12 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
             return
         }
         let server = AppModel.shared.settings.serverURL
-        if url.scheme?.lowercased() == "aura" {
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme == "javascript" || scheme == "data" || scheme == "file" {
+            decisionHandler(.cancel)
+            return
+        }
+        if scheme == "aura" {
             if let resolved = DeepLink.resolve(url, serverBase: server), webView === self.webView {
                 webView.load(URLRequest(url: resolved))
             }
@@ -252,9 +267,7 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         guard webView === self.webView else { return }
         AppModel.shared.isLoading = false
         AppModel.shared.progress = 1
-        guard let data = try? JSONEncoder().encode(AppModel.shared.settings),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-        emit(event: "settings", payload: object)
+        emit(event: "settings", payload: AppModel.shared.settings.pageFields())
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -269,7 +282,7 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         let popup = WKWebView(frame: .zero, configuration: configuration)
         popup.navigationDelegate = self
         popup.uiDelegate = self
-        popup.isInspectable = true
+        popup.isInspectable = AppModel.shared.settings.developerTools
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 520, height: 760),
             styleMask: [.titled, .closable, .resizable, .miniaturizable],

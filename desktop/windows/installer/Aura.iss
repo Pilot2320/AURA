@@ -2,7 +2,7 @@
 ; Сначала нужна публикация: package.ps1 или dotnet publish win-x64.
 
 #define AppName "AURA"
-#define AppVersion "1.0.0"
+#define AppVersion "1.2.1"
 #define AppPublisher "AURA"
 #define AppExe "Aura.exe"
 #define Publish "..\Aura\bin\Release\net10.0-windows10.0.17763.0\win-x64\publish"

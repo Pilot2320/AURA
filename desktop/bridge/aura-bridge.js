@@ -378,13 +378,26 @@
     }).catch(function () {})
   }
 
+  function eachElement(node, selector, visit) {
+    if (!node || node.nodeType !== 1) return
+    if (node.matches && node.matches(selector)) visit(node)
+    if (node.querySelectorAll) node.querySelectorAll(selector).forEach(visit)
+  }
+
   function installMessageWatch() {
+    if (window.__auraDesktopNotifications) return
     var queued = []
     var timer = 0
-    var observer = new MutationObserver(function () {
-      document.querySelectorAll('article.msg').forEach(function (el) {
-        if (!seenMessages.has(el)) queued.push(el)
-      })
+    var observer = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes
+        for (var j = 0; j < added.length; j++) {
+          eachElement(added[j], 'article.msg', function (el) {
+            if (!seenMessages.has(el)) queued.push(el)
+          })
+        }
+      }
+      if (!queued.length) return
       clearTimeout(timer)
       timer = setTimeout(function () {
         var batch = queued
@@ -401,6 +414,47 @@
       markCurrentMessages()
       messagesArmed = true
     }, 1600)
+  }
+
+  var sinkTimer = 0
+  function scheduleSinks() {
+    clearTimeout(sinkTimer)
+    sinkTimer = setTimeout(applySinks, 400)
+  }
+
+  function installSinkWatch() {
+    var observer = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes
+        for (var j = 0; j < added.length; j++) {
+          var node = added[j]
+          if (!node || node.nodeType !== 1) continue
+          if ((node.matches && node.matches('audio, video')) || (node.querySelector && node.querySelector('audio, video'))) {
+            scheduleSinks()
+            return
+          }
+        }
+      }
+    })
+    observer.observe(document.documentElement, { childList: true, subtree: true })
+  }
+
+  var graphicsCss = {
+    balanced: 'html[data-aura-graphics="balanced"] *,html[data-aura-graphics="balanced"] *::before,html[data-aura-graphics="balanced"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}',
+    primitive: 'html[data-aura-graphics="primitive"] *,html[data-aura-graphics="primitive"] *::before,html[data-aura-graphics="primitive"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important}html[data-aura-graphics="primitive"] .scene{display:none!important}',
+  }
+
+  function applyGraphics(mode) {
+    var value = mode === 'balanced' || mode === 'primitive' ? mode : 'full'
+    var root = document.documentElement
+    root.dataset.auraGraphics = value
+    var style = document.getElementById('aura-graphics-style')
+    if (!style) {
+      style = document.createElement('style')
+      style.id = 'aura-graphics-style'
+      ;(document.head || root).appendChild(style)
+    }
+    style.textContent = graphicsCss[value] || ''
   }
 
   function hookHistory() {
@@ -456,6 +510,7 @@
 
   api.on('settings', function (payload) {
     prefs = payload || {}
+    applyGraphics(prefs.graphics)
     applyPrefs()
   })
   api.on('hotkey', function (payload) {
@@ -487,10 +542,10 @@
   function start() {
     document.documentElement.classList.add('aura-desktop')
     document.documentElement.dataset.auraPlatform = api.platform
+    applyGraphics((boot() && boot().graphics) || (prefs && prefs.graphics))
     loadPrefs().then(applyPrefs)
     installMessageWatch()
-    var sinkObserver = new MutationObserver(function () { applySinks() })
-    sinkObserver.observe(document.documentElement, { childList: true, subtree: true })
+    installSinkWatch()
     signalReady()
   }
 

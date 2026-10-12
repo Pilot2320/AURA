@@ -5,7 +5,7 @@ $windows = Split-Path -Parent $PSScriptRoot
 $publish = Join-Path $windows "Aura\bin\Release\net10.0-windows10.0.17763.0\win-x64\publish"
 if (-not (Test-Path (Join-Path $publish "Aura.exe"))) {
     Write-Host "Публикации нет, собираю win-x64…"
-    dotnet publish (Join-Path $windows "Aura\Aura.csproj") -c Release -r win-x64 --self-contained false
+    dotnet publish (Join-Path $windows "Aura\Aura.csproj") -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false
 }
 $dest = Join-Path $env:LOCALAPPDATA "Programs\AURA"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null

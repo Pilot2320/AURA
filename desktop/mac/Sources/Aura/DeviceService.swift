@@ -139,20 +139,20 @@ final class InputMeter {
         guard format.channelCount > 0, format.sampleRate > 0 else { return }
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+            guard let self else { return }
             guard let channel = buffer.floatChannelData?[0] else { return }
             let count = Int(buffer.frameLength)
             guard count > 0 else { return }
+            let now = Date()
+            if now.timeIntervalSince(self.lastPublish) < 0.08 { return }
+            self.lastPublish = now
             var sum: Float = 0
             for index in 0 ..< count {
                 let sample = channel[index]
                 sum += sample * sample
             }
             let level = min(1, sqrt(sum / Float(count)) * 8)
-            Task { @MainActor in
-                guard let self else { return }
-                let now = Date()
-                if now.timeIntervalSince(self.lastPublish) < 0.08 { return }
-                self.lastPublish = now
+            DispatchQueue.main.async {
                 AppModel.shared.inputLevel = level
             }
         }
