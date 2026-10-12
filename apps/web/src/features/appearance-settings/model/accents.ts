@@ -16,8 +16,12 @@ export interface Accent {
   textLight: string
 }
 
-export type AccentId = 'violet' | 'crimson' | 'emerald' | 'azure' | 'amber' | 'magenta'
+export type AccentId = 'violet' | 'indigo' | 'azure' | 'teal' | 'crimson' | 'purple'
 
+/**
+ * Только глубокие оттенки: сочетаются с фиолетовой сценой и логотипом, белый текст на заливке читается не хуже,
+ * чем на фирменном фиолетовом. Яркие жёлтый и зелёный (1.13) убраны — спорили с фоном и требовали тёмного текста.
+ */
 export const accents: readonly Accent[] = [
   {
     id: 'violet',
@@ -31,62 +35,63 @@ export const accents: readonly Accent[] = [
     textLight: '#6a3ff0',
   },
   {
-    id: 'crimson',
-    label: 'Алый',
-    rgb: '255 64 102',
-    hex: '#ff4066',
-    hi: '#ff7a94',
-    lo: '#d61f47',
+    id: 'indigo',
+    label: 'Индиго',
+    rgb: '99 102 241',
+    hex: '#6366f1',
+    hi: '#8b8ef8',
+    lo: '#4646d6',
     contrast: '#fff',
-    textDark: '#ffb3c2',
-    textLight: '#b8173a',
-  },
-  {
-    id: 'emerald',
-    label: 'Изумруд',
-    rgb: '22 199 132',
-    hex: '#16c784',
-    hi: '#4fe0a6',
-    lo: '#0e9a64',
-    contrast: '#06140e',
-    textDark: '#8ff0c6',
-    textLight: '#0b6e47',
+    textDark: '#c3c5ff',
+    textLight: '#4338ca',
   },
   {
     id: 'azure',
     label: 'Лазурь',
-    rgb: '56 140 255',
-    hex: '#388cff',
-    hi: '#6fadff',
-    lo: '#1f63d6',
+    rgb: '47 126 240',
+    hex: '#2f7ef0',
+    hi: '#5c9df5',
+    lo: '#1d63cf',
     contrast: '#fff',
     textDark: '#a9cdff',
     textLight: '#1452ad',
   },
   {
-    id: 'amber',
-    label: 'Янтарь',
-    rgb: '245 166 35',
-    hex: '#f5a623',
-    hi: '#ffc35a',
-    lo: '#d0820a',
-    contrast: '#1a1206',
-    textDark: '#ffd38a',
-    textLight: '#7a4a00',
+    id: 'teal',
+    label: 'Бирюза',
+    rgb: '12 138 128',
+    hex: '#0c8a80',
+    hi: '#23a99c',
+    lo: '#08706a',
+    contrast: '#fff',
+    textDark: '#8fe6dc',
+    textLight: '#0b6b62',
   },
   {
-    id: 'magenta',
-    label: 'Неон',
-    rgb: '225 70 200',
-    hex: '#e146c8',
-    hi: '#f17ade',
-    lo: '#b4229e',
+    id: 'crimson',
+    label: 'Алый',
+    rgb: '232 54 90',
+    hex: '#e8365a',
+    hi: '#f2647f',
+    lo: '#c41d43',
     contrast: '#fff',
-    textDark: '#f5b3ea',
-    textLight: '#8f1679',
+    textDark: '#ffb3c2',
+    textLight: '#b8173a',
+  },
+  {
+    id: 'purple',
+    label: 'Пурпур',
+    rgb: '176 63 208',
+    hex: '#b03fd0',
+    hi: '#c66be0',
+    lo: '#8e27b0',
+    contrast: '#fff',
+    textDark: '#ebb3ff',
+    textLight: '#8a1fa8',
   },
 ]
 
+/** Неизвестный id (цвет убрали из палитры) — фирменный фиолетовый */
 export const accentById = (id: AccentId): Accent => accents.find((a) => a.id === id) ?? (accents[0] as Accent)
 
 /** CSS-переменные акцента для темы — их AppearanceSync ставит на <html> */

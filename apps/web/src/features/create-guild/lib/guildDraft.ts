@@ -12,7 +12,7 @@ export interface GuildDraft {
 }
 
 /** «общий» есть всегда, остальные — по выбору */
-export const channelOptions = ['общий', 'поиск-тиммейтов', 'клипы', 'турниры', 'мемы'] as const
+export const channelOptions = ['общий', 'поиск-тиммейтов', 'клипы', 'турниры', 'объявления'] as const
 
 export const emptyDraft: GuildDraft = {
   name: '',

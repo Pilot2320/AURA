@@ -33,7 +33,7 @@ const textSizes: ReadonlyArray<{ value: ChatTextSize; label: string }> = [
 /** Образец сообщения: на нём сразу видно плотность и размер текста */
 const sampleAuthor: User = {
   id: 'sample',
-  nickname: 'hugin',
+  nickname: 'Alexey',
   initials: 'HU',
   color: '#8B5CFF',
   presence: 'online',
@@ -42,7 +42,7 @@ const sample: Message = {
   id: 'sample',
   channelId: 'sample',
   authorId: 'sample',
-  text: 'Собираемся в 21:00, кто на ранкед? @munin, ты с нами',
+  text: 'Встречаемся в 21:00 в голосовом канале. @Maria, подключишься?',
   createdAt: '2026-10-08T18:42:00.000Z',
 }
 

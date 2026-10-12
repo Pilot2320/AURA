@@ -1,4 +1,13 @@
-import type { Guild, Id, LiveStream, Message, PresenceStatus, Reaction, Tournament, VoiceRoom } from './domain'
+import type {
+  Guild,
+  Id,
+  LiveStream,
+  Message,
+  PresenceStatus,
+  Reaction,
+  Tournament,
+  VoiceRoom,
+} from './domain'
 
 /**
  * Real-time события, которые приходят из messaging-сервиса (Phoenix Channels).

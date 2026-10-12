@@ -218,7 +218,7 @@ export function ProfileSettings({ me }: { me: User }) {
               className="profile-set__bio"
               rows={3}
               maxLength={190}
-              placeholder="Например: саппорт, играю по вечерам, ищу пати на ранкед"
+              placeholder="Коротко о себе: игры, роль в команде, удобное время"
               value={preview.bio ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, bio: e.target.value }))}
             />

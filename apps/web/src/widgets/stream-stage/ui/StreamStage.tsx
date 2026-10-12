@@ -6,6 +6,7 @@ import { categoryLabel, streamQueries } from '@/entities/stream'
 import { Avatar, userQueries, useUserMap } from '@/entities/user'
 import { HostControls } from '@/features/stream-broadcast'
 import { FollowButton } from '@/features/stream-follow'
+import { useVoicePrefs } from '@/features/voice-settings'
 import { useWatchStream } from '@/features/watch-stream'
 import { streamEngine, useStreamRuntime } from '@/shared/api'
 import { formatCompact } from '@/shared/lib'
@@ -44,6 +45,8 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
   const { data: me } = useQuery(userQueries.me())
   const host = useUserMap().get(stream?.hostId ?? '')
   const runtime = useStreamRuntime()
+  const cameraId = useVoicePrefs((s) => s.cameraId)
+  const setPrefs = useVoicePrefs((s) => s.set)
   const isHost = !!me && stream?.hostId === me.id
   useWatchStream(stream, isHost)
 
@@ -88,7 +91,13 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
         </div>
         <span className="sstage__actions">
           {stream && !isHost && <FollowButton stream={stream} />}
-          {stream && isHost && live && <HostControls stream={stream} />}
+          {stream && isHost && live && (
+            <HostControls
+              stream={stream}
+              cameraId={cameraId}
+              onCameraChange={(id) => setPrefs({ cameraId: id })}
+            />
+          )}
         </span>
       </header>
 

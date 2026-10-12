@@ -40,6 +40,8 @@ let room: Room | null = null
 let video: Track | null = null
 const audioEls = new Set<HTMLMediaElement>()
 let onLost: (() => void) | undefined
+/** Камера ведущего; '' — системная */
+let cameraId = ''
 let leaving = false
 
 function cleanup() {
@@ -122,9 +124,10 @@ export const streamEngine = {
     url: string,
     token: string,
     streamId: string,
-    opts: { source: StreamSource; mic: MicOptions; hooks?: { onLost?: () => void } },
+    opts: { source: StreamSource; mic: MicOptions; cameraId?: string; hooks?: { onLost?: () => void } },
   ) {
     onLost = opts.hooks?.onLost
+    cameraId = opts.cameraId ?? ''
     const r = await open(url, token, streamId, 'host')
     await streamEngine.setSource(opts.source)
     // Микрофон — не обязателен: эфир без голоса лучше, чем никакого
@@ -137,12 +140,19 @@ export const streamEngine = {
     if (!lp) return
     if (source === 'camera') {
       await lp.setScreenShareEnabled(false)
-      await lp.setCameraEnabled(true)
+      await lp.setCameraEnabled(true, cameraId ? { deviceId: cameraId } : undefined)
     } else {
       await lp.setScreenShareEnabled(true, { audio: true }).catch(() => lp.setScreenShareEnabled(true))
       await lp.setCameraEnabled(false)
     }
     set({ source })
+  },
+
+  /** Сменить камеру на лету (ведущий показывает камеру) — эфир не перезапускается */
+  async switchCamera(deviceId: string) {
+    cameraId = deviceId
+    if (!room || useStreamRuntime.getState().source !== 'camera') return
+    await room.switchActiveDevice('videoinput', deviceId || 'default')
   },
 
   /** Отключиться от комнаты эфира (зрителю — уйти, ведущему — до POST /streams/:id/end) */

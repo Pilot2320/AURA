@@ -9,6 +9,8 @@ export interface VoicePrefs {
   inputId: string
   /** deviceId динамиков или наушников; '' — системные */
   outputId: string
+  /** deviceId камеры для эфира; '' — системная */
+  cameraId: string
   noiseSuppression: boolean
   echoCancellation: boolean
   autoGain: boolean
@@ -27,6 +29,7 @@ export const useVoicePrefs = create<VoicePrefsState>()(
     (set) => ({
       inputId: '',
       outputId: '',
+      cameraId: '',
       noiseSuppression: true,
       echoCancellation: true,
       autoGain: true,

@@ -32,7 +32,7 @@ export function GuildChannels({ guildId }: { guildId: string }) {
               <Field
                 label="Название канала"
                 className="gset__create-field field--bare"
-                placeholder="например, турниры"
+                placeholder="название-канала"
                 value={name}
                 maxLength={40}
                 onChange={(e) => setName(e.target.value)}

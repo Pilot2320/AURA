@@ -14,7 +14,7 @@ type TemplateKey = keyof typeof templates
 
 /** Пример данных — так письмо увидит игрок. Бэкенд подставляет то же самое (README пакета) */
 const sample: Record<string, string> = {
-  nickname: 'maxwell',
+  nickname: 'Alexey',
   code: '482913',
   expires_minutes: '10',
   device: 'Chrome на Windows',

@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { streamCategories } from '@/entities/stream'
 import { ApiError, type MicOptions, type StreamSource } from '@/shared/api'
-import { canShareScreen } from '@/shared/lib'
+import { canShareScreen, deviceOptions, useMediaDevices } from '@/shared/lib'
 import { Button, Field, Segmented, Select, toast } from '@/shared/ui'
 import { goLive } from '../model/broadcast'
 import './StreamBroadcast.css'
@@ -40,10 +40,15 @@ function failure(err: unknown) {
 export function GoLiveForm({
   guildId,
   mic,
+  cameraId,
+  onCameraChange,
   onStarted,
 }: {
   guildId: string
   mic: MicOptions
+  /** Камера из настроек звука ('' — системная); выбор здесь запоминается там же */
+  cameraId: string
+  onCameraChange: (deviceId: string) => void
   onStarted: (stream: LiveStream) => void
 }) {
   const qc = useQueryClient()
@@ -53,6 +58,7 @@ export function GoLiveForm({
   const [category, setCategory] = useState<string>(streamCategories[0].value)
   const [chatId, setChatId] = useState<string>(NO_CHAT)
   const [source, setSource] = useState<StreamSource>(sources[0].value)
+  const cameras = useMediaDevices('videoinput')
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
 
@@ -62,7 +68,7 @@ export function GoLiveForm({
         qc,
         guildId,
         { title: title.trim(), category, chatChannelId: chatId || undefined },
-        { source, mic },
+        { source, mic, cameraId },
       ),
     onSuccess: onStarted,
     onError: (err) => toast({ tone: 'error', ...failure(err) }),
@@ -83,7 +89,7 @@ export function GoLiveForm({
     <form className="golive" onSubmit={submit}>
       <Field
         label="Название"
-        placeholder="Ранкед с чатом"
+        placeholder="Название эфира"
         maxLength={120}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -120,6 +126,19 @@ export function GoLiveForm({
         <span className="caps golive__label">Что показывать</span>
         <Segmented label="Что показывать" options={sources} value={source} onChange={setSource} />
       </div>
+      {source === 'camera' && (
+        <div className="golive__row">
+          <span className="caps golive__label" id="golive-camera">
+            Камера
+          </span>
+          <Select
+            aria-labelledby="golive-camera"
+            value={cameras.some((c) => c.deviceId === cameraId) ? cameraId : ''}
+            options={deviceOptions(cameras, 'Камера по умолчанию', 'Камера')}
+            onChange={onCameraChange}
+          />
+        </div>
+      )}
       <p className="golive__hint">
         Эфир увидят все в клане — на плитке «Стрим» справа. Микрофон — из настроек звука.
       </p>

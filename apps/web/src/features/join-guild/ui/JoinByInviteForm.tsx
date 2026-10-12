@@ -32,7 +32,7 @@ export function JoinByInviteForm() {
       <motion.div variants={fadeUp}>
         <Field
           label="Ссылка или код приглашения"
-          placeholder="aura.gg/invite/nightraid"
+          placeholder="Код или ссылка приглашения"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           error={error}

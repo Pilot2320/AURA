@@ -50,7 +50,7 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
           type="email"
           name="email"
           autoComplete="username"
-          placeholder="you@clan.gg"
+          placeholder="name@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}

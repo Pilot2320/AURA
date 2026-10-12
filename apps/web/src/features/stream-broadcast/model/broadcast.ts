@@ -12,7 +12,7 @@ export async function goLive(
   qc: QueryClient,
   guildId: string,
   request: StartStreamRequest,
-  opts: { source: StreamSource; mic: MicOptions },
+  opts: { source: StreamSource; mic: MicOptions; cameraId?: string },
 ): Promise<LiveStream> {
   const { stream, token, url } = await startStream(guildId, request)
   qc.setQueryData(streamKeys.one(stream.id), stream)
