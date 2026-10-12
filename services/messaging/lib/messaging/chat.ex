@@ -358,7 +358,10 @@ defmodule Messaging.Chat do
         endpoint =
           String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
 
-        case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
+        case Req.get(endpoint,
+               headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}],
+               receive_timeout: 2_000
+             ) do
           {:ok, %{status: 200, body: %{"role" => role}}} ->
             now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 

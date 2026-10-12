@@ -9,7 +9,7 @@ defmodule Core.PresenceClient do
       url ->
         token = Application.fetch_env!(:core, :internal_token)
         endpoint = String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/online"
-        headers = [{"x-internal-token", token}]
+        headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
 
         case :hackney.request(:get, endpoint, headers, "", [:with_body, recv_timeout: 2_000]) do
           {:ok, 200, _, body} ->

@@ -153,7 +153,7 @@ defmodule Media.Channels do
 
   defp remote_body(url) do
     token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
-    headers = [{"x-internal-token", token}]
+    headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
 
     case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
       {:ok, 200, _headers, body} ->
@@ -178,7 +178,7 @@ defmodule Media.Channels do
 
   defp remote(url) do
     token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
-    headers = [{"x-internal-token", token}]
+    headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
 
     case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
       {:ok, 200, _headers, body} ->

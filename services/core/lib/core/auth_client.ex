@@ -33,6 +33,7 @@ defmodule Core.AuthClient do
 
     headers = [
       {"x-internal-token", token},
+      {"x-forwarded-proto", "https"},
       {"content-type", "application/json"}
     ]
 
