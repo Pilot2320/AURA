@@ -109,6 +109,7 @@ defmodule Media.Streams do
           publish(payload)
           {:ok, %{stream: payload, token: token, url: Media.LiveKit.public_url()}}
         end
+      end
     end
   end
 
