@@ -8,8 +8,12 @@ defmodule AuraCommon.Identity do
     chars = nickname |> String.trim() |> String.graphemes()
 
     case chars do
-      [] -> "?"
-      [one] -> String.upcase(one)
+      [] ->
+        "?"
+
+      [one] ->
+        String.upcase(one)
+
       [first | rest] ->
         second = Enum.find(rest, fn g -> consonant?(g) end) || List.first(rest)
         String.upcase(first <> second)

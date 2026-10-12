@@ -54,7 +54,9 @@ defmodule Core.Guilds.Guild do
 
   defp validate_scene(changeset) do
     if get_change(changeset, :scene) do
-      validate_inclusion(changeset, :scene, @scenes, message: "violet, pink, teal, gold или indigo")
+      validate_inclusion(changeset, :scene, @scenes,
+        message: "violet, pink, teal, gold или indigo"
+      )
     else
       changeset
     end

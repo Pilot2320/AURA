@@ -73,6 +73,9 @@ defmodule Core.Channels do
   end
 
   defp text_count(guild_id) do
-    Repo.aggregate(from(c in Channel, where: c.guild_id == ^guild_id and c.kind == "text"), :count)
+    Repo.aggregate(
+      from(c in Channel, where: c.guild_id == ^guild_id and c.kind == "text"),
+      :count
+    )
   end
 end

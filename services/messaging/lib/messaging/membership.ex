@@ -40,7 +40,11 @@ defmodule Messaging.Membership do
   defp reconcile_channel(channel_id) do
     case Application.get_env(:messaging, :core_url) do
       url when is_binary(url) and url != "" ->
-        token = Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
+        token =
+          Application.fetch_env!(:messaging, :internal_token)
+          |> String.trim()
+          |> String.trim("\"")
+
         endpoint = String.trim_trailing(url, "/") <> "/internal/channels/#{channel_id}"
 
         case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
@@ -65,8 +69,13 @@ defmodule Messaging.Membership do
   defp reconcile_member_role(guild_id, user_id) do
     case Application.get_env(:messaging, :core_url) do
       url when is_binary(url) and url != "" ->
-        token = Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
-        endpoint = String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
+        token =
+          Application.fetch_env!(:messaging, :internal_token)
+          |> String.trim()
+          |> String.trim("\"")
+
+        endpoint =
+          String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
 
         case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
           {:ok, %{status: 200, body: %{"role" => role}}} ->

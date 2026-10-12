@@ -98,10 +98,20 @@ defmodule MediaWeb.VoiceController do
   end
 
   def rooms(conn, %{"id" => guild_id}) do
-    if Media.Channels.member?(conn.assigns.current_user_id, guild_id) do
-      json(conn, Media.Voice.rooms(guild_id))
-    else
-      AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+    case Media.Channels.check_member(conn.assigns.current_user_id, guild_id) do
+      :ok ->
+        json(conn, Media.Voice.rooms(guild_id))
+
+      {:error, :forbidden} ->
+        AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+
+      {:error, _} ->
+        AuraCommon.Error.send(
+          conn,
+          503,
+          "service_unavailable",
+          "Сервис временно недоступен, попробуйте позже"
+        )
     end
   end
 
@@ -134,10 +144,20 @@ defmodule MediaWeb.StreamController do
   end
 
   def index(conn, %{"id" => guild_id}) do
-    if Media.Channels.member?(conn.assigns.current_user_id, guild_id) do
-      json(conn, Media.Streams.list_guild(guild_id))
-    else
-      AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+    case Media.Channels.check_member(conn.assigns.current_user_id, guild_id) do
+      :ok ->
+        json(conn, Media.Streams.list_guild(guild_id))
+
+      {:error, :forbidden} ->
+        AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+
+      {:error, _} ->
+        AuraCommon.Error.send(
+          conn,
+          503,
+          "service_unavailable",
+          "Сервис временно недоступен, попробуйте позже"
+        )
     end
   end
 

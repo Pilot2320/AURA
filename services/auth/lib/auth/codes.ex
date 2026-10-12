@@ -44,13 +44,18 @@ defmodule Auth.Codes do
       not Argon2.verify_pass(password || "", user.password_hash) ->
         {:error, :invalid_credentials}
 
-      String.downcase(to_string(user.email)) == String.downcase(Ecto.Changeset.get_change(changeset, :email)) ->
+      String.downcase(to_string(user.email)) ==
+          String.downcase(Ecto.Changeset.get_change(changeset, :email)) ->
         {:error, same_email()}
 
       email_taken?(Ecto.Changeset.get_change(changeset, :email), user.id) ->
         {:error, :email_taken}
 
-      not Auth.RateLimit.allow?("mail:" <> String.downcase(Ecto.Changeset.get_change(changeset, :email)), 5, 600_000) ->
+      not Auth.RateLimit.allow?(
+        "mail:" <> String.downcase(Ecto.Changeset.get_change(changeset, :email)),
+        5,
+        600_000
+      ) ->
         {:error, :rate_limited}
 
       true ->
@@ -227,7 +232,9 @@ defmodule Auth.Codes do
     |> Ecto.Changeset.cast(%{"email" => email}, [:email])
     |> Ecto.Changeset.validate_required([:email], message: "Обязательное поле")
     |> Ecto.Changeset.update_change(:email, &String.trim/1)
-    |> Ecto.Changeset.validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/u, message: "Похоже, это не почта")
+    |> Ecto.Changeset.validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/u,
+      message: "Похоже, это не почта"
+    )
   end
 
   defp email_taken?(email, user_id) do

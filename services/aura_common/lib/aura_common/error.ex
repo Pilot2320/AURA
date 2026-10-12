@@ -64,8 +64,11 @@ defmodule AuraCommon.Error do
   def fallback(conn, {:error, :mail_failed}),
     do: send(conn, 503, "mail_failed", "Не удалось отправить письмо. Попробуйте ещё раз")
 
+  def fallback(conn, {:error, :unavailable}),
+    do: send(conn, 503, "service_unavailable", "Сервис временно недоступен, попробуйте позже")
+
   def fallback(conn, {:error, :not_ready}),
-    do: send(conn, 501, "not_ready", "Голос и стримы подключим через LiveKit позже")
+    do: send(conn, 503, "service_unavailable", "Сервис временно недоступен, попробуйте позже")
 
   def fallback(_conn, other), do: raise("необработанная ошибка контроллера: #{inspect(other)}")
 
