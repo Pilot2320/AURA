@@ -12,5 +12,8 @@ jobs:
     steps:
       - name: Run server deploy
         run: |
-          chmod +x /home/pilot/AURA/infra/deploy.sh
-          /home/pilot/AURA/infra/deploy.sh
+          cd /home/pilot/AURA
+          git fetch origin main
+          git reset --hard origin/main
+          chmod +x infra/deploy.sh
+          ./infra/deploy.sh
