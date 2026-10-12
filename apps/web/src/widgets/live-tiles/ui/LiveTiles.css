@@ -195,3 +195,7 @@
   height: 8px;
   rotate: 45deg;
 }
+.tour__empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}

@@ -51,6 +51,7 @@ export function MessageItem({
   highlighted,
   active,
   compact,
+  displayName,
   onAuthorClick,
   onOpenImage,
 }: {
@@ -66,6 +67,8 @@ export function MessageItem({
   active?: boolean
   /** Продолжение группы того же автора: без аватара и шапки, время — слева при наведении */
   compact?: boolean
+  /** Как подписать автора: ник в клане вместо обычного ника (отметки и упоминания — по обычному) */
+  displayName?: string
   /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
   onAuthorClick?: (anchor: HTMLElement) => void
   /** Клик по картинке — открыть её на весь экран (fileId вложения) */
@@ -79,7 +82,7 @@ export function MessageItem({
       className={isTeam(author) ? 'msg__name dev-nick' : 'msg__name'}
       style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
     >
-      {author?.nickname ?? 'unknown'}
+      {displayName ?? author?.nickname ?? 'unknown'}
     </span>
   )
   const open =

@@ -3,6 +3,8 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
+import { IncomingCallCard } from '@/features/voice-session'
+import { useMicConstraints } from '@/features/voice-settings'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
 import { CommandPalette } from '@/widgets/command-palette'
@@ -22,6 +24,7 @@ export function AppLayout() {
   const setPreview = useScenePreview((s) => s.set)
   const closeDrawers = useDrawers((s) => s.close)
   const homePick = useAppearance((s) => s.homeScene)
+  const mic = useMicConstraints()
 
   // Перешли по ссылке из шторки (канал, сервер, личка) — шторка закрывается сама
   useEffect(() => {
@@ -43,6 +46,7 @@ export function AppLayout() {
       <PlayerCardHost />
       <ConnectionStatus />
       <CommandPalette />
+      <IncomingCallCard mic={mic} />
     </>
   )
 }

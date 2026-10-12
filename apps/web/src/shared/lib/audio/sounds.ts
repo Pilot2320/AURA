@@ -4,7 +4,7 @@
  * мгновенная атака, мягкое экспоненциальное затухание и короткий хвост реверберации.
  */
 
-export type SoundKind = 'message' | 'mention' | 'dm' | 'send' | 'join' | 'leave'
+export type SoundKind = 'message' | 'mention' | 'dm' | 'send' | 'join' | 'leave' | 'ring'
 
 interface Note {
   /** Частота основного тона, Гц */
@@ -38,6 +38,13 @@ const SOUNDS: Record<SoundKind, Note[]> = {
     { freq: 880, at: 0, dur: 0.5, gain: 0.6 },
     { freq: 1108.7, at: 0.06, dur: 0.5, gain: 0.55 },
     { freq: 1318.5, at: 0.12, dur: 0.7, gain: 0.55 },
+  ],
+  // Входящий звонок: два касания туда-обратно, повторяется, пока не ответили
+  ring: [
+    { freq: 1318.5, at: 0, dur: 0.3, gain: 0.7 },
+    { freq: 1046.5, at: 0.16, dur: 0.3, gain: 0.65 },
+    { freq: 1318.5, at: 0.32, dur: 0.3, gain: 0.7 },
+    { freq: 1046.5, at: 0.48, dur: 0.45, gain: 0.65 },
   ],
   // Едва слышный щелчок — своё сообщение ушло
   send: [{ freq: 2093, at: 0, dur: 0.12, gain: 0.25 }],

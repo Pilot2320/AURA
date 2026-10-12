@@ -37,6 +37,8 @@ interface ChatPanelProps {
   canModerate?: boolean
   /** Чат как часть другой страницы (например, под эфиром) — тогда это section, а не main */
   as?: 'main' | 'section'
+  /** Ники в клане: userId → как подписывать автора в этом канале */
+  displayNames?: Map<string, string>
 }
 
 /** Сколько подсвечивать сообщение, к которому перешли по цитате, мс (как анимация msg-highlight) */
@@ -76,6 +78,7 @@ export function ChatPanel({
   onAuthorClick,
   canModerate,
   as = 'main',
+  displayNames,
 }: ChatPanelProps) {
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
@@ -192,6 +195,7 @@ export function ChatPanel({
                   <MessageItem
                     message={m}
                     author={users.get(m.authorId)}
+                    displayName={displayNames?.get(m.authorId)}
                     compact={compact}
                     quote={quoteFor(m, byId, users, jump)}
                     highlighted={highlightId === m.id}

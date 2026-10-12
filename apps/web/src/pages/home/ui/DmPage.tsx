@@ -38,6 +38,8 @@ export function DmPage() {
   const openCard = usePlayerCard((s) => s.open)
   // Звонок в личке — тот же голос, что в каналах клана: комната LiveKit на эту переписку
   const { data: voice } = useQuery(voiceQueries.current())
+  const { data: calls = [] } = useQuery(voiceQueries.dmRooms())
+  const ongoing = !!channelId && calls.some((r) => r.channelId === channelId && r.participantIds.length > 0)
   const { join, leave } = useVoiceSession(useMicConstraints())
   const inCall = !!channelId && voice?.channelId === channelId
 
@@ -90,8 +92,15 @@ export function DmPage() {
                 type="button"
                 className="icon-btn"
                 data-call={inCall || undefined}
-                aria-label={inCall ? 'Завершить звонок' : `Позвонить ${user.nickname}`}
-                title={inCall ? 'Завершить звонок' : 'Позвонить'}
+                data-ongoing={(!inCall && ongoing) || undefined}
+                aria-label={
+                  inCall
+                    ? 'Завершить звонок'
+                    : ongoing
+                      ? 'Присоединиться к звонку'
+                      : `Позвонить ${user.nickname}`
+                }
+                title={inCall ? 'Завершить звонок' : ongoing ? 'Присоединиться к звонку' : 'Позвонить'}
                 disabled={join.isPending || leave.isPending}
                 onClick={() =>
                   inCall
@@ -105,7 +114,7 @@ export function DmPage() {
                               tone: 'success',
                               title: `Вы в звонке с ${user.nickname}`,
                               description:
-                                'Собеседник подключится, когда тоже нажмёт «Позвонить» в этой переписке.',
+                                'Собеседнику пришёл входящий звонок — он подключится, когда ответит.',
                             }),
                         },
                       )

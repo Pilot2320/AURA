@@ -93,6 +93,26 @@ export const authApi = {
     await http<void>('/auth/logout', { method: 'POST' })
   },
 
+  /** Сменить пароль; остальные сеансы сервис завершает сам */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await http<void>('/auth/password', json({ currentPassword, newPassword }))
+  },
+
+  /** Сменить почту: на новый адрес уходит код, дальше — verify с тем же challengeId */
+  changeEmail(email: string, password: string): Promise<EmailChallenge> {
+    return http<EmailChallenge>('/auth/email/change', json({ email, password }))
+  },
+
+  /** Выйти на всех устройствах, кроме этого */
+  async logoutAll(): Promise<void> {
+    await http<void>('/auth/logout/all', { method: 'POST' })
+  },
+
+  /** Удалить аккаунт навсегда (core). Капитан клана — сначала передать капитанство (409) */
+  async deleteAccount(password: string): Promise<void> {
+    await http<void>('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) })
+  },
+
   /** Настройки входа: «код при входе» включается в меню профиля */
   settings(): Promise<AuthSettings> {
     return http<AuthSettings>('/auth/settings')

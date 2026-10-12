@@ -1738,6 +1738,23 @@
   animation-play-state: paused;
 }
 /* Смена пароля в настройках аккаунта */
+/* Смена почты и удаление аккаунта — форма раскрывается в строке */
+.account-set__form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+.account-set__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.account-set__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .account-set__password {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1787,4 +1804,9 @@
 .msg__author:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* Шапка лички: идёт звонок, а вас в нём нет — кнопка подсвечена */
+.icon-btn[data-ongoing] {
+  color: #fff;
+  background: var(--success);
 }

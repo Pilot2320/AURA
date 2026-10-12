@@ -1,6 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
 import { useMyRole } from '@/entities/guild'
+import { useUserMap } from '@/entities/user'
+import { formatWhen } from '@/shared/lib'
 import { Button, Icon, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
 import { useCreateInvite } from '../model/useGuildAdmin'
+import { inviteListQuery, useGuildManage } from '../model/useGuildManage'
 import './GuildSettings.css'
 
 const copy = (text: string, title: string) =>
@@ -9,10 +13,14 @@ const copy = (text: string, title: string) =>
     () => toast({ tone: 'error', title: 'Не удалось скопировать', description: text }),
   )
 
-/** Раздел «Приглашения»: новый код и ссылка. Список действующих кодов и отзыв ждут API. */
+/** Раздел «Приглашения»: новый код и ссылка, список действующих кодов и отзыв (капитан и офицеры) */
 export function GuildInvites({ guildId }: { guildId: string }) {
-  const captain = useMyRole(guildId) === 'captain'
+  const role = useMyRole(guildId)
+  const canManage = role === 'captain' || role === 'officer'
   const invite = useCreateInvite(guildId)
+  const { data: invites = [], isPending } = useQuery({ ...inviteListQuery(guildId), enabled: canManage })
+  const manage = useGuildManage(guildId)
+  const users = useUserMap()
   const created = invite.data
   const link = created ? new URL(`/invite/${created.code}`, window.location.origin).href : undefined
 
@@ -24,14 +32,16 @@ export function GuildInvites({ guildId }: { guildId: string }) {
       >
         <SettingsRow
           label="Новое приглашение"
-          description={captain ? 'Код сразу окажется в буфере обмена.' : 'Приглашения создаёт капитан.'}
+          description={
+            canManage ? 'Код сразу окажется в буфере обмена.' : 'Приглашения создают капитан и офицеры.'
+          }
         >
           <Button
             variant="primary"
             icon="userPlus"
             loading={invite.isPending}
-            disabled={!captain}
-            onClick={() => invite.mutate()}
+            disabled={!canManage}
+            onClick={() => invite.mutate(undefined, { onSuccess: () => void manage.refreshInvites() })}
           >
             Создать
           </Button>
@@ -62,13 +72,40 @@ export function GuildInvites({ guildId }: { guildId: string }) {
         )}
       </SettingsGroup>
 
-      <SettingsGroup title="Действующие приглашения">
-        <SettingsRow
-          label="Кто и когда приглашал, сколько раз код сработал"
-          description="Здесь же можно будет отозвать код, если он утёк."
-          soon="GET /guilds/:id/invites, DELETE /invites/:code"
-        />
-      </SettingsGroup>
+      {canManage && (
+        <SettingsGroup
+          title={`Действующие приглашения · ${invites.length}`}
+          description="Код утёк или больше не нужен — отзовите его, и он перестанет работать."
+        >
+          {isPending && <SettingsRow label="Загружаем…" />}
+          {!isPending && invites.length === 0 && <SettingsRow label="Действующих приглашений нет" />}
+          {invites.map((i) => (
+            <SettingsRow
+              key={i.code}
+              label={<span className="gset__invite-code">{i.code}</span>}
+              description={`${users.get(i.inviterId)?.nickname ?? 'Участник'} · ${formatWhen(i.createdAt)} · вступили: ${i.uses}`}
+            >
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="copy"
+                aria-label={`Скопировать ссылку ${i.code}`}
+                onClick={() =>
+                  void copy(new URL(`/invite/${i.code}`, window.location.origin).href, 'Ссылка скопирована')
+                }
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="trash"
+                aria-label={`Отозвать ${i.code}`}
+                loading={manage.revokeInvite.isPending && manage.revokeInvite.variables === i.code}
+                onClick={() => manage.revokeInvite.mutate(i.code)}
+              />
+            </SettingsRow>
+          ))}
+        </SettingsGroup>
+      )}
     </>
   )
 }

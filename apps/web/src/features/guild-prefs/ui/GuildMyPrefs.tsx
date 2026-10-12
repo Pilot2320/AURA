@@ -1,7 +1,19 @@
-import { useQuery } from '@tanstack/react-query'
+import type { Guild, GuildMember } from '@aura/contracts'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
-import { type GuildNotifyLevel, useGuildPrefs, useHiddenChannels, useMyRole } from '@/entities/guild'
-import { Button, Field, Icon, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
+import {
+  type GuildNotifyLevel,
+  guildQueries,
+  useGuildPrefs,
+  useHiddenChannels,
+  useMyRole,
+} from '@/entities/guild'
+import { useSession } from '@/entities/session'
+import { ApiError, http } from '@/shared/api'
+import { Button, Field, Icon, Segmented, SettingsGroup, SettingsRow, Switch, toast } from '@/shared/ui'
+import './GuildMyPrefs.css'
 
 const levels: ReadonlyArray<{ value: GuildNotifyLevel; label: string }> = [
   { value: 'all', label: 'Все сообщения' },
@@ -10,8 +22,8 @@ const levels: ReadonlyArray<{ value: GuildNotifyLevel; label: string }> = [
 ]
 
 /**
- * «Мои настройки» в клане: уведомления, видимые каналы, свой ник. Уведомления и каналы — в браузере
- * (entities/guild, guildPrefs), ник в клане и выход ждут API.
+ * «Мои настройки» в клане: уведомления, видимые каналы, свой ник и выход. Уведомления и каналы — в браузере
+ * (entities/guild, guildPrefs), ник в клане и выход — core (PATCH и DELETE /guilds/:id/members/me).
  */
 export function GuildMyPrefs({ guildId }: { guildId: string }) {
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
@@ -21,6 +33,57 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
   const hidden = useHiddenChannels(guildId)
   const captain = useMyRole(guildId) === 'captain'
   const text = channels.filter((c) => c.kind === 'text')
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const meId = useSession((s) => s.user?.id)
+  const membersKey = guildQueries.members(guildId).queryKey
+  const { data: members = [] } = useQuery(guildQueries.members(guildId))
+  const saved = members.find((m) => m.id === meId)?.guildNickname ?? ''
+  const [nick, setNick] = useState<string>()
+  const value = nick ?? saved
+  const [confirmLeave, setConfirmLeave] = useState(false)
+
+  const saveNick = useMutation({
+    mutationFn: (guildNickname: string | null) =>
+      http<GuildMember>(`/guilds/${guildId}/members/me`, {
+        method: 'PATCH',
+        body: JSON.stringify({ guildNickname }),
+      }),
+    onSuccess: (me) => {
+      qc.setQueryData<GuildMember[]>(membersKey, (old) =>
+        old?.map((m) => (m.id === me.id ? { ...m, ...me } : m)),
+      )
+      setNick(undefined)
+      toast({
+        tone: 'success',
+        title: me.guildNickname ? `Ник в клане: ${me.guildNickname}` : 'Ник в клане сброшен',
+      })
+    },
+    onError: (err) =>
+      toast({
+        tone: 'error',
+        title: 'Ник не сохранён',
+        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+      }),
+  })
+  const leave = useMutation({
+    mutationFn: () => http<void>(`/guilds/${guildId}/members/me`, { method: 'DELETE' }),
+    onSuccess: () => {
+      qc.setQueryData<Guild[]>(guildQueries.list().queryKey, (old) => old?.filter((g) => g.id !== guildId))
+      toast({ tone: 'success', title: 'Вы покинули клан' })
+      void navigate({ to: '/home' })
+    },
+    onError: (err) =>
+      toast({
+        tone: 'error',
+        title: 'Не удалось выйти',
+        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+      }),
+  })
+  const submitNick = (e: FormEvent) => {
+    e.preventDefault()
+    saveNick.mutate(value.trim() || null)
+  }
 
   return (
     <>
@@ -66,17 +129,28 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
       <SettingsGroup title="Я в клане">
         <SettingsRow
           label="Ник в клане"
-          description="Виден только участникам этого клана. Пусто — обычный ник."
-          soon="PATCH /guilds/:id/members/me { guildNickname }"
+          description="Виден в каналах этого клана. Пусто — обычный ник."
           stack
         >
-          <Field
-            label="Ник в клане"
-            className="field--bare"
-            placeholder="Как вас зовут в этом клане"
-            maxLength={24}
-            disabled
-          />
+          <form className="gprefs__nick" onSubmit={submitNick}>
+            <Field
+              label="Ник в клане"
+              className="field--bare"
+              placeholder="Как вас зовут в этом клане"
+              maxLength={24}
+              value={value}
+              onChange={(e) => setNick(e.target.value)}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="primary"
+              loading={saveNick.isPending}
+              disabled={value.trim() === saved}
+            >
+              Сохранить
+            </Button>
+          </form>
         </SettingsRow>
         <SettingsRow
           label="Покинуть клан"
@@ -85,10 +159,17 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
               ? 'Капитан не может уйти, пока не передаст капитанство другому (раздел «Обзор»).'
               : 'Вернуться можно будет только по новому приглашению.'
           }
-          soon="DELETE /guilds/:id/members/me"
         >
-          <Button size="sm" variant="danger" icon="leave" disabled>
-            Покинуть
+          <Button
+            size="sm"
+            variant="danger"
+            icon="leave"
+            disabled={captain}
+            loading={leave.isPending}
+            onClick={() => (confirmLeave ? leave.mutate() : setConfirmLeave(true))}
+            onBlur={() => setConfirmLeave(false)}
+          >
+            {confirmLeave ? 'Точно покинуть?' : 'Покинуть'}
           </Button>
         </SettingsRow>
       </SettingsGroup>

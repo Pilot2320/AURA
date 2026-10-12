@@ -1,6 +1,16 @@
 import type { Guild, GuildScene } from '@aura/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { type CSSProperties, useEffect, useState } from 'react'
-import { ScenePicker, swatchFor, useMyRole, validateGuildName, validateTag } from '@/entities/guild'
+import {
+  guildQueries,
+  ScenePicker,
+  swatchFor,
+  useMyRole,
+  validateGuildName,
+  validateTag,
+} from '@/entities/guild'
+import { useSession } from '@/entities/session'
 import { ApiError } from '@/shared/api'
 import { draftUrl, type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
 import {
@@ -9,10 +19,12 @@ import {
   Field,
   ImagePick,
   Segmented,
+  Select,
   SettingsGroup,
   SettingsRow,
   toast,
 } from '@/shared/ui'
+import { useGuildManage } from '../model/useGuildManage'
 import { useUpdateGuild } from '../model/useUpdateGuild'
 import './GuildSettings.css'
 
@@ -22,6 +34,83 @@ const kinds: ReadonlyArray<{ value: Guild['kind']; label: string }> = [
 ]
 
 type GuildImage = 'icon' | 'banner'
+
+/**
+ * Опасная зона капитана: передать капитанство (вы станете офицером) и удалить клан — подтверждение названием
+ */
+function DangerZone({ guild }: { guild: Guild }) {
+  const navigate = useNavigate()
+  const meId = useSession((s) => s.user?.id)
+  const { data: members = [] } = useQuery(guildQueries.members(guild.id))
+  const manage = useGuildManage(guild.id)
+  const [heir, setHeir] = useState('')
+  const [confirmName, setConfirmName] = useState('')
+  const candidates = members.filter((m) => m.id !== meId)
+
+  return (
+    <SettingsGroup title="Опасная зона" tone="danger">
+      <SettingsRow
+        label="Передать капитанство"
+        description="Новый капитан получит все права, вы станете офицером."
+        stack
+      >
+        <span className="gset__danger-row">
+          <Select
+            aria-label="Новый капитан"
+            value={heir}
+            onChange={setHeir}
+            options={[
+              { value: '', label: candidates.length ? 'Выберите участника' : 'В клане больше никого' },
+              ...candidates.map((m) => ({ value: m.id, label: m.nickname })),
+            ]}
+          />
+          <Button
+            size="sm"
+            disabled={!heir}
+            loading={manage.setRole.isPending}
+            onClick={() =>
+              manage.setRole.mutate(
+                { userId: heir, role: 'captain' },
+                { onSuccess: () => toast({ tone: 'success', title: 'Капитанство передано' }) },
+              )
+            }
+          >
+            Передать
+          </Button>
+        </span>
+      </SettingsRow>
+      <SettingsRow
+        label="Удалить клан"
+        description={`Каналы и сообщения удалятся для всех участников. Отменить нельзя. Введите «${guild.name}», чтобы подтвердить.`}
+        stack
+      >
+        <span className="gset__danger-row">
+          <Field
+            label="Название клана"
+            value={confirmName}
+            onChange={(e) => setConfirmName(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={confirmName.trim() !== guild.name}
+            loading={manage.deleteGuild.isPending}
+            onClick={() =>
+              manage.deleteGuild.mutate(undefined, {
+                onSuccess: () => {
+                  toast({ tone: 'success', title: `Клан ${guild.name} удалён` })
+                  void navigate({ to: '/home' })
+                },
+              })
+            }
+          >
+            Удалить
+          </Button>
+        </span>
+      </SettingsRow>
+    </SettingsGroup>
+  )
+}
 
 /** Значок клана: картинка или тег на ромбе в цветах сцены — так же, как в колонке серверов */
 function GuildBadge({ short, iconUrl, scene }: { short: string; iconUrl?: string; scene: GuildScene }) {
@@ -265,28 +354,7 @@ export function GuildOverview({
         </div>
       )}
 
-      {captain && (
-        <SettingsGroup title="Опасная зона" tone="danger">
-          <SettingsRow
-            label="Передать капитанство"
-            description="Вы станете офицером, новый капитан получит все права."
-            soon="PATCH /guilds/:id/members/:userId { role: captain }"
-          >
-            <Button size="sm" disabled>
-              Передать
-            </Button>
-          </SettingsRow>
-          <SettingsRow
-            label="Удалить клан"
-            description="Каналы и сообщения удалятся для всех участников. Отменить нельзя."
-            soon="DELETE /guilds/:id"
-          >
-            <Button size="sm" variant="danger" disabled>
-              Удалить
-            </Button>
-          </SettingsRow>
-        </SettingsGroup>
-      )}
+      {captain && <DangerZone guild={guild} />}
 
       <CropDialog
         kind={crop?.kind ?? null}

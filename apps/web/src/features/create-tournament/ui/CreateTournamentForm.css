@@ -1,0 +1,15 @@
+.tour-form {
+  display: grid;
+  gap: 16px;
+  max-width: 460px;
+}
+.tour-form__row {
+  display: grid;
+  gap: 8px;
+}
+.tour-form__label {
+  color: var(--text-sub);
+}
+.tour-form .btn {
+  justify-self: start;
+}

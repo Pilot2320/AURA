@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 import { channelQueries } from '@/entities/channel'
-import { useMyRole } from '@/entities/guild'
+import { guildQueries, useMyRole } from '@/entities/guild'
 import { ChatPanel } from '@/widgets/chat-panel'
 import { usePlayerCard } from '@/widgets/player-card'
 
@@ -11,10 +11,16 @@ export function ChannelPage() {
   const channel = channels.find((c) => c.id === channelId)
   const openCard = usePlayerCard((s) => s.open)
   const captain = useMyRole(guildId) === 'captain'
+  // Ники в клане (свой задают в «Моих настройках» клана) — подписи авторов в его каналах
+  const { data: members = [] } = useQuery(guildQueries.members(guildId))
+  const displayNames = new Map(
+    members.flatMap((m) => (m.guildNickname ? [[m.id, m.guildNickname] as const] : [])),
+  )
   return (
     <ChatPanel
       channelId={channelId}
       canModerate={captain}
+      displayNames={displayNames}
       onAuthorClick={(userId, anchor) => openCard(userId, anchor, guildId)}
       placeholder={`Сообщение в #${channel?.name ?? ''}`}
       head={
