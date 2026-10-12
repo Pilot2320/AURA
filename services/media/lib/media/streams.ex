@@ -80,12 +80,10 @@ defmodule Media.Streams do
       title == "" ->
         {:error, title_error()}
 
-      not Media.Channels.member?(user_id, guild_id) ->
-        {:error, :forbidden}
-
       true ->
-        end_host_live(user_id)
-        now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+        with :ok <- Media.Channels.check_member(user_id, guild_id) do
+          end_host_live(user_id)
+          now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
         stream =
           %Stream{}

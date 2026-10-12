@@ -1,6 +1,8 @@
 defmodule Core.MediaFiles do
   @moduledoc "Проверка картинки профиля и клана. Байты лежат в media, здесь только fileId."
 
+  require Logger
+
   @max_bytes 8 * 1024 * 1024
 
   def url(nil), do: nil
@@ -48,10 +50,19 @@ defmodule Core.MediaFiles do
             {:ok, id}
         end
 
+      {:ok, 401, _headers, body} ->
+        Logger.error("Core.MediaFiles: 401 Unauthorized from #{endpoint} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        {:error, :unavailable}
+
       {:ok, 404, _, _} ->
         {:error, :missing}
 
-      _ ->
+      {:ok, status, _headers, body} ->
+        Logger.error("Core.MediaFiles: HTTP #{status} from #{endpoint}: #{inspect(body)}")
+        {:error, :unavailable}
+
+      {:error, reason} ->
+        Logger.error("Core.MediaFiles: request to #{endpoint} failed: #{inspect(reason)}")
         {:error, :unavailable}
     end
   end

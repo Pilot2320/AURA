@@ -24,7 +24,7 @@ if config_env() == :prod do
   config :media,
     jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
     internal_token: System.fetch_env!("INTERNAL_TOKEN") |> String.trim() |> String.trim("\""),
-    upload_dir: System.get_env("UPLOAD_DIR", "/var/lib/aura/uploads"),
+    upload_dir: System.get_env("UPLOAD_DIR", "/aura/services/media/priv/uploads"),
     livekit_url: System.get_env("LIVEKIT_URL", "ws://livekit:7880"),
     livekit_public_url:
       System.get_env(

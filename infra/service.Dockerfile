@@ -12,19 +12,7 @@ COPY services/aura_common services/aura_common
 ARG APP
 COPY services/${APP} services/${APP}
 
-ARG AUTH_JWKS_URL=http://auth:4000/auth/.well-known/jwks.json
-ARG MEDIA_URL=http://media:4000
-ARG INTERNAL_TOKEN=change-me
-ARG LIVEKIT_URL=ws://livekit:7880
-ARG LIVEKIT_API_KEY=devkey
-ARG LIVEKIT_API_SECRET=devsecret-must-be-at-least-32-chars
-ENV MIX_ENV=prod \
-    AUTH_JWKS_URL=$AUTH_JWKS_URL \
-    MEDIA_URL=$MEDIA_URL \
-    INTERNAL_TOKEN=$INTERNAL_TOKEN \
-    LIVEKIT_URL=$LIVEKIT_URL \
-    LIVEKIT_API_KEY=$LIVEKIT_API_KEY \
-    LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET
+ENV MIX_ENV=prod
 
 WORKDIR /aura/services/${APP}
 RUN mix deps.get --only prod && mix compile

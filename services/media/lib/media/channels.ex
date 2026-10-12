@@ -4,6 +4,8 @@ defmodule Media.Channels do
   Спрашивает messaging по внутреннему токену. В тестах адрес не задан — пропускаем.
   """
 
+  require Logger
+
   def authorize(user_id, channel_id) do
     cond do
       not uuid?(channel_id) ->
@@ -37,17 +39,25 @@ defmodule Media.Channels do
     end
   end
 
-  def member?(user_id, guild_id) do
+  def check_member(user_id, guild_id) do
     cond do
       not uuid?(guild_id) ->
-        false
+        {:error, :forbidden}
 
       url() == nil and core_url() == nil ->
-        true
+        :ok
 
       true ->
-        match?({:ok, _}, remote_member(user_id, guild_id))
+        case remote_member(user_id, guild_id) do
+          {:ok, _} -> :ok
+          {:error, :forbidden} -> {:error, :forbidden}
+          {:error, other} -> {:error, other}
+        end
     end
+  end
+
+  def member?(user_id, guild_id) do
+    check_member(user_id, guild_id) == :ok
   end
 
   defp remote_member(user_id, guild_id) do
@@ -55,18 +65,32 @@ defmodule Media.Channels do
       if url() do
         remote(url() <> "/internal/guilds/#{guild_id}/members/#{user_id}")
       else
-        {:error, :not_ready}
+        {:error, :unavailable}
       end
 
     case res do
       {:ok, _} = ok ->
         ok
 
-      _ ->
+      {:error, reason} when reason in [:forbidden, :not_found] ->
         if core_url() do
-          remote(core_url() <> "/internal/guilds/#{guild_id}/members/#{user_id}")
+          case remote(core_url() <> "/internal/guilds/#{guild_id}/members/#{user_id}") do
+            {:ok, _} = ok -> ok
+            _ -> {:error, :forbidden}
+          end
         else
-          res
+          {:error, :forbidden}
+        end
+
+      {:error, :unavailable} ->
+        if core_url() do
+          case remote(core_url() <> "/internal/guilds/#{guild_id}/members/#{user_id}") do
+            {:ok, _} = ok -> ok
+            {:error, reason} when reason in [:forbidden, :not_found] -> {:error, :forbidden}
+            fallback_err -> fallback_err
+          end
+        else
+          {:error, :unavailable}
         end
     end
   end
@@ -76,18 +100,43 @@ defmodule Media.Channels do
       if url() do
         remote(url() <> "/internal/channels/#{channel_id}/access/#{user_id}")
       else
-        {:error, :not_ready}
+        {:error, :unavailable}
       end
 
     case res do
       {:ok, _} = ok ->
         ok
 
-      _ ->
+      {:error, reason} when reason in [:forbidden, :not_found] ->
         if core_url() do
-          remote(core_url() <> "/internal/channels/#{channel_id}/access/#{user_id}")
+          case remote(core_url() <> "/internal/channels/#{channel_id}/access/#{user_id}") do
+            {:ok, _} = ok ->
+              ok
+
+            {:error, :not_found} ->
+              {:error, :not_found}
+
+            _ ->
+              {:error, :forbidden}
+          end
         else
-          res
+          if reason == :not_found, do: {:error, :not_found}, else: {:error, :forbidden}
+        end
+
+      {:error, :unavailable} ->
+        if core_url() do
+          case remote(core_url() <> "/internal/channels/#{channel_id}/access/#{user_id}") do
+            {:ok, _} = ok ->
+              ok
+
+            {:error, reason} when reason in [:forbidden, :not_found] ->
+              if reason == :not_found, do: {:error, :not_found}, else: {:error, :forbidden}
+
+            fallback_err ->
+              fallback_err
+          end
+        else
+          {:error, :unavailable}
         end
     end
   end
@@ -107,8 +156,20 @@ defmodule Media.Channels do
     headers = [{"x-internal-token", token}]
 
     case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
-      {:ok, 200, _headers, body} -> {:ok, Jason.decode!(body)}
-      _ -> :error
+      {:ok, 200, _headers, body} ->
+        {:ok, Jason.decode!(body)}
+
+      {:ok, 401, _headers, body} ->
+        Logger.error("Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        {:error, :unavailable}
+
+      {:ok, status, _headers, body} ->
+        Logger.error("Media.Channels: HTTP #{status} from #{url}: #{inspect(body)}")
+        {:error, :unavailable}
+
+      {:error, reason} ->
+        Logger.error("Media.Channels: failed request to #{url}: #{inspect(reason)}")
+        {:error, :unavailable}
     end
   end
 
@@ -124,11 +185,23 @@ defmodule Media.Channels do
       {:ok, 204, _headers, _body} ->
         {:ok, %{}}
 
+      {:ok, 401, _headers, body} ->
+        Logger.error("Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        {:error, :unavailable}
+
       {:ok, 403, _, _} ->
         {:error, :forbidden}
 
-      _ ->
-        {:error, :not_ready}
+      {:ok, 404, _, _} ->
+        {:error, :not_found}
+
+      {:ok, status, _headers, body} ->
+        Logger.error("Media.Channels: HTTP #{status} from #{url}: #{inspect(body)}")
+        {:error, :unavailable}
+
+      {:error, reason} ->
+        Logger.error("Media.Channels: failed request to #{url}: #{inspect(reason)}")
+        {:error, :unavailable}
     end
   end
 

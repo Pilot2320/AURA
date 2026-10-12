@@ -1,0 +1,37 @@
+name: Auto Format
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.20.4'
+          otp-version: '29'
+      - name: Run mix format on all services
+        run: |
+          for s in auth core messaging media desktop aura_common; do
+            if [ -d "services/$s" ]; then
+              echo "Formatting services/$s..."
+              (cd "services/$s" && mix format) || true
+            fi
+          done
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add services/
+          if ! git diff --staged --quiet; then
+            git commit -m "style: apply mix format across services"
+            git push
+          else
+            echo "No formatting changes needed."
+          fi
