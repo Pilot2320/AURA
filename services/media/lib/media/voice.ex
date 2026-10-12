@@ -32,6 +32,8 @@ defmodule Media.Voice do
          {:ok, token} <- Media.LiveKit.Token.voice(user_id, nickname, channel_id) do
       now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
       previous = Repo.get(Participant, user_id)
+      before_prev = if previous, do: participant_ids(previous.channel_id), else: []
+      before_here = participant_ids(channel_id)
       guild_id = access.guild_id
       name = blank(params["channel_name"]) || "голос"
 
@@ -69,9 +71,11 @@ defmodule Media.Voice do
 
       if previous && previous.channel_id != saved.channel_id do
         publish(previous.guild_id, previous.channel_id)
+        signal(previous.guild_id, previous.channel_id, before_prev)
       end
 
       publish(saved.guild_id, saved.channel_id)
+      signal(saved.guild_id, saved.channel_id, before_here)
       {:ok, %{session: session(saved), token: token, url: Media.LiveKit.public_url()}}
     end
   end
@@ -82,8 +86,10 @@ defmodule Media.Voice do
         :ok
 
       row ->
+        before = participant_ids(row.channel_id)
         Repo.delete!(row)
         publish(row.guild_id, row.channel_id)
+        signal(row.guild_id, row.channel_id, before)
         :ok
     end
   end
@@ -121,6 +127,26 @@ defmodule Media.Voice do
     end
   end
 
+  def dm_rooms(user_id) do
+    channel_ids =
+      case Media.Channels.dm_channel_ids(user_id) do
+        :local ->
+          from(p in Participant,
+            where: is_nil(p.guild_id) and p.user_id == ^user_id,
+            select: p.channel_id
+          )
+          |> Repo.all()
+
+        ids when is_list(ids) ->
+          ids
+      end
+
+    from(p in Participant, where: p.channel_id in ^channel_ids, order_by: [asc: p.joined_at])
+    |> Repo.all()
+    |> Enum.group_by(& &1.channel_id)
+    |> Enum.map(fn {channel_id, people} -> room(channel_id, people) end)
+  end
+
   def rooms(guild_id) do
     from(p in Participant, where: p.guild_id == ^guild_id, order_by: [asc: p.joined_at])
     |> Repo.all()
@@ -132,8 +158,10 @@ defmodule Media.Voice do
       when event in ["participant_left", "PARTICIPANT_LEFT"] and is_binary(identity) do
     case Repo.get(Participant, identity) do
       %Participant{channel_id: ^channel_id} = row ->
+        before = participant_ids(channel_id)
         Repo.delete!(row)
         publish(row.guild_id, channel_id)
+        signal(row.guild_id, channel_id, before)
 
       _ ->
         :ok
@@ -195,6 +223,16 @@ defmodule Media.Voice do
       streamerId: streamer && streamer.user_id
     }
     |> drop_nil(:streamerId)
+  end
+
+  defp participant_ids(channel_id) do
+    from(p in Participant, where: p.channel_id == ^channel_id, select: p.user_id) |> Repo.all()
+  end
+
+  defp signal(guild_id, channel_id, before_ids) do
+    after_ids = participant_ids(channel_id)
+    peers = if is_nil(guild_id), do: Media.Channels.peers(channel_id), else: []
+    Media.Calls.plan(peers, before_ids, after_ids, channel_id, guild_id) |> Media.Calls.publish()
   end
 
   defp publish(nil, _channel_id), do: :ok

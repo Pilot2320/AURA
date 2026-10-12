@@ -39,7 +39,7 @@ export interface AuthResponse {
  */
 export interface EmailChallenge {
   challengeId: string
-  purpose: 'register' | 'login'
+  purpose: 'register' | 'login' | 'email_change'
 }
 
 /** POST /auth/email/verify */
@@ -122,7 +122,7 @@ export interface InvitePreview {
  * с пометкой «скоро». Полный список — docs/team/backend.md, раздел 6.2.
  */
 
-/** PATCH /users/me. Сейчас core принимает только nickname; color, bio, avatarFileId — нет в API */
+/** PATCH /users/me */
 export interface UpdateProfileRequest {
   nickname?: string
   /** Цвет кружка-заглушки, один из палитры фронта */
@@ -130,40 +130,46 @@ export interface UpdateProfileRequest {
   bio?: string
   /** fileId из POST /media/uploads; null — убрать аватар */
   avatarFileId?: string | null
+  /** fileId баннера карточки игрока; null — убрать */
+  bannerFileId?: string | null
 }
 
-/** POST /auth/password — нет в API */
+/** POST /auth/password */
 export interface ChangePasswordRequest {
   currentPassword: string
   newPassword: string
 }
 
-/** POST /auth/email/change — нет в API. Дальше код на новую почту, как при регистрации */
+/** POST /auth/email/change. Дальше код на новую почту, как при регистрации */
 export interface ChangeEmailRequest {
   email: string
   password: string
 }
 
-/** PATCH /guilds/:id — капитан; нет в API */
+/** PATCH /guilds/:id — капитан */
 export interface UpdateGuildRequest {
   name?: string
   short?: string
   kind?: Guild['kind']
   scene?: GuildScene
+  /** fileId значка клана из POST /media/uploads; null — убрать */
+  iconFileId?: string | null
+  /** fileId баннера клана; null — убрать */
+  bannerFileId?: string | null
 }
 
-/** PATCH /guilds/:id/channels/:channelId — капитан и офицеры; нет в API */
+/** PATCH /guilds/:id/channels/:channelId — капитан и офицеры */
 export interface UpdateChannelRequest {
   name?: string
   topic?: string | null
 }
 
-/** PATCH /guilds/:id/members/:userId — сменить роль (капитан); нет в API */
+/** PATCH /guilds/:id/members/:userId — капитан. captain передаёт капитанство */
 export interface UpdateMemberRequest {
-  role: Exclude<GuildRole, 'captain'>
+  role: GuildRole
 }
 
-/** PATCH /guilds/:id/members/me — свой ник в клане; нет в API */
+/** PATCH /guilds/:id/members/me — свой ник в клане */
 export interface UpdateMyMembershipRequest {
   guildNickname: string | null
 }
@@ -204,7 +210,7 @@ export interface StreamTokenResponse {
   url: string
 }
 
-/** GET /guilds/:id/invites — нет в API */
+/** GET /guilds/:id/invites */
 export interface GuildInvite {
   code: string
   url: string

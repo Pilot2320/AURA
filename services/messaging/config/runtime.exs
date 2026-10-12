@@ -24,6 +24,7 @@ if config_env() == :prod do
   config :messaging,
     jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
     media_url: System.get_env("MEDIA_URL", "http://media:4000"),
+    core_url: System.get_env("CORE_URL", "http://core:4000"),
     internal_token: System.fetch_env!("INTERNAL_TOKEN")
 
   database_url =

@@ -35,6 +35,7 @@ defmodule MediaWeb.Router do
 
     post "/media/uploads", UploadController, :create
     get "/voice/current", VoiceController, :current
+    get "/voice/rooms/dm", VoiceController, :dm_rooms
     post "/voice/token", VoiceController, :token
     post "/voice/join", VoiceController, :join
     post "/voice/leave", VoiceController, :leave

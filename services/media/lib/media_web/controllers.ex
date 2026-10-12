@@ -57,6 +57,10 @@ defmodule MediaWeb.VoiceController do
     json(conn, Media.Voice.current(conn.assigns.current_user_id))
   end
 
+  def dm_rooms(conn, _) do
+    json(conn, Media.Voice.dm_rooms(conn.assigns.current_user_id))
+  end
+
   def token(conn, %{"channel_id" => channel_id} = params) do
     join(conn, params |> Map.put("channel_id", channel_id))
   end

@@ -12,6 +12,7 @@ config :messaging,
   generators: [timestamp_type: :utc_datetime_usec, binary_id: true],
   jwks_url: System.get_env("AUTH_JWKS_URL", "http://127.0.0.1:4001/auth/.well-known/jwks.json"),
   media_url: System.get_env("MEDIA_URL", "http://127.0.0.1:4004"),
+  core_url: System.get_env("CORE_URL", "http://127.0.0.1:4002"),
   internal_token: System.get_env("INTERNAL_TOKEN", "aura-dev-internal"),
   start_nats: true,
   start_jwks: true

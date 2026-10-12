@@ -154,4 +154,34 @@ defmodule MessagingWeb.MessageControllerTest do
     assert row["unread"] == 1
     assert row["lastReadMessageId"] == mentioned["id"]
   end
+
+  test "непрочитанное без строки пользователя не падает и считает упоминания", %{conn: conn} do
+    author = Ecto.UUID.generate()
+    reader = Ecto.UUID.generate()
+    guild_id = Ecto.UUID.generate()
+
+    channel =
+      %Channel{}
+      |> Ecto.Changeset.change(%{guild_id: guild_id, kind: "text"})
+      |> Repo.insert!()
+
+    for user <- [author, reader] do
+      %GuildMember{}
+      |> Ecto.Changeset.change(%{guild_id: guild_id, user_id: user, role: "member"})
+      |> Repo.insert!()
+    end
+
+    author_conn = authed(build_conn(), author, "lizzy")
+    post(author_conn, "/channels/#{channel.id}/messages", %{"text" => "привет @qa-bot"})
+    post(author_conn, "/channels/#{channel.id}/messages", %{"text" => "@everyone го"})
+    post(author_conn, "/channels/#{channel.id}/messages", %{"text" => "без упоминания"})
+
+    reader_conn = authed(conn, reader, "qa-bot")
+    summary = json_response(get(reader_conn, "/me/unread"), 200)
+    row = Enum.find(summary, &(&1["channelId"] == channel.id))
+    assert row["unread"] == 3
+    assert row["mentions"] == 2
+
+    assert json_response(get(reader_conn, "/dms"), 200) == []
+  end
 end

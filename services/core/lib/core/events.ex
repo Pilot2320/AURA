@@ -10,6 +10,7 @@ end
 
 defmodule Core.Projections do
   def apply("user.registered", data), do: Core.Accounts.upsert_registered(data)
+  def apply("user.updated", data), do: Core.Accounts.apply_updated(data)
   def apply(_type, _data), do: :skip
 end
 

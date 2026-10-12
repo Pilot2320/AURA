@@ -17,11 +17,51 @@ defmodule Media.Channels do
     end
   end
 
+  def peers(channel_id) do
+    case get_json("/internal/channels/#{channel_id}/peers") do
+      {:ok, %{"kind" => "dm", "userIds" => ids}} when is_list(ids) -> ids
+      _ -> []
+    end
+  end
+
+  def dm_channel_ids(user_id) do
+    case url() do
+      nil ->
+        :local
+
+      _ ->
+        case get_json("/internal/users/#{user_id}/dms") do
+          {:ok, %{"channelIds" => ids}} when is_list(ids) -> ids
+          _ -> []
+        end
+    end
+  end
+
   def member?(user_id, guild_id) do
     cond do
       not uuid?(guild_id) -> false
       url() == nil -> true
       true -> match?({:ok, _}, remote(url() <> "/internal/guilds/#{guild_id}/members/#{user_id}"))
+    end
+  end
+
+  defp get_json(path) do
+    case url() do
+      nil ->
+        :unavailable
+
+      base ->
+        remote_body(base <> path)
+    end
+  end
+
+  defp remote_body(url) do
+    token = Application.fetch_env!(:media, :internal_token)
+    headers = [{"x-internal-token", token}]
+
+    case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
+      {:ok, 200, _headers, body} -> {:ok, Jason.decode!(body)}
+      _ -> :error
     end
   end
 

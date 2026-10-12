@@ -40,6 +40,9 @@ defmodule MessagingWeb.Router do
     pipe_through [:api, :internal]
 
     get "/channels/:id/access/:user_id", AccessController, :channel
+    get "/channels/:id/peers", AccessController, :peers
     get "/guilds/:id/members/:user_id", AccessController, :guild
+    get "/guilds/:id/online", AccessController, :online
+    get "/users/:id/dms", AccessController, :dms
   end
 end
