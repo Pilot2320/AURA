@@ -270,9 +270,60 @@ end
 
 defmodule CoreWeb.InternalController do
   use CoreWeb, :controller
+  alias Core.Repo
 
   def friends(conn, %{"id" => user_id}) do
     json(conn, %{friendIds: Core.Relationships.friend_ids(user_id)})
+  end
+
+  def guild_member(conn, %{"id" => guild_id, "user_id" => user_id}) do
+    case Repo.get_by(Core.Guilds.Membership, guild_id: guild_id, user_id: user_id) do
+      nil ->
+        AuraCommon.Error.send(conn, 404, "not_found", "Не состоит в клане")
+
+      membership ->
+        json(conn, %{
+          guildId: membership.guild_id,
+          userId: membership.user_id,
+          role: membership.role,
+          guildNickname: membership.guild_nickname
+        })
+    end
+  end
+
+  def channel_access(conn, %{"id" => channel_id, "user_id" => user_id}) do
+    case Repo.get(Core.Channels.Channel, channel_id) do
+      nil ->
+        AuraCommon.Error.send(conn, 404, "not_found", "Канал не найден")
+
+      channel ->
+        case Repo.get_by(Core.Guilds.Membership, guild_id: channel.guild_id, user_id: user_id) do
+          nil ->
+            AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к каналу")
+
+          membership ->
+            json(conn, %{
+              guildId: channel.guild_id,
+              kind: channel.kind,
+              role: membership.role
+            })
+        end
+    end
+  end
+
+  def channel(conn, %{"id" => channel_id}) do
+    case Repo.get(Core.Channels.Channel, channel_id) do
+      nil ->
+        AuraCommon.Error.send(conn, 404, "not_found", "Канал не найден")
+
+      channel ->
+        json(conn, %{
+          id: channel.id,
+          guildId: channel.guild_id,
+          name: channel.name,
+          kind: channel.kind
+        })
+    end
   end
 end
 

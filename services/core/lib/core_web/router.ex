@@ -32,6 +32,9 @@ defmodule CoreWeb.Router do
   scope "/internal", CoreWeb do
     pipe_through [:api, :internal]
     get "/users/:id/friends", InternalController, :friends
+    get "/guilds/:id/members/:user_id", InternalController, :guild_member
+    get "/channels/:id/access/:user_id", InternalController, :channel_access
+    get "/channels/:id", InternalController, :channel
   end
 
   scope "/", CoreWeb do
