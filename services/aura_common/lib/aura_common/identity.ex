@@ -16,8 +16,22 @@ defmodule AuraCommon.Identity do
     end
   end
 
+  def palette, do: @palette
+
   def color(user_id) do
     Enum.at(@palette, :erlang.phash2(to_string(user_id), length(@palette)))
+  end
+
+  def valid_color?(color) when is_binary(color) do
+    down = String.downcase(color)
+    Enum.any?(@palette, &(String.downcase(&1) == down))
+  end
+
+  def valid_color?(_), do: false
+
+  def canonical_color(color) when is_binary(color) do
+    down = String.downcase(color)
+    Enum.find(@palette, &(String.downcase(&1) == down))
   end
 
   def user(id, nickname, extra \\ %{}) do

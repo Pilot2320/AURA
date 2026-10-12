@@ -76,7 +76,10 @@ defmodule MessagingWeb.ReadController do
   def update(_conn, _), do: {:error, :not_found}
 
   def unread(conn, _) do
-    json(conn, Messaging.Chat.unread_summary(conn.assigns.current_user_id))
+    json(
+      conn,
+      Messaging.Chat.unread_summary(conn.assigns.current_user_id, conn.assigns.claims[:nickname])
+    )
   end
 end
 
@@ -99,6 +102,22 @@ defmodule MessagingWeb.AccessController do
     else
       AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
     end
+  end
+
+  def peers(conn, %{"id" => channel_id}) do
+    case Messaging.Chat.channel_peers(channel_id) do
+      {:ok, payload} -> json(conn, payload)
+      {:error, :not_found} -> AuraCommon.Error.send(conn, 404, "not_found", "Канал не найден")
+    end
+  end
+
+  def dms(conn, %{"id" => user_id}) do
+    json(conn, %{channelIds: Messaging.Chat.dm_channel_ids(user_id)})
+  end
+
+  def online(conn, %{"id" => guild_id}) do
+    ids = MessagingWeb.Presence.guild_online_ids(guild_id)
+    json(conn, %{userIds: ids, count: length(ids)})
   end
 end
 

@@ -275,12 +275,8 @@ defmodule Messaging.Chat do
     end
   end
 
-  def unread_summary(user_id) do
-    nickname =
-      case Repo.get(User, user_id) do
-        nil -> nil
-        user -> user.nickname
-      end
+  def unread_summary(user_id, nickname_hint \\ nil) do
+    nickname = nickname_for(user_id, nickname_hint)
 
     channels_for(user_id)
     |> Enum.map(fn {channel_id, guild_id} ->
@@ -301,9 +297,45 @@ defmodule Messaging.Chat do
   def channel_access(channel_id, user_id) do
     if Messaging.Membership.can_read?(user_id, channel_id) do
       channel = Repo.get(Channel, channel_id)
-      {:ok, %{guildId: channel && channel.guild_id, kind: channel && channel.kind}}
+
+      {:ok,
+       %{
+         guildId: channel && channel.guild_id,
+         kind: channel && channel.kind,
+         peerIds: if(channel && channel.kind == "dm", do: dm_user_ids(channel_id), else: [])
+       }}
     else
       {:error, :forbidden}
+    end
+  end
+
+  def channel_peers(channel_id) do
+    case Repo.get(Channel, channel_id) do
+      nil ->
+        {:error, :not_found}
+
+      channel ->
+        {:ok,
+         %{
+           kind: channel.kind,
+           guildId: channel.guild_id,
+           userIds: if(channel.kind == "dm", do: dm_user_ids(channel_id), else: [])
+         }}
+    end
+  end
+
+  def dm_channel_ids(user_id) do
+    from(d in DirectChannel,
+      where: d.user_a == ^user_id or d.user_b == ^user_id,
+      select: d.channel_id
+    )
+    |> Repo.all()
+  end
+
+  defp dm_user_ids(channel_id) do
+    case Repo.get_by(DirectChannel, channel_id: channel_id) do
+      nil -> []
+      row -> [row.user_a, row.user_b]
     end
   end
 
@@ -381,9 +413,11 @@ defmodule Messaging.Chat do
 
     unread = base |> select([m], count(m.id)) |> Repo.one() |> cap()
 
+    # Ник нельзя подставлять в ILIKE, если его нет: нулевой байт Postgrex отвергает,
+    # и падают GET /me/unread и GET /dms. Без ника считаем только @everyone.
     mentions =
       base
-      |> where([m], ilike(m.text, ^mention_pattern(nickname)) or ilike(m.text, "%@everyone%"))
+      |> mention_query(nickname)
       |> select([m], count(m.id))
       |> Repo.one()
       |> cap()
@@ -391,7 +425,18 @@ defmodule Messaging.Chat do
     {unread, mentions}
   end
 
-  defp mention_pattern(nil), do: "%@\u0000%"
+  defp nickname_for(user_id, hint) do
+    case Repo.get(User, user_id) do
+      %{nickname: nick} when is_binary(nick) and nick != "" -> nick
+      _ -> if is_binary(hint) and hint != "", do: hint, else: nil
+    end
+  end
+
+  defp mention_query(query, nickname) when is_binary(nickname) and nickname != "" do
+    where(query, [m], ilike(m.text, ^mention_pattern(nickname)) or ilike(m.text, "%@everyone%"))
+  end
+
+  defp mention_query(query, _), do: where(query, [m], ilike(m.text, "%@everyone%"))
 
   defp mention_pattern(nickname) do
     escaped =

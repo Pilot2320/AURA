@@ -47,10 +47,40 @@ defmodule MessagingWeb.UserChannel do
 
   @impl true
   def join("user:" <> user_id, _params, socket) do
-    if user_id == socket.assigns.user_id,
-      do: {:ok, socket},
-      else: {:error, %{reason: "forbidden"}}
+    if user_id == socket.assigns.user_id do
+      send(self(), :after_join)
+      {:ok, socket}
+    else
+      {:error, %{reason: "forbidden"}}
+    end
   end
+
+  @impl true
+  def handle_info(:after_join, socket) do
+    user_id = socket.assigns.user_id
+
+    {:ok, _} =
+      MessagingWeb.Presence.track(socket, user_id, %{presence: "online", activity: nil})
+
+    for peer_id <- Messaging.Peers.ids(user_id) do
+      case MessagingWeb.Presence.list("user:" <> peer_id) do
+        %{^peer_id => %{metas: [meta | _]}} ->
+          push(socket, "presence:changed", %{
+            userId: peer_id,
+            presence: meta.presence,
+            activity: meta[:activity]
+          })
+
+        _ ->
+          :ok
+      end
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_in(_event, _payload, socket), do: {:noreply, socket}
 end
 
 defmodule MessagingWeb.Presence do
@@ -72,12 +102,45 @@ defmodule MessagingWeb.Presence do
     {:ok, state}
   end
 
+  defp notify("user:" <> _ = topic, user_id, presence, activity) do
+    payload = %{userId: user_id, presence: presence, activity: activity}
+    MessagingWeb.Endpoint.broadcast!(topic, "presence:changed", payload)
+
+    for peer_id <- Messaging.Peers.ids(user_id), peer_id != user_id do
+      MessagingWeb.Endpoint.broadcast!("user:" <> peer_id, "presence:changed", payload)
+    end
+  end
+
   defp notify(topic, user_id, presence, activity) do
     MessagingWeb.Endpoint.broadcast!(topic, "presence:changed", %{
       userId: user_id,
       presence: presence,
       activity: activity
     })
+  end
+
+  @doc "Кто из клана сейчас в сети: открыт клан или личный топик user:<id>."
+  def guild_online_ids(guild_id) do
+    import Ecto.Query
+
+    on_guild = list("guild:" <> guild_id) |> Map.keys()
+
+    members =
+      from(m in Messaging.Directory.GuildMember,
+        where: m.guild_id == ^guild_id,
+        select: m.user_id
+      )
+      |> Messaging.Repo.all()
+
+    on_user =
+      Enum.filter(members, fn user_id ->
+        case get_by_key("user:" <> user_id, user_id) do
+          %{metas: [_ | _]} -> true
+          _ -> false
+        end
+      end)
+
+    Enum.uniq(on_guild ++ on_user)
   end
 end
 

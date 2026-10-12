@@ -109,6 +109,89 @@ defmodule AuthWeb.SessionControllerTest do
     assert %{"accessToken" => _} = json_response(conn, 200)
   end
 
+  test "пароль, новая почта и выход со всех устройств", %{conn: conn} do
+    token = register(conn, "move@aura.gg", "mover")
+    taken = register(build_conn(), "busy@aura.gg", "busy")
+    assert is_binary(taken)
+
+    auth = fn c ->
+      c |> recycle() |> put_req_header("authorization", "Bearer " <> token)
+    end
+
+    assert %{"error" => %{"code" => "invalid_credentials"}} =
+             json_response(
+               post(auth.(conn), "/auth/password", %{
+                 "currentPassword" => "nope",
+                 "newPassword" => "password2"
+               }),
+               401
+             )
+
+    assert %{"error" => %{"fields" => %{"newPassword" => [_]}}} =
+             json_response(
+               post(auth.(conn), "/auth/password", %{
+                 "currentPassword" => "password1",
+                 "newPassword" => "short"
+               }),
+               422
+             )
+
+    assert response(
+             post(auth.(conn), "/auth/password", %{
+               "currentPassword" => "password1",
+               "newPassword" => "password2"
+             }),
+             204
+           ) == ""
+
+    assert %{"error" => %{"code" => "invalid_credentials"}} =
+             json_response(
+               post(build_conn(), "/auth/login", %{
+                 "email" => "move@aura.gg",
+                 "password" => "password1"
+               }),
+               401
+             )
+
+    assert %{"accessToken" => _} =
+             json_response(
+               post(build_conn(), "/auth/login", %{
+                 "email" => "move@aura.gg",
+                 "password" => "password2"
+               }),
+               200
+             )
+
+    assert %{"error" => %{"code" => "email_taken"}} =
+             json_response(
+               post(auth.(conn), "/auth/email/change", %{
+                 "email" => "busy@aura.gg",
+                 "password" => "password2"
+               }),
+               409
+             )
+
+    assert %{"challengeId" => id, "purpose" => "email_change"} =
+             json_response(
+               post(auth.(conn), "/auth/email/change", %{
+                 "email" => "next@aura.gg",
+                 "password" => "password2"
+               }),
+               202
+             )
+
+    assert %{"accessToken" => _} =
+             json_response(
+               post(build_conn(), "/auth/email/verify", %{
+                 "challengeId" => id,
+                 "code" => code_for("next@aura.gg")
+               }),
+               200
+             )
+
+    assert response(post(auth.(conn), "/auth/logout/all"), 204) == ""
+  end
+
   defp register(conn, email, nickname) do
     conn =
       post(conn, "/auth/register", %{

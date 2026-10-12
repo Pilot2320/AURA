@@ -11,6 +11,10 @@ defmodule AuthWeb.Router do
     plug AuthWeb.Plugs.RequireAuth
   end
 
+  pipeline :internal do
+    plug AuthWeb.Plugs.Internal
+  end
+
   scope "/", AuthWeb do
     pipe_through :api
 
@@ -29,5 +33,15 @@ defmodule AuthWeb.Router do
 
     get "/auth/settings", SettingsController, :show
     patch "/auth/settings", SettingsController, :update
+    post "/auth/password", AccountController, :password
+    post "/auth/email/change", AccountController, :email
+    post "/auth/logout/all", AccountController, :logout_all
+  end
+
+  scope "/internal", AuthWeb do
+    pipe_through [:api, :internal]
+
+    post "/users/:id/password", InternalController, :password
+    delete "/users/:id", InternalController, :delete
   end
 end

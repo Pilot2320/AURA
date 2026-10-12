@@ -10,9 +10,28 @@ defmodule CoreWeb.Router do
     plug CoreWeb.Plugs.RequireAuth
   end
 
+  pipeline :optional_auth do
+    plug CoreWeb.Plugs.OptionalAuth
+  end
+
+  pipeline :internal do
+    plug CoreWeb.Plugs.Internal
+  end
+
   scope "/", CoreWeb do
     pipe_through :api
     get "/health", HealthController, :show
+  end
+
+  # Превью приглашения видит и гость. Если токен валидный — alreadyMember как у участника.
+  scope "/", CoreWeb do
+    pipe_through [:api, :optional_auth]
+    get "/invites/:code", InviteController, :show
+  end
+
+  scope "/internal", CoreWeb do
+    pipe_through [:api, :internal]
+    get "/users/:id/friends", InternalController, :friends
   end
 
   scope "/", CoreWeb do
@@ -21,6 +40,7 @@ defmodule CoreWeb.Router do
     get "/users", UserController, :index
     get "/users/me", UserController, :me
     patch "/users/me", UserController, :update
+    delete "/users/me", UserController, :delete
 
     get "/users/me/relationships", RelationshipController, :index
     post "/users/me/relationships", RelationshipController, :create
@@ -29,14 +49,27 @@ defmodule CoreWeb.Router do
 
     get "/guilds", GuildController, :index
     post "/guilds", GuildController, :create
+    patch "/guilds/:id", GuildController, :update
+    delete "/guilds/:id", GuildController, :delete
     get "/guilds/:id/members", GuildController, :members
+    patch "/guilds/:id/members/me", MemberController, :update_me
+    delete "/guilds/:id/members/me", MemberController, :leave
+    patch "/guilds/:id/members/:user_id", MemberController, :update
+    delete "/guilds/:id/members/:user_id", MemberController, :delete
     get "/guilds/:id/channels", ChannelController, :index
     post "/guilds/:id/channels", ChannelController, :create
+    patch "/guilds/:id/channels/:channel_id", ChannelController, :update
+    delete "/guilds/:id/channels/:channel_id", ChannelController, :delete
+    get "/guilds/:id/invites", InviteController, :index
     post "/guilds/:id/invites", InviteController, :create
+    post "/guilds/:id/tournaments", TournamentController, :create
     get "/guilds/:id/tournaments/upcoming", TournamentController, :upcoming
     get "/guilds/:id/streams/featured", StreamController, :featured
 
-    get "/invites/:code", InviteController, :show
+    delete "/invites/:code", InviteController, :delete
     post "/invites/:code/accept", InviteController, :accept
+
+    post "/tournaments/:id/join", TournamentController, :join
+    delete "/tournaments/:id/join", TournamentController, :leave
   end
 end

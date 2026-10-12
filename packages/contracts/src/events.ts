@@ -1,4 +1,4 @@
-import type { Id, LiveStream, Message, PresenceStatus, Reaction, VoiceRoom } from './domain'
+import type { Guild, Id, LiveStream, Message, PresenceStatus, Reaction, Tournament, VoiceRoom } from './domain'
 
 /**
  * Real-time события, которые приходят из messaging-сервиса (Phoenix Channels).
@@ -27,6 +27,10 @@ export type RealtimeEvent =
   | { type: 'read:changed'; payload: { channelId: Id; lastReadMessageId: Id } }
   | { type: 'voice:changed'; payload: VoiceRoom & { guildId: Id } }
   | { type: 'stream:changed'; payload: LiveStream }
+  | { type: 'call:ringing'; payload: { channelId: Id; callerId: Id } }
+  | { type: 'call:ended'; payload: { channelId: Id } }
+  | { type: 'guild:updated'; payload: Guild }
+  | { type: 'tournament:changed'; payload: Tournament }
 
 export type RealtimeEventType = RealtimeEvent['type']
 export type EventPayload<T extends RealtimeEventType> = Extract<RealtimeEvent, { type: T }>['payload']

@@ -22,7 +22,11 @@ end
 
 if config_env() == :prod do
   config :core,
-    jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json")
+    jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
+    auth_url: System.get_env("AUTH_URL", "http://auth:4000"),
+    media_url: System.get_env("MEDIA_URL", "http://media:4000"),
+    messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000"),
+    internal_token: System.get_env("INTERNAL_TOKEN", "aura-dev-internal")
 
   database_url =
     System.get_env("DATABASE_URL") ||

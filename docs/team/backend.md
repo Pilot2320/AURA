@@ -506,7 +506,12 @@ end
 | `aura.guild.member_joined` / `member_left` | core | messaging, media | `{ guildId, userId, role }` — **в том числе для создателя** |
 | `aura.channel.created` / `deleted` | core | messaging | `{ channelId, guildId, kind }` |
 | `aura.message.created` | messaging | позже: непрочитанное | `{ messageId, channelId, authorId }` |
-| `aura.tournament.updated` | core | messaging (рассылает в `guild:<id>`) | `Tournament` |
+| `aura.user.updated` | core, auth | auth, core, messaging | `{ userId, nickname?, email? }` — новый ник в следующем токене, почта в профиле core |
+| `aura.user.deleted` | core | auth, messaging | `{ userId }` |
+| `aura.guild.updated` | core | messaging (событие `guild:updated` в `guild:<id>`) | `Guild` |
+| `aura.guild.deleted` | core | messaging | `{ guildId }` |
+| `aura.tournament.changed` | core | messaging (событие `tournament:changed` в `guild:<id>`) | `Tournament` (`joined: false`) |
+| `aura.call.ringing` / `call.ended` | media | messaging (в `user:<id>`) | `{ userId, channelId, callerId? }` |
 | `aura.clip.uploaded` | media | messaging | `{ fileId, channelId, title, durationSec }` |
 | `aura.voice.joined` / `left` | media (из вебхуков LiveKit) | messaging | `{ guildId, channelId, userId }` |
 
@@ -644,13 +649,10 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 ## 6.2. Настройки: что ждёт фронт (фронт 1.2.0)
 
 В интерфейсе есть настройки профиля (меню у аватара → «Профиль», «Настройки») и клана (шестерня у названия клана).
-Что сервис уже умеет, работает по-настоящему: смена ника (`PATCH /users/me { nickname }`), код при входе
-(`/auth/settings`), новый канал, приглашение, список участников с ролями. Остальное фронт показывает с пометкой
-**«скоро»** — кнопки выключены, при наведении на пометку видно, какой эндпоинт нужен. Типы запросов уже лежат в
+С бэкенда 0.1.8 работают профиль и аккаунт, настройки клана, публичное превью приглашения и турниры —
+таблицы ниже. Типы запросов лежат в
 `packages/contracts` (`UpdateProfileRequest`, `UpdateGuildRequest`, `UpdateChannelRequest`, `UpdateMemberRequest`,
 `UpdateMyMembershipRequest`, `ChangePasswordRequest`, `ChangeEmailRequest`, `GuildInvite`, `GuildMember`, `GuildRole`).
-
-Как только эндпоинт появится — скажите фронту: включить пункт — дело минут.
 
 **Профиль (core).** Поля добавляются в `User` и отдаются везде, где отдаётся `User`.
 
@@ -682,8 +684,7 @@ revoked_at). Порядок работы: ключи и JWKS → регистр�
 | `GET /guilds/:id/invites` | — | капитан, офицер | `GuildInvite[]` — `code`, `url`, `createdAt`, `inviterId`, `uses` |
 | `DELETE /invites/:code` | — | капитан, офицер | `204`, код перестаёт работать |
 
-Сейчас `POST /guilds/:id/channels` и `POST /guilds/:id/invites` разрешены только капитану — с ролью офицера их
-стоит открыть и ему.
+`POST /guilds/:id/channels` и `POST /guilds/:id/invites` доступны капитану и офицеру.
 
 **Что фронт хранит сам и сервисам не нужно:** тема и прозрачность, анимации и движение фона, плотность и размер
 текста чата, устройства и обработка звука, уведомления (звук, рабочий стол, личные), уровень уведомлений и скрытые

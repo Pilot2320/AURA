@@ -7,7 +7,7 @@ defmodule Auth.Mail do
   import Swoosh.Email
   require Logger
 
-  def code(to, purpose, code, nickname \\ nil) when purpose in [:register, :login] do
+  def code(to, purpose, code, nickname \\ nil) when purpose in [:register, :login, :email_change] do
     {subject, html, text} = Auth.MailTemplate.code(purpose, code, nickname)
     deliver(to, subject, html, text)
   end
