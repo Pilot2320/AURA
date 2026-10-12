@@ -238,7 +238,11 @@ defmodule CoreWeb.MemberController do
 
   def update_me(conn, %{"id" => guild_id} = params) do
     with {:ok, row} <-
-           Core.Guilds.set_nickname(guild_id, conn.assigns.current_user_id, params["guild_nickname"]) do
+           Core.Guilds.set_nickname(
+             guild_id,
+             conn.assigns.current_user_id,
+             params["guild_nickname"]
+           ) do
       json(conn, CoreWeb.UserJSON.member(row))
     end
   end

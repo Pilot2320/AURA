@@ -85,31 +85,31 @@ defmodule Media.Streams do
           end_host_live(user_id)
           now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-        stream =
-          %Stream{}
-          |> Ecto.Changeset.change(%{
-            guild_id: guild_id,
-            host_id: user_id,
-            chat_channel_id: blank(params["chat_channel_id"]),
-            title: String.slice(title, 0, 120),
-            category: blank(params["category"]),
-            status: "live",
-            viewer_count: 0,
-            started_at: now
-          })
-          |> Repo.insert!()
+          stream =
+            %Stream{}
+            |> Ecto.Changeset.change(%{
+              guild_id: guild_id,
+              host_id: user_id,
+              chat_channel_id: blank(params["chat_channel_id"]),
+              title: String.slice(title, 0, 120),
+              category: blank(params["category"]),
+              status: "live",
+              viewer_count: 0,
+              started_at: now
+            })
+            |> Repo.insert!()
 
-        stream =
-          stream
-          |> Ecto.Changeset.change(%{livekit_room: Media.LiveKit.room_stream(stream.id)})
-          |> Repo.update!()
+          stream =
+            stream
+            |> Ecto.Changeset.change(%{livekit_room: Media.LiveKit.room_stream(stream.id)})
+            |> Repo.update!()
 
-        with {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, stream.id) do
-          payload = present(stream, user_id)
-          publish(payload)
-          {:ok, %{stream: payload, token: token, url: Media.LiveKit.public_url()}}
+          with {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, stream.id) do
+            payload = present(stream, user_id)
+            publish(payload)
+            {:ok, %{stream: payload, token: token, url: Media.LiveKit.public_url()}}
+          end
         end
-      end
     end
   end
 

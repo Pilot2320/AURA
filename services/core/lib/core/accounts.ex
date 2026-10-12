@@ -167,7 +167,11 @@ defmodule Core.Accounts do
       |> Ecto.Changeset.cast(attrs, [:nickname])
       |> Ecto.Changeset.validate_required([:nickname], message: "Обязательное поле")
       |> Ecto.Changeset.update_change(:nickname, &String.trim/1)
-      |> Ecto.Changeset.validate_length(:nickname, min: 3, max: 32, message: "От 3 до 32 символов")
+      |> Ecto.Changeset.validate_length(:nickname,
+        min: 3,
+        max: 32,
+        message: "От 3 до 32 символов"
+      )
       |> Ecto.Changeset.unique_constraint(:nickname, message: "Этот ник уже занят")
     else
       changeset

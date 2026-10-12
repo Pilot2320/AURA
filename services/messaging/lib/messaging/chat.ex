@@ -350,8 +350,13 @@ defmodule Messaging.Chat do
   def reconcile_member_from_core(guild_id, user_id) do
     case Application.get_env(:messaging, :core_url) do
       url when is_binary(url) and url != "" ->
-        token = Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
-        endpoint = String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
+        token =
+          Application.fetch_env!(:messaging, :internal_token)
+          |> String.trim()
+          |> String.trim("\"")
+
+        endpoint =
+          String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
 
         case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
           {:ok, %{status: 200, body: %{"role" => role}}} ->

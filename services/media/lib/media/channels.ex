@@ -160,7 +160,10 @@ defmodule Media.Channels do
         {:ok, Jason.decode!(body)}
 
       {:ok, 401, _headers, body} ->
-        Logger.error("Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        Logger.error(
+          "Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}"
+        )
+
         {:error, :unavailable}
 
       {:ok, status, _headers, body} ->
@@ -186,7 +189,10 @@ defmodule Media.Channels do
         {:ok, %{}}
 
       {:ok, 401, _headers, body} ->
-        Logger.error("Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        Logger.error(
+          "Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}"
+        )
+
         {:error, :unavailable}
 
       {:ok, 403, _, _} ->

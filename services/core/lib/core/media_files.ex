@@ -51,7 +51,10 @@ defmodule Core.MediaFiles do
         end
 
       {:ok, 401, _headers, body} ->
-        Logger.error("Core.MediaFiles: 401 Unauthorized from #{endpoint} — mismatching INTERNAL_TOKEN: #{inspect(body)}")
+        Logger.error(
+          "Core.MediaFiles: 401 Unauthorized from #{endpoint} — mismatching INTERNAL_TOKEN: #{inspect(body)}"
+        )
+
         {:error, :unavailable}
 
       {:ok, 404, _, _} ->

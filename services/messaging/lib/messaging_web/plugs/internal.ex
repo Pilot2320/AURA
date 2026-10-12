@@ -4,7 +4,8 @@ defmodule MessagingWeb.Plugs.Internal do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    expected = Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
+    expected =
+      Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
 
     token =
       case get_req_header(conn, "x-internal-token") do

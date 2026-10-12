@@ -158,7 +158,9 @@ defmodule Core.Guilds do
       membership ->
         case normalize_nick(nickname) do
           {:ok, nick} ->
-            membership = membership |> Ecto.Changeset.change(%{guild_nickname: nick}) |> Repo.update!()
+            membership =
+              membership |> Ecto.Changeset.change(%{guild_nickname: nick}) |> Repo.update!()
+
             {:ok, member_tuple(membership)}
 
           :error ->
@@ -312,14 +314,17 @@ defmodule Core.Guilds do
   end
 
   defp member_tuple(%Membership{} = membership) do
-    {Repo.get!(Core.Accounts.Profile, membership.user_id), membership.role, membership.guild_nickname}
+    {Repo.get!(Core.Accounts.Profile, membership.user_id), membership.role,
+     membership.guild_nickname}
   end
 
   defp normalize_nick(nil), do: {:ok, nil}
 
   defp normalize_nick(value) when is_binary(value) do
     case String.trim(value) do
-      "" -> {:ok, nil}
+      "" ->
+        {:ok, nil}
+
       nick when byte_size(nick) > 0 ->
         if String.length(nick) > 24, do: :error, else: {:ok, nick}
     end
