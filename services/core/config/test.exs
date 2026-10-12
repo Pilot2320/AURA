@@ -26,6 +26,11 @@ config :logger, level: :warning
 config :core,
   start_nats: false,
   start_jwks: false,
+  auth_password: :test,
+  auth_url: nil,
+  media_url: nil,
+  messaging_url: nil,
+  internal_token: "aura-dev-internal",
   jwt_test_pem: File.read!(Path.expand("../test/support/keys/jwt_test.pem", __DIR__))
 
 # Initialize plugs at runtime for faster test compilation

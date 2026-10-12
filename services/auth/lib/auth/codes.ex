@@ -34,6 +34,33 @@ defmodule Auth.Codes do
     end
   end
 
+  def start_email_change(%User{} = user, email, password) do
+    changeset = email_changeset(email)
+
+    cond do
+      not changeset.valid? ->
+        {:error, changeset}
+
+      not Argon2.verify_pass(password || "", user.password_hash) ->
+        {:error, :invalid_credentials}
+
+      String.downcase(to_string(user.email)) == String.downcase(Ecto.Changeset.get_change(changeset, :email)) ->
+        {:error, same_email()}
+
+      email_taken?(Ecto.Changeset.get_change(changeset, :email), user.id) ->
+        {:error, :email_taken}
+
+      not Auth.RateLimit.allow?("mail:" <> String.downcase(Ecto.Changeset.get_change(changeset, :email)), 5, 600_000) ->
+        {:error, :rate_limited}
+
+      true ->
+        issue("email_change", Ecto.Changeset.get_change(changeset, :email),
+          user_id: user.id,
+          nickname: user.nickname
+        )
+    end
+  end
+
   def start_login(%User{} = user) do
     if Auth.RateLimit.allow?("mail:" <> String.downcase(user.email), 5, 600_000) do
       issue("login", user.email, user_id: user.id)
@@ -115,6 +142,10 @@ defmodule Auth.Codes do
           consume(challenge, now)
           {:ok, Repo.get!(User, challenge.user_id), :login}
 
+        challenge.purpose == "email_change" ->
+          consume(challenge, now)
+          change_email(challenge)
+
         true ->
           {:error, :not_found}
       end
@@ -173,6 +204,44 @@ defmodule Auth.Codes do
       {:ok, user} -> {:ok, user, :registered}
       {:error, changeset} -> Repo.rollback(changeset)
     end
+  end
+
+  defp change_email(challenge) do
+    user = Repo.get!(User, challenge.user_id)
+
+    user
+    |> Ecto.Changeset.change(%{
+      email: challenge.email,
+      email_verified_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    })
+    |> Ecto.Changeset.unique_constraint(:email, message: "Эта почта уже занята")
+    |> Repo.update()
+    |> case do
+      {:ok, user} -> {:ok, user, :email_changed}
+      {:error, changeset} -> Repo.rollback(changeset)
+    end
+  end
+
+  defp email_changeset(email) do
+    {%{}, %{email: :string}}
+    |> Ecto.Changeset.cast(%{"email" => email}, [:email])
+    |> Ecto.Changeset.validate_required([:email], message: "Обязательное поле")
+    |> Ecto.Changeset.update_change(:email, &String.trim/1)
+    |> Ecto.Changeset.validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/u, message: "Похоже, это не почта")
+  end
+
+  defp email_taken?(email, user_id) do
+    case Repo.get_by(User, email: email) do
+      nil -> false
+      %{id: ^user_id} -> false
+      _ -> true
+    end
+  end
+
+  defp same_email do
+    %User{}
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.add_error(:email, "Это уже ваша почта")
   end
 
   defp consume(challenge, now) do

@@ -1,0 +1,17 @@
+.tour-new {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+.tour-new h1 {
+  font-size: 20px;
+  font-weight: 800;
+}
+.tour-new > p {
+  max-width: 460px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}

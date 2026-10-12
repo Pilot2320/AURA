@@ -1,11 +1,13 @@
-import type { GuildMember, Message, User } from '@aura/contracts'
+import type { Guild, GuildMember, LiveStream, Message, Tournament, User } from '@aura/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
+import { applyFeaturedChange, applyStreamChange, streamKeys } from '@/entities/stream'
+import { applyTournamentChange, tournamentKeys } from '@/entities/tournament'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
-import { realtime } from '@/shared/api'
+import { connection, realtime } from '@/shared/api'
 
 /**
  * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
@@ -40,7 +42,7 @@ export function RealtimeSync() {
           return [...rest, msg]
         })
       }),
-      // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt сервис пока не отдаёт)
+      // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt приходит в самом сообщении)
       realtime.subscribe('message:updated', (msg) => {
         qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) =>
           old?.map((m) => (m.id === msg.id ? { ...m, ...msg, clientKey: m.clientKey, edited: true } : m)),
@@ -81,6 +83,28 @@ export function RealtimeSync() {
           }),
         )
       }),
+      // Эфиры клана: плитка «Стрим», открытая страница эфира (зрители, «закончился»), подписки
+      realtime.subscribe('stream:changed', (stream) => {
+        if (stream.guildId) {
+          qc.setQueryData<LiveStream | null>(streamKeys.featured(stream.guildId), (cur) =>
+            applyFeaturedChange(cur, stream),
+          )
+        }
+        qc.setQueryData<LiveStream>(streamKeys.one(stream.id), (cur) => applyStreamChange(cur, stream))
+        void qc.invalidateQueries({ queryKey: streamKeys.following })
+      }),
+      // Клан изменили (название, значок, баннер, сцена) — у всех участников сразу
+      realtime.subscribe('guild:updated', (guild) => {
+        qc.setQueryData<Guild[]>(guildQueries.list().queryKey, (old) =>
+          old?.map((g) => (g.id === guild.id ? { ...g, ...guild } : g)),
+        )
+      }),
+      // Турнир создан, кто-то записался или отменил запись — плитка и «N/M команд» у всех
+      realtime.subscribe('tournament:changed', (t) => {
+        qc.setQueryData<Tournament | null>(tournamentKeys.upcoming(t.guildId), (cur) =>
+          applyTournamentChange(cur, t),
+        )
+      }),
       realtime.subscribe('presence:changed', ({ userId, presence, activity }) => {
         rememberPresence(userId, presence, activity ?? undefined)
         qc.setQueryData<User[]>(['users'], (old) => (old ? withLivePresence([...old]) : old))
@@ -95,6 +119,18 @@ export function RealtimeSync() {
       for (const off of offs) off()
     }
   }, [qc, meId])
+
+  // Связь вернулась (обрыв, сон ноутбука, свёрнутая вкладка): пока сокета не было, события не приходили —
+  // перезапрашиваем открытые ленты (подгруженная история сохраняется, см. mergeLatest), участников и лички
+  useEffect(
+    () =>
+      connection.onReconnect(() => {
+        void qc.invalidateQueries({ queryKey: ['messages'] })
+        void qc.invalidateQueries({ queryKey: ['guilds'] })
+        void qc.invalidateQueries({ queryKey: ['dms'] })
+      }),
+    [qc],
+  )
 
   // После подписок: при входе в топик сервис сразу присылает, кто из клана уже в сети
   useEffect(() => {

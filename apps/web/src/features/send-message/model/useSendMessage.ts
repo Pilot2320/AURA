@@ -1,12 +1,14 @@
 import type { Attachment, Message } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { messageKeys } from '@/entities/message'
+import { messageKeys, plainText } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { http } from '@/shared/api'
 
 export interface OutgoingMessage {
   text: string
   attachments?: Attachment[]
+  /** Ответ на сообщение этого же канала — сервис сам приложит цитату (Message.replyTo) */
+  replyToId?: string
 }
 
 /** Отправка с оптимистичным обновлением: сообщение появляется сразу, подтверждается после ответа. */
@@ -16,19 +18,24 @@ export function useSendMessage(channelId: string) {
   const authorId = useSession((s) => s.user?.id ?? '')
 
   return useMutation({
-    mutationFn: ({ text, attachments }: OutgoingMessage) =>
+    mutationFn: ({ text, attachments, replyToId }: OutgoingMessage) =>
       http<Message>(`/channels/${channelId}/messages`, {
         method: 'POST',
         body: JSON.stringify({
           text,
+          replyToId,
           attachments: (attachments ?? []).flatMap((a) =>
             a.kind === 'image' || a.kind === 'video' ? [{ fileId: a.fileId }] : [],
           ),
         }),
       }),
-    onMutate: async ({ text, attachments }) => {
+    onMutate: async ({ text, attachments, replyToId }) => {
       await qc.cancelQueries({ queryKey: key })
       const tempId = `temp-${Date.now()}`
+      // Цитата видна сразу, ещё до ответа сервера — из оригинала в ленте
+      const original = replyToId
+        ? qc.getQueryData<Message[]>(key)?.find((m) => m.id === replyToId)
+        : undefined
       qc.setQueryData<Message[]>(key, (old = []) => [
         ...old,
         {
@@ -38,6 +45,11 @@ export function useSendMessage(channelId: string) {
           authorId,
           text,
           attachments,
+          replyTo: original && {
+            id: original.id,
+            authorId: original.authorId,
+            text: plainText(original.text).slice(0, 140),
+          },
           createdAt: new Date().toISOString(),
           pending: true,
         },

@@ -1,3 +1,4 @@
+export { type Accent, type AccentId, accentById, accents, accentVars } from './model/accents'
 export {
   type AppearancePrefs,
   type ChatDensity,

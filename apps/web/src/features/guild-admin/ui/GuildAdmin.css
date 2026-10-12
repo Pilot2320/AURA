@@ -15,7 +15,7 @@
 .tab-create button,
 .tab-invite {
   border: 0;
-  background: rgba(139, 92, 255, 0.18);
+  background: rgb(var(--accent-rgb) / 0.18);
   color: var(--text);
   border-radius: 6px;
   padding: 4px 8px;

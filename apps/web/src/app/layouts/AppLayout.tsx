@@ -2,8 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
+import { useAppearance } from '@/features/appearance-settings'
+import { IncomingCallCard } from '@/features/voice-session'
+import { useMicConstraints } from '@/features/voice-settings'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
+import { CommandPalette } from '@/widgets/command-palette'
+import { ConnectionStatus } from '@/widgets/connection-status'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
 
@@ -18,6 +23,8 @@ export function AppLayout() {
   const preview = useScenePreview((s) => s.scene)
   const setPreview = useScenePreview((s) => s.set)
   const closeDrawers = useDrawers((s) => s.close)
+  const homePick = useAppearance((s) => s.homeScene)
+  const mic = useMicConstraints()
 
   // Перешли по ссылке из шторки (канал, сервер, личка) — шторка закрывается сама
   useEffect(() => {
@@ -26,7 +33,9 @@ export function AppLayout() {
 
   const guildId = /^\/g\/([^/]+)/.exec(pathname)?.[1]
   const guild = guilds.find((g) => g.id === guildId)
-  const scene = preview ? sceneFor(preview) : guildId ? sceneFor(guild?.scene) : homeScene
+  // Главная — фирменная индиго или сцена, выбранная игроком в «Внешнем виде»
+  const home = homePick ? sceneFor(homePick) : homeScene
+  const scene = preview ? sceneFor(preview) : guildId ? sceneFor(guild?.scene) : home
 
   return (
     <>
@@ -35,6 +44,9 @@ export function AppLayout() {
       {/* Настройки профиля и клана поверх страницы; выбор сцены клана сразу перетекает в фон */}
       <SettingsHost onScenePreview={setPreview} />
       <PlayerCardHost />
+      <ConnectionStatus />
+      <CommandPalette />
+      <IncomingCallCard mic={mic} />
     </>
   )
 }

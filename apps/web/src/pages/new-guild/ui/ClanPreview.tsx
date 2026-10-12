@@ -64,7 +64,8 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
         <div>
           <b>{me?.nickname}</b>
           <p>
-            Добро пожаловать в <span className="clan-preview__name">{name}</span>! Залетайте в лобби 🔥
+            Добро пожаловать в <span className="clan-preview__name">{name}</span>! Знакомьтесь в #общий и
+            заходите в голосовой канал.
           </p>
         </div>
       </div>

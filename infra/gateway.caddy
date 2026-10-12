@@ -35,8 +35,8 @@ handle /api/* {
 	uri strip_prefix /api
 
 	@auth path /auth/*
-	@messaging path /channels/*/messages /messages/* /dms /dms/*
-	@media path /media/* /voice/* /guilds/*/streams/*
+	@messaging path /channels/*/messages /channels/*/read /messages/* /dms /dms/* /me/unread
+	@media path /media/* /voice/* /guilds/*/voice /guilds/*/streams /guilds/*/streams/* /streams /streams/* /me/following /me/following/*
 
 	handle @auth {
 		reverse_proxy {$AUTH_UPSTREAM:host.docker.internal:4001}

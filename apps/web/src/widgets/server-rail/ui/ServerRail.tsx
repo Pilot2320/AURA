@@ -53,7 +53,12 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
           aria-label={g.name}
         >
           {g.id === activeGuildId && <ActivePlate />}
-          <span className="rail__label">{g.short}</span>
+          {/* Свой значок клана (бэкенд #22) — вместо тега */}
+          {g.iconUrl ? (
+            <img className="rail__icon" src={g.iconUrl} alt="" draggable={false} />
+          ) : (
+            <span className="rail__label">{g.short}</span>
+          )}
           {g.id !== activeGuildId && <GuildUnread guildId={g.id} />}
         </Link>
       ))}

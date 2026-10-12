@@ -72,7 +72,7 @@ export function KitPage() {
 
                 <div className="kit__context">
                   <span className="caps">В интерфейсе</span>
-                  <Field label="Ник игрока" placeholder="hugin" />
+                  <Field label="Ник игрока" placeholder="Ваш ник в AURA" />
                   <div className="kit__row kit__row--end">
                     <Button tone="secondary">Отмена</Button>
                     <Button>Отправить заявку</Button>

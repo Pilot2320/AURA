@@ -7,6 +7,7 @@ import { friendQueries } from '@/entities/friend'
 import { plainText } from '@/entities/message'
 import { useChannelUnread } from '@/entities/unread'
 import { Avatar, DevBadge, isTeam, useUserMap } from '@/entities/user'
+import { voiceQueries } from '@/entities/voice'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon } from '@/shared/ui'
@@ -22,6 +23,9 @@ export function DmList() {
   const { data: dms = [] } = useQuery(dmQueries.all())
   const { data: relationships = [] } = useQuery(friendQueries.all())
   const users = useUserMap()
+  // Где в личках сейчас идёт звонок (обновляется по call:ringing / call:ended)
+  const { data: calls = [] } = useQuery({ ...voiceQueries.dmRooms(), refetchInterval: 30_000 })
+  const inCall = new Set(calls.filter((r) => r.participantIds.length > 0).map((r) => r.channelId))
   const [query, setQuery] = useState('')
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const activeUserId = pathname.startsWith('/home/dm/') ? pathname.slice('/home/dm/'.length) : null
@@ -69,6 +73,11 @@ export function DmList() {
                   <small>{dm.lastMessage && plainText(dm.lastMessage)}</small>
                 </span>
                 <span className="dm__meta">
+                  {inCall.has(dm.id) && (
+                    <span className="dm__call" title="Идёт звонок">
+                      <Icon name="phone" size={13} />
+                    </span>
+                  )}
                   {dm.lastMessageAt && (
                     <time dateTime={dm.lastMessageAt}>{formatWhen(dm.lastMessageAt)}</time>
                   )}

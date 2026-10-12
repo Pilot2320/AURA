@@ -67,6 +67,20 @@
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--c1) 45%, transparent));
 }
+.invite__badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Баннер клана: во всю ширину карточки сверху */
+.invite__banner {
+  justify-self: stretch;
+  height: 120px;
+  margin: -34px -36px 4px;
+  background-size: cover;
+  background-position: center;
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
 .invite__name {
   font-size: 30px;
   font-weight: 800;
@@ -151,6 +165,10 @@
   background: linear-gradient(115deg, #ff6b86 0 48%, #c8102e 48% 100%);
   box-shadow: 0 0 26px rgba(255, 59, 92, 0.4);
 }
+/* Гостю — не ошибка, а приглашение: ромб в цвет акцента */
+.invite__guest i {
+  background: linear-gradient(115deg, var(--accent-hi) 0 48%, var(--accent-lo) 48% 100%);
+}
 .invite__dead h1 {
   font-size: 22px;
   font-weight: 800;
@@ -165,6 +183,9 @@
 @media (max-width: 560px) {
   .glass.invite__card {
     padding: 26px 20px 28px;
+  }
+  .invite__banner {
+    margin: -26px -20px 4px;
   }
   .invite__name {
     font-size: 24px;

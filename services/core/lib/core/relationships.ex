@@ -76,6 +76,12 @@ defmodule Core.Relationships do
     if count > 0, do: :ok, else: {:error, :not_found}
   end
 
+  def friend_ids(user_id) do
+    list(user_id)
+    |> Enum.filter(&(&1.status == "friend"))
+    |> Enum.map(& &1.user_id)
+  end
+
   defp exists?(a, b) do
     Repo.exists?(
       from r in Relationship,

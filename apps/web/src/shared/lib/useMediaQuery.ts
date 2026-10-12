@@ -15,3 +15,7 @@ export function useMediaQuery(query: string) {
     () => false,
   )
 }
+
+/** Браузер умеет показывать экран (на телефонах и в iOS getDisplayMedia нет) */
+export const canShareScreen = () =>
+  typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function'

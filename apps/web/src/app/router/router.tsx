@@ -18,6 +18,8 @@ import { DmPage, HomeLayout } from '@/pages/home'
 import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
 import { NewGuildPage } from '@/pages/new-guild'
+import { GoLivePage, StreamPage } from '@/pages/stream'
+import { NewTournamentPage } from '@/pages/tournament'
 import { VoicePage } from '@/pages/voice-channel'
 import { parseSettingsSearch } from '@/shared/lib/settings'
 import { LogoLoader } from '@/shared/ui'
@@ -166,6 +168,24 @@ const voiceRoute = createRoute({
   component: VoicePage,
 })
 
+const goLiveRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/s/new',
+  component: GoLivePage,
+})
+
+const streamRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/s/$streamId',
+  component: StreamPage,
+})
+
+const newTournamentRoute = createRoute({
+  getParentRoute: () => guildRoute,
+  path: '/t/new',
+  component: NewTournamentPage,
+})
+
 const routeTree = rootRoute.addChildren([
   kitRoute,
   inviteRoute,
@@ -175,7 +195,14 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     homeRoute.addChildren([friendsRoute, dmRoute]),
     newGuildRoute,
-    guildRoute.addChildren([guildIndexRoute, channelRoute, voiceRoute]),
+    guildRoute.addChildren([
+      guildIndexRoute,
+      channelRoute,
+      voiceRoute,
+      goLiveRoute,
+      streamRoute,
+      newTournamentRoute,
+    ]),
   ]),
 ])
 

@@ -1,0 +1,51 @@
+.cropper {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.cropper__frame {
+  position: relative;
+  /* Размер задаёт родитель (от него считается кадр) — не сжимать */
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.cropper__frame:active {
+  cursor: grabbing;
+}
+.cropper__frame:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+.cropper__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform-origin: center;
+  pointer-events: none;
+}
+/* Затемнение вокруг кадра: у аватара — круг, у баннера — полоса с полями сверху и снизу */
+.cropper__mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+  border-radius: inherit;
+}
+.cropper__frame[data-shape="round"] .cropper__mask {
+  inset: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow:
+    0 0 0 999px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.cropper__zoom {
+  width: min(260px, 100%);
+  accent-color: var(--accent);
+}

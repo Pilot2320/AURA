@@ -1,70 +1,142 @@
+defmodule Media.LiveKit do
+  @moduledoc false
+
+  def public_url do
+    Application.get_env(:media, :livekit_public_url) ||
+      Application.get_env(:media, :livekit_url, "ws://127.0.0.1:7880")
+  end
+
+  def room_voice(channel_id), do: "voice-" <> channel_id
+  def room_stream(stream_id), do: "stream-" <> stream_id
+end
+
 defmodule Media.LiveKit.Token do
   @moduledoc """
-  Наметка пропуска в комнату LiveKit.
-
-  Созвон, демонстрация экрана и стрим пойдут через ваш LiveKit (`infra/docker-compose.yml`).
-  Elixir только подписывает JWT: комната = id голосового канала или эфира.
-
-  Сейчас HTTP-ручка `/voice/token` отвечает `not_ready`, чтобы клиент не открывал созвон.
-  Когда голос включим, контроллер вызовет `build/4`.
+  JWT для комнаты LiveKit. Клиент подключается к публичному адресу `wss://lk.<домен>`,
+  на auraoff.space это `wss://lk.auraoff.space`.
   """
 
-  def build(user_id, nickname, room, opts \\ []) do
+  @voice_sources ["microphone", "camera", "screen_share", "screen_share_audio"]
+  @host_sources ["microphone", "camera", "screen_share", "screen_share_audio"]
+
+  def voice(user_id, nickname, channel_id) do
+    build(user_id, nickname, Media.LiveKit.room_voice(channel_id),
+      can_publish: true,
+      sources: @voice_sources
+    )
+  end
+
+  def host(user_id, nickname, stream_id) do
+    build(user_id, nickname, Media.LiveKit.room_stream(stream_id),
+      can_publish: true,
+      sources: @host_sources
+    )
+  end
+
+  def viewer(user_id, nickname, stream_id) do
+    build(user_id, nickname, Media.LiveKit.room_stream(stream_id),
+      can_publish: false,
+      sources: []
+    )
+  end
+
+  def build(user_id, nickname, room, opts) do
     key = Application.fetch_env!(:media, :livekit_api_key)
     secret = Application.fetch_env!(:media, :livekit_api_secret)
     signer = Joken.Signer.create("HS256", secret)
-
-    grants = %{
-      room: room,
-      roomJoin: true,
-      canPublish: Keyword.get(opts, :can_publish, false),
-      canSubscribe: Keyword.get(opts, :can_subscribe, true),
-      canPublishSources: Keyword.get(opts, :sources, ["microphone"])
-    }
+    now = DateTime.utc_now() |> DateTime.to_unix()
 
     claims = %{
       "iss" => key,
       "sub" => user_id,
-      "name" => nickname,
-      "nbf" => DateTime.utc_now() |> DateTime.to_unix(),
-      "exp" => DateTime.utc_now() |> DateTime.add(6, :hour) |> DateTime.to_unix(),
-      "video" => grants
+      "name" => nickname || "",
+      "nbf" => now,
+      "exp" => now + 6 * 60 * 60,
+      "video" => %{
+        "room" => room,
+        "roomJoin" => true,
+        "canPublish" => Keyword.get(opts, :can_publish, false),
+        "canSubscribe" => true,
+        "canPublishData" => true,
+        "canPublishSources" => Keyword.get(opts, :sources, [])
+      }
     }
 
-    Joken.generate_and_sign(%{}, claims, signer)
+    case Joken.generate_and_sign(%{}, claims, signer) do
+      {:ok, token, _claims} -> {:ok, token}
+      {:error, reason} -> {:error, reason}
+    end
   end
 end
 
 defmodule Media.LiveKit.Webhook do
   @moduledoc """
-  Наметка вебхука LiveKit.
-
-  Позже здесь проверяется подпись Authorization и публикуются события
-  `voice.joined` / `voice.left`, а публикация трека `screen_share` обновляет плитку стрима.
-  Сейчас тело только читается, состояние созвона не меняется.
+  Вебхук LiveKit: `POST /voice/webhook`, снаружи `https://auraoff.space/api/voice/webhook`.
+  Подпись — JWT в `Authorization`, claim `sha256` равен base64 от SHA-256 тела.
   """
 
-  require Logger
-
-  def accept(body) when is_binary(body) do
-    Logger.debug("LiveKit webhook (заготовка): #{byte_size(body)} байт")
-    :ok
+  def accept(body, authorization) when is_binary(body) do
+    with :ok <- verify(body, authorization),
+         {:ok, event} <- Jason.decode(body) do
+      apply_event(event)
+      :ok
+    else
+      {:error, :forbidden} -> {:error, :forbidden}
+      _ -> :ok
+    end
   end
-end
 
-defmodule Media.Voice do
-  @moduledoc """
-  Голосовая сессия. Пока LiveKit не подключён к клиенту, текущей сессии нет.
-  """
+  def accept(_, _), do: {:error, :forbidden}
 
-  def current(_user_id), do: nil
-end
+  defp verify(body, header) do
+    secret = Application.get_env(:media, :livekit_api_secret, "")
+    token = header |> to_string() |> String.replace_prefix("Bearer ", "") |> String.trim()
 
-defmodule Media.Streams do
-  @moduledoc """
-  Публичный эфир. Таблица `streams` уже есть: ведущий, чат, комната LiveKit, зрители.
-  Пока ни одного эфира не поднимаем, плитка получает null.
-  """
+    cond do
+      secret == "" or token == "" ->
+        {:error, :forbidden}
 
-  def featured(_guild_id), do: nil
+      true ->
+        signer = Joken.Signer.create("HS256", secret)
+        digest = :crypto.hash(:sha256, body) |> Base.encode64()
+
+        case Joken.verify(token, signer) do
+          {:ok, claims} ->
+            cond do
+              claims["sha256"] != digest -> {:error, :forbidden}
+              expired?(claims["exp"]) -> {:error, :forbidden}
+              true -> :ok
+            end
+
+          _ ->
+            {:error, :forbidden}
+        end
+    end
+  end
+
+  defp apply_event(%{"event" => event, "room" => %{"name" => room}} = payload) do
+    identity = get_in(payload, ["participant", "identity"])
+    source = get_in(payload, ["track", "source"]) || get_in(payload, ["track", "Source"])
+
+    event = event |> to_string() |> String.downcase()
+
+    cond do
+      String.starts_with?(room, "voice-") ->
+        channel_id = String.replace_prefix(room, "voice-", "")
+        Media.Voice.webhook(channel_id, event, identity, source)
+
+      String.starts_with?(room, "stream-") ->
+        stream_id = String.replace_prefix(room, "stream-", "")
+        Media.Streams.webhook(stream_id, event, identity)
+
+      true ->
+        :ok
+    end
+  end
+
+  defp apply_event(_), do: :ok
+
+  defp expired?(nil), do: false
+  defp expired?(exp) when is_integer(exp), do: exp < System.system_time(:second) - 30
+  defp expired?(_), do: true
 end

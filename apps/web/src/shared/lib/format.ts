@@ -20,3 +20,20 @@ export const formatWhen = (iso: string, now = new Date()) => {
   if (days === 1) return 'вчера'
   return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
 }
+
+/** Разделитель дней в чате: «Сегодня», «Вчера», «8 октября», в прошлом году — «8 октября 2025 г.» */
+export const formatDay = (iso: string, now = new Date()) => {
+  const date = new Date(iso)
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
+  if (days <= 0) return 'Сегодня'
+  if (days === 1) return 'Вчера'
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  })
+}
+
+/** Один и тот же календарный день (по местному времени) */
+export const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString()

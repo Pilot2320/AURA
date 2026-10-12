@@ -2,14 +2,72 @@ defmodule Auth.Events do
   @moduledoc false
 
   def publish_registered(user) do
+    publish("user.registered", %{
+      userId: user.id,
+      email: user.email,
+      nickname: user.nickname
+    })
+  end
+
+  def publish_updated(user) do
+    publish("user.updated", %{
+      userId: user.id,
+      email: user.email,
+      nickname: user.nickname
+    })
+  end
+
+  defp publish(type, data) do
     if Application.get_env(:auth, :start_nats, true) do
-      AuraCommon.Nats.publish(:gnat, "user.registered", %{
-        userId: user.id,
-        email: user.email,
-        nickname: user.nickname
-      })
+      AuraCommon.Nats.publish(:gnat, type, data)
     else
       :ok
+    end
+  end
+end
+
+defmodule Auth.Events.Consumer do
+  use Gnat.Jetstream.PullConsumer
+  require Logger
+
+  def start_link(_), do: Gnat.Jetstream.PullConsumer.start_link(__MODULE__, nil, name: __MODULE__)
+
+  @impl true
+  def init(arg) do
+    case AuraCommon.Nats.ensure_stream(:gnat) do
+      :ok ->
+        case AuraCommon.Nats.ensure_consumer(:gnat, "auth") do
+          :ok -> {:ok, nil, connection_name: :gnat, stream_name: "AURA", consumer_name: "auth"}
+          _ -> wait(arg)
+        end
+
+      _ ->
+        wait(arg)
+    end
+  end
+
+  defp wait(arg) do
+    Process.sleep(500)
+    init(arg)
+  end
+
+  @impl true
+  def handle_message(%{body: body}, state) do
+    %{"type" => type, "data" => data} = Jason.decode!(body)
+
+    result =
+      case type do
+        "user.updated" -> Auth.Accounts.apply_nickname(data["userId"], data["nickname"])
+        "user.deleted" -> Auth.Accounts.delete_user(data["userId"])
+        _ -> :skip
+      end
+
+    case result do
+      :ok -> {:ack, state}
+      :skip -> {:ack, state}
+      {:error, reason} ->
+        Logger.error("Событие #{type} не обработано: #{inspect(reason)}")
+        {:nack, state}
     end
   end
 end

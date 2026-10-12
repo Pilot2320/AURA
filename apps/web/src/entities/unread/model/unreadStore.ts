@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
 export interface ChannelUnread {
   /** Новых сообщений с последнего просмотра */
@@ -14,37 +13,35 @@ interface UnreadState {
   channels: Record<string, ChannelUnread>
   bump: (channelId: string, guildId: string | null, mention: boolean) => void
   clear: (channelId: string) => void
+  /** Заменить всё снимком с сервера (GET /me/unread) */
+  replace: (channels: Record<string, ChannelUnread>) => void
 }
 
 /**
- * Непрочитанное, пока messaging не считает его сам (issue #11): новые сообщения из сокета, пока канал не открыт,
- * сбрасываются при просмотре. Хранится в браузере — на каждом устройстве свой счёт, сообщения, пришедшие
- * при закрытой вкладке, не учитываются. Когда появится GET /me/unread, заменить источник здесь.
+ * Непрочитанное. Источник правды — messaging (GET /me/unread, общий на аккаунт): снимок берёт UnreadSync
+ * после входа, при возврате на вкладку и после переподключения. Между снимками счётчик ведётся на месте:
+ * входящее из сокета прибавляет, просмотр канала обнуляет (и отправляет PUT /read, см. useMarkRead).
  */
-export const useUnread = create<UnreadState>()(
-  persist(
-    (set) => ({
-      channels: {},
-      bump: (channelId, guildId, mention) =>
-        set((s) => {
-          const cur = s.channels[channelId] ?? { count: 0, mentions: 0, guildId }
-          return {
-            channels: {
-              ...s.channels,
-              [channelId]: { guildId, count: cur.count + 1, mentions: cur.mentions + (mention ? 1 : 0) },
-            },
-          }
-        }),
-      clear: (channelId) =>
-        set((s) => {
-          if (!s.channels[channelId]) return s
-          const { [channelId]: _, ...rest } = s.channels
-          return { channels: rest }
-        }),
+export const useUnread = create<UnreadState>()((set) => ({
+  channels: {},
+  bump: (channelId, guildId, mention) =>
+    set((s) => {
+      const cur = s.channels[channelId] ?? { count: 0, mentions: 0, guildId }
+      return {
+        channels: {
+          ...s.channels,
+          [channelId]: { guildId, count: cur.count + 1, mentions: cur.mentions + (mention ? 1 : 0) },
+        },
+      }
     }),
-    { name: 'aura-unread' },
-  ),
-)
+  clear: (channelId) =>
+    set((s) => {
+      if (!s.channels[channelId]) return s
+      const { [channelId]: _, ...rest } = s.channels
+      return { channels: rest }
+    }),
+  replace: (channels) => set({ channels }),
+}))
 
 const sum = (list: ChannelUnread[]) =>
   list.reduce((acc, u) => ({ count: acc.count + u.count, mentions: acc.mentions + u.mentions }), {

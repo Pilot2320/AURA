@@ -1,10 +1,9 @@
 import type { GuildNotifyLevel } from '@/entities/guild'
+import { mentionsNick } from '@/entities/user'
 
 /** Упомянут ли ник в тексте: @ник целым словом, без учёта регистра */
-export function mentions(text: string, nickname: string): boolean {
-  const target = `@${nickname}`.toLowerCase()
-  return (text.match(/@[\w-]+/g) ?? []).some((m) => m.toLowerCase() === target)
-}
+/** Упомянут ли игрок: ники бывают кириллицей и с точкой — правило общее с подсветкой в чате */
+export const mentions = (text: string, nickname: string): boolean => mentionsNick(text, nickname)
 
 export interface NotifyInput {
   /** Сообщение написал я сам */

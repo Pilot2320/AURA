@@ -3,8 +3,11 @@ import { Avatar, userQueries } from '@/entities/user'
 import { AppearanceMenu } from '@/features/appearance-settings'
 import { LogoutButton } from '@/features/auth'
 import { NotificationBell } from '@/features/notification-inbox'
+import { usePalette } from '@/shared/lib/palette'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Icon } from '@/shared/ui'
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
 /** Правая часть любой верхней панели: поиск, уведомления, меню у аватара (профиль, настройки, тема, выход) */
 export function TopBarActions() {
@@ -12,11 +15,16 @@ export function TopBarActions() {
   const settings = useSettingsNav()
   return (
     <>
-      <div className="topbar__search surface-soft">
+      <button
+        type="button"
+        className="topbar__search surface-soft"
+        aria-label="Поиск и команды (Ctrl K)"
+        onClick={() => usePalette.getState().show()}
+      >
         <Icon name="search" size={14} />
         <span>Поиск</span>
-        <kbd>Ctrl K</kbd>
-      </div>
+        <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
       <NotificationBell />
       {me && (
         <AppearanceMenu

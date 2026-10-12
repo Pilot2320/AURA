@@ -40,7 +40,7 @@
   display: block;
   width: clamp(240px, 30vw, 440px);
   height: auto;
-  filter: drop-shadow(0 0 48px rgba(139, 92, 255, 0.4)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 48px rgb(var(--accent-rgb) / 0.4)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
 }
 .auth__tagline {
   max-width: 28ch;
@@ -164,7 +164,7 @@
   background: radial-gradient(
     closest-side,
     rgba(236, 228, 255, 0.95),
-    rgba(139, 92, 255, 0.55) 45%,
+    rgb(var(--accent-rgb) / 0.55) 45%,
     transparent
   );
   will-change: transform, opacity;
@@ -275,7 +275,7 @@
   place-items: center;
   margin-bottom: 4px;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: linear-gradient(115deg, #a382ff 0 48%, #6a3be8 48% 100%);
+  background: linear-gradient(115deg, var(--accent-hi) 0 48%, var(--accent-lo) 48% 100%);
   color: #fff;
 }
 .code-step__submit {

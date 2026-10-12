@@ -1,0 +1,253 @@
+import type { AudioCaptureOptions, Participant, Room, Track } from 'livekit-client'
+import { loadLiveKit } from '../livekit'
+import { resetVoiceRuntime, useVoiceRuntime } from './voiceStore'
+
+/**
+ * Голос, демонстрация экрана и звук через LiveKit. Один экземпляр на вкладку: человек одновременно только
+ * в одном голосовом канале. Библиотека загружается при первом входе — в основной бандл она не попадает.
+ *
+ * Движок знает только LiveKit: адрес и токен ему даёт фича (POST /voice/join), о выходе сервису media
+ * сообщает тоже фича — порядок обязателен: сначала disconnect(), потом POST /voice/leave.
+ */
+
+/** Обработка микрофона из настроек (getUserMedia) */
+export type MicOptions = Pick<
+  AudioCaptureOptions,
+  'deviceId' | 'echoCancellation' | 'noiseSuppression' | 'autoGainControl'
+>
+
+export interface VoiceHooks {
+  /** Свой показ экрана остановили из браузера («Прекратить показ») — надо сказать сервису */
+  onLocalScreenEnded?: () => void
+  /** Соединение потеряно не по нашей воле (сервер выгнал, сеть не вернулась) */
+  onLost?: () => void
+}
+
+let room: Room | null = null
+let hooks: VoiceHooks = {}
+/** Выходим сами — событие Disconnected не считать потерей связи */
+let leaving = false
+/** Сами выключаем экран — LocalTrackUnpublished не считать «остановили из браузера» */
+let stoppingScreen = false
+let deafened = false
+let screenTrack: Track | null = null
+/** Очередь включений и выключений микрофона — см. setMic */
+let micQueue: Promise<unknown> = Promise.resolve()
+const audioEls = new Set<HTMLMediaElement>()
+let levelFrame = 0
+let pingTimer: ReturnType<typeof setInterval> | undefined
+
+const set = useVoiceRuntime.setState
+
+/** Громкость каждого участника — в CSS-переменную --level у элементов с data-voice-level="<userId>", без React */
+function levelLoop() {
+  if (!room) return
+  if (document.visibilityState === 'visible') {
+    const people: Participant[] = [room.localParticipant, ...room.remoteParticipants.values()]
+    for (const p of people) {
+      const level = p.audioLevel.toFixed(3)
+      for (const el of document.querySelectorAll<HTMLElement>(
+        `[data-voice-level="${CSS.escape(p.identity)}"]`,
+      )) {
+        el.style.setProperty('--level', level)
+      }
+    }
+  }
+  levelFrame = requestAnimationFrame(levelLoop)
+}
+
+function cleanup() {
+  cancelAnimationFrame(levelFrame)
+  clearInterval(pingTimer)
+  for (const el of audioEls) el.remove()
+  audioEls.clear()
+  screenTrack = null
+  room = null
+  resetVoiceRuntime()
+}
+
+export const voiceEngine = {
+  get connected() {
+    return room !== null
+  },
+
+  /**
+   * Подключиться к комнате. Предыдущая комната закрывается первой (иначе в LiveKit висел бы старый участник).
+   * Сбой подключения — исключение; не дали микрофон — в канале остаёмся, ошибка в micError
+   */
+  async connect(
+    url: string,
+    token: string,
+    opts: { micOn: boolean; mic: MicOptions; hooks?: VoiceHooks },
+  ): Promise<{ micError?: unknown }> {
+    await voiceEngine.disconnect()
+    const { Room, RoomEvent, Track } = await loadLiveKit()
+    const r = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: opts.mic })
+    room = r
+    hooks = opts.hooks ?? {}
+    leaving = false
+    set({ status: 'connecting' })
+
+    const roster = () =>
+      set({
+        participantIds: [
+          r.localParticipant.identity,
+          ...[...r.remoteParticipants.values()].map((p) => p.identity),
+        ],
+      })
+    r.on(RoomEvent.ParticipantConnected, roster)
+      .on(RoomEvent.ParticipantDisconnected, roster)
+      .on(RoomEvent.ActiveSpeakersChanged, (speakers) =>
+        set({ speakingIds: speakers.map((p) => p.identity) }),
+      )
+      .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
+        if (track.kind === 'audio') {
+          // Голос и звук чужого экрана: свой <audio> на каждый трек, «Звук» выключает их все
+          const el = track.attach()
+          el.muted = deafened
+          audioEls.add(el)
+          document.body.append(el)
+        } else if (track.source === Track.Source.ScreenShare) {
+          screenTrack = track
+          set({ screen: { userId: participant.identity, local: false } })
+        }
+      })
+      .on(RoomEvent.TrackUnsubscribed, (track) => {
+        for (const el of track.detach()) {
+          el.remove()
+          audioEls.delete(el)
+        }
+        if (track === screenTrack) {
+          screenTrack = null
+          set({ screen: null })
+        }
+      })
+      .on(RoomEvent.LocalTrackPublished, (pub) => {
+        if (pub.source === Track.Source.ScreenShare && pub.track) {
+          screenTrack = pub.track
+          set({ screen: { userId: r.localParticipant.identity, local: true } })
+        }
+      })
+      .on(RoomEvent.LocalTrackUnpublished, (pub) => {
+        if (pub.source !== Track.Source.ScreenShare) return
+        if (pub.track === screenTrack || !screenTrack) {
+          screenTrack = null
+          set({ screen: null })
+        }
+        if (!stoppingScreen) hooks.onLocalScreenEnded?.()
+      })
+      .on(RoomEvent.AudioPlaybackStatusChanged, () => set({ audioBlocked: !r.canPlaybackAudio }))
+      .on(RoomEvent.Reconnecting, () => set({ status: 'reconnecting' }))
+      .on(RoomEvent.Reconnected, () => set({ status: 'connected' }))
+      .on(RoomEvent.Disconnected, () => {
+        if (room !== r) return
+        const lost = !leaving
+        cleanup()
+        if (lost) hooks.onLost?.()
+      })
+
+    try {
+      await r.connect(url, token)
+    } catch (err) {
+      if (room === r) cleanup()
+      throw err
+    }
+    set({ status: 'connected', audioBlocked: !r.canPlaybackAudio })
+    roster()
+    levelFrame = requestAnimationFrame(levelLoop)
+    // Пинг — задержка сигнального канала LiveKit; сервер его не знает
+    pingTimer = setInterval(() => {
+      const rtt = r.engine.client.rtt
+      if (rtt > 0) set({ pingMs: Math.round(rtt) })
+    }, 2000)
+    if (!opts.micOn) return {}
+    try {
+      await voiceEngine.setMic(true, opts.mic)
+      return {}
+    } catch (micError) {
+      return { micError }
+    }
+  },
+
+  /** Выйти из комнаты. Вызывать до POST /voice/leave */
+  async disconnect() {
+    const r = room
+    if (!r) return
+    leaving = true
+    await r.disconnect()
+    if (room === r) cleanup()
+  },
+
+  /**
+   * Микрофон. Ошибку (нет разрешения, нет устройства) отдаёт наверх — фича покажет понятный текст.
+   * Вызовы идут строго по очереди: рация выключает микрофон, пока он ещё публикуется после входа, — без очереди
+   * LiveKit оставался в полувключённом состоянии и следующее «включить» не срабатывало
+   */
+  setMic(on: boolean, mic?: MicOptions) {
+    const run = micQueue.then(() => room?.localParticipant.setMicrophoneEnabled(on, mic))
+    micQueue = run.then(
+      () => undefined,
+      () => undefined,
+    )
+    return run.then(() => undefined)
+  },
+
+  /** Микрофон сейчас публикуется и не заглушён */
+  get micOn() {
+    return room?.localParticipant.isMicrophoneEnabled ?? false
+  },
+
+  /** «Не слышу канал»: глушим воспроизведение у себя, остальные об этом узнают через POST /voice/state */
+  setDeafened(on: boolean) {
+    deafened = on
+    for (const el of audioEls) el.muted = on
+  },
+
+  /** Показ экрана. false — человек закрыл окно выбора экрана или браузер не дал доступ */
+  async setScreenShare(on: boolean): Promise<boolean> {
+    if (!room) return false
+    stoppingScreen = !on
+    try {
+      await room.localParticipant.setScreenShareEnabled(on, { audio: true })
+      return true
+    } catch (err) {
+      // Отказ или закрытое окно выбора — не повторяем; иначе (нет звука системы, старый браузер) — без звука
+      const name = err instanceof DOMException ? err.name : ''
+      if (!on || name === 'NotAllowedError' || name === 'AbortError') return false
+      if (import.meta.env.DEV) console.warn('Показ экрана со звуком не удался, пробуем без звука', err)
+      try {
+        await room.localParticipant.setScreenShareEnabled(true, { audio: false })
+        return true
+      } catch {
+        return false
+      }
+    } finally {
+      stoppingScreen = false
+    }
+  },
+
+  /** Браузер заблокировал автозапуск звука — включить по нажатию */
+  async unlockAudio() {
+    await room?.startAudio()
+    set({ audioBlocked: !room?.canPlaybackAudio })
+  },
+
+  /** Сменить микрофон или динамики на лету (настройки звука) */
+  async switchDevice(kind: 'audioinput' | 'audiooutput', deviceId: string) {
+    await room?.switchActiveDevice(kind, deviceId || 'default')
+  },
+
+  /** Показать текущий экран в <video>; возвращает функцию, которая отвязывает его */
+  attachScreen(el: HTMLVideoElement) {
+    const track = screenTrack
+    if (!track) return () => undefined
+    track.attach(el)
+    return () => {
+      track.detach(el)
+    }
+  },
+}
+
+// Для отладки и e2e в dev: тот же экземпляр, что у приложения (import() из консоли после HMR дал бы другой)
+if (import.meta.env.DEV && typeof window !== 'undefined')
+  (window as unknown as { __auraVoice?: typeof voiceEngine }).__auraVoice = voiceEngine

@@ -34,6 +34,7 @@ defmodule Auth.MailTemplate do
       case purpose do
         :register -> {"verify-email", "Код подтверждения AURA: #{code}"}
         :login -> {"login-code", "Код для входа в AURA: #{code}"}
+        :email_change -> {"verify-email", "Код подтверждения новой почты AURA: #{code}"}
       end
 
     digits =

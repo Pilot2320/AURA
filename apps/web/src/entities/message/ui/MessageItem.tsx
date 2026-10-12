@@ -1,7 +1,9 @@
 import type { Message, User } from '@aura/contracts'
+import { motion } from 'motion/react'
 import type { MouseEvent, ReactNode } from 'react'
-import { Avatar, DevBadge, isTeam } from '@/entities/user'
+import { Avatar, DevBadge, isTeam, MENTION_SPLIT } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
+import { mediaLayoutId } from '@/shared/ui'
 import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
 
@@ -11,8 +13,9 @@ const nickColor = (id: string) =>
 
 /** Подсвечивает @упоминания внутри текста */
 function renderText(text: string) {
-  return text.split(/(@[\w-]+)/g).map((part, i) =>
-    part.startsWith('@') ? (
+  // Ники бывают кириллицей и с точкой — правило общее с уведомлениями (entities/user, mention.ts)
+  return text.split(MENTION_SPLIT).map((part, i) =>
+    i % 2 === 1 ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: части строки статичны
       <span key={i} className="mention">
         {part}
@@ -47,7 +50,10 @@ export function MessageItem({
   quote,
   highlighted,
   active,
+  compact,
+  displayName,
   onAuthorClick,
+  onOpenImage,
 }: {
   message: Message
   author?: User
@@ -59,8 +65,14 @@ export function MessageItem({
   highlighted?: boolean
   /** Выбрано тапом на телефоне — панель действий видна без наведения */
   active?: boolean
+  /** Продолжение группы того же автора: без аватара и шапки, время — слева при наведении */
+  compact?: boolean
+  /** Как подписать автора: ник в клане вместо обычного ника (отметки и упоминания — по обычному) */
+  displayName?: string
   /** Клик по нику или аватару — например, открыть карточку игрока рядом с ним */
   onAuthorClick?: (anchor: HTMLElement) => void
+  /** Клик по картинке — открыть её на весь экран (fileId вложения) */
+  onOpenImage?: (fileId: string) => void
 }) {
   const { body } = parseReply(message.text)
   const edited = message.edited || !!message.editedAt
@@ -70,7 +82,7 @@ export function MessageItem({
       className={isTeam(author) ? 'msg__name dev-nick' : 'msg__name'}
       style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
     >
-      {author?.nickname ?? 'unknown'}
+      {displayName ?? author?.nickname ?? 'unknown'}
     </span>
   )
   const open =
@@ -82,9 +94,15 @@ export function MessageItem({
       data-highlighted={highlighted || undefined}
       data-active={active || undefined}
       data-editing={editor ? true : undefined}
+      data-compact={compact || undefined}
       style={{ opacity: message.pending ? 0.6 : 1 }}
     >
-      {author &&
+      {compact ? (
+        <time className="msg__gutter" dateTime={message.createdAt}>
+          {formatTime(message.createdAt)}
+        </time>
+      ) : (
+        author &&
         (open ? (
           <button
             type="button"
@@ -96,26 +114,32 @@ export function MessageItem({
           </button>
         ) : (
           <Avatar user={author} size={38} />
-        ))}
+        ))
+      )}
       <div className="msg__body">
-        <div className="msg__meta">
-          {open ? (
-            <button type="button" className="msg__author" onClick={open}>
-              {name}
-            </button>
-          ) : (
-            name
-          )}
-          <DevBadge user={author} />
-          {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
-          {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
-          <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
-          {edited && (
-            <span className="msg__edited" title={message.editedAt ? formatTime(message.editedAt) : undefined}>
-              изм.
-            </span>
-          )}
-        </div>
+        {!compact && (
+          <div className="msg__meta">
+            {open ? (
+              <button type="button" className="msg__author" onClick={open}>
+                {name}
+              </button>
+            ) : (
+              name
+            )}
+            <DevBadge user={author} />
+            {author?.role === 'captain' && <span className="tag tag--role">КАПИТАН</span>}
+            {author?.rank && <span className="tag tag--rank">{author.rank.toUpperCase()}</span>}
+            <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+            {edited && (
+              <span
+                className="msg__edited"
+                title={message.editedAt ? formatTime(message.editedAt) : undefined}
+              >
+                изм.
+              </span>
+            )}
+          </div>
+        )}
         {quote && (
           <button
             type="button"
@@ -128,13 +152,36 @@ export function MessageItem({
             <span className="msg__quote-text">{quote.text}</span>
           </button>
         )}
-        {editor ?? (body && <p>{renderText(body)}</p>)}
+        {editor ??
+          (body && (
+            <p>
+              {renderText(body)}
+              {compact && edited && <span className="msg__edited"> (изм.)</span>}
+            </p>
+          ))}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
         {message.attachments?.some((a) => a.kind === 'image' || a.kind === 'video') && (
           <div className="msg__media">
             {message.attachments.map((a) =>
               a.kind === 'image' ? (
-                <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
+                onOpenImage ? (
+                  <button
+                    key={a.fileId}
+                    type="button"
+                    className="msg__image-btn"
+                    aria-label={`Открыть картинку ${a.name}`}
+                    onClick={() => onOpenImage(a.fileId)}
+                  >
+                    <motion.img
+                      layoutId={mediaLayoutId(a.fileId)}
+                      className="msg__image"
+                      src={a.url}
+                      alt={a.name}
+                    />
+                  </button>
+                ) : (
+                  <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
+                )
               ) : a.kind === 'video' ? (
                 // biome-ignore lint/a11y/useMediaCaption: у загруженного ролика нет отдельной дорожки субтитров
                 <video key={a.fileId} className="msg__video" src={a.url} controls preload="metadata" />

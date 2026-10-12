@@ -35,7 +35,7 @@ export function AddFriendForm() {
     <form className="add-friend" onSubmit={submit} noValidate>
       <Field
         label="Добавить в друзья"
-        placeholder="Ник игрока, например hugin"
+        placeholder="Ник игрока"
         value={nickname}
         onChange={(e) => setNickname(e.target.value)}
         error={error}

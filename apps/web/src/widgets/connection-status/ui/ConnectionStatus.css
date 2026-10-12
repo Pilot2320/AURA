@@ -1,0 +1,55 @@
+.conn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 90;
+  pointer-events: none;
+}
+.conn__pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 14px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--glass-dense);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--surface-soft-border);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+}
+/* Ромб-индикатор: пульсирует, пока ждём связь; зелёный — связь вернулась */
+.conn__mark {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--accent);
+  animation: conn-pulse 1.1s ease-in-out infinite;
+}
+.conn__pill[data-tone="offline"] .conn__mark {
+  background: var(--danger);
+}
+.conn__pill[data-tone="back"] .conn__mark {
+  background: var(--success);
+  animation: none;
+}
+@keyframes conn-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (max-width: 560px) {
+  .conn__pill {
+    white-space: normal;
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn__mark {
+    animation: none;
+  }
+}

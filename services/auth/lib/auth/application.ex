@@ -31,7 +31,8 @@ defmodule Auth.Application do
            name: :gnat,
            connection_settings: [%{host: System.get_env("NATS_HOST", "127.0.0.1"), port: 4222}]
          }},
-        Auth.Events.Bootstrap
+        Auth.Events.Bootstrap,
+        Auth.Events.Consumer
       ]
     else
       []

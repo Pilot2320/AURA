@@ -20,17 +20,53 @@ defmodule AuraCommon.Error do
 
   def fallback(conn, {:error, :not_found}), do: send(conn, 404, "not_found", "Не найдено")
 
+  def fallback(conn, {:error, :invite_not_found}),
+    do: send(conn, 404, "invite_not_found", "Приглашение недействительно")
+
   def fallback(conn, {:error, :already_registered}),
     do: send(conn, 409, "already_registered", "Аккаунт уже создан. Войдите с почтой и паролем")
+
   def fallback(conn, {:error, :forbidden}), do: send(conn, 403, "forbidden", "Недостаточно прав")
   def fallback(conn, {:error, :conflict}), do: send(conn, 409, "conflict", "Уже существует")
-  def fallback(conn, {:error, :already_exists}), do: send(conn, 409, "already_exists", "Этот игрок уже в списке")
-  def fallback(conn, {:error, :invalid_credentials}), do: send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
-  def fallback(conn, {:error, :rate_limited}), do: send(conn, 429, "rate_limited", "Слишком часто, попробуйте чуть позже")
-  def fallback(conn, {:error, :invalid_code}), do: send(conn, 422, "validation_failed", "Проверьте код", %{code: ["Неверный код"]})
-  def fallback(conn, {:error, :expired}), do: send(conn, 422, "validation_failed", "Код устарел. Запросите новый", %{code: ["Код устарел. Запросите новый"]})
-  def fallback(conn, {:error, :mail_failed}), do: send(conn, 503, "mail_failed", "Не удалось отправить письмо. Попробуйте ещё раз")
-  def fallback(conn, {:error, :not_ready}), do: send(conn, 501, "not_ready", "Голос и стримы подключим через LiveKit позже")
+
+  def fallback(conn, {:error, :email_taken}),
+    do: send(conn, 409, "email_taken", "Эта почта уже занята")
+
+  def fallback(conn, {:error, :captain_of_guild}),
+    do: send(conn, 409, "captain_of_guild", "Сначала передайте капитанство")
+
+  def fallback(conn, {:error, :captain_must_transfer}),
+    do: send(conn, 409, "captain_must_transfer", "Сначала передайте капитанство")
+
+  def fallback(conn, {:error, :last_channel}),
+    do: send(conn, 409, "conflict", "Нельзя удалить последний текстовый канал")
+
+  def fallback(conn, {:error, :full}), do: send(conn, 409, "full", "Мест больше нет")
+
+  def fallback(conn, {:error, :already_exists}),
+    do: send(conn, 409, "already_exists", "Этот игрок уже в списке")
+
+  def fallback(conn, {:error, :invalid_credentials}),
+    do: send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
+
+  def fallback(conn, {:error, :rate_limited}),
+    do: send(conn, 429, "rate_limited", "Слишком часто, попробуйте чуть позже")
+
+  def fallback(conn, {:error, :invalid_code}),
+    do: send(conn, 422, "validation_failed", "Проверьте код", %{code: ["Неверный код"]})
+
+  def fallback(conn, {:error, :expired}),
+    do:
+      send(conn, 422, "validation_failed", "Код устарел. Запросите новый", %{
+        code: ["Код устарел. Запросите новый"]
+      })
+
+  def fallback(conn, {:error, :mail_failed}),
+    do: send(conn, 503, "mail_failed", "Не удалось отправить письмо. Попробуйте ещё раз")
+
+  def fallback(conn, {:error, :not_ready}),
+    do: send(conn, 501, "not_ready", "Голос и стримы подключим через LiveKit позже")
+
   def fallback(_conn, other), do: raise("необработанная ошибка контроллера: #{inspect(other)}")
 
   def changeset_fields(changeset) do

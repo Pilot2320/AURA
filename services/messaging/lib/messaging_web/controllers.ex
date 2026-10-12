@@ -61,6 +61,66 @@ defmodule MessagingWeb.MessageController do
   end
 end
 
+defmodule MessagingWeb.ReadController do
+  use MessagingWeb, :controller
+
+  action_fallback MessagingWeb.FallbackController
+
+  def update(conn, %{"id" => channel_id, "message_id" => message_id}) do
+    with {:ok, _, _} <-
+           Messaging.Chat.mark_read(channel_id, conn.assigns.current_user_id, message_id) do
+      send_resp(conn, 204, "")
+    end
+  end
+
+  def update(_conn, _), do: {:error, :not_found}
+
+  def unread(conn, _) do
+    json(
+      conn,
+      Messaging.Chat.unread_summary(conn.assigns.current_user_id, conn.assigns.claims[:nickname])
+    )
+  end
+end
+
+defmodule MessagingWeb.AccessController do
+  use MessagingWeb, :controller
+
+  def channel(conn, %{"id" => channel_id, "user_id" => user_id}) do
+    case Messaging.Chat.channel_access(channel_id, user_id) do
+      {:ok, access} ->
+        json(conn, access)
+
+      {:error, :forbidden} ->
+        AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к каналу")
+    end
+  end
+
+  def guild(conn, %{"id" => guild_id, "user_id" => user_id}) do
+    if Messaging.Chat.guild_member?(guild_id, user_id) do
+      send_resp(conn, 204, "")
+    else
+      AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+    end
+  end
+
+  def peers(conn, %{"id" => channel_id}) do
+    case Messaging.Chat.channel_peers(channel_id) do
+      {:ok, payload} -> json(conn, payload)
+      {:error, :not_found} -> AuraCommon.Error.send(conn, 404, "not_found", "Канал не найден")
+    end
+  end
+
+  def dms(conn, %{"id" => user_id}) do
+    json(conn, %{channelIds: Messaging.Chat.dm_channel_ids(user_id)})
+  end
+
+  def online(conn, %{"id" => guild_id}) do
+    ids = MessagingWeb.Presence.guild_online_ids(guild_id)
+    json(conn, %{userIds: ids, count: length(ids)})
+  end
+end
+
 defmodule MessagingWeb.ReactionController do
   use MessagingWeb, :controller
 

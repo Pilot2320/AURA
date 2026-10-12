@@ -1,5 +1,6 @@
 export { guildQueries } from './api/guildQueries'
 export { sceneSwatches, swatchFor } from './lib/sceneSwatches'
+export { validateGuildName, validateTag } from './lib/validation'
 export { type GuildNotifyLevel, notifyLevelOf, useGuildPrefs, useHiddenChannels } from './model/guildPrefs'
 export { useLocalScenes, withLocalScene } from './model/localScenes'
 export { useMyRole } from './model/useMyRole'

@@ -81,7 +81,7 @@
 }
 /* Непрочитанное — ромб слева и чуть светлее фон */
 .bell__item[data-unread] {
-  background: rgba(139, 92, 255, 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 .bell__item[data-unread]::before {
   content: "";
@@ -117,7 +117,7 @@
   padding: 1px 6px;
   border-radius: 4px;
   color: var(--accent-text);
-  background: rgba(139, 92, 255, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
 }
 .bell__kind[data-kind="dm"] {
   color: var(--success);

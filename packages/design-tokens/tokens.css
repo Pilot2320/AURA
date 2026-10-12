@@ -17,7 +17,13 @@
   --text-sub: #b3afc8;
   --text-muted: #8c88a4;
 
+  /* Акцент. Можно сменить в настройках вида (AppearanceSync переопределяет эти переменные на <html>) */
   --accent: #8b5cff;
+  --accent-rgb: 139 92 255;
+  --accent-hi: #a382ff;
+  --accent-lo: #6a3be8;
+  /* Текст на акцентной заливке (кнопки, бейджи) */
+  --accent-contrast: #fff;
   --accent-text: #c9bcff;
   --success: #3dd68c;
   --danger: #ff3b5c;

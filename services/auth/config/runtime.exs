@@ -73,6 +73,7 @@ if config_env() == :prod do
       raise "environment variable JWT_PRIVATE_KEY_PATH is missing."
 
   config :auth, :jwt_private_key_path, jwt_private_key_path
+  config :auth, :internal_token, System.get_env("INTERNAL_TOKEN", "aura-dev-internal")
 
   database_url =
     System.get_env("DATABASE_URL") ||

@@ -55,8 +55,8 @@
 }
 .channel-chip[aria-pressed="true"] {
   color: var(--text);
-  background: rgba(139, 92, 255, 0.2);
-  border-color: rgba(139, 92, 255, 0.6);
+  background: rgb(var(--accent-rgb) / 0.2);
+  border-color: rgb(var(--accent-rgb) / 0.6);
 }
 .channel-chip[aria-pressed="true"] span {
   color: var(--accent-text);

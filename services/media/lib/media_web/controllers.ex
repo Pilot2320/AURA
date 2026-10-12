@@ -51,31 +51,151 @@ end
 defmodule MediaWeb.VoiceController do
   use MediaWeb, :controller
 
+  action_fallback MediaWeb.FallbackController
+
   def current(conn, _) do
     json(conn, Media.Voice.current(conn.assigns.current_user_id))
   end
 
-  def token(conn, _params) do
-    _ = {conn.assigns.current_user_id, Media.LiveKit.Token}
-
-    AuraCommon.Error.send(
-      conn,
-      501,
-      "not_ready",
-      "Голос и демонстрация экрана появятся через LiveKit"
-    )
+  def dm_rooms(conn, _) do
+    json(conn, Media.Voice.dm_rooms(conn.assigns.current_user_id))
   end
 
-  def webhook(conn, params) do
-    Media.LiveKit.Webhook.accept(inspect(params))
-    json(conn, %{ok: true})
+  def token(conn, %{"channel_id" => channel_id} = params) do
+    join(conn, params |> Map.put("channel_id", channel_id))
+  end
+
+  def token(_conn, _), do: {:error, :not_found}
+
+  def join(conn, %{"channel_id" => channel_id} = params) do
+    user_id = conn.assigns.current_user_id
+    nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
+
+    with {:ok, payload} <- Media.Voice.join(user_id, nickname, channel_id, params) do
+      json(conn, payload)
+    end
+  end
+
+  def join(_conn, _), do: {:error, :not_found}
+
+  def leave(conn, _) do
+    Media.Voice.leave(conn.assigns.current_user_id)
+    send_resp(conn, 204, "")
+  end
+
+  def screen(conn, %{"active" => active}) when is_boolean(active) do
+    with {:ok, session} <- Media.Voice.screen(conn.assigns.current_user_id, active) do
+      json(conn, session)
+    end
+  end
+
+  def screen(conn, _), do: Media.Voice.screen(conn.assigns.current_user_id, :bad)
+
+  def state(conn, params) do
+    with {:ok, session} <- Media.Voice.set_state(conn.assigns.current_user_id, params) do
+      json(conn, session)
+    end
+  end
+
+  def rooms(conn, %{"id" => guild_id}) do
+    if Media.Channels.member?(conn.assigns.current_user_id, guild_id) do
+      json(conn, Media.Voice.rooms(guild_id))
+    else
+      AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+    end
+  end
+
+  def webhook(conn, _params) do
+    body =
+      conn.assigns
+      |> Map.get(:raw_body, [])
+      |> Enum.reverse()
+      |> IO.iodata_to_binary()
+
+    auth = conn |> get_req_header("authorization") |> List.first()
+
+    case Media.LiveKit.Webhook.accept(body, auth) do
+      :ok ->
+        json(conn, %{ok: true})
+
+      {:error, :forbidden} ->
+        AuraCommon.Error.send(conn, 401, "unauthorized", "Подпись вебхука не сошлась")
+    end
   end
 end
 
 defmodule MediaWeb.StreamController do
   use MediaWeb, :controller
 
+  action_fallback MediaWeb.FallbackController
+
   def featured(conn, %{"id" => guild_id}) do
     json(conn, Media.Streams.featured(guild_id))
+  end
+
+  def index(conn, %{"id" => guild_id}) do
+    if Media.Channels.member?(conn.assigns.current_user_id, guild_id) do
+      json(conn, Media.Streams.list_guild(guild_id))
+    else
+      AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")
+    end
+  end
+
+  def live(conn, _) do
+    json(conn, Media.Streams.list_live())
+  end
+
+  def following(conn, _) do
+    json(conn, Media.Streams.following(conn.assigns.current_user_id))
+  end
+
+  def show(conn, %{"id" => id}) do
+    with {:ok, stream} <- Media.Streams.show(id, conn.assigns.current_user_id) do
+      json(conn, stream)
+    end
+  end
+
+  def create(conn, %{"id" => guild_id} = params) do
+    user_id = conn.assigns.current_user_id
+    nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
+
+    with {:ok, payload} <- Media.Streams.start(user_id, nickname, guild_id, params) do
+      conn |> put_status(201) |> json(payload)
+    end
+  end
+
+  def stop(conn, %{"id" => id}) do
+    with {:ok, stream} <- Media.Streams.stop(conn.assigns.current_user_id, id) do
+      json(conn, stream)
+    end
+  end
+
+  def token(conn, %{"id" => id}) do
+    user_id = conn.assigns.current_user_id
+    nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
+
+    with {:ok, payload} <- Media.Streams.viewer_token(user_id, nickname, id) do
+      json(conn, payload)
+    end
+  end
+
+  def follow(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.follow(conn.assigns.current_user_id, id) do
+      json(conn, state)
+    end
+  end
+
+  def unfollow(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.unfollow(conn.assigns.current_user_id, id) do
+      json(conn, state)
+    end
+  end
+end
+
+defmodule MediaWeb.CacheBodyReader do
+  def read_body(conn, opts) do
+    with {:ok, body, conn} <- Plug.Conn.read_body(conn, opts) do
+      {:ok, body, Plug.Conn.assign(conn, :raw_body, [body | conn.assigns[:raw_body] || []])}
+    end
   end
 end

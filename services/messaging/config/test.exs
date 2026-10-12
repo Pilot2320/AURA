@@ -26,6 +26,7 @@ config :logger, level: :warning
 config :messaging,
   start_nats: false,
   start_jwks: false,
+  core_url: nil,
   jwt_test_pem: File.read!(Path.expand("../test/support/keys/jwt_test.pem", __DIR__))
 
 # Initialize plugs at runtime for faster test compilation

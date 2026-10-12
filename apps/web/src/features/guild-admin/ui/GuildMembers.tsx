@@ -4,20 +4,28 @@ import { useState } from 'react'
 import { guildQueries, useMyRole } from '@/entities/guild'
 import { useSession } from '@/entities/session'
 import { Avatar, DevBadge, isTeam, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
-import { Button, Field, Select, SettingsGroup, SettingsRow, Soon } from '@/shared/ui'
+import { Button, Field, Select, SettingsGroup, SettingsRow } from '@/shared/ui'
+import { useGuildManage } from '../model/useGuildManage'
 import './GuildSettings.css'
 
 const roleLabel: Record<GuildRole, string> = { captain: 'Капитан', officer: 'Офицер', member: 'Боец' }
 const roleOrder: GuildRole[] = ['captain', 'officer', 'member']
 
-/** Раздел «Участники»: кто в клане и с какой ролью. Смена роли и исключение ждут API. */
+/**
+ * Раздел «Участники»: кто в клане и с какой ролью. Капитан меняет роли и исключает; офицер исключает бойцов.
+ * Исключение — вторым нажатием, чтобы не выгнать случайно.
+ */
 export function GuildMembers({ guildId }: { guildId: string }) {
   const { data: members = [], isPending } = useQuery(guildQueries.members(guildId))
   // Присутствие живёт в списке игроков (обновляется по сокету), участники клана его не несут
   const { data: users = [] } = useQuery(userQueries.all())
   const meId = useSession((s) => s.user?.id)
-  const captain = useMyRole(guildId) === 'captain'
+  const myRole = useMyRole(guildId)
+  const captain = myRole === 'captain'
   const [query, setQuery] = useState('')
+  const manage = useGuildManage(guildId)
+  /** Кого исключаем — ждём второго нажатия */
+  const [confirmKick, setConfirmKick] = useState<string>()
 
   const presenceOf = (id: string) => users.find((u) => u.id === id)?.presence ?? 'offline'
   const list = members
@@ -34,8 +42,10 @@ export function GuildMembers({ guildId }: { guildId: string }) {
       title={`Участники · ${members.length}`}
       description={
         captain
-          ? 'Офицеры помогают вести клан: создают каналы и приглашения. Роли и исключение заработают, когда их научится сервис.'
-          : undefined
+          ? 'Офицеры помогают вести клан: создают каналы и приглашения, могут исключать бойцов.'
+          : myRole === 'officer'
+            ? 'Вы офицер: можете исключать бойцов. Роли меняет капитан.'
+            : undefined
       }
     >
       <SettingsRow label="Поиск" stack>
@@ -69,26 +79,32 @@ export function GuildMembers({ guildId }: { guildId: string }) {
             description={`${roleLabel[m.role]} · ${presenceLabel[presence]}`}
           >
             {captain && !self && m.role !== 'captain' && (
-              <>
-                <Soon api="PATCH /guilds/:id/members/:userId, DELETE …" />
-                <Select
-                  aria-label={`Роль ${m.nickname}`}
-                  value={m.role}
-                  disabled
-                  onChange={() => undefined}
-                  options={[
-                    { value: 'officer', label: 'Офицер' },
-                    { value: 'member', label: 'Боец' },
-                  ]}
-                />
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon="leave"
-                  aria-label={`Исключить ${m.nickname}`}
-                  disabled
-                />
-              </>
+              <Select
+                aria-label={`Роль ${m.nickname}`}
+                value={m.role}
+                disabled={manage.setRole.isPending}
+                onChange={(role) => manage.setRole.mutate({ userId: m.id, role })}
+                options={[
+                  { value: 'officer', label: 'Офицер' },
+                  { value: 'member', label: 'Боец' },
+                ]}
+              />
+            )}
+            {!self && m.role !== 'captain' && (captain || (myRole === 'officer' && m.role === 'member')) && (
+              <Button
+                size="sm"
+                variant={confirmKick === m.id ? 'danger' : 'ghost'}
+                icon="leave"
+                aria-label={
+                  confirmKick === m.id ? `Точно исключить ${m.nickname}?` : `Исключить ${m.nickname}`
+                }
+                title={confirmKick === m.id ? 'Нажмите ещё раз, чтобы исключить' : 'Исключить'}
+                loading={manage.kick.isPending && confirmKick === m.id}
+                onClick={() => (confirmKick === m.id ? manage.kick.mutate(m.id) : setConfirmKick(m.id))}
+                onBlur={() => setConfirmKick(undefined)}
+              >
+                {confirmKick === m.id ? 'Исключить?' : undefined}
+              </Button>
             )}
           </SettingsRow>
         )

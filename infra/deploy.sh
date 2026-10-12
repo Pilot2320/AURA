@@ -38,7 +38,7 @@ docker compose -p infra -f infra/docker-compose.yml build gateway auth core mess
 
 # 4. Start/Restart application containers
 echo "==> Updating running application services..."
-docker compose -p infra -f infra/docker-compose.yml up -d --no-build gateway auth core messaging media desktop
+docker compose -p infra -f infra/docker-compose.yml up -d --no-build gateway auth core messaging media desktop livekit
 
 echo "=== [$(date -u +'%Y-%m-%d %H:%M:%SZ')] Deployment complete! ==="
 docker compose -p infra -f infra/docker-compose.yml ps

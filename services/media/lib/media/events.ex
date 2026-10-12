@@ -1,9 +1,11 @@
 defmodule Media.Events do
   alias Media.Files
 
-  def publish_uploaded(file) do
+  def publish_uploaded(file), do: publish("file.uploaded", Files.public(file))
+
+  def publish(type, data) do
     if Application.get_env(:media, :start_nats, true) do
-      AuraCommon.Nats.publish(:gnat, "file.uploaded", Files.public(file))
+      AuraCommon.Nats.publish(:gnat, type, data)
     else
       :ok
     end

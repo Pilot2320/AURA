@@ -1,0 +1,54 @@
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.accent-picker__item {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.accent-picker__gem-wrap {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+/* Гранёный ромб: светлая и тёмная грани оттенка */
+.accent-picker__gem {
+  width: 24px;
+  height: 24px;
+  rotate: 45deg;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--a-hi) 0 50%, var(--a-lo) 50% 100%);
+  box-shadow: 0 4px 14px var(--a-glow);
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+.accent-picker__item:hover .accent-picker__gem {
+  scale: 1.1;
+}
+.accent-picker__ring {
+  position: absolute;
+  inset: 2px;
+  rotate: 45deg;
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+}
+.accent-picker__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.accent-picker__item[data-active] .accent-picker__label {
+  color: var(--text);
+}
+.accent-picker__item:has(input:focus-visible) .accent-picker__ring,
+.accent-picker__item:has(input:focus-visible) .accent-picker__gem {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}

@@ -1,13 +1,16 @@
 import type { Attachment } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { messageQueries, plainText, useComposer, withReply } from '@/entities/message'
+import { messageQueries, plainText, useComposer } from '@/entities/message'
 import { useSession } from '@/entities/session'
-import { useUserMap } from '@/entities/user'
+import { mentionAt, useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
+import { TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { Button, Icon, toast } from '@/shared/ui'
+import { candidateNick, mentionCandidates } from '../model/mentionCandidates'
 import { useSendMessage } from '../model/useSendMessage'
 import { AttachmentChip } from './AttachmentChip'
+import { MentionSuggest, mentionOptionId } from './MentionSuggest'
 
 /** Что принимает media (POST /media/uploads): фото и видео */
 const ACCEPT = [
@@ -28,6 +31,14 @@ function named(file: File, i: number) {
   return new File([file], `скриншот-${time}-${i + 1}.${ext}`, { type: file.type })
 }
 
+/** Подогнать высоту поля под текст; потолок задаёт max-height в CSS, дальше — прокрутка внутри */
+function fitHeight(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
+  el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'
+}
+
 /** Не чаще раза в 3 секунды, как ждёт сервер. */
 const TYPING_EVERY_MS = 3000
 
@@ -37,7 +48,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   /** Фокус всегда возвращается в поле: иначе Enter нажимал бы «+» (выбор файла) или «Отправить» */
-  const textRef = useRef<HTMLInputElement>(null)
+  const textRef = useRef<HTMLTextAreaElement>(null)
   const typedAt = useRef(0)
   const formRef = useRef<HTMLFormElement>(null)
   const [dropping, setDropping] = useState(false)
@@ -57,7 +68,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   }
 
   // Картинка из буфера (скриншот, «Копировать изображение») — прямо в сообщение по Ctrl+V
-  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     const pasted = [...e.clipboardData.files]
     if (pasted.length === 0) return
     e.preventDefault()
@@ -109,7 +120,61 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
     if (replyToId) textRef.current?.focus()
   }, [replyToId])
 
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  // На телефоне Enter — новая строка, отправка кнопкой (как в Telegram); с клавиатурой Enter — отправить
+  const touch = useMediaQuery(TOUCH_QUERY)
+
+  // Поле растёт вместе с текстом и сжимается обратно после отправки
+  // biome-ignore lint/correctness/useExhaustiveDependencies: высоту пересчитываем при каждой смене текста
+  useEffect(() => fitHeight(textRef.current), [text])
+
+  // Подсказка @ника: что набирают перед курсором, кого предложить; Esc прячет её до следующего «@»
+  const [caret, setCaret] = useState(0)
+  const [mentionActive, setMentionActive] = useState(0)
+  const [dismissedAt, setDismissedAt] = useState<number>()
+  const token = mentionAt(text, caret)
+  const suggestions =
+    token && token.start !== dismissedAt ? mentionCandidates(token.query, messages, users, meId) : []
+  const suggesting = suggestions.length > 0
+  const active = Math.min(mentionActive, suggestions.length - 1)
+
+  const insertMention = (nick: string) => {
+    if (!token) return
+    const before = `${text.slice(0, token.start)}@${nick} `
+    setText(before + text.slice(caret))
+    setMentionActive(0)
+    // Курсор — сразу после вставленного ника
+    requestAnimationFrame(() => {
+      textRef.current?.setSelectionRange(before.length, before.length)
+      setCaret(before.length)
+    })
+  }
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (suggesting) {
+      const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+      if (step) {
+        e.preventDefault()
+        setMentionActive((active + step + suggestions.length) % suggestions.length)
+        return
+      }
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.nativeEvent.isComposing) {
+        e.preventDefault()
+        const pick = suggestions[active]
+        if (pick) insertMention(candidateNick(pick))
+        return
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setDismissedAt(token?.start)
+        return
+      }
+    }
+    // Enter — отправить, Shift+Enter — новая строка; при наборе через IME Enter подтверждает слово
+    if (e.key === 'Enter' && !e.shiftKey && !touch && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      formRef.current?.requestSubmit()
+      return
+    }
     // Esc — передумали отвечать
     if (e.key === 'Escape' && replyToId) {
       e.preventDefault()
@@ -135,7 +200,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       for (const file of files) {
         attachments.push(await uploadMedia(file))
       }
-      send.mutate({ text: replyToId ? withReply(replyToId, value) : value, attachments })
+      send.mutate({ text: value, attachments, replyToId })
       if (replyToId) cancelReply(channelId)
       setText('')
       setFiles([])
@@ -178,6 +243,14 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           ))}
         </div>
       )}
+      {suggesting && (
+        <MentionSuggest
+          items={suggestions}
+          active={active}
+          onHover={setMentionActive}
+          onPick={insertMention}
+        />
+      )}
       <div className="composer__row">
         <button
           type="button"
@@ -198,14 +271,19 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
             e.target.value = ''
           }}
         />
-        <input
+        <textarea
           ref={textRef}
+          className="composer__field"
+          rows={1}
           value={text}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onChange={(e) => {
             const value = e.target.value
             setText(value)
+            setCaret(e.target.selectionStart)
+            setMentionActive(0)
             if (value.trim()) {
               const now = Date.now()
               if (now - typedAt.current > TYPING_EVERY_MS) {
@@ -216,6 +294,9 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
           }}
           placeholder={placeholder}
           aria-label="Сообщение"
+          aria-autocomplete="list"
+          aria-controls={suggesting ? 'mention-list' : undefined}
+          aria-activedescendant={suggesting ? mentionOptionId(active) : undefined}
         />
         <Button
           type="submit"

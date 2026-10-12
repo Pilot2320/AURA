@@ -35,6 +35,10 @@ defmodule AuthWeb.SessionController do
       {:ok, user, :login} ->
         session(conn, user)
 
+      {:ok, user, :email_changed} ->
+        Auth.Events.publish_updated(user)
+        session(conn, user)
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -100,6 +104,7 @@ defmodule AuthWeb.SessionController do
 
   defp purpose("register"), do: :register
   defp purpose("login"), do: :login
+  defp purpose("email_change"), do: :email_change
 
   defp session(conn, user) do
     {:ok, access} = Auth.Token.issue(user)

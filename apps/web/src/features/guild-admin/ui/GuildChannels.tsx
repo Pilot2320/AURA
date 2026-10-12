@@ -1,15 +1,126 @@
+import type { Channel } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { useMyRole } from '@/entities/guild'
-import { Button, Field, Icon, SettingsGroup, SettingsRow, Soon } from '@/shared/ui'
+import { Button, Field, Icon, SettingsGroup, SettingsRow } from '@/shared/ui'
 import { useCreateChannel } from '../model/useGuildAdmin'
+import { useGuildManage } from '../model/useGuildManage'
 import './GuildSettings.css'
 
-/** Раздел «Каналы»: список и новый канал. Переименование, тема и удаление ждут API. */
+/** Строка канала: название и тема; у капитана и офицеров — правка на месте и удаление вторым нажатием */
+function ChannelRow({
+  guildId,
+  channel,
+  canManage,
+}: {
+  guildId: string
+  channel: Channel
+  canManage: boolean
+}) {
+  const manage = useGuildManage(guildId)
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(channel.name)
+  const [topic, setTopic] = useState(channel.topic ?? '')
+  const [confirm, setConfirm] = useState(false)
+  const icon = channel.kind === 'voice' ? 'volume' : 'hash'
+
+  if (editing) {
+    const save = (e: FormEvent) => {
+      e.preventDefault()
+      const next = name.trim()
+      if (!next) return
+      manage.updateChannel.mutate(
+        { id: channel.id, name: next, topic: topic.trim() || null },
+        { onSuccess: () => setEditing(false) },
+      )
+    }
+    return (
+      <SettingsRow
+        label={
+          <span className="icon-label">
+            <Icon name={icon} size={15} />
+            {channel.name}
+          </span>
+        }
+        stack
+      >
+        <form className="gset__channel-edit" onSubmit={save}>
+          <Field
+            label="Название"
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+            autoFocus
+          />
+          {channel.kind === 'text' && (
+            <Field
+              label="Тема"
+              value={topic}
+              maxLength={120}
+              placeholder="О чём этот канал"
+              onChange={(e) => setTopic(e.target.value)}
+            />
+          )}
+          <span className="gset__channel-actions">
+            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+              Отмена
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              variant="primary"
+              loading={manage.updateChannel.isPending}
+              disabled={!name.trim()}
+            >
+              Сохранить
+            </Button>
+          </span>
+        </form>
+      </SettingsRow>
+    )
+  }
+  return (
+    <SettingsRow
+      label={
+        <span className="icon-label">
+          <Icon name={icon} size={15} />
+          {channel.name}
+        </span>
+      }
+      description={channel.topic}
+    >
+      {canManage && (
+        <>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon="pencil"
+            aria-label={`Изменить ${channel.name}`}
+            onClick={() => setEditing(true)}
+          />
+          <Button
+            size="sm"
+            variant={confirm ? 'danger' : 'ghost'}
+            icon="trash"
+            aria-label={confirm ? `Точно удалить ${channel.name}?` : `Удалить ${channel.name}`}
+            loading={manage.deleteChannel.isPending && confirm}
+            onClick={() => (confirm ? manage.deleteChannel.mutate(channel.id) : setConfirm(true))}
+            onBlur={() => setConfirm(false)}
+          >
+            {confirm ? 'Удалить?' : undefined}
+          </Button>
+        </>
+      )}
+    </SettingsRow>
+  )
+}
+
+/** Раздел «Каналы»: новый канал, список; капитан и офицеры переименовывают, задают тему и удаляют */
 export function GuildChannels({ guildId }: { guildId: string }) {
   const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
-  const captain = useMyRole(guildId) === 'captain'
+  const role = useMyRole(guildId)
+  const canManage = role === 'captain' || role === 'officer'
   const create = useCreateChannel(guildId)
   const [name, setName] = useState('')
 
@@ -25,14 +136,14 @@ export function GuildChannels({ guildId }: { guildId: string }) {
 
   return (
     <>
-      {captain && (
+      {canManage && (
         <SettingsGroup title="Новый канал" description="Текстовый канал появится у всех участников сразу.">
           <SettingsRow label="Название" stack>
             <form className="gset__create" onSubmit={submit}>
               <Field
                 label="Название канала"
                 className="gset__create-field field--bare"
-                placeholder="например, турниры"
+                placeholder="название-канала"
                 value={name}
                 maxLength={40}
                 onChange={(e) => setName(e.target.value)}
@@ -51,48 +162,16 @@ export function GuildChannels({ guildId }: { guildId: string }) {
         </SettingsGroup>
       )}
 
-      <SettingsGroup
-        title={`Текстовые · ${text.length}`}
-        description={
-          captain
-            ? 'Переименовать, задать тему и удалить канал можно будет, когда это научится сервис.'
-            : undefined
-        }
-      >
+      <SettingsGroup title={`Текстовые · ${text.length}`}>
         {text.map((c) => (
-          <SettingsRow
-            key={c.id}
-            label={
-              <span className="icon-label">
-                <Icon name="hash" size={15} />
-                {c.name}
-              </span>
-            }
-            description={c.topic}
-          >
-            {captain && (
-              <>
-                <Soon api="PATCH /guilds/:id/channels/:channelId, DELETE …" />
-                <Button size="sm" variant="ghost" icon="sliders" aria-label={`Изменить ${c.name}`} disabled />
-                <Button size="sm" variant="ghost" icon="trash" aria-label={`Удалить ${c.name}`} disabled />
-              </>
-            )}
-          </SettingsRow>
+          <ChannelRow key={c.id} guildId={guildId} channel={c} canManage={canManage} />
         ))}
       </SettingsGroup>
 
       {voice.length > 0 && (
         <SettingsGroup title={`Голосовые · ${voice.length}`}>
           {voice.map((c) => (
-            <SettingsRow
-              key={c.id}
-              label={
-                <span className="icon-label">
-                  <Icon name="volume" size={15} />
-                  {c.name}
-                </span>
-              }
-            />
+            <ChannelRow key={c.id} guildId={guildId} channel={c} canManage={canManage} />
           ))}
         </SettingsGroup>
       )}

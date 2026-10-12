@@ -20,14 +20,28 @@ defmodule CoreWeb.UserController do
   end
 
   def me(conn, _) do
-    profile = Core.Accounts.ensure_from_claims(conn.assigns.claims)
-    render(conn, :show, profile: profile)
+    case Core.Accounts.ensure_from_claims(conn.assigns.claims) do
+      nil -> AuraCommon.Error.send(conn, 401, "unauthorized", "Нужно войти заново")
+      profile -> render(conn, :show, profile: profile)
+    end
   end
 
   def update(conn, params) do
     with {:ok, profile} <- Core.Accounts.update_me(conn.assigns.current_user_id, params) do
       render(conn, :show, profile: profile)
     end
+  end
+
+  def delete(conn, %{"password" => password}) do
+    with :ok <- Core.Accounts.delete_me(conn.assigns.current_user_id, password) do
+      send_resp(conn, 204, "")
+    end
+  end
+
+  def delete(conn, _) do
+    AuraCommon.Error.send(conn, 422, "validation_failed", "Проверьте поля", %{
+      password: ["Обязательное поле"]
+    })
   end
 end
 
@@ -46,14 +60,21 @@ defmodule CoreWeb.GuildController do
     end
   end
 
+  def update(conn, %{"id" => id} = params) do
+    with {:ok, row} <- Core.Guilds.update(id, conn.assigns.current_user_id, params) do
+      json(conn, CoreWeb.GuildJSON.data(row))
+    end
+  end
+
+  def delete(conn, %{"id" => id}) do
+    with :ok <- Core.Guilds.delete(id, conn.assigns.current_user_id) do
+      send_resp(conn, 204, "")
+    end
+  end
+
   def members(conn, %{"id" => id}) do
     with {:ok, rows} <- Core.Guilds.members(id, conn.assigns.current_user_id) do
-      json(
-        conn,
-        Enum.map(rows, fn {profile, role} ->
-          CoreWeb.UserJSON.member(%{profile: profile, role: role})
-        end)
-      )
+      json(conn, Enum.map(rows, &CoreWeb.UserJSON.member/1))
     end
   end
 end
@@ -74,6 +95,19 @@ defmodule CoreWeb.ChannelController do
       conn |> put_status(201) |> render(:show, channel: channel)
     end
   end
+
+  def update(conn, %{"id" => guild_id, "channel_id" => channel_id} = params) do
+    with {:ok, channel} <-
+           Core.Channels.update(guild_id, channel_id, conn.assigns.current_user_id, params) do
+      render(conn, :show, channel: channel)
+    end
+  end
+
+  def delete(conn, %{"id" => guild_id, "channel_id" => channel_id}) do
+    with :ok <- Core.Channels.delete(guild_id, channel_id, conn.assigns.current_user_id) do
+      send_resp(conn, 204, "")
+    end
+  end
 end
 
 defmodule CoreWeb.InviteController do
@@ -85,29 +119,32 @@ defmodule CoreWeb.InviteController do
     with {:ok, invite} <- Core.Invites.create(guild_id, conn.assigns.current_user_id) do
       conn
       |> put_status(201)
-      |> json(%{code: invite.code, url: "/invite/" <> invite.code})
+      |> json(invite_json(invite))
+    end
+  end
+
+  def index(conn, %{"id" => guild_id}) do
+    with {:ok, invites} <- Core.Invites.list(guild_id, conn.assigns.current_user_id) do
+      json(conn, Enum.map(invites, &invite_json/1))
     end
   end
 
   def show(conn, %{"code" => code}) do
-    _ = conn.assigns.current_user_id
-
-    with {:ok, preview} <-
-           Core.Invites.preview(code, conn.assigns.current_user_id) do
+    with {:ok, preview} <- Core.Invites.preview(code, conn.assigns[:current_user_id]) do
       json(conn, %{
         code: code,
-        guild:
-          CoreWeb.GuildJSON.data(%{
-            guild: preview.guild,
-            members_total: 0,
-            default_channel_id: nil
-          }),
-        inviter: nil,
-        online: preview.online,
+        guild: CoreWeb.GuildJSON.data(preview.guild),
+        inviter: preview.inviter && CoreWeb.UserJSON.brief(preview.inviter),
+        online: Enum.map(preview.online, &CoreWeb.UserJSON.brief/1),
         channels: preview.channels,
-        membersOnline: preview.members_online,
         alreadyMember: preview.already_member
       })
+    end
+  end
+
+  def delete(conn, %{"code" => code}) do
+    with :ok <- Core.Invites.revoke(code, conn.assigns.current_user_id) do
+      send_resp(conn, 204, "")
     end
   end
 
@@ -115,6 +152,16 @@ defmodule CoreWeb.InviteController do
     with {:ok, row} <- Core.Invites.accept(code, conn.assigns.current_user_id) do
       json(conn, CoreWeb.GuildJSON.data(row))
     end
+  end
+
+  defp invite_json(invite) do
+    %{
+      code: invite.code,
+      url: "/invite/" <> invite.code,
+      createdAt: invite.inserted_at,
+      inviterId: invite.created_by,
+      uses: invite.uses || 0
+    }
   end
 end
 
@@ -156,12 +203,76 @@ end
 defmodule CoreWeb.TournamentController do
   use CoreWeb, :controller
 
-  @moduledoc """
-  Турниры в этот заход не делаем. Эндпоинт есть, чтобы плитка на фронте получала null, а не 404.
-  """
+  action_fallback CoreWeb.FallbackController
 
-  def upcoming(conn, %{"id" => _guild_id}) do
-    json(conn, nil)
+  def create(conn, %{"id" => guild_id} = params) do
+    with {:ok, tournament} <-
+           Core.Tournaments.create(guild_id, conn.assigns.current_user_id, params) do
+      conn |> put_status(201) |> json(tournament)
+    end
+  end
+
+  def upcoming(conn, %{"id" => guild_id}) do
+    with {:ok, tournament} <- Core.Tournaments.upcoming(guild_id, conn.assigns.current_user_id) do
+      json(conn, tournament)
+    end
+  end
+
+  def join(conn, %{"id" => id}) do
+    with {:ok, tournament} <- Core.Tournaments.join(id, conn.assigns.current_user_id) do
+      json(conn, tournament)
+    end
+  end
+
+  def leave(conn, %{"id" => id}) do
+    with {:ok, tournament} <- Core.Tournaments.leave(id, conn.assigns.current_user_id) do
+      json(conn, tournament)
+    end
+  end
+end
+
+defmodule CoreWeb.MemberController do
+  use CoreWeb, :controller
+
+  action_fallback CoreWeb.FallbackController
+
+  def update_me(conn, %{"id" => guild_id} = params) do
+    with {:ok, row} <-
+           Core.Guilds.set_nickname(guild_id, conn.assigns.current_user_id, params["guild_nickname"]) do
+      json(conn, CoreWeb.UserJSON.member(row))
+    end
+  end
+
+  def leave(conn, %{"id" => guild_id}) do
+    with :ok <- Core.Guilds.leave(guild_id, conn.assigns.current_user_id) do
+      send_resp(conn, 204, "")
+    end
+  end
+
+  def update(conn, %{"id" => guild_id, "user_id" => user_id, "role" => role}) do
+    with {:ok, row} <- Core.Guilds.set_role(guild_id, conn.assigns.current_user_id, user_id, role) do
+      json(conn, CoreWeb.UserJSON.member(row))
+    end
+  end
+
+  def update(conn, _) do
+    AuraCommon.Error.send(conn, 422, "validation_failed", "Проверьте поля", %{
+      role: ["officer, member или captain"]
+    })
+  end
+
+  def delete(conn, %{"id" => guild_id, "user_id" => user_id}) do
+    with :ok <- Core.Guilds.remove_member(guild_id, conn.assigns.current_user_id, user_id) do
+      send_resp(conn, 204, "")
+    end
+  end
+end
+
+defmodule CoreWeb.InternalController do
+  use CoreWeb, :controller
+
+  def friends(conn, %{"id" => user_id}) do
+    json(conn, %{friendIds: Core.Relationships.friend_ids(user_id)})
   end
 end
 

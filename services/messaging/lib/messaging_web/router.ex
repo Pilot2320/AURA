@@ -10,6 +10,10 @@ defmodule MessagingWeb.Router do
     plug MessagingWeb.Plugs.RequireAuth
   end
 
+  pipeline :internal do
+    plug MessagingWeb.Plugs.Internal
+  end
+
   scope "/", MessagingWeb do
     pipe_through :api
     get "/health", HealthController, :show
@@ -27,5 +31,18 @@ defmodule MessagingWeb.Router do
 
     get "/dms", DirectController, :index
     post "/dms", DirectController, :create
+
+    put "/channels/:id/read", ReadController, :update
+    get "/me/unread", ReadController, :unread
+  end
+
+  scope "/internal", MessagingWeb do
+    pipe_through [:api, :internal]
+
+    get "/channels/:id/access/:user_id", AccessController, :channel
+    get "/channels/:id/peers", AccessController, :peers
+    get "/guilds/:id/members/:user_id", AccessController, :guild
+    get "/guilds/:id/online", AccessController, :online
+    get "/users/:id/dms", AccessController, :dms
   end
 end

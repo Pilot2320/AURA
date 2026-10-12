@@ -1,4 +1,5 @@
 export {
+  keyLabel,
   micConstraints,
   useMicConstraints,
   useVoicePrefs,

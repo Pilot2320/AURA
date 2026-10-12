@@ -25,6 +25,7 @@ config :logger, level: :warning
 
 config :auth,
   start_nats: false,
+  internal_token: "aura-dev-internal",
   jwt_private_key_path: Path.expand("../test/support/keys/jwt_test.pem", __DIR__)
 
 config :auth, :smtp, username: "test@aura.gg", password: "test", from: "test@aura.gg", from_name: "AURA"

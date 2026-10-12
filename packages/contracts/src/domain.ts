@@ -22,6 +22,8 @@ export interface User {
   avatarUrl?: string
   /** «О себе» в карточке игрока, до 190 символов */
   bio?: string
+  /** Баннер в шапке карточки игрока (картинка); нет — градиент из color */
+  bannerUrl?: string
 }
 
 /** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
@@ -45,6 +47,10 @@ export interface Guild {
   kind: 'clan' | 'community'
   /** Нет — сцена по умолчанию (violet) */
   scene?: GuildScene
+  /** Значок клана в колонке серверов; нет — тег short на ромбе */
+  iconUrl?: string
+  /** Баннер на экране приглашения и в настройках клана */
+  bannerUrl?: string
   membersTotal: number
   membersOnline: number
   /** Первый текстовый канал — куда открывать сервер */
@@ -99,7 +105,7 @@ export interface Message {
   attachments?: Attachment[]
   /** Когда сообщение изменили (ждёт messaging; пока фронт отмечает правки из сокета полем edited) */
   editedAt?: string
-  /** Ответ на сообщение (ждёт messaging, issue #10; пока фронт кладёт ссылку маркером в текст) */
+  /** Ответ на сообщение. Сервис отдаёт поле; старые тексты с маркером «↪id» фронт по-прежнему понимает */
   replyTo?: MessageReplyRef
   /** Изменено за эту сессию — пришло событие message:updated. Только на клиенте */
   edited?: boolean
@@ -147,8 +153,17 @@ export interface Tournament {
 export interface LiveStream {
   id: Id
   hostId: Id
+  guildId?: Id
   title: string
+  category?: string
   viewers: number
+  status?: 'idle' | 'live' | 'ended'
+  chatChannelId?: Id
+  /** Имя комнаты LiveKit */
+  room?: string
+  startedAt?: string
+  followerCount?: number
+  following?: boolean
 }
 
 /** Связь с другим игроком: друг, входящая или исходящая заявка */

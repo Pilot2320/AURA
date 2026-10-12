@@ -76,7 +76,7 @@ export function CreateGuildForm({ draft, onChange, onCreated }: CreateGuildFormP
       <motion.div variants={fadeUp} className="create-guild__row">
         <Field
           label="Название"
-          placeholder="Night Raid"
+          placeholder="Название клана"
           maxLength={32}
           value={draft.name}
           onChange={(e) => setName(e.target.value)}
@@ -86,7 +86,7 @@ export function CreateGuildForm({ draft, onChange, onCreated }: CreateGuildFormP
         />
         <Field
           label="Тег"
-          placeholder="NR"
+          placeholder="AB"
           maxLength={4}
           className="create-guild__tag"
           value={draft.short}

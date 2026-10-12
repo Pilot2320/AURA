@@ -11,6 +11,7 @@ config :auth,
   ecto_repos: [Auth.Repo],
   generators: [timestamp_type: :utc_datetime_usec, binary_id: true],
   jwt_private_key_path: "priv/keys/dev_jwt.pem",
+  internal_token: System.get_env("INTERNAL_TOKEN", "aura-dev-internal"),
   start_nats: true
 
 # Configure the endpoint

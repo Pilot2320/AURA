@@ -1,6 +1,7 @@
 import type { RealtimeEventType } from '@aura/contracts'
 import { type Channel, Socket } from 'phoenix'
 import { env } from '@/shared/config'
+import { setConnectionStatus } from './connection'
 import type { RealtimeTransport } from './realtime'
 
 type Handler = (payload: unknown) => void
@@ -12,16 +13,24 @@ export function configureRealtimeToken(getToken: () => string | null) {
   readToken = getToken
 }
 
-/** Свернули вкладку (или телефон заблокирован) дольше этого — отключаемся, чтобы остальные увидели «не в сети» */
+/** Телефон: свернули браузер или заблокировали экран дольше этого — отключаемся, остальные видят «не в сети» */
 const HIDDEN_DISCONNECT_MS = 30_000
+
+/**
+ * Скрытая вкладка на компьютере — не уход: браузер считает страницу скрытой и на соседней вкладке, и когда
+ * окно целиком закрыто другим (в Windows — игра на весь экран). Отключаться от этого нельзя: игрок в игре
+ * выглядел бы «не в сети». Поэтому по скрытию отключаемся только на сенсорных устройствах.
+ */
+const disconnectWhenHidden = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
 /**
  * Сокет Phoenix с ленивым входом в топики.
  * События приходят на все уже открытые каналы, «печатает» уходит только в свой канал.
  *
- * Онлайн считается по открытому сокету. Браузер часто держит сокет после закрытия или сворачивания вкладки,
- * и сервер узнаёт об уходе только по таймауту (около минуты) — поэтому при закрытии страницы отключаемся сразу,
- * при сворачивании — через 30 с, а при возвращении подключаемся снова (каналы Phoenix переподключатся сами).
+ * Онлайн считается по открытому сокету. Браузер часто держит сокет после закрытия вкладки, и сервер узнаёт
+ * об уходе только по таймауту (около минуты) — поэтому при закрытии страницы отключаемся сразу. На телефоне —
+ * ещё и через 30 с после сворачивания; при возвращении подключаемся снова (каналы Phoenix переподключатся сами).
  */
 function createLiveTransport(): RealtimeTransport {
   let socket: Socket | null = null
@@ -39,23 +48,45 @@ function createLiveTransport(): RealtimeTransport {
   const ensureSocket = () => {
     if (socket) return socket
     socket = new Socket(env.socketUrl, { params: () => ({ token: readToken() ?? '' }) })
+    // Для плашки «Переподключение…»: Phoenix сам пробует снова, мы только показываем, что происходит
+    socket.onOpen(() => setConnectionStatus('online'))
+    socket.onError(() => setConnectionStatus(navigator.onLine ? 'reconnecting' : 'offline'))
+    socket.onClose(() => {
+      if (!intentional) setConnectionStatus(navigator.onLine ? 'reconnecting' : 'offline')
+    })
+    window.addEventListener('offline', () => setConnectionStatus('offline'))
+    // Сеть вернулась: сокет мог и не порваться (короткий обрыв) — тогда мы снова в сети сразу
+    window.addEventListener('online', () =>
+      setConnectionStatus(socket?.isConnected() ? 'online' : 'reconnecting'),
+    )
     socket.connect()
     watchVisibility()
     return socket
   }
 
   let hiddenTimer: ReturnType<typeof setTimeout> | undefined
+  /** Отключились сами (вкладка скрыта или закрывается) — это не обрыв, плашку не показываем */
+  let intentional = false
   const watchVisibility = () => {
-    const goOffline = () => socket?.isConnected() && socket.disconnect()
+    const goOffline = () => {
+      if (!socket?.isConnected()) return
+      intentional = true
+      setConnectionStatus('idle')
+      socket.disconnect()
+    }
     const comeBack = () => {
       clearTimeout(hiddenTimer)
-      if (socket && !socket.isConnected()) socket.connect()
+      if (socket && !socket.isConnected()) {
+        intentional = false
+        socket.connect()
+      }
     }
     window.addEventListener('pagehide', goOffline)
     window.addEventListener('pageshow', comeBack)
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(goOffline, HIDDEN_DISCONNECT_MS)
-      else comeBack()
+      if (document.visibilityState === 'hidden') {
+        if (disconnectWhenHidden()) hiddenTimer = setTimeout(goOffline, HIDDEN_DISCONNECT_MS)
+      } else comeBack()
     })
   }
 

@@ -44,7 +44,7 @@ export function GuildSettings({
           className="sheet__badge"
           style={{ background: `linear-gradient(115deg, ${c1} 0 50%, ${c2} 50% 100%)` }}
         >
-          {guild.short}
+          {guild.iconUrl ? <img className="sheet__badge-img" src={guild.iconUrl} alt="" /> : guild.short}
         </span>
       }
       sections={sections}

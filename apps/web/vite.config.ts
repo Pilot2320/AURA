@@ -18,13 +18,17 @@ export default defineConfig({
     port: 5173,
     // Один origin с API. В dev Vite сам разводит пути по сервисам, CORS не нужен.
     proxy: {
-      // Прямо в сервисы на хосте. Caddy на :8080 остаётся для docker-compose.
+      // Прямо в сервисы на хосте, теми же правилами, что шлюз на проде (infra/gateway.caddy).
+      // Ключ с «^» — регулярное выражение; порядок важен, последним — core
       '/api/auth': { target: 'http://127.0.0.1:4001', rewrite: stripApi },
-      '/api/media': { target: 'http://127.0.0.1:4004', rewrite: stripApi },
-      '/api/voice': { target: 'http://127.0.0.1:4004', rewrite: stripApi },
-      '/api/channels': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
-      '/api/messages': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
-      '/api/dms': { target: 'http://127.0.0.1:4003', rewrite: stripApi },
+      '^/api/(channels/[^/]+/(messages|read)|messages|dms|me/unread)(/|\\?|$)': {
+        target: 'http://127.0.0.1:4003',
+        rewrite: stripApi,
+      },
+      '^/api/(media|voice|streams|me/following|guilds/[^/]+/(voice|streams))(/|\\?|$)': {
+        target: 'http://127.0.0.1:4004',
+        rewrite: stripApi,
+      },
       '/api': { target: 'http://127.0.0.1:4002', rewrite: stripApi },
       '/socket': { target: 'ws://127.0.0.1:4003', ws: true },
       '/desktop': { target: 'http://127.0.0.1:4005' },

@@ -1,0 +1,11 @@
+.gprefs__nick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.gprefs__nick .field {
+  flex: 1;
+}
+.gprefs__nick .btn {
+  margin-top: 2px;
+}

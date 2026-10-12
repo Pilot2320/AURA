@@ -62,7 +62,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
           name="nickname"
           // Не username: менеджер паролей считает такое поле логином и вставляет туда почту
           autoComplete="nickname"
-          placeholder="maxwell"
+          placeholder="Ваш ник в AURA"
           maxLength={24}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
@@ -77,7 +77,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
           name="email"
           // Логин для менеджера паролей — почта: сохранит пару «почта + пароль» и подставит её во входе
           autoComplete="username"
-          placeholder="you@clan.gg"
+          placeholder="name@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
