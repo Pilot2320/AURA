@@ -1,6 +1,9 @@
 name: Auto Format
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'fix/server-internal-auth-and-formatting'
 
 permissions:
   contents: write
