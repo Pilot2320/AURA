@@ -21,12 +21,14 @@ jobs:
           otp-version: '29'
       - name: Run mix format on all services
         run: |
-          for s in auth core messaging media desktop aura_common; do
+          for s in auth core messaging media desktop; do
             if [ -d "services/$s" ]; then
-              echo "Formatting services/$s..."
-              (cd "services/$s" && mix format) || true
+              echo "=== Formatting services/$s ==="
+              (cd "services/$s" && mix deps.get && mix format)
             fi
           done
+          echo "=== Formatting services/aura_common ==="
+          (cd "services/aura_common" && mix format "lib/**/*.{ex,exs}") || true
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
