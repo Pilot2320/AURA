@@ -23,7 +23,10 @@ defmodule Messaging.Peers do
         token = Application.fetch_env!(:messaging, :internal_token)
         endpoint = String.trim_trailing(url, "/") <> "/internal/users/" <> user_id <> "/friends"
 
-        case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
+        case Req.get(endpoint,
+               headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}],
+               receive_timeout: 2_000
+             ) do
           {:ok, %{status: 200, body: %{"friendIds" => ids}}} when is_list(ids) -> ids
           _ -> []
         end

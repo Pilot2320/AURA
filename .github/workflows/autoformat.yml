@@ -1,6 +1,8 @@
 name: Auto Format
 on:
   workflow_dispatch:
+  push:
+    branches: ['fix/disable-force-ssl-internal-redirect']
 
 permissions:
   contents: write

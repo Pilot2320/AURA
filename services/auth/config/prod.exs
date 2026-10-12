@@ -7,8 +7,16 @@ config :auth, AuthWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # Internal service-to-service requests use plain HTTP on the Docker network.
-      hosts: ["localhost", "127.0.0.1", "auth", "auth:4000"],
+      hosts: [
+        "localhost",
+        "127.0.0.1",
+        "auth",
+        "core",
+        "messaging",
+        "media",
+        "desktop",
+        "host.docker.internal"
+      ],
       paths: ["/health", "/auth/.well-known/jwks.json"]
     ]
   ]

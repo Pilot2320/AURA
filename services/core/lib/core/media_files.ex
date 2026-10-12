@@ -30,7 +30,7 @@ defmodule Core.MediaFiles do
   defp remote(base, user_id, id) do
     token = Application.fetch_env!(:core, :internal_token) |> String.trim() |> String.trim("\"")
     endpoint = String.trim_trailing(base, "/") <> "/internal/files/" <> id
-    headers = [{"x-internal-token", token}]
+    headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
 
     case :hackney.request(:get, endpoint, headers, "", [:with_body, recv_timeout: 3_000]) do
       {:ok, 200, _headers, body} ->

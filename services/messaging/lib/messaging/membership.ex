@@ -47,7 +47,10 @@ defmodule Messaging.Membership do
 
         endpoint = String.trim_trailing(url, "/") <> "/internal/channels/#{channel_id}"
 
-        case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
+        case Req.get(endpoint,
+               headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}],
+               receive_timeout: 2_000
+             ) do
           {:ok, %{status: 200, body: %{"id" => id, "guildId" => guild_id, "kind" => kind}}} ->
             %Channel{}
             |> Ecto.Changeset.change(%{id: id, guild_id: guild_id, kind: kind})
@@ -77,7 +80,10 @@ defmodule Messaging.Membership do
         endpoint =
           String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
 
-        case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
+        case Req.get(endpoint,
+               headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}],
+               receive_timeout: 2_000
+             ) do
           {:ok, %{status: 200, body: %{"role" => role}}} ->
             now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
