@@ -340,7 +340,48 @@ defmodule Messaging.Chat do
   end
 
   def guild_member?(guild_id, user_id) do
-    Repo.get_by(GuildMember, guild_id: guild_id, user_id: user_id) != nil
+    if Repo.get_by(GuildMember, guild_id: guild_id, user_id: user_id) != nil do
+      true
+    else
+      reconcile_member_from_core(guild_id, user_id)
+    end
+  end
+
+  def reconcile_member_from_core(guild_id, user_id) do
+    case Application.get_env(:messaging, :core_url) do
+      url when is_binary(url) and url != "" ->
+        token = Application.fetch_env!(:messaging, :internal_token) |> String.trim() |> String.trim("\"")
+        endpoint = String.trim_trailing(url, "/") <> "/internal/guilds/#{guild_id}/members/#{user_id}"
+
+        case Req.get(endpoint, headers: [{"x-internal-token", token}], receive_timeout: 2_000) do
+          {:ok, %{status: 200, body: %{"role" => role}}} ->
+            now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+            Repo.insert_all(
+              "guild_members",
+              [
+                %{
+                  guild_id: Ecto.UUID.dump!(guild_id),
+                  user_id: Ecto.UUID.dump!(user_id),
+                  role: role,
+                  inserted_at: now
+                }
+              ],
+              on_conflict: {:replace, [:role]},
+              conflict_target: [:guild_id, :user_id]
+            )
+
+            true
+
+          _ ->
+            false
+        end
+
+      _ ->
+        false
+    end
+  rescue
+    _ -> false
   end
 
   defp maybe_mark_page(_channel_id, _user_id, %{"before" => before}, _) when not is_nil(before),

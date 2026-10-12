@@ -178,15 +178,25 @@ defmodule Core.Accounts do
     if Map.has_key?(attrs, "color") do
       case attrs["color"] do
         color when is_binary(color) ->
-          if AuraCommon.Identity.valid_color?(color) do
-            Ecto.Changeset.put_change(
-              changeset,
-              :color,
-              AuraCommon.Identity.canonical_color(color)
-            )
-          else
-            Ecto.Changeset.add_error(changeset, :color, "Выберите цвет из палитры")
+          trimmed = String.trim(color)
+
+          cond do
+            trimmed == "" ->
+              Ecto.Changeset.put_change(changeset, :color, nil)
+
+            AuraCommon.Identity.valid_color?(trimmed) ->
+              Ecto.Changeset.put_change(
+                changeset,
+                :color,
+                AuraCommon.Identity.canonical_color(trimmed)
+              )
+
+            true ->
+              Ecto.Changeset.add_error(changeset, :color, "Выберите цвет из палитры")
           end
+
+        nil ->
+          Ecto.Changeset.put_change(changeset, :color, nil)
 
         _ ->
           Ecto.Changeset.add_error(changeset, :color, "Выберите цвет из палитры")
@@ -215,28 +225,46 @@ defmodule Core.Accounts do
   end
 
   defp put_file(changeset, attrs, key, field) do
-    if Map.has_key?(attrs, key) do
-      case Core.MediaFiles.check(changeset.data.id, attrs[key]) do
-        {:ok, file_id} ->
-          Ecto.Changeset.put_change(changeset, field, file_id)
+    camel = AuraCommon.Params.camel_key(key)
 
-        {:error, :forbidden_file} ->
-          Ecto.Changeset.add_error(changeset, field, "Это не ваш файл")
+    cond do
+      Map.has_key?(attrs, key) ->
+        apply_file_change(changeset, attrs[key], field)
 
-        {:error, :not_image} ->
-          Ecto.Changeset.add_error(changeset, field, "Нужна картинка")
+      Map.has_key?(attrs, camel) ->
+        apply_file_change(changeset, attrs[camel], field)
 
-        {:error, :too_big} ->
-          Ecto.Changeset.add_error(changeset, field, "Картинка больше 8 МБ")
+      true ->
+        changeset
+    end
+  end
 
-        {:error, :missing} ->
-          Ecto.Changeset.add_error(changeset, field, "Файл не найден")
+  defp apply_file_change(changeset, val, field) when val in [nil, ""] do
+    Ecto.Changeset.put_change(changeset, field, nil)
+  end
 
-        {:error, _} ->
-          Ecto.Changeset.add_error(changeset, field, "Некорректный файл")
-      end
-    else
-      changeset
+  defp apply_file_change(changeset, val, field) do
+    case Core.MediaFiles.check(changeset.data.id, val) do
+      {:ok, file_id} ->
+        Ecto.Changeset.put_change(changeset, field, file_id)
+
+      {:error, :forbidden_file} ->
+        Ecto.Changeset.add_error(changeset, field, "Это не ваш файл")
+
+      {:error, :not_image} ->
+        Ecto.Changeset.add_error(changeset, field, "Нужна картинка")
+
+      {:error, :too_big} ->
+        Ecto.Changeset.add_error(changeset, field, "Картинка больше 8 МБ")
+
+      {:error, :missing} ->
+        Ecto.Changeset.add_error(changeset, field, "Файл не найден")
+
+      {:error, :unavailable} ->
+        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен")
+
+      {:error, _} ->
+        Ecto.Changeset.add_error(changeset, field, "Некорректный файл")
     end
   end
 

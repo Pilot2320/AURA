@@ -9,11 +9,11 @@ defmodule Media.Channels do
       not uuid?(channel_id) ->
         {:error, invalid(:channel_id, "Некорректный канал")}
 
-      url() == nil ->
+      url() == nil and core_url() == nil ->
         {:ok, %{guild_id: nil, kind: "voice"}}
 
       true ->
-        remote(url() <> "/internal/channels/#{channel_id}/access/#{user_id}")
+        remote_channel_access(user_id, channel_id)
     end
   end
 
@@ -39,9 +39,56 @@ defmodule Media.Channels do
 
   def member?(user_id, guild_id) do
     cond do
-      not uuid?(guild_id) -> false
-      url() == nil -> true
-      true -> match?({:ok, _}, remote(url() <> "/internal/guilds/#{guild_id}/members/#{user_id}"))
+      not uuid?(guild_id) ->
+        false
+
+      url() == nil and core_url() == nil ->
+        true
+
+      true ->
+        match?({:ok, _}, remote_member(user_id, guild_id))
+    end
+  end
+
+  defp remote_member(user_id, guild_id) do
+    res =
+      if url() do
+        remote(url() <> "/internal/guilds/#{guild_id}/members/#{user_id}")
+      else
+        {:error, :not_ready}
+      end
+
+    case res do
+      {:ok, _} = ok ->
+        ok
+
+      _ ->
+        if core_url() do
+          remote(core_url() <> "/internal/guilds/#{guild_id}/members/#{user_id}")
+        else
+          res
+        end
+    end
+  end
+
+  defp remote_channel_access(user_id, channel_id) do
+    res =
+      if url() do
+        remote(url() <> "/internal/channels/#{channel_id}/access/#{user_id}")
+      else
+        {:error, :not_ready}
+      end
+
+    case res do
+      {:ok, _} = ok ->
+        ok
+
+      _ ->
+        if core_url() do
+          remote(core_url() <> "/internal/channels/#{channel_id}/access/#{user_id}")
+        else
+          res
+        end
     end
   end
 
@@ -56,7 +103,7 @@ defmodule Media.Channels do
   end
 
   defp remote_body(url) do
-    token = Application.fetch_env!(:media, :internal_token)
+    token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
     headers = [{"x-internal-token", token}]
 
     case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
@@ -66,7 +113,7 @@ defmodule Media.Channels do
   end
 
   defp remote(url) do
-    token = Application.fetch_env!(:media, :internal_token)
+    token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
     headers = [{"x-internal-token", token}]
 
     case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
@@ -87,6 +134,13 @@ defmodule Media.Channels do
 
   defp url do
     case Application.get_env(:media, :messaging_url) do
+      value when is_binary(value) and value != "" -> String.trim_trailing(value, "/")
+      _ -> nil
+    end
+  end
+
+  defp core_url do
+    case Application.get_env(:media, :core_url) do
       value when is_binary(value) and value != "" -> String.trim_trailing(value, "/")
       _ -> nil
     end

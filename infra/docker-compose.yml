@@ -64,6 +64,7 @@ services:
       AUTH_URL: http://auth:4000
       MEDIA_URL: http://media:4000
       MESSAGING_URL: http://messaging:4000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     depends_on:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }
@@ -105,6 +106,8 @@ services:
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/media
+      CORE_URL: http://core:4000
+      UPLOAD_DIR: /aura/services/media/priv/uploads
     ports: ["127.0.0.1:4004:4000"]
     volumes: [uploads:/aura/services/media/priv/uploads]
     depends_on:

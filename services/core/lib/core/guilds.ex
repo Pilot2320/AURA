@@ -328,28 +328,46 @@ defmodule Core.Guilds do
   defp normalize_nick(_), do: :error
 
   defp put_picture(changeset, user_id, attrs, key, field) do
-    if Map.has_key?(attrs, key) do
-      case Core.MediaFiles.check(user_id, attrs[key]) do
-        {:ok, file_id} ->
-          Ecto.Changeset.put_change(changeset, field, file_id)
+    camel = AuraCommon.Params.camel_key(key)
 
-        {:error, :forbidden_file} ->
-          Ecto.Changeset.add_error(changeset, field, "Это не ваш файл")
+    cond do
+      Map.has_key?(attrs, key) ->
+        apply_picture_change(changeset, user_id, attrs[key], field)
 
-        {:error, :not_image} ->
-          Ecto.Changeset.add_error(changeset, field, "Нужна картинка")
+      Map.has_key?(attrs, camel) ->
+        apply_picture_change(changeset, user_id, attrs[camel], field)
 
-        {:error, :too_big} ->
-          Ecto.Changeset.add_error(changeset, field, "Картинка больше 8 МБ")
+      true ->
+        changeset
+    end
+  end
 
-        {:error, :missing} ->
-          Ecto.Changeset.add_error(changeset, field, "Файл не найден")
+  defp apply_picture_change(changeset, _user_id, val, field) when val in [nil, ""] do
+    Ecto.Changeset.put_change(changeset, field, nil)
+  end
 
-        {:error, _} ->
-          Ecto.Changeset.add_error(changeset, field, "Некорректный файл")
-      end
-    else
-      changeset
+  defp apply_picture_change(changeset, user_id, val, field) do
+    case Core.MediaFiles.check(user_id, val) do
+      {:ok, file_id} ->
+        Ecto.Changeset.put_change(changeset, field, file_id)
+
+      {:error, :forbidden_file} ->
+        Ecto.Changeset.add_error(changeset, field, "Это не ваш файл")
+
+      {:error, :not_image} ->
+        Ecto.Changeset.add_error(changeset, field, "Нужна картинка")
+
+      {:error, :too_big} ->
+        Ecto.Changeset.add_error(changeset, field, "Картинка больше 8 МБ")
+
+      {:error, :missing} ->
+        Ecto.Changeset.add_error(changeset, field, "Файл не найден")
+
+      {:error, :unavailable} ->
+        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен")
+
+      {:error, _} ->
+        Ecto.Changeset.add_error(changeset, field, "Некорректный файл")
     end
   end
 
