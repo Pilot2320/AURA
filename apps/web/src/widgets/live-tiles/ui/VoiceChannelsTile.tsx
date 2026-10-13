@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { channelQueries } from '@/entities/channel'
+import { useMyRole } from '@/entities/guild'
 import { Avatar, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
+import { CreateChannelForm } from '@/features/guild-admin'
 import { GlassPanel, Icon } from '@/shared/ui'
 
 /**
- * Голосовые каналы клана, как в Discord: кто в каком сидит и кто показывает экран. Клик — в канал.
+ * Голосовые каналы клана, как в Discord: кто в каком сидит и кто показывает экран. Клик — в канал,
+ * капитану и офицерам внизу — «новый голосовой».
  * Состав — из media (GET /guilds/:id/voice), обновляется событием voice:changed без опроса
  */
 export function VoiceChannelsTile({ guildId }: { guildId: string }) {
@@ -14,6 +17,8 @@ export function VoiceChannelsTile({ guildId }: { guildId: string }) {
   const { data: rooms = [] } = useQuery(voiceQueries.rooms(guildId))
   const { data: session } = useQuery(voiceQueries.current())
   const users = useUserMap()
+  const role = useMyRole(guildId)
+  const manager = role === 'captain' || role === 'officer'
   const voice = channels.filter((c) => c.kind === 'voice')
   const total = rooms.reduce((n, r) => n + r.participantIds.length, 0)
 
@@ -65,6 +70,8 @@ export function VoiceChannelsTile({ guildId }: { guildId: string }) {
           })}
         </ul>
       )}
+      {/* Новый голосовой канал — капитану и офицерам; после создания сразу открывается */}
+      {manager && <CreateChannelForm guildId={guildId} kind="voice" className="vtiles__create" />}
     </GlassPanel>
   )
 }

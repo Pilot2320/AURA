@@ -3,8 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { useMyRole } from '@/entities/guild'
-import { Button, Field, Icon, SettingsGroup, SettingsRow } from '@/shared/ui'
-import { useCreateChannel } from '../model/useGuildAdmin'
+import { Button, Field, Icon, Segmented, SettingsGroup, SettingsRow } from '@/shared/ui'
+import { type NewChannelKind, useCreateChannel } from '../model/useGuildAdmin'
+
+const channelKinds = [
+  { value: 'text', label: 'Текстовый' },
+  { value: 'voice', label: 'Голосовой' },
+] as const
+
 import { useGuildManage } from '../model/useGuildManage'
 import './GuildSettings.css'
 
@@ -123,12 +129,13 @@ export function GuildChannels({ guildId }: { guildId: string }) {
   const canManage = role === 'captain' || role === 'officer'
   const create = useCreateChannel(guildId)
   const [name, setName] = useState('')
+  const [kind, setKind] = useState<NewChannelKind>('text')
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const value = name.trim()
     if (!value || create.isPending) return
-    create.mutate(value, { onSuccess: () => setName('') })
+    create.mutate({ name: value, kind }, { onSuccess: () => setName('') })
   }
 
   const text = channels.filter((c) => c.kind === 'text')
@@ -137,13 +144,16 @@ export function GuildChannels({ guildId }: { guildId: string }) {
   return (
     <>
       {canManage && (
-        <SettingsGroup title="Новый канал" description="Текстовый канал появится у всех участников сразу.">
+        <SettingsGroup title="Новый канал" description="Канал появится у всех участников сразу.">
+          <SettingsRow label="Тип">
+            <Segmented label="Тип канала" options={channelKinds} value={kind} onChange={setKind} />
+          </SettingsRow>
           <SettingsRow label="Название" stack>
             <form className="gset__create" onSubmit={submit}>
               <Field
                 label="Название канала"
                 className="gset__create-field field--bare"
-                placeholder="название-канала"
+                placeholder={kind === 'voice' ? 'голосовой-канал' : 'название-канала'}
                 value={name}
                 maxLength={40}
                 onChange={(e) => setName(e.target.value)}

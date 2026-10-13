@@ -30,7 +30,7 @@ export function AppearanceMenu({
   }
 
   return (
-    <div className="menu-anchor" ref={ref}>
+    <div className="menu-anchor" ref={ref} data-no-card>
       <button
         type="button"
         aria-haspopup="menu"

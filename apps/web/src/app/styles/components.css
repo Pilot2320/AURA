@@ -1827,3 +1827,11 @@
   letter-spacing: 0.08em;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
+
+/* Аватар игрока открывает его карточку (PlayerCardHost) */
+.avatar[data-card-user] {
+  cursor: pointer;
+}
+[data-no-card] .avatar[data-card-user] {
+  cursor: inherit;
+}
