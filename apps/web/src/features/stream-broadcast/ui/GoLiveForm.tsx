@@ -1,11 +1,11 @@
 import type { LiveStream } from '@aura/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
-import { channelQueries } from '@/entities/channel'
+import { guildQueries } from '@/entities/guild'
 import { streamCategories } from '@/entities/stream'
 import { ApiError, type MicOptions, type StreamSource } from '@/shared/api'
 import { canShareScreen, deviceOptions, useMediaDevices } from '@/shared/lib'
-import { Button, Field, Segmented, Select, toast } from '@/shared/ui'
+import { Button, Field, Segmented, Select, Soon, toast } from '@/shared/ui'
 import { goLive } from '../model/broadcast'
 import './StreamBroadcast.css'
 
@@ -15,8 +15,6 @@ const allSources = [
 ] as const
 /** На телефоне браузер экран не показывает — остаётся камера */
 const sources = canShareScreen() ? allSources : allSources.filter((s) => s.value === 'camera')
-
-const NO_CHAT = ''
 
 /** Почему не получилось начать эфир — человеческим языком */
 function failure(err: unknown) {
@@ -34,17 +32,15 @@ function failure(err: unknown) {
 }
 
 /**
- * Выйти в эфир от имени клана: название, категория, чат эфира (текстовый канал клана) и что показывать.
- * Микрофон — из настроек звука (передаёт страница).
+ * Начать эфир на своём канале: название, категория и что показывать. Эфир видят все в «Эфирах», те, кто
+ * отслеживает ведущего, — у себя слева. Микрофон — из настроек звука (передаёт страница).
  */
 export function GoLiveForm({
-  guildId,
   mic,
   cameraId,
   onCameraChange,
   onStarted,
 }: {
-  guildId: string
   mic: MicOptions
   /** Камера из настроек звука ('' — системная); выбор здесь запоминается там же */
   cameraId: string
@@ -52,11 +48,11 @@ export function GoLiveForm({
   onStarted: (stream: LiveStream) => void
 }) {
   const qc = useQueryClient()
-  const { data: channels = [] } = useQuery(channelQueries.byGuild(guildId))
-  const textChannels = channels.filter((c) => c.kind === 'text')
+  const { data: guilds = [] } = useQuery(guildQueries.list())
+  // Сервер запускает эфир только через клан ведущего (#37) — берём любой его клан, в интерфейсе клана нет
+  const viaGuildId = guilds[0]?.id
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<string>(streamCategories[0].value)
-  const [chatId, setChatId] = useState<string>(NO_CHAT)
   const [source, setSource] = useState<StreamSource>(sources[0].value)
   const cameras = useMediaDevices('videoinput')
   const [error, setError] = useState<string>()
@@ -64,12 +60,7 @@ export function GoLiveForm({
 
   const start = useMutation({
     mutationFn: () =>
-      goLive(
-        qc,
-        guildId,
-        { title: title.trim(), category, chatChannelId: chatId || undefined },
-        { source, mic, cameraId },
-      ),
+      goLive(qc, { title: title.trim(), category, viaGuildId: viaGuildId ?? '' }, { source, mic, cameraId }),
     onSuccess: onStarted,
     onError: (err) => toast({ tone: 'error', ...failure(err) }),
   })
@@ -109,20 +100,6 @@ export function GoLiveForm({
         />
       </div>
       <div className="golive__row">
-        <span className="caps golive__label" id="golive-chat">
-          Чат эфира
-        </span>
-        <Select
-          aria-labelledby="golive-chat"
-          value={chatId}
-          options={[
-            { value: NO_CHAT, label: 'Без чата' },
-            ...textChannels.map((c) => ({ value: c.id, label: `#${c.name}` })),
-          ]}
-          onChange={setChatId}
-        />
-      </div>
-      <div className="golive__row">
         <span className="caps golive__label">Что показывать</span>
         <Segmented label="Что показывать" options={sources} value={source} onChange={setSource} />
       </div>
@@ -140,16 +117,23 @@ export function GoLiveForm({
         </div>
       )}
       <p className="golive__hint">
-        Эфир увидят все в клане — на плитке «Стрим» справа. Микрофон — из настроек звука.
+        Эфир увидят все в разделе «Эфиры», а те, кто вас отслеживает, — у себя слева. Микрофон — из настроек
+        звука. Свой чат эфира <Soon api="чат эфира, #37" />
       </p>
+      {!viaGuildId && (
+        <p className="golive__hint golive__soon">
+          Эфир без клана <Soon api="POST /streams, #37" /> — пока сервер запускает эфиры только игрокам,
+          которые состоят хотя бы в одном клане.
+        </p>
+      )}
       <Button
         type="submit"
         variant="primary"
         icon="play"
         loading={start.isPending}
-        disabled={start.isPending}
+        disabled={start.isPending || !viaGuildId}
       >
-        Выйти в эфир
+        Начать эфир
       </Button>
     </form>
   )

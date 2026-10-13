@@ -55,6 +55,14 @@
     margin-left: -6px;
     mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
+  /* Длинное название клана сжимается с многоточием, а не уводит аватар на вторую строку (360px) */
+  .shell .topbar__clan {
+    /* База 0: при переносе ряда считается не ширина текста, а остаток места — сжимается, а не переносит соседей */
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .shell .topbar__search {
     padding: 8px;
   }
@@ -94,6 +102,12 @@
 @media (max-width: 480px) {
   .shell .hud__lobby {
     display: none;
+  }
+  .shell .topbar {
+    gap: 6px;
+  }
+  .shell .topbar__clan {
+    letter-spacing: 0.1em;
   }
 }
 

@@ -17,8 +17,8 @@ import { GuildIndexPage, GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
 import { InvitePage } from '@/pages/invite'
 import { KitPage } from '@/pages/kit'
+import { LiveBrowsePage, LiveChannelPage, LiveLayout, LiveNewPage, LiveWatchPage } from '@/pages/live'
 import { NewGuildPage } from '@/pages/new-guild'
-import { GoLivePage, StreamPage } from '@/pages/stream'
 import { NewTournamentPage } from '@/pages/tournament'
 import { VoicePage } from '@/pages/voice-channel'
 import { parseSettingsSearch } from '@/shared/lib/settings'
@@ -168,16 +168,54 @@ const voiceRoute = createRoute({
   component: VoicePage,
 })
 
+/** Старые адреса эфиров клана (до раздела «Эфиры») — ведут туда же, ссылки в чатах не ломаются */
 const goLiveRoute = createRoute({
   getParentRoute: () => guildRoute,
   path: '/s/new',
-  component: GoLivePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/live/new', replace: true })
+  },
 })
 
 const streamRoute = createRoute({
   getParentRoute: () => guildRoute,
   path: '/s/$streamId',
-  component: StreamPage,
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: '/live/$streamId', params: { streamId: params.streamId }, replace: true })
+  },
+})
+
+/** Раздел «Эфиры» — как Twitch: каталог, эфир, канал ведущего; эфиры не принадлежат клану */
+const liveRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/live',
+  component: LiveLayout,
+})
+
+const liveBrowseRoute = createRoute({
+  getParentRoute: () => liveRoute,
+  path: '/',
+  validateSearch: (s: Record<string, unknown>): { category?: string } =>
+    typeof s.category === 'string' && s.category ? { category: s.category } : {},
+  component: LiveBrowsePage,
+})
+
+const liveNewRoute = createRoute({
+  getParentRoute: () => liveRoute,
+  path: '/new',
+  component: LiveNewPage,
+})
+
+const liveWatchRoute = createRoute({
+  getParentRoute: () => liveRoute,
+  path: '/$streamId',
+  component: LiveWatchPage,
+})
+
+const liveChannelRoute = createRoute({
+  getParentRoute: () => liveRoute,
+  path: '/u/$userId',
+  component: LiveChannelPage,
 })
 
 const newTournamentRoute = createRoute({
@@ -195,6 +233,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     homeRoute.addChildren([friendsRoute, dmRoute]),
     newGuildRoute,
+    liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,
       channelRoute,

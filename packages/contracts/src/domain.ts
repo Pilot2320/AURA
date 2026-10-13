@@ -139,6 +139,9 @@ export interface VoiceSession extends VoiceRoom {
   pingMs: number
 }
 
+/** scheduled — ждёт старта, live — идёт, finished — завершён, cancelled — отменён */
+export type TournamentStatus = 'scheduled' | 'live' | 'finished' | 'cancelled'
+
 export interface Tournament {
   id: Id
   guildId: Id
@@ -148,6 +151,10 @@ export interface Tournament {
   teamsMax: number
   prize: string
   joined: boolean
+  /** Нет у бэкенда до 0.1.9 — тогда статус выводим из startsAt */
+  status?: TournamentStatus
+  /** Победитель, когда турнир завершён */
+  winner?: string
 }
 
 export interface LiveStream {
@@ -159,11 +166,27 @@ export interface LiveStream {
   viewers: number
   status?: 'idle' | 'live' | 'ended'
   chatChannelId?: Id
+  /** Чат эфира открыт всем зрителям (свой чат эфира, как на Twitch), а не текстовый канал клана */
+  chatOpen?: boolean
   /** Имя комнаты LiveKit */
   room?: string
   startedAt?: string
   followerCount?: number
   following?: boolean
+}
+
+/**
+ * Канал ведущего (как на Twitch): есть и когда эфира нет — подписчики, подписаны ли вы, идёт ли эфир.
+ * GET /users/:id/stream-channel (бэкенд, задача про эфиры без клана)
+ */
+export interface StreamChannel {
+  userId: Id
+  followerCount: number
+  following: boolean
+  /** Идущий эфир или null */
+  live: LiveStream | null
+  /** Когда был последний эфир — «был в эфире 3 дня назад» */
+  lastLiveAt?: string
 }
 
 /** Связь с другим игроком: друг, входящая или исходящая заявка */

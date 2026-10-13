@@ -1,6 +1,6 @@
 import type { Tournament } from '@aura/contracts'
 import { describe, expect, it } from 'vitest'
-import { applyTournamentChange } from './tournamentQueries'
+import { applyTournamentChange, tournamentStatus } from './tournamentQueries'
 
 const t = (over: Partial<Tournament>): Tournament => ({
   id: 't1',
@@ -26,5 +26,23 @@ describe('applyTournamentChange', () => {
     expect(applyTournamentChange(cur, t({ id: 't2', startsAt: '2026-10-19T18:00:00Z' }))?.id).toBe('t2')
     expect(applyTournamentChange(cur, t({ id: 't3', startsAt: '2026-10-21T18:00:00Z' }))).toBe(cur)
     expect(applyTournamentChange(null, cur)).toBe(cur)
+  })
+  it('завершённый или отменённый текущий турнир уходит с плитки, чужой — не трогает её', () => {
+    const cur = t({})
+    expect(applyTournamentChange(cur, t({ status: 'finished' }))).toBeNull()
+    expect(applyTournamentChange(cur, t({ status: 'cancelled' }))).toBeNull()
+    expect(
+      applyTournamentChange(cur, t({ id: 't2', status: 'cancelled', startsAt: '2026-10-01T00:00:00Z' })),
+    ).toBe(cur)
+    expect(applyTournamentChange(null, t({ status: 'cancelled' }))).toBeNull()
+  })
+})
+
+describe('tournamentStatus', () => {
+  const now = Date.parse('2026-10-20T12:00:00Z')
+  it('берёт статус сервера, а без него — по времени старта', () => {
+    expect(tournamentStatus(t({ status: 'finished' }), now)).toBe('finished')
+    expect(tournamentStatus(t({}), now)).toBe('scheduled')
+    expect(tournamentStatus(t({ startsAt: '2026-10-20T11:00:00Z' }), now)).toBe('live')
   })
 })

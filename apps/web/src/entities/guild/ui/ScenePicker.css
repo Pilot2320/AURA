@@ -6,7 +6,8 @@
   padding: 0;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Колонки не уже 82px: в узком окне настроек «Фиолетовая» не влезала — лишние сцены уходят во второй ряд */
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
   gap: 8px;
 }
 

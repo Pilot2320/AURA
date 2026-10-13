@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { guildQueries } from '@/entities/guild'
+import { streamQueries } from '@/entities/stream'
 import { type ChannelUnread, useDmUnread, useGuildUnread } from '@/entities/unread'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel, Icon, Logo } from '@/shared/ui'
@@ -22,7 +23,13 @@ function UnreadMark({ unread }: { unread: Pick<ChannelUnread, 'count' | 'mention
 const GuildUnread = ({ guildId }: { guildId: string }) => <UnreadMark unread={useGuildUnread(guildId)} />
 const DmUnread = () => <UnreadMark unread={useDmUnread()} />
 
-/** Колонка серверов. activeGuildId = 'home' — открыта главная (друзья и лички). */
+/** Кто из отслеживаемых сейчас в эфире — красная точка у «Эфиров», как счётчик на Twitch */
+function FollowingLive() {
+  const { data: following = [] } = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
+  return following.length > 0 ? <span className="rail__live" aria-hidden="true" /> : null
+}
+
+/** Колонка серверов. activeGuildId = 'home' — главная (друзья и лички), 'live' — раздел «Эфиры». */
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
   return (
@@ -41,6 +48,19 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
           <Icon name="chat" size={18} />
         </span>
         {activeGuildId !== 'home' && <DmUnread />}
+      </Link>
+      <Link
+        to="/live"
+        className="rail__srv"
+        data-active={activeGuildId === 'live'}
+        aria-label="Эфиры: трансляции игроков"
+        title="Эфиры"
+      >
+        {activeGuildId === 'live' && <ActivePlate />}
+        <span className="rail__label">
+          <Icon name="play" size={17} />
+        </span>
+        {activeGuildId !== 'live' && <FollowingLive />}
       </Link>
       <span className="rail__div" />
       {guilds.map((g) => (

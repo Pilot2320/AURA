@@ -38,6 +38,7 @@ function HudPanel() {
   const mic = useMicConstraints()
   const { leave } = useVoiceSession(mic)
   const ptt = useVoicePrefs((s) => (s.mode === 'ptt' ? s.pttKey : undefined))
+  const cameraId = useVoicePrefs((s) => s.cameraId)
   const talking = usePushToTalk({ enabled: !!ptt, code: ptt ?? '', mic })
   // Кто говорит и пинг — из LiveKit: сервер голос не слышит
   const speakingIds = useVoiceRuntime((s) => s.speakingIds)
@@ -115,11 +116,18 @@ function HudPanel() {
       </div>
       {/* Браузер не дал включить звук без нажатия (автозапуск) — одна кнопка, и всех слышно */}
       {audioBlocked && (
-        <Button size="sm" variant="primary" icon="volume" onClick={() => void voiceEngine.unlockAudio()}>
+        <Button
+          size="sm"
+          variant="primary"
+          icon="volume"
+          className="hud-btn"
+          aria-label="Включить звук"
+          onClick={() => void voiceEngine.unlockAudio()}
+        >
           Включить звук
         </Button>
       )}
-      <VoiceControls mic={mic} onLeave={() => leave.mutate()} />
+      <VoiceControls mic={mic} cameraId={cameraId} onLeave={() => leave.mutate()} />
     </GlassPanel>
   )
 }

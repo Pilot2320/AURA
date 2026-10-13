@@ -4,19 +4,19 @@ import { endStream, type StartStreamRequest, startStream, streamKeys } from '@/e
 import { type MicOptions, type StreamSource, streamEngine } from '@/shared/api'
 
 /**
- * Эфир ведущего. Старт: POST /guilds/:id/streams → комната LiveKit → камера или экран и микрофон.
+ * Эфир ведущего на своём канале. Старт: POST /guilds/:id/streams (см. StartStreamRequest) → комната LiveKit →
+ * камера или экран и микрофон.
  * Не дали камеру/экран — эфир сразу завершаем на сервере, чтобы у клана не висел пустой LIVE.
  * Конец: disconnect() → POST /streams/:id/end (если ведущий просто пропал, сервер завершит сам по вебхуку).
  */
 export async function goLive(
   qc: QueryClient,
-  guildId: string,
   request: StartStreamRequest,
   opts: { source: StreamSource; mic: MicOptions; cameraId?: string },
 ): Promise<LiveStream> {
-  const { stream, token, url } = await startStream(guildId, request)
+  const { stream, token, url } = await startStream(request)
   qc.setQueryData(streamKeys.one(stream.id), stream)
-  qc.setQueryData(streamKeys.featured(guildId), stream)
+  void qc.invalidateQueries({ queryKey: streamKeys.live })
   try {
     await streamEngine.host(url, token, stream.id, {
       ...opts,
@@ -25,7 +25,6 @@ export async function goLive(
   } catch (err) {
     await streamEngine.leave()
     await endStream(stream.id).catch(() => undefined)
-    qc.setQueryData(streamKeys.featured(guildId), null)
     throw err
   }
   return stream
@@ -35,9 +34,6 @@ export async function stopLive(qc: QueryClient, stream: LiveStream) {
   await streamEngine.leave()
   const ended = await endStream(stream.id).catch(() => ({ ...stream, status: 'ended' as const, viewers: 0 }))
   qc.setQueryData(streamKeys.one(stream.id), ended)
-  if (stream.guildId) {
-    qc.setQueryData<LiveStream | null>(streamKeys.featured(stream.guildId), (cur) =>
-      cur?.id === stream.id ? null : cur,
-    )
-  }
+  void qc.invalidateQueries({ queryKey: streamKeys.live })
+  void qc.invalidateQueries({ queryKey: streamKeys.channel(stream.hostId) })
 }

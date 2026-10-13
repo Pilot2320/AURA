@@ -1,0 +1,115 @@
+/* Раздел «Эфиры»: колонка серверов, «Отслеживаемые», контент на всю оставшуюся ширину */
+.livehub {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 64px 260px minmax(0, 1fr);
+  grid-template-rows: 56px minmax(0, 1fr) 72px;
+}
+.livehub .livehub__bar,
+.livehub .hud-slot {
+  grid-column: 2 / 4;
+}
+.livehub > .lside {
+  grid-column: 2;
+  grid-row: 2;
+}
+.livehub > main {
+  grid-column: 3;
+  grid-row: 2;
+  min-height: 0;
+}
+.livehub .hud-slot {
+  grid-row: 3;
+}
+@media (max-width: 1240px) {
+  .livehub {
+    grid-template-columns: 64px 220px minmax(0, 1fr);
+  }
+  .livehub .hud__now {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .livehub {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 56px minmax(0, 1fr) 64px;
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .livehub > .rail,
+  .livehub > .lside,
+  .livehub .topbar__meta,
+  .livehub .topbar__search span,
+  .livehub .topbar__search kbd,
+  .livehub .hud-btn .btn__text,
+  .livehub .hud__lobby,
+  .livehub .hud__sep {
+    display: none;
+  }
+  .livehub .livehub__bar,
+  .livehub .hud-slot,
+  .livehub > main {
+    grid-column: 1;
+  }
+}
+
+/* Каскад появления, как у главной */
+.livehub > * {
+  animation: panel-in 620ms var(--ease-out) var(--in-delay, 0ms) both;
+}
+.livehub > .rail {
+  --in-x: -28px;
+  --in-y: 0;
+}
+.livehub > .livehub__bar {
+  --in-y: -18px;
+  --in-delay: 70ms;
+}
+.livehub > .lside {
+  --in-x: -20px;
+  --in-y: 0;
+  --in-delay: 120ms;
+}
+.livehub > main {
+  --in-y: 18px;
+  --in-scale: 0.985;
+  --in-delay: 170ms;
+}
+.livehub > .hud-slot {
+  animation: none;
+}
+
+/* Нет голосовой сессии — ряд HUD схлопывается, как на главной */
+.livehub {
+  transition:
+    grid-template-rows 420ms var(--ease-out),
+    padding-bottom 420ms var(--ease-out);
+}
+.livehub > .rail {
+  transition: margin-bottom 420ms var(--ease-out);
+}
+.livehub:not(:has(> .hud-slot)) {
+  grid-template-rows: 56px minmax(0, 1fr) 0px;
+  padding-bottom: 4px;
+}
+.livehub:not(:has(> .hud-slot)) > .rail {
+  margin-bottom: 12px;
+}
+@media (max-width: 820px) {
+  .livehub:not(:has(> .hud-slot)) {
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 8px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .livehub > *,
+  .livehub,
+  .livehub > .rail {
+    animation: none;
+    transition: none;
+  }
+}

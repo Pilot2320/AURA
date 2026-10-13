@@ -94,6 +94,29 @@
   position: relative;
   margin-left: auto;
 }
+.voice__screen .btn ~ .btn {
+  margin-left: 0;
+}
+/* Несколько человек показывают экран — чей смотреть */
+.voice__screen-pick {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-small);
+  background: rgba(0, 0, 0, 0.55);
+}
+.voice__screen-pick button {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+.voice__screen-pick button[aria-pressed="true"] {
+  color: #fff;
+  background: rgb(var(--accent-rgb) / 0.55);
+}
 
 /* ===== Плитки участников ===== */
 .voice__grid {
@@ -263,4 +286,25 @@
   .vtile__eq i {
     animation: none;
   }
+}
+
+/* Камера участника — в плитке вместо аватара; нажатие выводит её на большую сцену */
+.vtile[data-camera] {
+  padding-top: 10px;
+}
+.vtile__camera {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  background: #000;
+  cursor: zoom-in;
+}
+.vtile__camera .vvideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vtile[data-speaking] .vtile__camera {
+  box-shadow: 0 0 0 2px var(--success);
 }

@@ -1,7 +1,7 @@
 import type { LiveStream } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categoryLabel, streamQueries } from '@/entities/stream'
 import { Avatar, userQueries, useUserMap } from '@/entities/user'
 import { HostControls } from '@/features/stream-broadcast'
@@ -9,8 +9,8 @@ import { FollowButton } from '@/features/stream-follow'
 import { useVoicePrefs } from '@/features/voice-settings'
 import { useWatchStream } from '@/features/watch-stream'
 import { streamEngine, useStreamRuntime } from '@/shared/api'
-import { formatCompact } from '@/shared/lib'
-import { Button, Emblem, GlassPanel } from '@/shared/ui'
+import { formatCompact, formatDuration } from '@/shared/lib'
+import { Button, Emblem } from '@/shared/ui'
 import './StreamStage.css'
 
 /** Картинка эфира из LiveKit; перепривязывается, когда ведущий сменил камеру на экран и обратно */
@@ -25,6 +25,16 @@ function StreamVideo({ muted }: { muted: boolean }) {
   return <video ref={ref} className="sstage__video" autoPlay playsInline muted={muted} />
 }
 
+/** Сколько идёт эфир — тикает раз в секунду, как на Twitch под видео */
+function Uptime({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return <span className="sstage__uptime">{formatDuration((now - Date.parse(since)) / 1000)}</span>
+}
+
 /** Что на сцене вместо видео: ждём картинку, эфир закончился, ведущий потерял связь */
 function Placeholder({ title, text }: { title: string; text: string }) {
   return (
@@ -37,10 +47,11 @@ function Placeholder({ title, text }: { title: string; text: string }) {
 }
 
 /**
- * Эфир: видео на всю сцену, LIVE и зрители, ведущий, подписка; у ведущего — пульт (экран/камера, завершить).
+ * Эфир как на Twitch: видео на всю ширину, под ним — ведущий (аватар с кольцом, ник ведёт на его канал),
+ * название, категория, зрители, время в эфире и «Отслеживать»; у ведущего вместо этого пульт.
  * Зритель подключается к комнате эфира, пока открыта страница (useWatchStream).
  */
-export function StreamStage({ guildId, streamId }: { guildId: string; streamId: string }) {
+export function StreamStage({ streamId }: { streamId: string }) {
   const { data: stream, isError } = useQuery(streamQueries.one(streamId))
   const { data: me } = useQuery(userQueries.me())
   const host = useUserMap().get(stream?.hostId ?? '')
@@ -50,7 +61,7 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
   const isHost = !!me && stream?.hostId === me.id
   useWatchStream(stream, isHost)
 
-  const stageRef = useRef<HTMLDivElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
   const live = stream?.status === 'live'
   const connectedHere = runtime.streamId === streamId && runtime.status !== 'idle'
   const hostingOther = runtime.role === 'host' && runtime.streamId !== streamId
@@ -60,7 +71,7 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
       return (
         <Placeholder
           title="Эфир закончился"
-          text="Ведущий завершил трансляцию. Подпишитесь — его следующий эфир будет в «Подписках»."
+          text="Ведущий завершил трансляцию. Отслеживайте канал — следующий эфир появится у вас слева."
         />
       )
     if (isHost && !connectedHere) {
@@ -79,29 +90,8 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
   }
 
   return (
-    <GlassPanel as="section" variant="dense" className="sstage" aria-label="Эфир">
-      <header className="sstage__head">
-        {host && <Avatar user={host} size={36} />}
-        <div className="sstage__title">
-          <h1>{stream?.title ?? 'Эфир'}</h1>
-          <span>
-            {host?.nickname ?? 'Ведущий'}
-            {stream?.category ? ` · ${categoryLabel(stream.category)}` : ''}
-          </span>
-        </div>
-        <span className="sstage__actions">
-          {stream && !isHost && <FollowButton stream={stream} />}
-          {stream && isHost && live && (
-            <HostControls
-              stream={stream}
-              cameraId={cameraId}
-              onCameraChange={(id) => setPrefs({ cameraId: id })}
-            />
-          )}
-        </span>
-      </header>
-
-      <div className="sstage__screen" ref={stageRef} data-live={live || undefined}>
+    <section className="sstage" aria-label="Эфир">
+      <div className="sstage__screen" ref={screenRef} data-live={live || undefined}>
         {isError ? (
           <Placeholder title="Эфир не найден" text="Возможно, ссылка устарела." />
         ) : stream ? (
@@ -112,7 +102,6 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
         {live && (
           <div className="sstage__overlay">
             <span className="badge-live">LIVE</span>
-            <span className="sstage__viewers">{formatCompact(stream?.viewers ?? 0)} зрителей</span>
             {runtime.audioBlocked && connectedHere && (
               <Button
                 size="sm"
@@ -129,20 +118,65 @@ export function StreamStage({ guildId, streamId }: { guildId: string; streamId: 
                 variant="ghost"
                 icon="expand"
                 aria-label="На весь экран"
-                onClick={() => void stageRef.current?.requestFullscreen?.()}
+                onClick={() => void screenRef.current?.requestFullscreen?.()}
               />
             )}
           </div>
         )}
       </div>
 
+      {stream && (
+        <div className="sstage__info">
+          <Link
+            to="/live/u/$userId"
+            params={{ userId: stream.hostId }}
+            className="sstage__host"
+            data-live={live || undefined}
+            aria-label={`Канал ${host?.nickname ?? 'ведущего'}`}
+          >
+            {host && <Avatar user={host} size={56} />}
+          </Link>
+          <div className="sstage__meta">
+            <Link to="/live/u/$userId" params={{ userId: stream.hostId }} className="sstage__nick">
+              {host?.nickname ?? 'Ведущий'}
+            </Link>
+            <h1 className="sstage__title">{stream.title}</h1>
+            {stream.category && (
+              <Link to="/live" search={{ category: stream.category }} className="sstage__cat">
+                {categoryLabel(stream.category)}
+              </Link>
+            )}
+          </div>
+          <div className="sstage__side">
+            {live && (
+              <span className="sstage__stats">
+                <span className="sstage__viewers">
+                  <i aria-hidden="true" />
+                  {formatCompact(stream.viewers ?? 0)}
+                </span>
+                {stream.startedAt && <Uptime since={stream.startedAt} />}
+              </span>
+            )}
+            {isHost && live ? (
+              <HostControls
+                stream={stream}
+                cameraId={cameraId}
+                onCameraChange={(id) => setPrefs({ cameraId: id })}
+              />
+            ) : (
+              !isHost && <FollowButton stream={stream} />
+            )}
+          </div>
+        </div>
+      )}
+
       {!live && stream && (
         <footer className="sstage__foot">
-          <Link to="/g/$guildId" params={{ guildId }} className="sstage__back">
-            ← В клан
+          <Link to="/live" className="sstage__back">
+            ← Все эфиры
           </Link>
         </footer>
       )}
-    </GlassPanel>
+    </section>
   )
 }

@@ -1,26 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useRef, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { userQueries, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
-import { useVoiceControls, useVoiceSession } from '@/features/voice-session'
+import { useVoiceControls, useVoiceSession, VoiceVideo } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
-import { useVoiceRuntime, voiceEngine } from '@/shared/api'
+import { useVoiceRuntime } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
 import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { VoiceTile } from './VoiceTile'
 import './VoiceStage.css'
-
-/** Экран, который сейчас показывают в комнате (трек LiveKit), в <video>; свой — превью без звука */
-function ScreenVideo({ userId }: { userId: string }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    return el && userId ? voiceEngine.attachScreen(el) : undefined
-  }, [userId])
-  return <video ref={ref} className="voice__video" autoPlay playsInline muted />
-}
 
 /**
  * Голосовой канал: сцена показа экрана, плитки участников, вход и выход.
@@ -37,6 +27,9 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
   const micMuted = useVoiceControls((s) => s.micMuted)
   const speakingIds = useVoiceRuntime((s) => s.speakingIds)
   const screen = useVoiceRuntime((s) => s.screen)
+  const videos = useVoiceRuntime((s) => s.videos)
+  // Что на большой сцене: выбранное нажатием (экран или камера), иначе главный экран комнаты
+  const [pinned, setPinned] = useState<string | null>(null)
 
   const channel = channels.find((c) => c.id === channelId)
   const inRoom = session?.channelId === channelId
@@ -45,6 +38,12 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
   // В комнате экран берём из LiveKit (он и показывает видео); снаружи — только кто показывает, по данным media
   const streamerId = inRoom ? screen?.userId : room?.streamerId
   const streamer = streamerId ? users.get(streamerId) : undefined
+  const feeds = inRoom ? videos : []
+  const screens = feeds.filter((f) => f.source === 'screen')
+  const staged =
+    feeds.find((f) => f.key === pinned) ??
+    (screen ? screens.find((f) => f.userId === screen.userId) : undefined)
+  const stagedUser = staged ? users.get(staged.userId) : streamer
 
   const stageRef = useRef<HTMLDivElement>(null)
   const expand = () => stageRef.current?.requestFullscreen?.()
@@ -78,31 +77,57 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
 
       <div className="voice__body">
         <AnimatePresence initial={false}>
-          {streamer && (
+          {(streamer || staged) && stagedUser && (
             <motion.div
               key="stage"
               ref={stageRef}
               className="voice__screen"
-              data-live={(inRoom && !!screen) || undefined}
+              data-live={!!staged || undefined}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={spring.soft}
             >
-              {inRoom && screen && <ScreenVideo userId={screen.userId} />}
+              {staged && <VoiceVideo feed={staged} className="voice__video" />}
               <span className="badge-live">LIVE</span>
               <span className="voice__screen-label">
-                {screen?.local ? (
+                {staged?.local ? (
                   <>
-                    <b>Вы</b> показываете экран
+                    <b>Вы</b> {staged.source === 'screen' ? 'показываете экран' : '— камера'}
                   </>
                 ) : (
                   <>
-                    <b>{streamer.nickname}</b> показывает экран
+                    <b>{stagedUser.nickname}</b>{' '}
+                    {staged?.source === 'camera' ? '— камера' : 'показывает экран'}
                     {inRoom ? '' : ' — войдите в канал, чтобы смотреть'}
                   </>
                 )}
               </span>
+              {/* Показывают несколько экранов — выбираем, чей смотреть */}
+              {screens.length > 1 && (
+                <span className="voice__screen-pick">
+                  {screens.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      aria-pressed={f.key === staged?.key}
+                      aria-label={`Смотреть экран: ${f.local ? 'мой' : (users.get(f.userId)?.nickname ?? 'участник')}`}
+                      onClick={() => setPinned(f.key)}
+                    >
+                      {f.local ? 'Мой' : (users.get(f.userId)?.nickname ?? 'Экран')}
+                    </button>
+                  ))}
+                </span>
+              )}
+              {pinned && staged?.key === pinned && staged.source === 'camera' && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon="close"
+                  aria-label="Убрать со сцены"
+                  onClick={() => setPinned(null)}
+                />
+              )}
               {inRoom && (
                 <Button size="sm" variant="ghost" icon="expand" aria-label="На весь экран" onClick={expand} />
               )}
@@ -128,6 +153,8 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
                   deafened={room?.deafenedIds.includes(u.id) ?? false}
                   streaming={streamerId === u.id}
                   isMe={u.id === me?.id}
+                  camera={feeds.find((f) => f.userId === u.id && f.source === 'camera')}
+                  onCameraClick={(key) => setPinned((p) => (p === key ? null : key))}
                 />
               ))}
             </AnimatePresence>

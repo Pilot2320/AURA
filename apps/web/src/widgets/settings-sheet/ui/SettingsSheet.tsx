@@ -69,7 +69,7 @@ export function SettingsSheet<T extends string>({
   useOverlay()
 
   return createPortal(
-    <div className="sheet">
+    <div className="sheet" data-no-card>
       <motion.button
         type="button"
         tabIndex={-1}

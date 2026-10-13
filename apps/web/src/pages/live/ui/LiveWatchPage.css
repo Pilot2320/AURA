@@ -1,0 +1,55 @@
+/* Эфир: видео и ведущий слева (прокрутка своя), чат эфира справа — как на Twitch */
+.lwatch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  min-height: 0;
+}
+.lwatch__main {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--glass-dense);
+  box-shadow: inset 0 0 0 1px var(--surface-soft-border);
+}
+.lwatch > .chat {
+  min-height: 0;
+}
+.lwatch__note {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.lwatch__note b {
+  font-size: 15px;
+  color: var(--text);
+}
+.lwatch__note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 1100px) {
+  .lwatch {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+/* Телефон и узкое окно: видео сверху, чат под ним на остаток высоты */
+@media (max-width: 900px) {
+  .lwatch {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .lwatch__main {
+    overflow: visible;
+    padding: 10px;
+  }
+  .lwatch__note {
+    padding: 16px;
+  }
+}

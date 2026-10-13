@@ -1,6 +1,6 @@
-import type { Room, Track } from 'livekit-client'
+import type { Participant, Room, Track } from 'livekit-client'
 import { create } from 'zustand'
-import { loadLiveKit } from '../livekit'
+import { type LiveKit, loadLiveKit } from '../livekit'
 import type { MicOptions } from '../voice/voiceEngine'
 
 /** Что показывает ведущий */
@@ -52,15 +52,39 @@ function cleanup() {
   set(initial)
 }
 
-function bumpVideo(track: Track | null) {
-  video = track
-  set((s) => ({ videoKey: s.videoKey + 1 }))
+/**
+ * Картинка эфира — заново из состояния комнаты: экран важнее камеры, ведущий видит своё, зритель — ведущего.
+ * Выключенная камера в LiveKit не снимается с публикации, а глушится, и при повторном включении нет ни
+ * «опубликован», ни «подписан» — только «включён». Раньше видео ловили по первым двум событиям, и после
+ * «экран → камера» сцена оставалась чёрной: у ведущего и у зрителей
+ */
+function refreshVideo(r: Room, lk: LiveKit) {
+  if (room !== r) return
+  const people: Participant[] =
+    useStreamRuntime.getState().role === 'host' ? [r.localParticipant] : [...r.remoteParticipants.values()]
+  let next: Track | null = null
+  let source: StreamSource | null = null
+  for (const p of people) {
+    for (const pub of p.videoTrackPublications.values()) {
+      if (!pub.track || pub.isMuted) continue
+      const isScreen = pub.source === lk.Track.Source.ScreenShare
+      if (isScreen || !next) {
+        next = pub.track
+        source = isScreen ? 'screen' : 'camera'
+      }
+    }
+  }
+  if (next === video) return
+  video = next
+  set((s) => ({ videoKey: s.videoKey + 1, ...(source ? { source } : {}) }))
 }
 
 async function open(url: string, token: string, streamId: string, role: 'host' | 'viewer') {
   await streamEngine.leave()
-  const { Room, RoomEvent, Track } = await loadLiveKit()
+  const lk = await loadLiveKit()
+  const { Room, RoomEvent } = lk
   const r = new Room({ adaptiveStream: true, dynacast: true })
+  const refresh = () => refreshVideo(r, lk)
   room = r
   leaving = false
   set({ ...initial, streamId, role, status: 'connecting' })
@@ -70,25 +94,19 @@ async function open(url: string, token: string, streamId: string, role: 'host' |
       const el = track.attach()
       audioEls.add(el)
       document.body.append(el)
-    } else if (track.source === Track.Source.ScreenShare || !video) {
-      // Экран важнее камеры: если ведущий показывает и то и другое, на сцене — экран
-      bumpVideo(track)
-      set({ source: track.source === Track.Source.ScreenShare ? 'screen' : 'camera' })
-    }
+    } else refresh()
   })
     .on(RoomEvent.TrackUnsubscribed, (track) => {
       for (const el of track.detach()) {
         el.remove()
         audioEls.delete(el)
       }
-      if (track === video) bumpVideo(null)
+      refresh()
     })
-    .on(RoomEvent.LocalTrackPublished, (pub) => {
-      if (pub.kind === Track.Kind.Video && pub.track) bumpVideo(pub.track)
-    })
-    .on(RoomEvent.LocalTrackUnpublished, (pub) => {
-      if (pub.track === video) bumpVideo(null)
-    })
+    .on(RoomEvent.TrackMuted, refresh)
+    .on(RoomEvent.TrackUnmuted, refresh)
+    .on(RoomEvent.LocalTrackPublished, refresh)
+    .on(RoomEvent.LocalTrackUnpublished, refresh)
     .on(RoomEvent.AudioPlaybackStatusChanged, () => set({ audioBlocked: !r.canPlaybackAudio }))
     .on(RoomEvent.Reconnecting, () => set({ status: 'reconnecting' }))
     .on(RoomEvent.Reconnected, () => set({ status: 'connected' }))
@@ -106,6 +124,7 @@ async function open(url: string, token: string, streamId: string, role: 'host' |
     throw err
   }
   set({ status: 'connected', audioBlocked: !r.canPlaybackAudio })
+  refresh()
   return r
 }
 
@@ -138,14 +157,17 @@ export const streamEngine = {
   async setSource(source: StreamSource) {
     const lp = room?.localParticipant
     if (!lp) return
+    // Сначала включаем новое, потом выключаем старое: зрители не видят чёрный кадр между ними
     if (source === 'camera') {
-      await lp.setScreenShareEnabled(false)
       await lp.setCameraEnabled(true, cameraId ? { deviceId: cameraId } : undefined)
+      await lp.setScreenShareEnabled(false)
     } else {
       await lp.setScreenShareEnabled(true, { audio: true }).catch(() => lp.setScreenShareEnabled(true))
       await lp.setCameraEnabled(false)
     }
     set({ source })
+    const r = room
+    if (r) refreshVideo(r, await loadLiveKit())
   },
 
   /** Сменить камеру на лету (ведущий показывает камеру) — эфир не перезапускается */

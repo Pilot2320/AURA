@@ -20,5 +20,5 @@ export const team: Readonly<Record<string, readonly TeamRole[]>> = {
   Alexander: ['frontend', 'ui', 'qa'],
   Lease: ['backend'],
   PILOT2310: ['architect', 'devops'],
-  // Тимлид — добавить ник: 'Ник': ['lead'],
+  AGUGIs: ['lead'],
 }

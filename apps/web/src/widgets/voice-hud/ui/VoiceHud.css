@@ -103,3 +103,26 @@
 .hud__ptt[data-on] {
   color: var(--success);
 }
+
+/* Телефон: пять кнопок звонка важнее остального — «Выйти» не должна уезжать за край.
+   Правила здесь, а не в раскладках: CSS страницы клана грузится только с ней, а звонок бывает и на главной.
+   :is(.shell, .home, .livehub) — сильнее правил раскладок для ≤820px при любом порядке загрузки файлов */
+@media (max-width: 560px) {
+  :is(.shell, .home, .livehub) .hud-slot .hud {
+    gap: 8px;
+    padding: 0 8px 0 12px;
+  }
+  :is(.shell, .home, .livehub) .hud .eq,
+  :is(.shell, .home, .livehub) .hud .hud__sep {
+    display: none;
+  }
+  :is(.shell, .home, .livehub) .hud .hud__people > :nth-child(n + 4) {
+    display: none;
+  }
+  :is(.shell, .home, .livehub) .hud .voice-controls {
+    gap: 6px;
+  }
+  :is(.shell, .home, .livehub) .hud .hud-btn {
+    padding: 9px;
+  }
+}

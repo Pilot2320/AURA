@@ -27,7 +27,11 @@ export function PlayerCardView({
 }) {
   const presence = user.presence ?? 'offline'
   return (
-    <article className={cn('pcard', className)} style={{ '--pcard-color': user.color } as CSSProperties}>
+    <article
+      data-no-card
+      className={cn('pcard', className)}
+      style={{ '--pcard-color': user.color } as CSSProperties}
+    >
       <div
         className="pcard__banner"
         data-image={user.bannerUrl ? true : undefined}

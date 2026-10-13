@@ -6,14 +6,16 @@ import { toast } from '@/shared/ui'
 
 const reason = (err: unknown) => (err instanceof ApiError ? err.message : 'Попробуйте ещё раз')
 
-/** Новый текстовый канал (core: POST /guilds/:id/channels, создаёт только капитан) */
+export type NewChannelKind = 'text' | 'voice'
+
+/** Новый канал — текстовый или голосовой (core: POST /guilds/:id/channels, капитан и офицеры) */
 export function useCreateChannel(guildId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (name: string) =>
+    mutationFn: ({ name, kind }: { name: string; kind: NewChannelKind }) =>
       http<Channel>(`/guilds/${guildId}/channels`, {
         method: 'POST',
-        body: JSON.stringify({ name, kind: 'text' }),
+        body: JSON.stringify({ name, kind }),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: channelQueries.byGuild(guildId).queryKey }),
     onError: (err) => toast({ tone: 'error', title: 'Канал не создан', description: reason(err) }),
