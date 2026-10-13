@@ -38,6 +38,8 @@ function micProblem(err: unknown) {
 }
 
 async function connect(qc: QueryClient, res: VoiceJoinResponse, mic: MicOptions) {
+  // Новая комната — камера и экран выключены (из звонка с камерой в канал клана она не переезжает)
+  useVoiceControls.getState().set({ cameraOn: false, sharingScreen: false })
   const controls = useVoiceControls.getState()
   qc.setQueryData(voiceKeys.current, res.session)
   const { micError } = await voiceEngine.connect(res.url, res.token, {

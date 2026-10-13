@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { categoryLabel, streamQueries } from '@/entities/stream'
 import { Avatar, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
-import { GlassPanel, Icon } from '@/shared/ui'
+import { GlassPanel, Icon, Soon } from '@/shared/ui'
 import './LiveSidebar.css'
 
 function ChannelRow({ stream }: { stream: LiveStream }) {
@@ -59,6 +59,9 @@ export function LiveSidebar() {
         ) : (
           <p className="lside__empty">Сейчас никто из отслеживаемых не в эфире.</p>
         )}
+        <p className="lside__empty lside__soon">
+          Отслеживаемые вне эфира <Soon api="GET /me/following, #37" />
+        </p>
       </section>
       {recommended.length > 0 && (
         <section aria-labelledby="lside-recommended">

@@ -4,7 +4,7 @@ import { setFollow, streamKeys } from '@/entities/stream'
 import { Button, toast } from '@/shared/ui'
 
 /** «Отслеживать» ведущего (а не один эфир), как на Twitch: его следующие эфиры — слева в «Отслеживаемых» */
-export function FollowButton({ stream }: { stream: LiveStream }) {
+export function FollowButton({ stream, size = 'sm' }: { stream: LiveStream; size?: 'sm' | 'md' }) {
   const qc = useQueryClient()
   const following = !!stream.following
   const toggle = useMutation({
@@ -20,7 +20,7 @@ export function FollowButton({ stream }: { stream: LiveStream }) {
   })
   return (
     <Button
-      size="sm"
+      size={size === 'sm' ? 'sm' : undefined}
       variant={following ? 'ghost' : 'secondary'}
       icon={following ? 'check' : 'heart'}
       loading={toggle.isPending}

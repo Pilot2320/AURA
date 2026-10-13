@@ -11,10 +11,13 @@ import { ScreenShareButton } from './ScreenShareButton'
 export function VoiceControls({
   mic,
   cameraId,
+  camera = true,
   onLeave,
 }: {
   mic: MicOptions
   cameraId: string
+  /** Камера есть только в звонке в личке; в голосовых каналах клана — только показ экрана */
+  camera?: boolean
   onLeave?: () => void
 }) {
   const { micMuted, deafened, cameraOn } = useVoiceControls()
@@ -41,18 +44,20 @@ export function VoiceControls({
       >
         Звук
       </Button>
-      <Button
-        size="sm"
-        icon={cameraOn ? 'camera' : 'cameraOff'}
-        className="hud-btn"
-        aria-label={cameraOn ? 'Выключить камеру' : 'Включить камеру'}
-        aria-pressed={cameraOn}
-        data-active
-        disabled={!connected}
-        onClick={() => void toggleCamera(cameraId)}
-      >
-        Камера
-      </Button>
+      {camera && (
+        <Button
+          size="sm"
+          icon={cameraOn ? 'camera' : 'cameraOff'}
+          className="hud-btn"
+          aria-label={cameraOn ? 'Выключить камеру' : 'Включить камеру'}
+          aria-pressed={cameraOn}
+          data-active
+          disabled={!connected}
+          onClick={() => void toggleCamera(cameraId)}
+        >
+          Камера
+        </Button>
+      )}
       <ScreenShareButton disabled={!connected} />
       <Button
         variant="danger"

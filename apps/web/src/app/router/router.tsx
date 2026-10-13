@@ -172,8 +172,8 @@ const voiceRoute = createRoute({
 const goLiveRoute = createRoute({
   getParentRoute: () => guildRoute,
   path: '/s/new',
-  beforeLoad: ({ params }) => {
-    throw redirect({ to: '/live/new', search: { guild: params.guildId }, replace: true })
+  beforeLoad: () => {
+    throw redirect({ to: '/live/new', replace: true })
   },
 })
 
@@ -203,8 +203,6 @@ const liveBrowseRoute = createRoute({
 const liveNewRoute = createRoute({
   getParentRoute: () => liveRoute,
   path: '/new',
-  validateSearch: (s: Record<string, unknown>): { guild?: string } =>
-    typeof s.guild === 'string' && s.guild ? { guild: s.guild } : {},
   component: LiveNewPage,
 })
 

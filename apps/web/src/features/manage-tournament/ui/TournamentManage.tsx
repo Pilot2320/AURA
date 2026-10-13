@@ -4,10 +4,16 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cancelTournament, finishTournament, tournamentKeys, tournamentStatus } from '@/entities/tournament'
 import { ApiError } from '@/shared/api'
-import { Button, Field, Icon, toast } from '@/shared/ui'
+import { Button, Field, Icon, Soon, toast } from '@/shared/ui'
 import './TournamentManage.css'
 
 type Step = 'menu' | 'finish' | 'cancel'
+
+/**
+ * Сервер пока не умеет отменять и завершать турниры (#36). До тех пор пункты меню — с пометкой «скоро» и без
+ * запросов; когда бэкенд готов — true, и шаги с подтверждением ниже заработают как есть
+ */
+const SERVER_READY = false
 
 /** Сервер ещё не умеет — ответ «нет такого адреса» или «метод не поддерживается» */
 const notReady = (err: unknown) => err instanceof ApiError && [404, 405, 501].includes(err.status)
@@ -103,18 +109,26 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
           >
             {step === 'menu' && (
               <>
-                {live && (
-                  <button type="button" role="menuitem" onClick={() => setStep('finish')}>
+                {(live || !SERVER_READY) && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!SERVER_READY}
+                    onClick={() => setStep('finish')}
+                  >
                     Завершить турнир
+                    {!SERVER_READY && <Soon api="POST /tournaments/:id/finish, #36" />}
                   </button>
                 )}
                 <button
                   type="button"
                   role="menuitem"
                   className="menu__danger"
+                  disabled={!SERVER_READY}
                   onClick={() => setStep('cancel')}
                 >
                   Отменить турнир
+                  {!SERVER_READY && <Soon api="DELETE /tournaments/:id, #36" />}
                 </button>
               </>
             )}

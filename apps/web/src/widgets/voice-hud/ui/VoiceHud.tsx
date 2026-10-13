@@ -127,7 +127,7 @@ function HudPanel() {
           Включить звук
         </Button>
       )}
-      <VoiceControls mic={mic} cameraId={cameraId} onLeave={() => leave.mutate()} />
+      <VoiceControls mic={mic} cameraId={cameraId} camera={!session.guildId} onLeave={() => leave.mutate()} />
     </GlassPanel>
   )
 }

@@ -7,6 +7,7 @@ import { guildQueries } from '@/entities/guild'
 import { useSession } from '@/entities/session'
 import { PlayerCardView, userQueries } from '@/entities/user'
 import { useFriendActions } from '@/features/friend-actions'
+import { FollowChannelButton } from '@/features/stream-follow'
 import { dur, ease } from '@/shared/lib/motion'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button } from '@/shared/ui'
@@ -133,6 +134,7 @@ export function PlayerCard({ card }: { card: PlayerCardData }) {
           В друзья
         </Button>
       )}
+      <FollowChannelButton userId={user.id} />
     </>
   )
 

@@ -35,3 +35,12 @@
   justify-content: center;
   text-align: center;
 }
+
+/* Пункт, который ждёт сервер: виден, но не нажимается */
+.tmanage__menu [role="menuitem"]:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.tmanage__menu [role="menuitem"]:disabled:hover {
+  background: none;
+}

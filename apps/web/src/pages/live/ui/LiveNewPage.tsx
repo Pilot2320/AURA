@@ -1,12 +1,11 @@
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { GoLiveForm } from '@/features/stream-broadcast'
 import { useMicConstraints, useVoicePrefs } from '@/features/voice-settings'
 import { GlassPanel } from '@/shared/ui'
 import './LiveChannelPage.css'
 
-/** Начать эфир на своём канале; ?guild=<id> — открыли из клана, он выбран заранее. После старта — страница эфира */
+/** Начать эфир на своём канале; после старта — сразу страница эфира */
 export function LiveNewPage() {
-  const { guild } = useSearch({ from: '/_app/live/new' })
   const navigate = useNavigate()
   const mic = useMicConstraints()
   const cameraId = useVoicePrefs((s) => s.cameraId)
@@ -19,7 +18,6 @@ export function LiveNewPage() {
         слева. Можно одновременно сидеть в голосовом канале.
       </p>
       <GoLiveForm
-        defaultGuildId={guild}
         mic={mic}
         cameraId={cameraId}
         onCameraChange={(id) => setPrefs({ cameraId: id })}

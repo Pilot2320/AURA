@@ -51,28 +51,17 @@ export const streamQueries = {
       refetchInterval: 30_000,
     }),
   /**
-   * Канал ведущего. Пока сервер не умеет GET /users/:id/stream-channel — собираем из общего списка эфиров:
-   * идёт ли эфир; подписчики и подписка — из самого эфира, если он идёт
+   * Канал ведущего — из того, что есть на сервере: идёт ли эфир (общий список) и, если идёт, подписчики и ваша
+   * подписка из самого эфира. Канал вне эфира (GET /users/:id/stream-channel) — #37: известно только «не в эфире»
    */
   channel: (userId: string) =>
     queryOptions({
       queryKey: streamKeys.channel(userId),
-      queryFn: async (): Promise<StreamChannel & { partial?: boolean }> => {
-        try {
-          return await http<StreamChannel>(`/users/${userId}/stream-channel`)
-        } catch (err) {
-          if (!(err instanceof ApiError && (err.status === 404 || err.status === 405))) throw err
-          const all = await orEmpty(http<LiveStream[]>('/streams/live'), [])
-          const live = all.find((s) => s.hostId === userId) ?? null
-          const full = live ? await http<LiveStream>(`/streams/${live.id}`).catch(() => live) : null
-          return {
-            userId,
-            live: full,
-            followerCount: full?.followerCount ?? 0,
-            following: !!full?.following,
-            partial: true,
-          }
-        }
+      queryFn: async (): Promise<StreamChannel> => {
+        const all = await orEmpty(http<LiveStream[]>('/streams/live'), [])
+        const live = all.find((s) => s.hostId === userId) ?? null
+        const full = live ? await http<LiveStream>(`/streams/${live.id}`).catch(() => live) : null
+        return { userId, live: full, followerCount: full?.followerCount ?? 0, following: !!full?.following }
       },
     }),
 }

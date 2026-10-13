@@ -37,23 +37,6 @@
   font-size: 13px;
   color: var(--text-muted);
 }
-.stream__golive {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--accent-text);
-}
-.stream__golive:hover {
-  text-decoration: underline;
-}
-.stream__viewers {
-  margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
 .tour {
   background:
     linear-gradient(135deg, rgb(var(--accent-rgb) / 0.2), rgb(var(--accent-rgb) / 0.04)), var(--glass-fill);
@@ -141,62 +124,72 @@
   color: var(--text-muted);
 }
 
-/* «Клан в эфире»: до трёх ведущих из клана, ниже — начать эфир и все эфиры */
-.stream__list {
+/* Голосовые каналы клана — как список голосовых в Discord */
+.vtiles__list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
-.stream__item {
+.vtiles__channel {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px;
-  margin: 0 -6px;
+  gap: 8px;
+  padding: 7px 8px;
+  margin: 0 -8px;
   border-radius: var(--radius-small);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-sub);
 }
-.stream__item:hover {
+.vtiles__channel:hover {
   background: var(--surface-soft);
+  color: var(--text);
 }
-.stream__ring {
-  display: grid;
-  padding: 2px;
-  border-radius: 50%;
-  corner-shape: round;
-  box-shadow: 0 0 0 2px var(--danger);
+.vtiles__channel[data-here] {
+  color: var(--success);
 }
-.stream__who {
+.vtiles__name {
   flex: 1;
   min-width: 0;
-  display: grid;
-}
-.stream__who b,
-.stream__who small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.stream__who b {
-  font-size: 13px;
-}
-.stream__who small {
-  font-size: 12px;
+.vtiles__count {
+  font-size: 11.5px;
+  font-weight: 700;
   color: var(--text-muted);
 }
-.stream__links {
+.vtiles__people {
+  list-style: none;
+  margin: 2px 0 6px;
+  padding: 0 0 0 24px;
+  display: grid;
+  gap: 4px;
+}
+.vtiles__people li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-}
-.stream__all {
+  gap: 8px;
+  min-width: 0;
   font-size: 12.5px;
-  font-weight: 600;
   color: var(--text-sub);
 }
-.stream__all:hover {
-  color: var(--text);
+.vtiles__people li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vtiles__people svg {
+  flex: none;
+  color: var(--danger-text);
+}
+.vtiles__more {
+  font-size: 12px;
+  color: var(--text-muted);
 }

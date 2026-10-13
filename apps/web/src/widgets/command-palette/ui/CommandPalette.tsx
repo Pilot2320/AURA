@@ -141,12 +141,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   command('friends', 'Друзья и лички', 'главная домой', go('/home'))
   command('new', 'Создать клан или вступить', 'новый клан приглашение код', go('/new'))
   command('live', 'Эфиры', 'стримы трансляции twitch смотреть каталог', go('/live'))
-  command(
-    'golive',
-    'Начать эфир',
-    'стрим эфир трансляция выйти в эфир',
-    go(currentGuild ? `/live/new?guild=${currentGuild.id}` : '/live/new'),
-  )
+  command('golive', 'Начать эфир', 'стрим эфир трансляция выйти в эфир', go('/live/new'))
   if (currentGuild) {
     command('clan', `Настройки клана — ${currentGuild.name}`, 'клан значок баннер название', () =>
       settings.openGuild(),
