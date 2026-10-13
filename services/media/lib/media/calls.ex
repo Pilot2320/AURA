@@ -1,7 +1,8 @@
 defmodule Media.Calls do
   @moduledoc "Кому в личке слать входящий звонок и отбой."
 
-  def plan(_peers, _before_ids, _after_ids, _channel_id, guild_id) when not is_nil(guild_id), do: []
+  def plan(_peers, _before_ids, _after_ids, _channel_id, guild_id) when not is_nil(guild_id),
+    do: []
 
   def plan(peers, before_ids, after_ids, channel_id, _guild_id) do
     cond do

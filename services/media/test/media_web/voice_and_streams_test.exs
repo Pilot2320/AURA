@@ -33,7 +33,12 @@ defmodule MediaWeb.VoiceAndStreamsTest do
     sharing = json_response(post(conn, "/voice/screen", %{"active" => true}), 200)
     assert sharing["streamerId"] == host
 
-    moved = json_response(post(conn, "/voice/join", %{"channelId" => second, "channelName" => "лобби"}), 200)
+    moved =
+      json_response(
+        post(conn, "/voice/join", %{"channelId" => second, "channelName" => "лобби"}),
+        200
+      )
+
     assert moved["session"]["channelId"] == second
     refute moved["session"]["streamerId"]
 
@@ -45,6 +50,7 @@ defmodule MediaWeb.VoiceAndStreamsTest do
 
     assert response(post(conn, "/voice/leave"), 204) == ""
     assert response(get(conn, "/voice/current"), 200) == "null"
+
     assert json_response(post(conn, "/voice/screen", %{"active" => true}), 404)["error"]["code"] ==
              "not_found"
   end

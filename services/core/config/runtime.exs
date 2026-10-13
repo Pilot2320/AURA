@@ -26,7 +26,8 @@ if config_env() == :prod do
     auth_url: System.get_env("AUTH_URL", "http://auth:4000"),
     media_url: System.get_env("MEDIA_URL", "http://media:4000"),
     messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000"),
-    internal_token: System.get_env("INTERNAL_TOKEN", "aura-dev-internal")
+    internal_token:
+      System.get_env("INTERNAL_TOKEN", "aura-dev-internal") |> String.trim() |> String.trim("\"")
 
   database_url =
     System.get_env("DATABASE_URL") ||

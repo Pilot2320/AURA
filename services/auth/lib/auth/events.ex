@@ -63,8 +63,12 @@ defmodule Auth.Events.Consumer do
       end
 
     case result do
-      :ok -> {:ack, state}
-      :skip -> {:ack, state}
+      :ok ->
+        {:ack, state}
+
+      :skip ->
+        {:ack, state}
+
       {:error, reason} ->
         Logger.error("Событие #{type} не обработано: #{inspect(reason)}")
         {:nack, state}

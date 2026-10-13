@@ -31,8 +31,7 @@ defmodule Core.Repo.Migrations.ProfileGuildTournaments do
     create table(:tournaments, primary_key: false) do
       add :id, :binary_id, primary_key: true
 
-      add :guild_id, references(:guilds, type: :binary_id, on_delete: :delete_all),
-        null: false
+      add :guild_id, references(:guilds, type: :binary_id, on_delete: :delete_all), null: false
 
       add :title, :text, null: false
       add :starts_at, :utc_datetime_usec, null: false

@@ -7,6 +7,9 @@ x-beam: &beam
     PHX_HOST: ${DOMAIN}
     NATS_HOST: nats
     POOL_SIZE: "10"
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    AUTH_URL: http://auth:4000
+    AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
     ERL_FLAGS: "+sbwt none +sbwtdcpu none +sbwtdio none"
   depends_on:
     postgres: { condition: service_healthy }
@@ -38,10 +41,10 @@ services:
       dockerfile: infra/service.Dockerfile
       args:
         APP: auth
-        AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/auth
+      JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH:-/run/secrets/jwt.pem}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
@@ -57,11 +60,9 @@ services:
       dockerfile: infra/service.Dockerfile
       args:
         APP: core
-        AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/core
-      AUTH_URL: http://auth:4000
       MEDIA_URL: http://media:4000
       MESSAGING_URL: http://messaging:4000
     depends_on:
@@ -76,13 +77,11 @@ services:
       dockerfile: infra/service.Dockerfile
       args:
         APP: messaging
-        AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
-        MEDIA_URL: http://media:4000
-        INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/messaging
       CORE_URL: http://core:4000
+      MEDIA_URL: http://media:4000
     depends_on:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }
@@ -95,16 +94,16 @@ services:
       dockerfile: infra/service.Dockerfile
       args:
         APP: media
-        AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
-        INTERNAL_TOKEN: ${INTERNAL_TOKEN}
-        LIVEKIT_URL: ws://livekit:7880
-        LIVEKIT_PUBLIC_URL: wss://lk.${DOMAIN}
-        LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
-        LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-        MESSAGING_URL: http://messaging:4000
     environment:
       <<: *beam_env
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/media
+      CORE_URL: http://core:4000
+      MESSAGING_URL: http://messaging:4000
+      UPLOAD_DIR: /aura/services/media/priv/uploads
+      LIVEKIT_URL: ws://livekit:7880
+      LIVEKIT_PUBLIC_URL: wss://lk.${DOMAIN}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
     ports: ["127.0.0.1:4004:4000"]
     volumes: [uploads:/aura/services/media/priv/uploads]
     depends_on:

@@ -9,8 +9,11 @@ defmodule Messaging.Events.Consumer do
     case AuraCommon.Nats.ensure_stream(:gnat) do
       :ok ->
         case AuraCommon.Nats.ensure_consumer(:gnat, "messaging") do
-          :ok -> {:ok, nil, connection_name: :gnat, stream_name: "AURA", consumer_name: "messaging"}
-          _ -> wait(arg)
+          :ok ->
+            {:ok, nil, connection_name: :gnat, stream_name: "AURA", consumer_name: "messaging"}
+
+          _ ->
+            wait(arg)
         end
 
       _ ->

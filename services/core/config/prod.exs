@@ -7,8 +7,16 @@ config :core, CoreWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # paths: ["/health"],
-      hosts: ["localhost", "127.0.0.1"]
+      hosts: [
+        "localhost",
+        "127.0.0.1",
+        "core",
+        "messaging",
+        "media",
+        "auth",
+        "desktop",
+        "host.docker.internal"
+      ]
     ]
   ]
 

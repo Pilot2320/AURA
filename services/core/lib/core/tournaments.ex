@@ -40,7 +40,8 @@ defmodule Core.Tournaments do
     with %Tournament{} = tournament <- Repo.get(Tournament, tournament_id),
          :ok <- Core.Guilds.member?(tournament.guild_id, user_id) do
       Repo.transaction(fn ->
-        locked = Repo.one!(from t in Tournament, where: t.id == ^tournament.id, lock: "FOR UPDATE")
+        locked =
+          Repo.one!(from t in Tournament, where: t.id == ^tournament.id, lock: "FOR UPDATE")
 
         cond do
           entered?(locked.id, user_id) ->

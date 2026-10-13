@@ -18,6 +18,7 @@ config :media,
   livekit_api_key: System.get_env("LIVEKIT_API_KEY", "devkey"),
   livekit_api_secret: System.get_env("LIVEKIT_API_SECRET", "devsecret-must-be-at-least-32-chars"),
   messaging_url: System.get_env("MESSAGING_URL", "http://127.0.0.1:4003"),
+  core_url: System.get_env("CORE_URL", "http://127.0.0.1:4002"),
   start_nats: true,
   start_jwks: true
 

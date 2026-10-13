@@ -23,7 +23,8 @@ defmodule Messaging.Projections do
 
   def apply("guild.member_updated", data), do: __MODULE__.apply("guild.member_joined", data)
 
-  def apply("guild.updated", %{"guildId" => guild_id, "guild" => guild}) when is_binary(guild_id) do
+  def apply("guild.updated", %{"guildId" => guild_id, "guild" => guild})
+      when is_binary(guild_id) do
     MessagingWeb.Endpoint.broadcast!("guild:" <> guild_id, "guild:updated", guild)
     :ok
   end
@@ -34,7 +35,11 @@ defmodule Messaging.Projections do
     :ok
   end
 
-  def apply("call.ringing", %{"userId" => user_id, "channelId" => channel_id, "callerId" => caller_id})
+  def apply("call.ringing", %{
+        "userId" => user_id,
+        "channelId" => channel_id,
+        "callerId" => caller_id
+      })
       when is_binary(user_id) do
     MessagingWeb.Endpoint.broadcast!("user:" <> user_id, "call:ringing", %{
       channelId: channel_id,
@@ -44,7 +49,8 @@ defmodule Messaging.Projections do
     :ok
   end
 
-  def apply("call.ended", %{"userId" => user_id, "channelId" => channel_id}) when is_binary(user_id) do
+  def apply("call.ended", %{"userId" => user_id, "channelId" => channel_id})
+      when is_binary(user_id) do
     MessagingWeb.Endpoint.broadcast!("user:" <> user_id, "call:ended", %{channelId: channel_id})
     :ok
   end

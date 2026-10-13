@@ -58,7 +58,9 @@ defmodule Messaging.Files do
     base = Application.fetch_env!(:messaging, :media_url)
     token = Application.fetch_env!(:messaging, :internal_token)
 
-    case Req.get(base <> "/internal/files/" <> id, headers: [{"x-internal-token", token}]) do
+    case Req.get(base <> "/internal/files/" <> id,
+           headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
+         ) do
       {:ok, %{status: 200, body: body}} ->
         upsert(body)
         Repo.get(File, id)

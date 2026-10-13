@@ -169,7 +169,12 @@ defmodule Media.Voice do
   end
 
   def webhook(channel_id, event, identity, source)
-      when event in ["track_published", "track_unpublished", "TRACK_PUBLISHED", "TRACK_UNPUBLISHED"] and
+      when event in [
+             "track_published",
+             "track_unpublished",
+             "TRACK_PUBLISHED",
+             "TRACK_UNPUBLISHED"
+           ] and
              is_binary(identity) do
     sharing = String.downcase(event) == "track_published" and screen_source?(source)
 
