@@ -8,6 +8,7 @@ import { applyFeaturedChange, applyStreamChange, streamKeys } from '@/entities/s
 import { applyTournamentChange, tournamentKeys } from '@/entities/tournament'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
 import { connection, realtime } from '@/shared/api'
+import { toast } from '@/shared/ui'
 
 /**
  * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
@@ -92,6 +93,22 @@ export function RealtimeSync() {
         }
         qc.setQueryData<LiveStream>(streamKeys.one(stream.id), (cur) => applyStreamChange(cur, stream))
         void qc.invalidateQueries({ queryKey: streamKeys.following })
+        void qc.invalidateQueries({ queryKey: streamKeys.live })
+        if (stream.status === 'ended')
+          qc.setQueryData<{ live: LiveStream | null }>(streamKeys.channel(stream.hostId), (cur) =>
+            cur ? { ...cur, live: null } : cur,
+          )
+        void qc.invalidateQueries({ queryKey: streamKeys.channel(stream.hostId) })
+      }),
+      // Тот, кого вы отслеживаете, начал эфир (user:<id>) — как уведомление Twitch; список слева обновляется
+      realtime.subscribe('stream:live', (stream) => {
+        const host = qc.getQueryData<User[]>(['users'])?.find((u) => u.id === stream.hostId)
+        toast(
+          { tone: 'info', title: `${host?.nickname ?? 'Канал'} в эфире`, description: stream.title },
+          7000,
+        )
+        void qc.invalidateQueries({ queryKey: streamKeys.following })
+        void qc.invalidateQueries({ queryKey: streamKeys.live })
       }),
       // Клан изменили (название, значок, баннер, сцена) — у всех участников сразу
       realtime.subscribe('guild:updated', (guild) => {

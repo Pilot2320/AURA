@@ -72,7 +72,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const go = (to: string) => () => void navigate({ to })
+  const go = (href: string) => () => void navigate({ href })
   const currentGuild = guilds.find((g) => pathname.startsWith(`/g/${g.id}`))
 
   const items: PaletteItem[] = []
@@ -140,13 +140,14 @@ function Palette({ onClose }: { onClose: () => void }) {
   command('notify', 'Уведомления', 'настройки звук', () => settings.openUser('notifications'))
   command('friends', 'Друзья и лички', 'главная домой', go('/home'))
   command('new', 'Создать клан или вступить', 'новый клан приглашение код', go('/new'))
+  command('live', 'Эфиры', 'стримы трансляции twitch смотреть каталог', go('/live'))
+  command(
+    'golive',
+    'Начать эфир',
+    'стрим эфир трансляция выйти в эфир',
+    go(currentGuild ? `/live/new?guild=${currentGuild.id}` : '/live/new'),
+  )
   if (currentGuild) {
-    command(
-      'golive',
-      `Выйти в эфир — ${currentGuild.name}`,
-      'стрим эфир трансляция',
-      go(`/g/${currentGuild.id}/s/new`),
-    )
     command('clan', `Настройки клана — ${currentGuild.name}`, 'клан значок баннер название', () =>
       settings.openGuild(),
     )

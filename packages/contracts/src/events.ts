@@ -36,6 +36,8 @@ export type RealtimeEvent =
   | { type: 'read:changed'; payload: { channelId: Id; lastReadMessageId: Id } }
   | { type: 'voice:changed'; payload: VoiceRoom & { guildId: Id } }
   | { type: 'stream:changed'; payload: LiveStream }
+  /** Тот, на кого вы подписаны, начал эфир — в user:<id> (бэкенд, задача про эфиры без клана) */
+  | { type: 'stream:live'; payload: LiveStream }
   | { type: 'call:ringing'; payload: { channelId: Id; callerId: Id } }
   | { type: 'call:ended'; payload: { channelId: Id } }
   | { type: 'guild:updated'; payload: Guild }

@@ -8,13 +8,13 @@ import { GlassPanel } from '@/shared/ui'
 import './NowPlaying.css'
 
 /**
- * Эфиры тех, на кого вы подписаны (GET /me/following/streams): ведущий может быть в любом клане,
+ * Эфиры тех, кого вы отслеживаете (GET /me/following/streams): ведущий может быть в любом клане или без него,
  * поэтому событий сокета на всех нет — список обновляется раз в минуту и при stream:changed своих кланов
  */
 function FollowingStreams() {
   const { data: streams = [] } = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
   const users = useUserMap()
-  const live = streams.filter((s) => s.guildId)
+  const live = streams
   if (live.length === 0) return null
   return (
     <section className="now__section" aria-label="Подписки в эфире">
@@ -27,11 +27,7 @@ function FollowingStreams() {
           const host = users.get(s.hostId)
           return (
             <li key={s.id}>
-              <Link
-                to="/g/$guildId/s/$streamId"
-                params={{ guildId: s.guildId ?? '', streamId: s.id }}
-                className="now__item now__item--link"
-              >
+              <Link to="/live/$streamId" params={{ streamId: s.id }} className="now__item now__item--link">
                 {host && <Avatar user={host} size={42} presence="streaming" />}
                 <div className="now__text">
                   <b>{host?.nickname ?? 'Ведущий'}</b>

@@ -166,11 +166,27 @@ export interface LiveStream {
   viewers: number
   status?: 'idle' | 'live' | 'ended'
   chatChannelId?: Id
+  /** Чат эфира открыт всем зрителям (свой чат эфира, как на Twitch), а не текстовый канал клана */
+  chatOpen?: boolean
   /** Имя комнаты LiveKit */
   room?: string
   startedAt?: string
   followerCount?: number
   following?: boolean
+}
+
+/**
+ * Канал ведущего (как на Twitch): есть и когда эфира нет — подписчики, подписаны ли вы, идёт ли эфир.
+ * GET /users/:id/stream-channel (бэкенд, задача про эфиры без клана)
+ */
+export interface StreamChannel {
+  userId: Id
+  followerCount: number
+  following: boolean
+  /** Идущий эфир или null */
+  live: LiveStream | null
+  /** Когда был последний эфир — «был в эфире 3 дня назад» */
+  lastLiveAt?: string
 }
 
 /** Связь с другим игроком: друг, входящая или исходящая заявка */

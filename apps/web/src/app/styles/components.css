@@ -149,6 +149,12 @@
   --c2: #c8102e;
   color: #fff;
 }
+/* Нажатая кнопка «включить» (камера, экран, «Отслеживать») — акцентом: красный значит «выключено» */
+.btn[data-active][aria-pressed="true"] {
+  --c1: var(--accent-hi);
+  --c2: var(--accent-lo);
+  color: var(--accent-contrast);
+}
 .btn--ghost {
   --c1: rgb(var(--accent-rgb) / 0.16);
   --c2: rgb(var(--accent-rgb) / 0.06);
@@ -1809,4 +1815,15 @@
 .icon-btn[data-ongoing] {
   color: #fff;
   background: var(--success);
+}
+
+/* ===== Значок LIVE — в плитках, эфирах, звонках, разделе «Эфиры» (глобально: CSS плиток грузится только с кланом) ===== */
+.badge-live {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--danger);
+  padding: 2px 8px;
+  letter-spacing: 0.08em;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }

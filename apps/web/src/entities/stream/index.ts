@@ -2,6 +2,7 @@ export {
   endStream,
   type FollowState,
   type StartStreamRequest,
+  setChannelFollow,
   setFollow,
   startStream,
   streamToken,
