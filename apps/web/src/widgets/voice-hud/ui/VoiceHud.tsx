@@ -116,7 +116,14 @@ function HudPanel() {
       </div>
       {/* Браузер не дал включить звук без нажатия (автозапуск) — одна кнопка, и всех слышно */}
       {audioBlocked && (
-        <Button size="sm" variant="primary" icon="volume" onClick={() => void voiceEngine.unlockAudio()}>
+        <Button
+          size="sm"
+          variant="primary"
+          icon="volume"
+          className="hud-btn"
+          aria-label="Включить звук"
+          onClick={() => void voiceEngine.unlockAudio()}
+        >
           Включить звук
         </Button>
       )}

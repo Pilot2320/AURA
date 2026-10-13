@@ -135,6 +135,23 @@
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
+/* Название турнира забирает место, счётчик команд и шестерёнка — справа */
+.tour .tile__head {
+  gap: 10px;
+}
+.tour__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tour__live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--success);
+}
 .tour__when {
   font-size: 12px;
   font-weight: 500;

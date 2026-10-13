@@ -139,6 +139,9 @@ export interface VoiceSession extends VoiceRoom {
   pingMs: number
 }
 
+/** scheduled — ждёт старта, live — идёт, finished — завершён, cancelled — отменён */
+export type TournamentStatus = 'scheduled' | 'live' | 'finished' | 'cancelled'
+
 export interface Tournament {
   id: Id
   guildId: Id
@@ -148,6 +151,10 @@ export interface Tournament {
   teamsMax: number
   prize: string
   joined: boolean
+  /** Нет у бэкенда до 0.1.9 — тогда статус выводим из startsAt */
+  status?: TournamentStatus
+  /** Победитель, когда турнир завершён */
+  winner?: string
 }
 
 export interface LiveStream {

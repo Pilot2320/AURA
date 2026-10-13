@@ -104,6 +104,19 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* Телефон: название клана мельче и плотнее — иначе даже подсказка «Название клана» обрезается */
+@media (max-width: 560px) {
+  .clan-preview__title h2 {
+    /* Две строки вместо обрезки: на узком экране даже подсказка «Название клана» не влезала в одну */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+  }
+}
 .clan-preview__title h2[data-empty] {
   color: var(--text-muted);
 }

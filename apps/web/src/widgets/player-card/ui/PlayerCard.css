@@ -6,6 +6,9 @@
   left: var(--pop-left);
   z-index: 65;
   width: 300px;
+  /* Окно ниже карточки — она прокручивается внутри, а не уходит за край */
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-card);
   transform-origin: left top;

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { type CSSProperties, useEffect, useRef } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { friendQueries } from '@/entities/friend'
 import { guildQueries } from '@/entities/guild'
 import { useSession } from '@/entities/session'
@@ -35,6 +35,16 @@ function placement(anchor: PlayerCardData['anchor']) {
   } as CSSProperties
 }
 
+/**
+ * Верх карточки так, чтобы она целиком была в окне: высоту знаем только после отрисовки, и она растёт, пока
+ * грузится роль. Без этого на невысоком окне (или под видео звонка) карточка уходила за нижний край
+ */
+function fitTop(anchor: PlayerCardData['anchor'], height: number) {
+  const below = anchor.top < window.innerHeight / 2
+  const top = below ? anchor.top - 24 : anchor.bottom + 24 - height
+  return Math.max(MARGIN, Math.min(top, window.innerHeight - MARGIN - height))
+}
+
 /** Карточка игрока у ника: кто это, роль в клане и что можно сделать — написать, позвать в друзья. */
 export function PlayerCard({ card }: { card: PlayerCardData }) {
   const close = usePlayerCard((s) => s.close)
@@ -48,6 +58,19 @@ export function PlayerCard({ card }: { card: PlayerCardData }) {
   const { add, accept } = useFriendActions()
   const settings = useSettingsNav()
   const ref = useRef<HTMLDivElement>(null)
+  const [top, setTop] = useState<number>()
+  const ready = users.some((u) => u.id === card.userId)
+
+  // Телефон (≤600px) — лист снизу из CSS; на большом экране держим карточку в пределах окна
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !ready) return
+    const place = () => setTop(window.innerWidth > 600 ? fitTop(card.anchor, el.offsetHeight) : undefined)
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ready, card.anchor])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
@@ -119,7 +142,10 @@ export function PlayerCard({ card }: { card: PlayerCardData }) {
       role="dialog"
       aria-label={`Игрок ${user.nickname}`}
       className="pcard-pop"
-      style={placement(card.anchor)}
+      style={{
+        ...placement(card.anchor),
+        ...(top === undefined ? {} : { '--pop-top': `${top}px`, '--pop-bottom': 'auto' }),
+      }}
       initial={{ opacity: 0, scale: 0.96, y: 6 }}
       animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: dur.base, ease: ease.out } }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: dur.fast } }}
