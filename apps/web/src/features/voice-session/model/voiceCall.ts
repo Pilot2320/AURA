@@ -1,7 +1,7 @@
 import type { VoiceJoinResponse, VoiceSession } from '@aura/contracts'
 import type { QueryClient } from '@tanstack/react-query'
 import { voiceKeys } from '@/entities/voice'
-import { ApiError, http, type MicOptions, voiceEngine } from '@/shared/api'
+import { ApiError, http, type MicOptions, type ScreenShareOptions, voiceEngine } from '@/shared/api'
 import { toast } from '@/shared/ui'
 import { useVoiceControls } from './voiceControlsStore'
 
@@ -51,7 +51,7 @@ async function connect(qc: QueryClient, res: VoiceJoinResponse, mic: MicOptions)
       },
       onLost: () => {
         clearTimeout(refreshTimer)
-        useVoiceControls.getState().set({ sharingScreen: false })
+        useVoiceControls.getState().set({ sharingScreen: false, cameraOn: false })
         qc.setQueryData(voiceKeys.current, null)
         quietly(post('/voice/leave'))
         toast({
@@ -105,15 +105,19 @@ export async function rejoinVoice(qc: QueryClient, channelId: string, mic: MicOp
   }
 }
 
-/** Выйти: сначала LiveKit (иначе микрофон остался бы в комнате), потом media */
+/**
+ * Выйти: сначала LiveKit (иначе микрофон остался бы в комнате), потом media. Интерфейс выходит сразу —
+ * раньше HUD и кнопка «Завершить» ждали, пока LiveKit и сервер ответят, и при плохой связи звонок «зависал»
+ */
 export async function leaveVoice(qc: QueryClient) {
   clearTimeout(refreshTimer)
   const guildId = qc.getQueryData<VoiceSession | null>(voiceKeys.current)?.guildId
+  qc.setQueryData(voiceKeys.current, null)
+  useVoiceControls.getState().set({ sharingScreen: false, cameraOn: false })
   await voiceEngine.disconnect()
   await post('/voice/leave').catch(() => undefined)
-  qc.setQueryData(voiceKeys.current, null)
-  useVoiceControls.getState().set({ sharingScreen: false })
   if (guildId) void qc.invalidateQueries({ queryKey: voiceKeys.rooms(guildId) })
+  void qc.invalidateQueries({ queryKey: voiceKeys.dmRooms })
 }
 
 export async function toggleMic(mic: MicOptions) {
@@ -137,11 +141,43 @@ export function toggleDeafen() {
   useVoiceControls.getState().set({ deafened })
 }
 
-export async function toggleScreen() {
+/** Показать экран (opts — что и как, из меню «Экран») или остановить показ (без opts, когда экран уже идёт) */
+export async function toggleScreen(opts?: ScreenShareOptions) {
   if (!voiceEngine.connected) return
   const active = !useVoiceControls.getState().sharingScreen
   // false — закрыли окно выбора экрана или браузер не дал доступ: ничего не меняем
-  if (!(await voiceEngine.setScreenShare(active))) return
+  if (!(await voiceEngine.setScreenShare(active, opts))) return
   useVoiceControls.getState().set({ sharingScreen: active })
   quietly(post('/voice/screen', { active }))
+}
+
+function cameraProblem(err: unknown) {
+  const name = err instanceof DOMException ? err.name : ''
+  if (name === 'NotFoundError' || name === 'OverconstrainedError')
+    return {
+      title: 'Камера не найдена',
+      description: 'Подключите её или выберите другую в настройках звука.',
+    }
+  if (name === 'NotReadableError')
+    return {
+      title: 'Камера занята',
+      description: 'Её использует другая программа — закройте её и попробуйте снова.',
+    }
+  return {
+    title: 'Нет доступа к камере',
+    description: 'Разрешите камеру для сайта в настройках браузера.',
+  }
+}
+
+/** Камера в звонке — только LiveKit: сервис media о камере не знает, видео видят те, кто в комнате */
+export async function toggleCamera(cameraId: string) {
+  if (!voiceEngine.connected) return
+  const on = !useVoiceControls.getState().cameraOn
+  try {
+    await voiceEngine.setCamera(on, cameraId)
+  } catch (err) {
+    toast({ tone: 'error', ...cameraProblem(err) })
+    return
+  }
+  useVoiceControls.getState().set({ cameraOn: on })
 }

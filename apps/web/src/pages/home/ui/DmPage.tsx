@@ -11,6 +11,7 @@ import { http } from '@/shared/api'
 import { Button, Icon, LogoLoader, toast } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
 import { usePlayerCard } from '@/widgets/player-card'
+import { CallStage } from '@/widgets/voice-stage'
 
 /** Личная переписка: тот же чат, что в каналах, но в шапке — собеседник и его статус */
 export function DmPage() {
@@ -81,6 +82,7 @@ export function DmPage() {
       channelId={channelId}
       onAuthorClick={openCard}
       placeholder={`Сообщение для @${user?.nickname ?? ''}`}
+      top={inCall ? <CallStage /> : undefined}
       head={
         user && (
           <>

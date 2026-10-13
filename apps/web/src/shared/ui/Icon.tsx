@@ -10,6 +10,9 @@ const paths = {
   headphones:
     '<path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1v-6h3v4zM3 19a2 2 0 002 2h1v-6H3v4z"/>',
   screen: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  camera: '<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/>',
+  cameraOff:
+    '<path d="M15 10.5l6-3.5v10l-6-3.5M10 6h3a2 2 0 012 2v3M15 15v1a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2M2 2l20 20"/>',
   leave: '<path d="M10 17l5-5-5-5M15 12H3M21 3v18"/>',
   play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
   flame:

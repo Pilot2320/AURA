@@ -1,9 +1,16 @@
-import type { AudioCaptureOptions, Participant, Room, Track } from 'livekit-client'
-import { loadLiveKit } from '../livekit'
-import { resetVoiceRuntime, useVoiceRuntime } from './voiceStore'
+import type {
+  AudioCaptureOptions,
+  Participant,
+  Room,
+  ScreenShareCaptureOptions,
+  Track,
+  TrackPublishOptions,
+} from 'livekit-client'
+import { type LiveKit, loadLiveKit } from '../livekit'
+import { resetVoiceRuntime, useVoiceRuntime, type VideoFeed } from './voiceStore'
 
 /**
- * Голос, демонстрация экрана и звук через LiveKit. Один экземпляр на вкладку: человек одновременно только
+ * Голос, камера, демонстрация экрана и звук через LiveKit. Один экземпляр на вкладку: человек одновременно только
  * в одном голосовом канале. Библиотека загружается при первом входе — в основной бандл она не попадает.
  *
  * Движок знает только LiveKit: адрес и токен ему даёт фича (POST /voice/join), о выходе сервису media
@@ -16,12 +23,24 @@ export type MicOptions = Pick<
   'deviceId' | 'echoCancellation' | 'noiseSuppression' | 'autoGainControl'
 >
 
+/** Что и как показывать: подсказка окну выбора браузера, качество под игру или под текст, звук системы */
+export interface ScreenShareOptions {
+  /** monitor — весь экран, window — окно, browser — вкладка */
+  surface: 'monitor' | 'window' | 'browser'
+  /** motion — плавно (игры, видео), detail — чётко (текст, код) */
+  quality: 'motion' | 'detail'
+  audio: boolean
+}
+
 export interface VoiceHooks {
   /** Свой показ экрана остановили из браузера («Прекратить показ») — надо сказать сервису */
   onLocalScreenEnded?: () => void
   /** Соединение потеряно не по нашей воле (сервер выгнал, сеть не вернулась) */
   onLost?: () => void
 }
+
+/** Сколько ждать, пока LiveKit попрощается с сервером при выходе: дольше — интерфейс не ждёт */
+const DISCONNECT_WAIT_MS = 2000
 
 let room: Room | null = null
 let hooks: VoiceHooks = {}
@@ -30,7 +49,8 @@ let leaving = false
 /** Сами выключаем экран — LocalTrackUnpublished не считать «остановили из браузера» */
 let stoppingScreen = false
 let deafened = false
-let screenTrack: Track | null = null
+/** Треки видео по VideoFeed.key — сами треки в стор не кладём */
+const videoTracks = new Map<string, Track>()
 /** Очередь включений и выключений микрофона — см. setMic */
 let micQueue: Promise<unknown> = Promise.resolve()
 const audioEls = new Set<HTMLMediaElement>()
@@ -56,12 +76,42 @@ function levelLoop() {
   levelFrame = requestAnimationFrame(levelLoop)
 }
 
+/**
+ * Камеры и экраны — заново из состояния комнаты, а не по отдельным событиям. Выключенная камера в LiveKit
+ * не снимается с публикации, а глушится: при повторном включении нет ни «опубликован», ни «подписан» — только
+ * «включён». Собирая список из комнаты, видео не теряется ни при каком порядке событий.
+ */
+function refreshVideos(r: Room, lk: LiveKit) {
+  if (room !== r) return
+  const feeds: VideoFeed[] = []
+  videoTracks.clear()
+  const collect = (p: Participant, local: boolean) => {
+    for (const pub of p.videoTrackPublications.values()) {
+      const source =
+        pub.source === lk.Track.Source.ScreenShare
+          ? 'screen'
+          : pub.source === lk.Track.Source.Camera
+            ? 'camera'
+            : null
+      if (!source || !pub.track || pub.isMuted) continue
+      const key = `${p.identity}:${source}`
+      videoTracks.set(key, pub.track)
+      feeds.push({ key, userId: p.identity, source, local, trackSid: pub.trackSid })
+    }
+  }
+  collect(r.localParticipant, true)
+  for (const p of r.remoteParticipants.values()) collect(p, false)
+  const screen =
+    feeds.find((f) => f.source === 'screen' && !f.local) ?? feeds.find((f) => f.source === 'screen')
+  set({ videos: feeds, screen: screen ? { userId: screen.userId, local: screen.local } : null })
+}
+
 function cleanup() {
   cancelAnimationFrame(levelFrame)
   clearInterval(pingTimer)
   for (const el of audioEls) el.remove()
   audioEls.clear()
-  screenTrack = null
+  videoTracks.clear()
   room = null
   resetVoiceRuntime()
 }
@@ -81,7 +131,8 @@ export const voiceEngine = {
     opts: { micOn: boolean; mic: MicOptions; hooks?: VoiceHooks },
   ): Promise<{ micError?: unknown }> {
     await voiceEngine.disconnect()
-    const { Room, RoomEvent, Track } = await loadLiveKit()
+    const lk = await loadLiveKit()
+    const { Room, RoomEvent, Track } = lk
     const r = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: opts.mic })
     room = r
     hooks = opts.hooks ?? {}
@@ -95,46 +146,38 @@ export const voiceEngine = {
           ...[...r.remoteParticipants.values()].map((p) => p.identity),
         ],
       })
+    const videos = () => refreshVideos(r, lk)
     r.on(RoomEvent.ParticipantConnected, roster)
-      .on(RoomEvent.ParticipantDisconnected, roster)
+      .on(RoomEvent.ParticipantDisconnected, () => {
+        roster()
+        videos()
+      })
       .on(RoomEvent.ActiveSpeakersChanged, (speakers) =>
         set({ speakingIds: speakers.map((p) => p.identity) }),
       )
-      .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
+      .on(RoomEvent.TrackSubscribed, (track) => {
         if (track.kind === 'audio') {
           // Голос и звук чужого экрана: свой <audio> на каждый трек, «Звук» выключает их все
           const el = track.attach()
           el.muted = deafened
           audioEls.add(el)
           document.body.append(el)
-        } else if (track.source === Track.Source.ScreenShare) {
-          screenTrack = track
-          set({ screen: { userId: participant.identity, local: false } })
-        }
+        } else videos()
       })
       .on(RoomEvent.TrackUnsubscribed, (track) => {
         for (const el of track.detach()) {
           el.remove()
           audioEls.delete(el)
         }
-        if (track === screenTrack) {
-          screenTrack = null
-          set({ screen: null })
-        }
+        videos()
       })
-      .on(RoomEvent.LocalTrackPublished, (pub) => {
-        if (pub.source === Track.Source.ScreenShare && pub.track) {
-          screenTrack = pub.track
-          set({ screen: { userId: r.localParticipant.identity, local: true } })
-        }
-      })
+      .on(RoomEvent.TrackMuted, videos)
+      .on(RoomEvent.TrackUnmuted, videos)
+      .on(RoomEvent.LocalTrackPublished, videos)
       .on(RoomEvent.LocalTrackUnpublished, (pub) => {
-        if (pub.source !== Track.Source.ScreenShare) return
-        if (pub.track === screenTrack || !screenTrack) {
-          screenTrack = null
-          set({ screen: null })
-        }
-        if (!stoppingScreen) hooks.onLocalScreenEnded?.()
+        if (room !== r) return
+        videos()
+        if (pub.source === Track.Source.ScreenShare && !stoppingScreen) hooks.onLocalScreenEnded?.()
       })
       .on(RoomEvent.AudioPlaybackStatusChanged, () => set({ audioBlocked: !r.canPlaybackAudio }))
       .on(RoomEvent.Reconnecting, () => set({ status: 'reconnecting' }))
@@ -154,6 +197,7 @@ export const voiceEngine = {
     }
     set({ status: 'connected', audioBlocked: !r.canPlaybackAudio })
     roster()
+    videos()
     levelFrame = requestAnimationFrame(levelLoop)
     // Пинг — задержка сигнального канала LiveKit; сервер его не знает
     pingTimer = setInterval(() => {
@@ -169,13 +213,20 @@ export const voiceEngine = {
     }
   },
 
-  /** Выйти из комнаты. Вызывать до POST /voice/leave */
+  /**
+   * Выйти из комнаты. Вызывать до POST /voice/leave. Интерфейс и звук гаснут сразу; LiveKit прощается
+   * с сервером не дольше DISCONNECT_WAIT_MS — при плохой связи disconnect() мог висеть, и вместе с ним звонок
+   */
   async disconnect() {
     const r = room
     if (!r) return
     leaving = true
-    await r.disconnect()
-    if (room === r) cleanup()
+    // Обработчики этой комнаты дальше ничего не делают: room уже не она (см. refreshVideos, Disconnected)
+    cleanup()
+    await Promise.race([
+      r.disconnect().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, DISCONNECT_WAIT_MS)),
+    ])
   },
 
   /**
@@ -203,20 +254,54 @@ export const voiceEngine = {
     for (const el of audioEls) el.muted = on
   },
 
-  /** Показ экрана. false — человек закрыл окно выбора экрана или браузер не дал доступ */
-  async setScreenShare(on: boolean): Promise<boolean> {
+  /** Камера в звонке. Ошибку (нет разрешения, камера занята) отдаёт наверх; deviceId '' — системная */
+  async setCamera(on: boolean, deviceId = '') {
+    if (!room) return
+    await room.localParticipant.setCameraEnabled(on, on && deviceId ? { deviceId } : undefined)
+  },
+
+  /** Камера сейчас включена */
+  get cameraOn() {
+    return room?.localParticipant.isCameraEnabled ?? false
+  },
+
+  /** Сменить камеру на лету (настройки звука и видео) — если она включена */
+  async switchCamera(deviceId: string) {
+    if (!room?.localParticipant.isCameraEnabled) return
+    await room.switchActiveDevice('videoinput', deviceId || 'default')
+  },
+
+  /**
+   * Показ экрана. false — человек закрыл окно выбора экрана или браузер не дал доступ.
+   * opts подсказывают окну выбора браузера, что предложить первым, и задают качество
+   */
+  async setScreenShare(on: boolean, opts?: ScreenShareOptions): Promise<boolean> {
     if (!room) return false
     stoppingScreen = !on
+    const { ScreenSharePresets } = await loadLiveKit()
+    // Игра — 30 к/с, текст — 15 к/с, но без мыла в мелких буквах; оба 1080p
+    const preset = opts?.quality === 'detail' ? ScreenSharePresets.h1080fps15 : ScreenSharePresets.h1080fps30
+    const capture = (audio: boolean): ScreenShareCaptureOptions => ({
+      audio,
+      systemAudio: audio ? 'include' : 'exclude',
+      video: opts ? { displaySurface: opts.surface } : true,
+      resolution: preset.resolution,
+      contentHint: opts?.quality ?? 'motion',
+      selfBrowserSurface: 'exclude',
+      surfaceSwitching: 'include',
+    })
+    const publish: TrackPublishOptions = { screenShareEncoding: preset.encoding }
+    const wantAudio = opts?.audio ?? true
     try {
-      await room.localParticipant.setScreenShareEnabled(on, { audio: true })
+      await room.localParticipant.setScreenShareEnabled(on, on ? capture(wantAudio) : undefined, publish)
       return true
     } catch (err) {
       // Отказ или закрытое окно выбора — не повторяем; иначе (нет звука системы, старый браузер) — без звука
       const name = err instanceof DOMException ? err.name : ''
-      if (!on || name === 'NotAllowedError' || name === 'AbortError') return false
+      if (!on || !wantAudio || name === 'NotAllowedError' || name === 'AbortError') return false
       if (import.meta.env.DEV) console.warn('Показ экрана со звуком не удался, пробуем без звука', err)
       try {
-        await room.localParticipant.setScreenShareEnabled(true, { audio: false })
+        await room.localParticipant.setScreenShareEnabled(true, capture(false), publish)
         return true
       } catch {
         return false
@@ -237,9 +322,9 @@ export const voiceEngine = {
     await room?.switchActiveDevice(kind, deviceId || 'default')
   },
 
-  /** Показать текущий экран в <video>; возвращает функцию, которая отвязывает его */
-  attachScreen(el: HTMLVideoElement) {
-    const track = screenTrack
+  /** Показать камеру или экран участника (VideoFeed.key) в <video>; возвращает функцию, которая отвязывает его */
+  attachVideo(key: string, el: HTMLVideoElement) {
+    const track = videoTracks.get(key)
     if (!track) return () => undefined
     track.attach(el)
     return () => {

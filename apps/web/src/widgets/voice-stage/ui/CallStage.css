@@ -1,0 +1,74 @@
+/* Видео звонка в личке — полоса над перепиской */
+.callstage {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--divider);
+  background: #000;
+}
+.callstage__main {
+  position: relative;
+  /* От высоты окна: под видео всегда остаётся переписка */
+  height: clamp(180px, 38vh, 460px);
+}
+.callstage:fullscreen .callstage__main {
+  height: 100%;
+}
+.callstage__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Камеру собеседника — во всю ширину, экран — целиком, без обрезки */
+.callstage__main[data-source="camera"] .callstage__video {
+  object-fit: cover;
+}
+.callstage__label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+.callstage__full {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.callstage__thumbs {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+.callstage__thumb {
+  position: relative;
+  width: clamp(120px, 16vw, 200px);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.callstage__thumb .vvideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.callstage__thumb .callstage__label {
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+@media (max-width: 560px) {
+  .callstage__thumb {
+    width: 104px;
+  }
+}

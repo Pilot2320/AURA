@@ -29,6 +29,8 @@ interface ChatPanelProps {
   channelId: string
   /** Содержимое шапки: «# канал и тема» для сервера, аватар и статус для лички */
   head: ReactNode
+  /** Между шапкой и лентой — например, видео звонка в личке */
+  top?: ReactNode
   /** Подсказка в поле ввода: «Сообщение в #канал» или «Сообщение для @ник» */
   placeholder: string
   /** Клик по нику или аватару автора: страница открывает карточку игрока */
@@ -74,6 +76,7 @@ function quoteFor(
 export function ChatPanel({
   channelId,
   head,
+  top,
   placeholder,
   onAuthorClick,
   canModerate,
@@ -140,6 +143,7 @@ export function ChatPanel({
       >
         {head}
       </motion.div>
+      {top}
       <div className="chat__feed">
         <motion.section
           key={`list-${channelId}`}

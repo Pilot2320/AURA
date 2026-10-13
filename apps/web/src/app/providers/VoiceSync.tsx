@@ -3,15 +3,17 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useSession } from '@/entities/session'
 import { applyRoomChange, applySessionChange, voiceKeys, voiceQueries } from '@/entities/voice'
-import { rejoinVoice, useIncomingCall } from '@/features/voice-session'
+import { leaveVoice, rejoinVoice, useIncomingCall } from '@/features/voice-session'
 import { micConstraints, useVoicePrefs } from '@/features/voice-settings'
-import { realtime, voiceEngine } from '@/shared/api'
+import { realtime, useVoiceRuntime, voiceEngine } from '@/shared/api'
+import { toast } from '@/shared/ui'
 
 /**
  * Голос на уровне приложения:
  * - после перезагрузки страницы возвращает в канал, где вы были (GET /voice/current → новый токен);
  * - voice:changed из топика guild:<id> — кто в каких каналах клана, значки, кто показывает экран;
- * - сменили микрофон или динамики в настройках — LiveKit переключается на лету.
+ * - сменили микрофон, динамики или камеру в настройках — LiveKit переключается на лету;
+ * - звонок в личке: собеседник положил трубку — звонок завершается и у нас, как в телефоне.
  */
 export function VoiceSync() {
   const qc = useQueryClient()
@@ -70,9 +72,35 @@ export function VoiceSync() {
       useVoicePrefs.subscribe((now, before) => {
         if (now.inputId !== before.inputId) void voiceEngine.switchDevice('audioinput', now.inputId)
         if (now.outputId !== before.outputId) void voiceEngine.switchDevice('audiooutput', now.outputId)
+        if (now.cameraId !== before.cameraId) void voiceEngine.switchCamera(now.cameraId)
       }),
     [],
   )
+
+  // Звонок в личке: собеседник был в звонке и вышел — завершаем и у себя, а не висим в «ждём собеседника…».
+  // Пока он ещё не ответил (никого не было), ждём
+  useEffect(() => {
+    let channelId: string | undefined
+    let hadPeer = false
+    return useVoiceRuntime.subscribe((s) => {
+      const session = qc.getQueryData<VoiceSession | null>(voiceKeys.current)
+      if (!session || session.guildId) {
+        channelId = undefined
+        return
+      }
+      if (channelId !== session.channelId) {
+        channelId = session.channelId
+        hadPeer = false
+      }
+      if (s.status !== 'connected') return
+      if (s.participantIds.length > 1) hadPeer = true
+      else if (hadPeer) {
+        hadPeer = false
+        void leaveVoice(qc)
+        toast({ tone: 'info', title: 'Звонок завершён', description: 'Собеседник положил трубку.' })
+      }
+    })
+  }, [qc])
 
   return null
 }

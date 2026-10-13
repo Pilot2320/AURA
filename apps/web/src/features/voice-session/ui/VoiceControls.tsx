@@ -1,12 +1,23 @@
 import { type MicOptions, useVoiceRuntime } from '@/shared/api'
-import { canShareScreen } from '@/shared/lib'
 import { Button } from '@/shared/ui'
-import { toggleDeafen, toggleMic, toggleScreen } from '../model/voiceCall'
+import { toggleCamera, toggleDeafen, toggleMic } from '../model/voiceCall'
 import { useVoiceControls } from '../model/voiceControlsStore'
+import { ScreenShareButton } from './ScreenShareButton'
 
-/** Кнопки голоса в HUD: микрофон, звук, экран, выход. Нажатая кнопка — выключено (или экран показывается) */
-export function VoiceControls({ mic, onLeave }: { mic: MicOptions; onLeave?: () => void }) {
-  const { micMuted, deafened, sharingScreen } = useVoiceControls()
+/**
+ * Кнопки голоса в HUD: микрофон, звук, камера, экран, выход. Нажатые микрофон и звук — выключены,
+ * нажатые камера и экран — включены. Камеру из настроек звука передаёт виджет (настройки — соседняя фича)
+ */
+export function VoiceControls({
+  mic,
+  cameraId,
+  onLeave,
+}: {
+  mic: MicOptions
+  cameraId: string
+  onLeave?: () => void
+}) {
+  const { micMuted, deafened, cameraOn } = useVoiceControls()
   const connected = useVoiceRuntime((s) => s.status === 'connected' || s.status === 'reconnecting')
   return (
     <div className="voice-controls">
@@ -32,16 +43,17 @@ export function VoiceControls({ mic, onLeave }: { mic: MicOptions; onLeave?: () 
       </Button>
       <Button
         size="sm"
-        icon="screen"
+        icon={cameraOn ? 'camera' : 'cameraOff'}
         className="hud-btn"
-        aria-label={sharingScreen ? 'Остановить показ экрана' : 'Показать экран'}
-        aria-pressed={sharingScreen}
-        disabled={!connected || !canShareScreen()}
-        title={canShareScreen() ? undefined : 'Этот браузер не умеет показывать экран'}
-        onClick={() => void toggleScreen()}
+        aria-label={cameraOn ? 'Выключить камеру' : 'Включить камеру'}
+        aria-pressed={cameraOn}
+        data-active
+        disabled={!connected}
+        onClick={() => void toggleCamera(cameraId)}
       >
-        Экран
+        Камера
       </Button>
+      <ScreenShareButton disabled={!connected} />
       <Button
         variant="danger"
         size="sm"

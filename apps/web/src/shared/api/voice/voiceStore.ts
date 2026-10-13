@@ -9,6 +9,21 @@ export interface ScreenShare {
   local: boolean
 }
 
+/** Откуда видео участника */
+export type VideoSource = 'camera' | 'screen'
+
+/** Видео в комнате: камера или экран участника. Трек живёт в движке, его выдаёт voiceEngine.attachVideo(key) */
+export interface VideoFeed {
+  /** `${userId}:${source}` — у человека одна камера и один экран */
+  key: string
+  userId: string
+  source: VideoSource
+  /** Своё видео — превью, зеркалим камеру */
+  local: boolean
+  /** Меняется, когда под тем же key оказался другой трек LiveKit — элемент надо перепривязать */
+  trackSid: string
+}
+
 interface VoiceRuntime {
   status: VoiceStatus
   /** Кто говорит прямо сейчас — по LiveKit (ActiveSpeakersChanged), identity = userId */
@@ -17,27 +32,25 @@ interface VoiceRuntime {
   participantIds: string[]
   /** Задержка до сервера LiveKit (сигнальный канал), мс; 0 — ещё не измерили */
   pingMs: number
+  /** Главный экран комнаты: чужой важнее своего */
   screen: ScreenShare | null
+  /** Все включённые камеры и экраны, свои первыми */
+  videos: VideoFeed[]
   /** Браузер не дал включить звук без жеста — нужна кнопка «Включить звук» */
   audioBlocked: boolean
 }
 
-/** Состояние голосового соединения для интерфейса. Меняет его только движок (voiceEngine). */
-export const useVoiceRuntime = create<VoiceRuntime>(() => ({
+const initial: VoiceRuntime = {
   status: 'idle',
   speakingIds: [],
   participantIds: [],
   pingMs: 0,
   screen: null,
+  videos: [],
   audioBlocked: false,
-}))
+}
 
-export const resetVoiceRuntime = () =>
-  useVoiceRuntime.setState({
-    status: 'idle',
-    speakingIds: [],
-    participantIds: [],
-    pingMs: 0,
-    screen: null,
-    audioBlocked: false,
-  })
+/** Состояние голосового соединения для интерфейса. Меняет его только движок (voiceEngine). */
+export const useVoiceRuntime = create<VoiceRuntime>(() => initial)
+
+export const resetVoiceRuntime = () => useVoiceRuntime.setState(initial)
