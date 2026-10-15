@@ -1,6 +1,6 @@
 import type { DirectChannel } from '@aura/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useParams } from '@tanstack/react-router'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { dmChannelIdFor, dmKeys, dmQueries } from '@/entities/dm'
 import { Avatar, presenceLabel, useUserMap } from '@/entities/user'
@@ -43,6 +43,16 @@ export function DmPage() {
   const ongoing = !!channelId && calls.some((r) => r.channelId === channelId && r.participantIds.length > 0)
   const { join, leave } = useVoiceSession(useMicConstraints())
   const inCall = !!channelId && voice?.channelId === channelId
+
+  // Пришли из списка друзей по «Позвонить» (?call=1): как только переписка готова — звоним, параметр убираем
+  const { call } = useSearch({ from: '/_app/home/dm/$userId' })
+  const navigate = useNavigate()
+  const startCall = join.mutate
+  useEffect(() => {
+    if (!call || !channelId || !user) return
+    void navigate({ to: '/home/dm/$userId', params: { userId }, search: {}, replace: true })
+    if (!inCall) startCall({ channelId, channelName: user.nickname })
+  }, [call, channelId, user, inCall, userId, navigate, startCall])
 
   // Сервис личек ответил ошибкой — не крутим загрузку вечно, а говорим об этом и даём повторить
   if (!channelId && (listFailed || openDm.isError)) {

@@ -134,6 +134,9 @@ const friendsRoute = createRoute({
 const dmRoute = createRoute({
   getParentRoute: () => homeRoute,
   path: '/dm/$userId',
+  // ?call=1 — открыть переписку и сразу позвонить (кнопка звонка в списке друзей)
+  validateSearch: (s: Record<string, unknown>): { call?: boolean } =>
+    s.call === true || s.call === 'true' || s.call === 1 || s.call === '1' ? { call: true } : {},
   component: DmPage,
 })
 

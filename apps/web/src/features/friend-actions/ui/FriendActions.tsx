@@ -60,15 +60,17 @@ export function FriendActions({ relationship, nickname }: { relationship: Relati
       >
         <Icon name="chat" />
       </Link>
-      <button
-        type="button"
+      {/* Звонок — переписка с ?call=1, она сама начнёт звонок (см. DmPage) */}
+      <Link
+        to="/home/dm/$userId"
+        params={{ userId }}
+        search={{ call: true }}
         className="friend-actions__btn"
         aria-label={`Позвонить ${nickname}`}
         title="Позвонить"
-        disabled
       >
         <Icon name="phone" />
-      </button>
+      </Link>
       <button
         type="button"
         className="friend-actions__btn friend-actions__btn--danger"
