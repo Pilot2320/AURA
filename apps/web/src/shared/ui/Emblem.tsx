@@ -1,4 +1,4 @@
-import { type MotionProps, motion } from 'motion/react'
+import { type MotionProps, m as motion } from 'motion/react'
 import { useId } from 'react'
 import { cn } from '@/shared/lib'
 

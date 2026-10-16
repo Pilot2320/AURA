@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { create } from 'zustand'
 import { spring } from '@/shared/lib/motion'
 import { Icon } from './Icon'

@@ -9,7 +9,7 @@ import { FollowButton } from '@/features/stream-follow'
 import { useVoicePrefs } from '@/features/voice-settings'
 import { useWatchStream } from '@/features/watch-stream'
 import { streamEngine, useStreamRuntime } from '@/shared/api'
-import { formatCompact, formatDuration } from '@/shared/lib'
+import { formatCompact, formatDuration, useFullscreen } from '@/shared/lib'
 import { Button, Emblem } from '@/shared/ui'
 import './StreamStage.css'
 
@@ -62,6 +62,7 @@ export function StreamStage({ streamId }: { streamId: string }) {
   useWatchStream(stream, isHost)
 
   const screenRef = useRef<HTMLDivElement>(null)
+  const full = useFullscreen(screenRef)
   const live = stream?.status === 'live'
   const connectedHere = runtime.streamId === streamId && runtime.status !== 'idle'
   const hostingOther = runtime.role === 'host' && runtime.streamId !== streamId
@@ -116,9 +117,9 @@ export function StreamStage({ streamId }: { streamId: string }) {
               <Button
                 size="sm"
                 variant="ghost"
-                icon="expand"
-                aria-label="На весь экран"
-                onClick={() => void screenRef.current?.requestFullscreen?.()}
+                icon={full.active ? 'collapse' : 'expand'}
+                aria-label={full.active ? 'Свернуть' : 'На весь экран'}
+                onClick={full.toggle}
               />
             )}
           </div>

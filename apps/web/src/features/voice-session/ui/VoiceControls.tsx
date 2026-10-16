@@ -1,7 +1,8 @@
 import { type MicOptions, useVoiceRuntime } from '@/shared/api'
 import { Button } from '@/shared/ui'
-import { toggleCamera, toggleDeafen, toggleMic } from '../model/voiceCall'
+import { toggleDeafen, toggleMic } from '../model/voiceCall'
 import { useVoiceControls } from '../model/voiceControlsStore'
+import { CameraButton } from './CameraButton'
 import { ScreenShareButton } from './ScreenShareButton'
 
 /**
@@ -11,13 +12,16 @@ import { ScreenShareButton } from './ScreenShareButton'
 export function VoiceControls({
   mic,
   cameraId,
+  onCameraPick,
   onLeave,
 }: {
   mic: MicOptions
   cameraId: string
+  /** Выбрали камеру в меню кнопки — виджет сохраняет её в настройках */
+  onCameraPick: (deviceId: string) => void
   onLeave?: () => void
 }) {
-  const { micMuted, deafened, cameraOn } = useVoiceControls()
+  const { micMuted, deafened } = useVoiceControls()
   const connected = useVoiceRuntime((s) => s.status === 'connected' || s.status === 'reconnecting')
   return (
     <div className="voice-controls">
@@ -41,18 +45,7 @@ export function VoiceControls({
       >
         Звук
       </Button>
-      <Button
-        size="sm"
-        icon={cameraOn ? 'camera' : 'cameraOff'}
-        className="hud-btn"
-        aria-label={cameraOn ? 'Выключить камеру' : 'Включить камеру'}
-        aria-pressed={cameraOn}
-        data-active
-        disabled={!connected}
-        onClick={() => void toggleCamera(cameraId)}
-      >
-        Камера
-      </Button>
+      <CameraButton disabled={!connected} cameraId={cameraId} onPick={onCameraPick} />
       <ScreenShareButton disabled={!connected} />
       <Button
         variant="danger"

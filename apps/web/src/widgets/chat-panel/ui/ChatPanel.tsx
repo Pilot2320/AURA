@@ -1,6 +1,6 @@
 import type { Message } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { typingLabel, useTypingUserIds } from '@/entities/channel'
 import {

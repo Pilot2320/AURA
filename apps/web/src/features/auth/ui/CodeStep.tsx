@@ -1,5 +1,5 @@
 import type { CodeChallenge } from '@aura/contracts'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { fadeUp } from '@/shared/lib/motion'

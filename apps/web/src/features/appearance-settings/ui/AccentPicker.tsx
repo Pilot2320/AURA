@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { useId } from 'react'
 import { spring } from '@/shared/lib/motion'
 import { type AccentId, accents } from '../model/accents'

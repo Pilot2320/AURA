@@ -57,3 +57,23 @@
   font: 700 13px var(--font);
   text-align: center;
 }
+
+/* Проверка камеры: превью 16:9 над кнопкой, зеркально — как в зеркале, так привычнее */
+.voice-set__cam {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.voice-set__cam-video {
+  width: min(100%, 360px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  background: #000;
+  scale: -1 1;
+}
+.voice-set__cam-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--danger-text);
+}

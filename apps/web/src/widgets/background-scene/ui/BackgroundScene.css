@@ -104,6 +104,11 @@
     rotate: calc(var(--r0) + var(--dr));
   }
 }
+/* Неподвижный фон (внутри приложения): без бесконечного дрейфа, но с перетеканием при смене сцены */
+.scene[data-still] .scene__shape {
+  animation: none;
+  will-change: auto;
+}
 @media (prefers-reduced-motion: reduce) {
   .scene__shape,
   .scene__band {

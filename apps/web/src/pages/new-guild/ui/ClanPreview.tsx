@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { swatchFor } from '@/entities/guild'
 import { Avatar, userQueries } from '@/entities/user'
 import type { GuildDraft } from '@/features/create-guild'

@@ -53,6 +53,11 @@
   width: 34px;
   height: 34px;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  @supports (corner-shape: bevel) {
+    clip-path: none;
+    border-radius: 50%;
+    corner-shape: superellipse(0.3);
+  }
   transition: scale 380ms var(--ease-snap);
 }
 
@@ -66,5 +71,10 @@
   position: absolute;
   inset: 0;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  @supports (corner-shape: bevel) {
+    clip-path: none;
+    border-radius: 50%;
+    corner-shape: superellipse(0.3);
+  }
   background: var(--text);
 }

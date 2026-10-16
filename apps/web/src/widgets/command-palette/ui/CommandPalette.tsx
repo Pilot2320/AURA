@@ -1,7 +1,7 @@
 import type { Message } from '@aura/contracts'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { channelQueries } from '@/entities/channel'
@@ -124,7 +124,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   command('appearance', 'Внешний вид', 'настройки акцент цвет тема фон', () =>
     settings.openUser('appearance'),
   )
-  command('voice', 'Звук и голос', 'настройки микрофон рация push-to-talk динамики', () =>
+  command('voice', 'Звук и видео', 'настройки микрофон камера рация push-to-talk динамики', () =>
     settings.openUser('voice'),
   )
   command('notify', 'Уведомления', 'настройки звук', () => settings.openUser('notifications'))

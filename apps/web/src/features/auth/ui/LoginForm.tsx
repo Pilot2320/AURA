@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button, Field, toast } from '@/shared/ui'

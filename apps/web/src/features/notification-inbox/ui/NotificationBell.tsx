@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { type InboxItem, type InboxKind, useInbox, useInboxUnreadCount } from '@/entities/inbox'
 import { Avatar, useUserMap } from '@/entities/user'

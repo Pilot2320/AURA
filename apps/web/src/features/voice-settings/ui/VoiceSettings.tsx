@@ -35,6 +35,59 @@ function PttKey() {
   )
 }
 
+const stopAll = (s: MediaStream) => {
+  for (const t of s.getTracks()) t.stop()
+}
+
+/** Проверка камеры: живая картинка выбранной камеры прямо в настройках; закрыли раздел — камера гаснет */
+function CameraPreview({ deviceId }: { deviceId: string }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [on, setOn] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (!on) return
+    let stream: MediaStream | undefined
+    let alive = true
+    setError('')
+    navigator.mediaDevices
+      ?.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : true })
+      .then((s) => {
+        stream = s
+        if (!alive) return stopAll(s)
+        if (video.current) video.current.srcObject = s
+      })
+      .catch((err: unknown) => {
+        const name = err instanceof DOMException ? err.name : ''
+        setError(
+          name === 'NotReadableError'
+            ? 'Камера занята другой программой.'
+            : name === 'NotFoundError' || name === 'OverconstrainedError'
+              ? 'Камера не найдена — подключите её или выберите другую.'
+              : 'Нет доступа к камере — разрешите её для сайта в настройках браузера.',
+        )
+        setOn(false)
+      })
+    return () => {
+      alive = false
+      if (stream) stopAll(stream)
+    }
+  }, [on, deviceId])
+  return (
+    <div className="voice-set__cam">
+      {on && <video ref={video} className="voice-set__cam-video" autoPlay playsInline muted />}
+      {error && <p className="voice-set__cam-error">{error}</p>}
+      <Button
+        size="sm"
+        variant={on ? 'danger' : 'primary'}
+        icon={on ? 'cameraOff' : 'camera'}
+        onClick={() => setOn((v) => !v)}
+      >
+        {on ? 'Стоп' : 'Проверить камеру'}
+      </Button>
+    </div>
+  )
+}
+
 /** Микрофоны и динамики. Названия браузер отдаёт только после разрешения на микрофон. */
 function useDevices() {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
@@ -50,7 +103,7 @@ function useDevices() {
   return { devices, refresh }
 }
 
-/** Раздел «Звук и голос»: устройства, проверка микрофона вживую, обработка звука */
+/** Раздел «Звук и видео»: устройства, камера с превью, проверка микрофона вживую, обработка звука */
 export function VoiceSettings() {
   const prefs = useVoicePrefs()
   const constraints = useMicConstraints()
@@ -65,6 +118,7 @@ export function VoiceSettings() {
   const usable = (d: MediaDeviceInfo) => d.deviceId !== '' && d.deviceId !== 'default'
   const inputs = devices.filter((d) => d.kind === 'audioinput' && usable(d))
   const outputs = devices.filter((d) => d.kind === 'audiooutput' && usable(d))
+  const cameras = devices.filter((d) => d.kind === 'videoinput' && usable(d))
   const named = devices.some((d) => d.label)
 
   // Сменили микрофон или обработку во время проверки — перезапускаем с новыми настройками
@@ -137,6 +191,30 @@ export function VoiceSettings() {
               </Button>
             </div>
           )}
+        </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup
+        title="Камера"
+        description="Для звонков в личке, голосовых каналов клана и эфира. Сменить камеру можно и во время звонка — она переключится сразу."
+      >
+        <SettingsRow label="Камера" stack>
+          {(labelId) => (
+            <Select
+              aria-labelledby={labelId}
+              value={cameras.some((c) => c.deviceId === prefs.cameraId) ? prefs.cameraId : ''}
+              onChange={(cameraId) => prefs.set({ cameraId })}
+              options={[
+                { value: '', label: 'Как в системе' },
+                ...cameras.map((d, i) => ({ value: d.deviceId, label: d.label || `Камера ${i + 1}` })),
+              ]}
+            />
+          )}
+        </SettingsRow>
+        <SettingsRow label="Как вас видят" stack>
+          <CameraPreview
+            deviceId={cameras.some((c) => c.deviceId === prefs.cameraId) ? prefs.cameraId : ''}
+          />
         </SettingsRow>
       </SettingsGroup>
 

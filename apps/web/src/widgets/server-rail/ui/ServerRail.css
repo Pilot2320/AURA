@@ -110,6 +110,7 @@
   height: 7px;
   margin-top: -3.5px;
   rotate: 45deg;
+  border-radius: 2px;
   background: var(--text);
   pointer-events: none;
 }

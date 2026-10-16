@@ -15,7 +15,7 @@ const sections: ReadonlyArray<SheetSection<UserSettingsSection>> = [
   { id: 'profile', label: 'Профиль', icon: 'user' },
   { id: 'account', label: 'Аккаунт', icon: 'lock' },
   { id: 'appearance', label: 'Внешний вид', icon: 'palette' },
-  { id: 'voice', label: 'Звук и голос', icon: 'mic' },
+  { id: 'voice', label: 'Звук и видео', icon: 'mic' },
   { id: 'notifications', label: 'Уведомления', icon: 'bell' },
   { id: 'app', label: 'Приложение', icon: 'download' },
 ]

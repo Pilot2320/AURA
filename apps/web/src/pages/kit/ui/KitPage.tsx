@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import type { ComponentType } from 'react'
 import { fadeUp } from '@/shared/lib/motion'
 import { Field, GlassPanel } from '@/shared/ui'

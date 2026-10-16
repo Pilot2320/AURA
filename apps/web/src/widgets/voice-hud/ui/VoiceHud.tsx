@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { dmQueries } from '@/entities/dm'
 import { Avatar, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
@@ -39,6 +39,7 @@ function HudPanel() {
   const { leave } = useVoiceSession(mic)
   const ptt = useVoicePrefs((s) => (s.mode === 'ptt' ? s.pttKey : undefined))
   const cameraId = useVoicePrefs((s) => s.cameraId)
+  const setPrefs = useVoicePrefs((s) => s.set)
   const talking = usePushToTalk({ enabled: !!ptt, code: ptt ?? '', mic })
   // Кто говорит и пинг — из LiveKit: сервер голос не слышит
   const speakingIds = useVoiceRuntime((s) => s.speakingIds)
@@ -127,7 +128,12 @@ function HudPanel() {
           Включить звук
         </Button>
       )}
-      <VoiceControls mic={mic} cameraId={cameraId} onLeave={() => leave.mutate()} />
+      <VoiceControls
+        mic={mic}
+        cameraId={cameraId}
+        onCameraPick={(id) => setPrefs({ cameraId: id })}
+        onLeave={() => leave.mutate()}
+      />
     </GlassPanel>
   )
 }

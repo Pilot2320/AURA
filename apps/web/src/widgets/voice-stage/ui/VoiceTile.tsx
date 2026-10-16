@@ -1,5 +1,5 @@
 import type { User } from '@aura/contracts'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { Avatar } from '@/entities/user'
 import { VoiceVideo } from '@/features/voice-session'
 import type { VideoFeed } from '@/shared/api'

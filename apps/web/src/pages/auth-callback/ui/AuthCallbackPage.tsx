@@ -1,5 +1,5 @@
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { signInFromCookie } from '@/entities/session'
 import { safeRedirect } from '@/features/auth'

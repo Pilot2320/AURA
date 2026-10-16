@@ -1,6 +1,6 @@
 import type { Relationship } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useState } from 'react'
 import { friendQueries } from '@/entities/friend'
 import { Avatar, presenceLabel, presenceOrder, useUserMap } from '@/entities/user'
