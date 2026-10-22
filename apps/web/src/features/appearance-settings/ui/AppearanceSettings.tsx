@@ -103,15 +103,6 @@ export function AppearanceSettings() {
             onChange={(motion) => a.set({ motion })}
           />
         </SettingsRow>
-        <SettingsRow label="Фигуры на фоне плывут" description="Выключите, если движение за чатом отвлекает.">
-          {(labelId) => (
-            <Switch
-              labelledBy={labelId}
-              checked={a.sceneMotion}
-              onChange={(v) => a.set({ sceneMotion: v })}
-            />
-          )}
-        </SettingsRow>
       </SettingsGroup>
 
       <SettingsGroup title="Чат">

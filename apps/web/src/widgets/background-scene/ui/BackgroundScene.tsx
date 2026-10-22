@@ -29,14 +29,18 @@ function shapeStyle(s: SceneShape): CSSProperties {
   } as CSSProperties
 }
 
-export function BackgroundScene({ scene = defaultScene }: { scene?: Scene }) {
+/**
+ * drift — фигуры медленно плывут. Внутри приложения выключено: пока под стеклом что-то движется, GPU каждый кадр
+ * заново размывает фон под каждой панелью (на телефоне — лаги, 120 к/с недостижимы). Смена сцены всё равно перетекает.
+ */
+export function BackgroundScene({ scene = defaultScene, drift = true }: { scene?: Scene; drift?: boolean }) {
   // Порядок в DOM = порядок отрисовки: дальний план всегда под ближним
   const shapes = scene.shapes
     .map((shape, index) => ({ shape, index }))
     .sort((a, b) => layerOrder[a.shape.layer] - layerOrder[b.shape.layer])
 
   return (
-    <div className="scene" aria-hidden="true">
+    <div className="scene" data-still={drift ? undefined : true} aria-hidden="true">
       {scene.stripes.map((s, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: полосы одной сцены перетекают в полосы другой по порядку

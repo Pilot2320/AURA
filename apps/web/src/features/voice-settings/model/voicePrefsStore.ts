@@ -9,7 +9,7 @@ export interface VoicePrefs {
   inputId: string
   /** deviceId динамиков или наушников; '' — системные */
   outputId: string
-  /** deviceId камеры для эфира; '' — системная */
+  /** deviceId камеры для звонков, голоса клана и эфира; '' — системная */
   cameraId: string
   noiseSuppression: boolean
   echoCancellation: boolean

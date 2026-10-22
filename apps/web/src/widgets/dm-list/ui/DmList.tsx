@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { useState } from 'react'
 import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'

@@ -68,6 +68,7 @@
   width: 8px;
   height: 8px;
   rotate: 45deg;
+  border-radius: 2px;
   background: var(--accent);
   flex: none;
 }
@@ -275,6 +276,11 @@
   place-items: center;
   margin-bottom: 4px;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  @supports (corner-shape: bevel) {
+    clip-path: none;
+    border-radius: 50%;
+    corner-shape: superellipse(0.3);
+  }
   background: linear-gradient(115deg, var(--accent-hi) 0 48%, var(--accent-lo) 48% 100%);
   color: #fff;
 }

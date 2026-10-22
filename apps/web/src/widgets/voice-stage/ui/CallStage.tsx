@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { useUserMap } from '@/entities/user'
 import { VoiceVideo } from '@/features/voice-session'
 import { useVoiceRuntime, type VideoFeed } from '@/shared/api'
+import { useFullscreen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { Button } from '@/shared/ui'
 import './CallStage.css'
@@ -19,6 +20,7 @@ export function CallStage() {
   const users = useUserMap()
   const [pinned, setPinned] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const full = useFullscreen(ref)
   const sorted = [...videos].sort((a, b) => rank(a) - rank(b))
   const main = sorted.find((f) => f.key === pinned) ?? sorted[0]
   const rest = sorted.filter((f) => f !== main)
@@ -46,10 +48,10 @@ export function CallStage() {
             <Button
               size="sm"
               variant="ghost"
-              icon="expand"
-              aria-label="На весь экран"
+              icon={full.active ? 'collapse' : 'expand'}
+              aria-label={full.active ? 'Свернуть' : 'На весь экран'}
               className="callstage__full"
-              onClick={() => void ref.current?.requestFullscreen?.()}
+              onClick={full.toggle}
             />
           </div>
           {rest.length > 0 && (

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect } from 'react'
 import { dmQueries } from '@/entities/dm'
 import { Avatar, useUserMap } from '@/entities/user'

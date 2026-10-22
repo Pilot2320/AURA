@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion, type PanInfo } from 'motion/react'
+import { AnimatePresence, LayoutGroup, m as motion, type PanInfo } from 'motion/react'
 import { type ReactNode, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/shared/lib'

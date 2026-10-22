@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { swatchFor } from '@/entities/guild'
 import { inviteQueries } from '@/entities/invite'

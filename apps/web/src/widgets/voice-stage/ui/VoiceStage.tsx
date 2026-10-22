@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { userQueries, useUserMap } from '@/entities/user'
@@ -7,6 +7,7 @@ import { voiceQueries } from '@/entities/voice'
 import { useVoiceControls, useVoiceSession, VoiceVideo } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
 import { useVoiceRuntime } from '@/shared/api'
+import { useFullscreen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { VoiceTile } from './VoiceTile'
@@ -46,7 +47,7 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
   const stagedUser = staged ? users.get(staged.userId) : streamer
 
   const stageRef = useRef<HTMLDivElement>(null)
-  const expand = () => stageRef.current?.requestFullscreen?.()
+  const full = useFullscreen(stageRef)
 
   return (
     <GlassPanel as="main" variant="dense" className="voice">
@@ -129,7 +130,13 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
                 />
               )}
               {inRoom && (
-                <Button size="sm" variant="ghost" icon="expand" aria-label="На весь экран" onClick={expand} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={full.active ? 'collapse' : 'expand'}
+                  aria-label={full.active ? 'Свернуть' : 'На весь экран'}
+                  onClick={full.toggle}
+                />
               )}
             </motion.div>
           )}

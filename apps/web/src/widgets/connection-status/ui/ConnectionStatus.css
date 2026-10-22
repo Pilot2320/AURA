@@ -27,6 +27,7 @@
   width: 8px;
   height: 8px;
   rotate: 45deg;
+  border-radius: 2px;
   background: var(--accent);
   animation: conn-pulse 1.1s ease-in-out infinite;
 }

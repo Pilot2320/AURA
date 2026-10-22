@@ -9,6 +9,7 @@ export const userSettingsSections = [
   'voice',
   'notifications',
   'app',
+  'moderation',
 ] as const
 export type UserSettingsSection = (typeof userSettingsSections)[number]
 

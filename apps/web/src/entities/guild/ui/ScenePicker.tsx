@@ -1,5 +1,5 @@
 import type { GuildScene } from '@aura/contracts'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { useId } from 'react'
 import { spring } from '@/shared/lib/motion'
 import { sceneSwatches } from '../lib/sceneSwatches'

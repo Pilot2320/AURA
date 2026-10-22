@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useConnectionStatus } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'

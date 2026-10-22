@@ -59,6 +59,11 @@
   display: grid;
   place-items: center;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  @supports (corner-shape: bevel) {
+    clip-path: none;
+    border-radius: 50%;
+    corner-shape: superellipse(0.3);
+  }
   background: linear-gradient(115deg, var(--c1) 0 48%, var(--c2) 48% 100%);
   font-size: 34px;
   font-weight: 800;
@@ -162,6 +167,7 @@
   height: 34px;
   margin-bottom: 8px;
   rotate: 45deg;
+  border-radius: 2px;
   background: linear-gradient(115deg, #ff6b86 0 48%, #c8102e 48% 100%);
   box-shadow: 0 0 26px rgba(255, 59, 92, 0.4);
 }

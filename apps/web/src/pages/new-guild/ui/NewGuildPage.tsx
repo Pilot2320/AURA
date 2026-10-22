@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { AnimatePresence, m as motion, type Variants } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { CreateGuildForm, emptyDraft, type GuildDraft } from '@/features/create-guild'
 import { JoinByInviteForm } from '@/features/join-guild'

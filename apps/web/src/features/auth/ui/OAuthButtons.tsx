@@ -1,5 +1,5 @@
 import type { OAuthProvider } from '@aura/contracts'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import type { ComponentType } from 'react'
 import { authApi } from '@/entities/session'
 import { fadeUp } from '@/shared/lib/motion'

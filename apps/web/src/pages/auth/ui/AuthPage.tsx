@@ -1,6 +1,6 @@
 import type { CodeChallenge } from '@aura/contracts'
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { AnimatePresence, m as motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
 import { CodeStep, LoginForm, OAuthButtons, RegisterForm } from '@/features/auth'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'

@@ -1,14 +1,13 @@
 import type { Message } from '@aura/contracts'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { channelQueries } from '@/entities/channel'
 import { dmQueries } from '@/entities/dm'
 import { guildQueries } from '@/entities/guild'
 import { plainText } from '@/entities/message'
-import { useSession } from '@/entities/session'
 import { useUserMap } from '@/entities/user'
 import { useAppearance } from '@/features/appearance-settings'
 import { spring } from '@/shared/lib/motion'
@@ -61,7 +60,6 @@ function Palette({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const meId = useSession((s) => s.user?.id)
   const { data: guilds = [] } = useQuery(guildQueries.list())
   const channelLists = useQueries({ queries: guilds.map((g) => channelQueries.byGuild(g.id)) })
   const { data: dms = [] } = useQuery(dmQueries.all())
@@ -98,16 +96,8 @@ function Palette({ onClose }: { onClose: () => void }) {
       })
     }
   })
-  for (const u of users.values()) {
-    if (u.id === meId) continue
-    items.push({
-      id: `user-${u.id}`,
-      group: 'Люди',
-      title: u.nickname,
-      subtitle: 'написать',
-      run: go(`/home/dm/${u.id}`),
-    })
-  }
+  // Поиска по всем игрокам нет намеренно: написать или добавить в друзья можно, только зная ник.
+  // Лички — только с теми, с кем переписка уже есть (ниже)
   for (const d of dms) {
     channelInfo.set(d.id, {
       to: `/home/dm/${d.userId}`,
@@ -134,7 +124,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   command('appearance', 'Внешний вид', 'настройки акцент цвет тема фон', () =>
     settings.openUser('appearance'),
   )
-  command('voice', 'Звук и голос', 'настройки микрофон рация push-to-talk динамики', () =>
+  command('voice', 'Звук и видео', 'настройки микрофон камера рация push-to-talk динамики', () =>
     settings.openUser('voice'),
   )
   command('notify', 'Уведомления', 'настройки звук', () => settings.openUser('notifications'))
@@ -232,7 +222,7 @@ function Palette({ onClose }: { onClose: () => void }) {
               setActive(0)
             }}
             onKeyDown={onKeyDown}
-            placeholder="Канал, клан, игрок, сообщение или команда"
+            placeholder="Канал, клан, переписка, сообщение или команда"
             aria-label="Поиск"
             role="combobox"
             aria-expanded="true"

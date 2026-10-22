@@ -1,6 +1,8 @@
 import type { Guild, GuildMember, LiveStream, Message, Tournament, User } from '@aura/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { dmQueries } from '@/entities/dm'
+import { friendQueries } from '@/entities/friend'
 import { guildQueries } from '@/entities/guild'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
@@ -9,6 +11,23 @@ import { applyTournamentChange, tournamentKeys } from '@/entities/tournament'
 import { rememberPresence, withLivePresence } from '@/entities/user/model/livePresence'
 import { connection, realtime } from '@/shared/api'
 import { toast } from '@/shared/ui'
+import { router } from '../router/router'
+import { type StructureContext, structureEvents, touchDm } from './structureEvents'
+
+/**
+ * Страховка до задачи #43: о новых личках и заявках в друзья сервер пока не сообщает — опрашиваем, пока вкладка
+ * видна (в фоне TanStack не опрашивает). Когда сервер начнёт слать dm:created и relationship:changed — убрать
+ */
+const STOPGAP_POLL_MS = { dms: 30_000, friends: 60_000 } as const
+
+/** Навигация и тосты для structureEvents: провайдер стоит вне RouterProvider — ходим через сам роутер */
+const structureCtx = (meId: string | undefined): StructureContext => ({
+  meId,
+  viewing: (part) => router.state.location.pathname.includes(part),
+  goHome: () => void router.navigate({ to: '/home', replace: true }),
+  goGuild: (guildId) => void router.navigate({ to: '/g/$guildId', params: { guildId }, replace: true }),
+  notify: (title, description) => toast({ tone: 'info', title, description }),
+})
 
 /**
  * Кладёт события сокета в кэш запросов: новые сообщения, реакции, кто онлайн.
@@ -25,8 +44,11 @@ export function RealtimeSync() {
   const signedIn = useSession((s) => s.status === 'authenticated')
   const { data: guilds = [] } = useQuery({ ...guildQueries.list(), enabled: signedIn })
   const guildTopics = signedIn ? guilds.map((g) => `guild:${g.id}`).join(' ') : ''
+  useQuery({ ...dmQueries.all(), enabled: signedIn, refetchInterval: STOPGAP_POLL_MS.dms })
+  useQuery({ ...friendQueries.all(), enabled: signedIn, refetchInterval: STOPGAP_POLL_MS.friends })
 
   useEffect(() => {
+    const ctx = structureCtx(meId)
     const offs = [
       realtime.subscribe('message:created', (msg) => {
         qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) => {
@@ -42,6 +64,7 @@ export function RealtimeSync() {
           )
           return [...rest, msg]
         })
+        touchDm(qc, msg)
       }),
       // Правка: текст меняется у всех сразу, с пометкой «изм.» (editedAt приходит в самом сообщении)
       realtime.subscribe('message:updated', (msg) => {
@@ -122,6 +145,12 @@ export function RealtimeSync() {
           applyTournamentChange(cur, t),
         )
       }),
+      // События задачи #43 (каналы, участники, удаление клана, профиль, лички, друзья) — structureEvents.ts
+      ...Object.entries(structureEvents).map(([type, apply]) =>
+        realtime.subscribe(type as keyof typeof structureEvents, (payload) =>
+          (apply as (q: typeof qc, p: typeof payload, c: StructureContext) => void)(qc, payload, ctx),
+        ),
+      ),
       realtime.subscribe('presence:changed', ({ userId, presence, activity }) => {
         rememberPresence(userId, presence, activity ?? undefined)
         qc.setQueryData<User[]>(['users'], (old) => (old ? withLivePresence([...old]) : old))

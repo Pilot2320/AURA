@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries, useHiddenChannels } from '@/entities/guild'
 import { useChannelUnread } from '@/entities/unread'

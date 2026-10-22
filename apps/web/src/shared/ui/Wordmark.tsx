@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { dur, ease } from '@/shared/lib/motion'
 
 /** Буквы AURA: рубленые, наклонные, «A» без перекладины. Из packages/design-tokens/brand/aura-logo-*.svg */

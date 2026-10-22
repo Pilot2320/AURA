@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { friendQueries } from '@/entities/friend'
 import { guildQueries } from '@/entities/guild'

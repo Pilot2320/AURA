@@ -28,7 +28,7 @@ function micProblem(err: unknown) {
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
     return {
       title: 'Микрофон не найден',
-      description: 'Подключите его или выберите другой в настройках звука.',
+      description: 'Подключите его или выберите другой в «Настройки → Звук и видео».',
     }
   }
   return {
@@ -158,7 +158,8 @@ function cameraProblem(err: unknown) {
   if (name === 'NotFoundError' || name === 'OverconstrainedError')
     return {
       title: 'Камера не найдена',
-      description: 'Подключите её или выберите другую в настройках звука.',
+      description:
+        'Подключите её или выберите другую: меню у кнопки «Камера» или «Настройки → Звук и видео».',
     }
   if (name === 'NotReadableError')
     return {

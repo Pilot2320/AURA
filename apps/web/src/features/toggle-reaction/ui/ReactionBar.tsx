@@ -1,6 +1,6 @@
 import type { Message, Reaction } from '@aura/contracts'
 import { useQueryClient } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { messageKeys, reactionKeys, reactionMeta, toggleReaction } from '@/entities/message'
 import { spawnBurst, spring } from '@/shared/lib/motion'
 import { Icon } from '@/shared/ui'

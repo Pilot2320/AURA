@@ -58,9 +58,15 @@ export function useLiquidGlass<T extends HTMLElement>(
     filter.setAttribute('color-interpolation-filters', 'sRGB')
     getDefsRoot().appendChild(filter)
 
+    // Карта считается попиксельно на процессоре (панель 1366×700 — миллион точек), поэтому пересчитываем её
+    // только при настоящей смене размера и один раз, когда размер устоялся: пока панель плавно меняет высоту
+    // (выезд HUD, сцена звонка), старая карта чуть растягивается — глазу не видно, а кадры не теряются
+    let last = ''
+    let timer = 0
     const render = () => {
       if (document.documentElement.dataset.solid === 'true') {
         el.style.backdropFilter = ''
+        last = ''
         return
       }
       const { width, height } = el.getBoundingClientRect()
@@ -68,6 +74,9 @@ export function useLiquidGlass<T extends HTMLElement>(
       const h = Math.round(height)
       if (!w || !h) return
       const radius = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
+      const key = `${w}x${h}r${radius}t${document.documentElement.dataset.theme}`
+      if (key === last) return
+      last = key
       filter.setAttribute('x', '0')
       filter.setAttribute('y', '0')
       filter.setAttribute('width', String(w))
@@ -78,11 +87,16 @@ export function useLiquidGlass<T extends HTMLElement>(
     }
 
     render()
-    const ro = new ResizeObserver(render)
+    const later = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(render, 160)
+    }
+    const ro = new ResizeObserver(later)
     ro.observe(el)
     const mo = new MutationObserver(render)
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-solid', 'data-theme'] })
     return () => {
+      window.clearTimeout(timer)
       ro.disconnect()
       mo.disconnect()
       filter.remove()

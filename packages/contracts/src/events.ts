@@ -1,10 +1,14 @@
 import type {
+  Channel,
+  DirectChannel,
   Guild,
+  GuildRole,
   Id,
   LiveStream,
   Message,
   PresenceStatus,
   Reaction,
+  RelationshipStatus,
   Tournament,
   VoiceRoom,
 } from './domain'
@@ -42,6 +46,24 @@ export type RealtimeEvent =
   | { type: 'call:ended'; payload: { channelId: Id } }
   | { type: 'guild:updated'; payload: Guild }
   | { type: 'tournament:changed'; payload: Tournament }
+  /*
+   * Ниже — события задачи #43 (бэкенд): маленькие, «что и где изменилось», подробности фронт перезапрашивает сам.
+   * Фронт слушает их с 2.8.0; пока сервер их не шлёт, списки страхует перезапрос (см. app/providers/RealtimeSync).
+   */
+  /** Канал создан в клане — guild:<id> */
+  | { type: 'channel:created'; payload: { id: Id; guildId: Id; kind: Channel['kind'] } }
+  /** Канал удалён — guild:<id> */
+  | { type: 'channel:deleted'; payload: { id: Id; guildId: Id } }
+  /** Вступил, сменилась роль (role) или вышел/исключён (role: null) — guild:<id>; исключённому ещё и user:<id> */
+  | { type: 'member:changed'; payload: { guildId: Id; userId: Id; role: GuildRole | null } }
+  /** Клан удалён — guild:<id> */
+  | { type: 'guild:deleted'; payload: { guildId: Id } }
+  /** Игрок сменил ник, аватар, цвет, «о себе» — в кланах игрока и его собеседникам (без почты!) */
+  | { type: 'user:updated'; payload: { userId: Id } }
+  /** С вами начали новую личку — user:<id>; userId в переписке — тот, кто её открыл */
+  | { type: 'dm:created'; payload: DirectChannel }
+  /** Заявка, принятие, удаление из друзей, блокировка — user:<id>; status: null — отношений больше нет */
+  | { type: 'relationship:changed'; payload: { userId: Id; status: RelationshipStatus | null } }
 
 export type RealtimeEventType = RealtimeEvent['type']
 export type EventPayload<T extends RealtimeEventType> = Extract<RealtimeEvent, { type: T }>['payload']

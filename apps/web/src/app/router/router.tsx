@@ -3,6 +3,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   redirect,
   useNavigate,
@@ -10,17 +11,9 @@ import {
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { bootstrapSession, useSession } from '@/entities/session'
-import { AuthPage } from '@/pages/auth'
-import { AuthCallbackPage } from '@/pages/auth-callback'
 import { ChannelPage } from '@/pages/channel'
 import { GuildIndexPage, GuildLayout } from '@/pages/guild'
 import { DmPage, HomeLayout } from '@/pages/home'
-import { InvitePage } from '@/pages/invite'
-import { KitPage } from '@/pages/kit'
-import { LiveBrowsePage, LiveChannelPage, LiveLayout, LiveNewPage, LiveWatchPage } from '@/pages/live'
-import { NewGuildPage } from '@/pages/new-guild'
-import { NewTournamentPage } from '@/pages/tournament'
-import { VoicePage } from '@/pages/voice-channel'
 import { parseSettingsSearch } from '@/shared/lib/settings'
 import { LogoLoader } from '@/shared/ui'
 import { FriendsPanel } from '@/widgets/friends-panel'
@@ -37,6 +30,24 @@ import { AppLayout } from '../layouts/AppLayout'
  * Настройки — не страница, а панель поверх любой страницы _app: ?settings=<раздел> (профиль и приложение)
  * и ?clan=<раздел> (клан из /g/$guildId). Разделы — shared/lib/settings, панель — widgets/settings-sheet.
  */
+/**
+ * Редкие разделы грузятся отдельными файлами при первом переходе (или при наведении на ссылку — defaultPreload):
+ * телефону не нужно разбирать код витрины, эфиров и турниров, чтобы открыть чат. Клан, лички и чат — в основном файле
+ */
+const AuthPage = lazyRouteComponent(() => import('@/pages/auth'), 'AuthPage')
+const AuthCallbackPage = lazyRouteComponent(() => import('@/pages/auth-callback'), 'AuthCallbackPage')
+const InvitePage = lazyRouteComponent(() => import('@/pages/invite'), 'InvitePage')
+const KitPage = lazyRouteComponent(() => import('@/pages/kit'), 'KitPage')
+const live = () => import('@/pages/live')
+const LiveLayout = lazyRouteComponent(live, 'LiveLayout')
+const LiveBrowsePage = lazyRouteComponent(live, 'LiveBrowsePage')
+const LiveNewPage = lazyRouteComponent(live, 'LiveNewPage')
+const LiveWatchPage = lazyRouteComponent(live, 'LiveWatchPage')
+const LiveChannelPage = lazyRouteComponent(live, 'LiveChannelPage')
+const NewGuildPage = lazyRouteComponent(() => import('@/pages/new-guild'), 'NewGuildPage')
+const NewTournamentPage = lazyRouteComponent(() => import('@/pages/tournament'), 'NewTournamentPage')
+const VoicePage = lazyRouteComponent(() => import('@/pages/voice-channel'), 'VoicePage')
+
 const rootRoute = createRootRoute({
   component: Outlet,
   // Сессия восстанавливается один раз до первого перехода (по refresh-cookie)
@@ -134,6 +145,9 @@ const friendsRoute = createRoute({
 const dmRoute = createRoute({
   getParentRoute: () => homeRoute,
   path: '/dm/$userId',
+  // ?call=1 — открыть переписку и сразу позвонить (кнопка звонка в списке друзей)
+  validateSearch: (s: Record<string, unknown>): { call?: boolean } =>
+    s.call === true || s.call === 'true' || s.call === 1 || s.call === '1' ? { call: true } : {},
   component: DmPage,
 })
 

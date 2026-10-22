@@ -1,5 +1,5 @@
 import type { Message, User } from '@aura/contracts'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import type { MouseEvent, ReactNode } from 'react'
 import { Avatar, DevBadge, isTeam, MENTION_SPLIT } from '@/entities/user'
 import { formatTime } from '@/shared/lib'

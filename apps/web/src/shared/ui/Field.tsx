@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
+import { AnimatePresence, m as motion, useAnimationControls } from 'motion/react'
 import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useState } from 'react'
 import { cn } from '@/shared/lib'
 import { dur, ease, shake } from '@/shared/lib/motion'
