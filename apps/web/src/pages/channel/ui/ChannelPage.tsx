@@ -3,6 +3,7 @@ import { useParams } from '@tanstack/react-router'
 import { channelQueries } from '@/entities/channel'
 import { guildQueries, useMyRole } from '@/entities/guild'
 import { ChatPanel } from '@/widgets/chat-panel'
+import { MiniAppsButton } from '@/widgets/mini-apps'
 import { usePlayerCard } from '@/widgets/player-card'
 
 export function ChannelPage() {
@@ -28,6 +29,9 @@ export function ChannelPage() {
           <span className="chat__hash">#</span>
           <h1 className="chat__title">{channel?.name}</h1>
           {channel?.topic && <span className="chat__topic">{channel.topic}</span>}
+          <span className="chat__head-actions">
+            <MiniAppsButton chatId={channelId} />
+          </span>
         </>
       }
     />

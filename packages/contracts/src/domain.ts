@@ -229,3 +229,32 @@ export interface ProfileLook {
   /** Страница профиля /u/:id: сцена фона и витрина любимых игр */
   page?: { scene?: GuildScene; games?: string[] }
 }
+
+/** Мини-приложение «Места»: общий список мест у лички или канала (задача бэкенду #47) */
+export type PlaceStatus = 'want' | 'planned' | 'visited'
+export type PlaceCategory = 'food' | 'coffee' | 'bar' | 'fun' | 'nature' | 'culture' | 'other'
+
+export interface Place {
+  id: Id
+  /** Личка или канал, к которому привязан список */
+  chatId: Id
+  title: string
+  address?: string
+  category: PlaceCategory
+  link?: string
+  note?: string
+  /** Фото — обычные вложения media (POST /media/uploads) */
+  photos: Extract<Attachment, { fileId: string }>[]
+  status: PlaceStatus
+  /** Оценка 1–5, когда уже сходили */
+  rating?: number
+  /** Когда идём (ISO), если запланировали */
+  plannedAt?: string
+  createdBy: Id
+  createdAt: string
+  updatedAt: string
+}
+
+/** Что игрок вводит в форме места; остальное ставит сервер */
+export type PlaceInput = Pick<Place, 'title' | 'category' | 'status' | 'photos'> &
+  Partial<Pick<Place, 'address' | 'link' | 'note' | 'rating' | 'plannedAt'>>

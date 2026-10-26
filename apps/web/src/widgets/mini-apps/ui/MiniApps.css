@@ -1,0 +1,67 @@
+/* Панель мини-приложения: в отличие от шторок раскладки, нужна на любой ширине экрана */
+.drawer[data-side="right"]:has(> .miniapp-drawer) {
+  display: block;
+}
+/* Справа шире обычной шторки, на телефоне — во весь экран */
+.drawer[data-side="right"] .miniapp-drawer {
+  width: min(440px, calc(100vw - 24px));
+}
+@media (max-width: 560px) {
+  .drawer[data-side="right"] .miniapp-drawer {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+}
+.miniapp {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.miniapp__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 10px 18px;
+}
+.miniapp__head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.miniapp__list {
+  margin: 0;
+  padding: 0 10px 14px;
+  list-style: none;
+}
+.miniapp__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+.miniapp__item:hover {
+  background: var(--surface-soft);
+}
+.miniapp__item b {
+  display: block;
+}
+.miniapp__item small {
+  color: var(--text-muted);
+}
+.miniapp__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-control);
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--accent-hi);
+}

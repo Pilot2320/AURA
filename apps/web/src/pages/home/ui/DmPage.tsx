@@ -10,6 +10,7 @@ import { useMicConstraints } from '@/features/voice-settings'
 import { http } from '@/shared/api'
 import { Button, Icon, LogoLoader, toast } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
+import { MiniAppsButton } from '@/widgets/mini-apps'
 import { usePlayerCard } from '@/widgets/player-card'
 import { CallStage } from '@/widgets/voice-stage'
 
@@ -100,6 +101,7 @@ export function DmPage() {
             <h1 className="chat__title">{user.nickname}</h1>
             <span className="chat__topic">{user.activity ?? presenceLabel[user.presence]}</span>
             <span className="chat__head-actions">
+              <MiniAppsButton chatId={channelId} />
               <button
                 type="button"
                 className="icon-btn"
