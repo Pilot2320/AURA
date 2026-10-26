@@ -93,7 +93,7 @@ export function PlayerCard({ card }: { card: PlayerCardData }) {
   const role = members.find((m) => m.id === user.id)?.role
   const rel = relationships.find((r) => r.userId === user.id)
 
-  const actions = self ? (
+  const own = self ? (
     <Button
       size="sm"
       icon="user"
@@ -135,6 +135,17 @@ export function PlayerCard({ card }: { card: PlayerCardData }) {
         </Button>
       )}
       <FollowChannelButton userId={user.id} />
+    </>
+  )
+  // Страница профиля — у всех: своя (оформить) и чужая (посмотреть витрину)
+  const actions = (
+    <>
+      {own}
+      <Link to="/u/$userId" params={{ userId: user.id }} className="btn btn--ghost btn--sm" onClick={close}>
+        <span className="btn__label">
+          <span className="btn__text">Профиль</span>
+        </span>
+      </Link>
     </>
   )
 

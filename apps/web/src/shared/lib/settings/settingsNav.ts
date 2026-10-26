@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 /** Разделы настроек профиля: ?settings=profile */
 export const userSettingsSections = [
   'profile',
+  'look',
   'account',
   'appearance',
   'voice',

@@ -1,0 +1,109 @@
+/* Предпросмотр: карточка игрока и строка чата — как вас увидят */
+.look-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.look-preview__chat {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+.look-preview__chat small {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.look-preview__chat p {
+  margin: 2px 0 0;
+}
+.look-preview__nick {
+  font-weight: 700;
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .look-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.look-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: rgb(var(--accent-rgb) / 0.1);
+  font-size: 13px;
+  color: var(--text-sub);
+}
+.look-swatches,
+.look-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.look-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+.look-swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+.look-swatch--custom {
+  display: inline-flex;
+  width: auto;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-soft);
+}
+.look-swatch--custom input {
+  width: 28px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.look-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 76px;
+  padding: 10px 8px;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  font-size: 12px;
+  color: var(--text-sub);
+}
+.look-options--frames .look-option {
+  padding-top: 14px;
+}
+.look-option[aria-pressed="true"] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+.look-status {
+  display: flex;
+  gap: 8px;
+}
+.look-status__emoji {
+  flex: none;
+  width: 64px;
+  text-align: center;
+}
+.look-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}

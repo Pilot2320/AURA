@@ -91,3 +91,11 @@
   width: fit-content;
   margin-top: 6px;
 }
+
+/* Свой статус из оформления профиля — под присутствием */
+.pcard__status {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+  overflow-wrap: anywhere;
+}

@@ -1,7 +1,7 @@
 import type { Message, User } from '@aura/contracts'
 import { m as motion } from 'motion/react'
 import type { MouseEvent, ReactNode } from 'react'
-import { Avatar, DevBadge, isTeam, MENTION_SPLIT } from '@/entities/user'
+import { Avatar, DevBadge, MENTION_SPLIT, Nick } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { mediaLayoutId } from '@/shared/ui'
 import { noteKindOf } from '../lib/notes'
@@ -80,12 +80,12 @@ export function MessageItem({
   const edited = message.edited || !!message.editedAt
   const clip = message.attachments?.find((a) => a.kind === 'clip')
   const name = (
-    <span
-      className={isTeam(author) ? 'msg__name dev-nick' : 'msg__name'}
+    <Nick
+      user={author}
+      name={displayName}
+      className="msg__name"
       style={{ color: author?.role === 'captain' ? 'var(--accent-text)' : nickColor(message.authorId) }}
-    >
-      {displayName ?? author?.nickname ?? 'unknown'}
-    </span>
+    />
   )
   const open =
     onAuthorClick && author ? (e: MouseEvent<HTMLElement>) => onAuthorClick(e.currentTarget) : undefined

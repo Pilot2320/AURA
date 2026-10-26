@@ -2,6 +2,8 @@ import type { PresenceStatus, User } from '@aura/contracts'
 import { useState } from 'react'
 import { cn } from '@/shared/lib'
 import { presenceColor, presenceLabel } from '../lib/presence'
+import { useLook } from '../model/lookDraft'
+import './Look.css'
 
 type Ring = 'accent' | 'speaking' | undefined
 
@@ -16,7 +18,7 @@ export function Avatar({
   presence,
   card = true,
 }: {
-  user: Pick<User, 'initials' | 'color' | 'nickname'> & Partial<Pick<User, 'avatarUrl' | 'id'>>
+  user: Pick<User, 'initials' | 'color' | 'nickname'> & Partial<Pick<User, 'avatarUrl' | 'id' | 'look'>>
   size?: number
   ring?: Ring
   /** Ромб присутствия в правом нижнем углу */
@@ -26,6 +28,8 @@ export function Avatar({
   // Картинка не загрузилась (удалили, нет сети) — остаются инициалы на цвете игрока
   const [broken, setBroken] = useState<string>()
   const src = user.avatarUrl && user.avatarUrl !== broken ? user.avatarUrl : undefined
+  // Рамка из оформления профиля; на совсем маленьких аватарах (меньше 24px) её не разглядеть — не рисуем
+  const frame = useLook(user)?.frame
   return (
     <span
       className={cn(
@@ -42,6 +46,7 @@ export function Avatar({
       ) : (
         user.initials
       )}
+      {frame && size >= 24 && <i className="avatar__frame" data-frame={frame} aria-hidden="true" />}
       {presence && (
         <i
           className="avatar__presence"

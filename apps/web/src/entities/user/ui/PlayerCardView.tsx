@@ -2,9 +2,10 @@ import type { GuildRole, User } from '@aura/contracts'
 import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { presenceColor, presenceLabel } from '../lib/presence'
-import { isTeam } from '../lib/team'
+import { useLook } from '../model/lookDraft'
 import { Avatar } from './Avatar'
 import { DevBadge } from './DevBadge'
+import { Nick } from './Nick'
 import './PlayerCardView.css'
 
 const roleLabel: Record<GuildRole, string> = { captain: 'Капитан', officer: 'Офицер', member: 'Боец' }
@@ -20,12 +21,13 @@ export function PlayerCardView({
   className,
 }: {
   user: Pick<User, 'nickname' | 'initials' | 'color'> &
-    Partial<Pick<User, 'presence' | 'activity' | 'bio' | 'rank' | 'avatarUrl' | 'bannerUrl'>>
+    Partial<Pick<User, 'id' | 'presence' | 'activity' | 'bio' | 'rank' | 'avatarUrl' | 'bannerUrl' | 'look'>>
   role?: GuildRole
   actions?: ReactNode
   className?: string
 }) {
   const presence = user.presence ?? 'offline'
+  const status = useLook(user)?.status
   return (
     <article
       data-no-card
@@ -42,12 +44,20 @@ export function PlayerCardView({
         <Avatar user={user} size={72} presence={presence} />
       </div>
       <div className="pcard__body">
-        <h3 className={cn('pcard__nick', isTeam(user) && 'dev-nick')}>{user.nickname}</h3>
+        <h3 className="pcard__nick">
+          <Nick user={user} />
+        </h3>
         <DevBadge user={user} full className="pcard__dev" />
         <p className="pcard__presence">
           <i style={{ background: presenceColor[presence] }} aria-hidden="true" />
           {user.activity || presenceLabel[presence]}
         </p>
+        {status && (
+          <p className="pcard__status">
+            {status.emoji && <span aria-hidden="true">{status.emoji} </span>}
+            {status.text}
+          </p>
+        )}
         {(role || user.rank) && (
           <p className="pcard__tags">
             {role && (

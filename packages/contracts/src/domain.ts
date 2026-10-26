@@ -24,6 +24,8 @@ export interface User {
   bio?: string
   /** Баннер в шапке карточки игрока (картинка); нет — градиент из color */
   bannerUrl?: string
+  /** Оформление профиля: ник, рамка, статус, страница (задача бэкенду #46) */
+  look?: ProfileLook
 }
 
 /** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
@@ -206,4 +208,24 @@ export interface DirectChannel {
   lastMessage?: string
   lastMessageAt?: string
   unread?: number
+}
+
+/** Как выглядит ник: обычный цветом, градиентом из двух цветов или со свечением */
+export type NickStyle = 'plain' | 'gradient' | 'glow'
+/** Значок рядом с ником */
+export type NickEmblem = 'chevron' | 'blade' | 'diamond' | 'flame' | 'crown' | 'shield'
+/** Рамка аватара — в фирменных острых формах */
+export type AvatarFrame = 'accent' | 'chevron' | 'blade' | 'facets' | 'gold'
+
+/**
+ * Оформление профиля, как в Steam: видно всем, где есть ник или аватар игрока.
+ * Хранится в core одним полем (PATCH /users/me { look }) — задача #46; пустое поле — без оформления
+ */
+export interface ProfileLook {
+  nick?: { style: NickStyle; colors: [string, string]; emblem?: NickEmblem }
+  frame?: AvatarFrame
+  /** Свой статус под ником: «🎯 ищу пати в ранкед» */
+  status?: { emoji?: string; text: string }
+  /** Страница профиля /u/:id: сцена фона и витрина любимых игр */
+  page?: { scene?: GuildScene; games?: string[] }
 }
