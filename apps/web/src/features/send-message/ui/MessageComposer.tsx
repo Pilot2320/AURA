@@ -1,7 +1,7 @@
 import type { Attachment } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { messageQueries, plainText, useComposer } from '@/entities/message'
+import { messageQueries, type NoteKind, plainText, useComposer } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { mentionAt, useUserMap } from '@/entities/user'
 import { ApiError, realtime, uploadMedia } from '@/shared/api'
@@ -11,6 +11,7 @@ import { candidateNick, mentionCandidates } from '../model/mentionCandidates'
 import { useSendMessage } from '../model/useSendMessage'
 import { AttachmentChip } from './AttachmentChip'
 import { MentionSuggest, mentionOptionId } from './MentionSuggest'
+import { NoteRecorder } from './NoteRecorder'
 
 /** Что принимает media (POST /media/uploads): фото и видео */
 const ACCEPT = [
@@ -45,6 +46,8 @@ const TYPING_EVERY_MS = 3000
 export function MessageComposer({ channelId, placeholder }: { channelId: string; placeholder: string }) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState<File[]>([])
+  // Идёт запись голосового или кружка — она стоит вместо строки ввода
+  const [note, setNote] = useState<NoteKind | null>(null)
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   /** Фокус всегда возвращается в поле: иначе Enter нажимал бы «+» (выбор файла) или «Отправить» */
@@ -190,6 +193,25 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
     }
   }
 
+  const sendNote = async (file: File) => {
+    setNote(null)
+    setBusy(true)
+    try {
+      const attachment = await uploadMedia(file)
+      send.mutate({ text: '', attachments: [attachment], replyToId })
+      if (replyToId) cancelReply(channelId)
+    } catch (err) {
+      toast({
+        tone: 'error',
+        title: file.name.includes('voice') ? 'Голосовое не отправилось' : 'Кружок не отправился',
+        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const empty = !text.trim() && files.length === 0
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const value = text.trim()
@@ -252,61 +274,90 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
         />
       )}
       <div className="composer__row">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Прикрепить фото или видео"
-          onClick={() => fileRef.current?.click()}
-        >
-          <Icon name="plus" size={18} />
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-          multiple
-          hidden
-          onChange={(e) => {
-            addFiles([...(e.target.files ?? [])])
-            e.target.value = ''
-          }}
-        />
-        <textarea
-          ref={textRef}
-          className="composer__field"
-          rows={1}
-          value={text}
-          onKeyDown={onKeyDown}
-          onPaste={onPaste}
-          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          onChange={(e) => {
-            const value = e.target.value
-            setText(value)
-            setCaret(e.target.selectionStart)
-            setMentionActive(0)
-            if (value.trim()) {
-              const now = Date.now()
-              if (now - typedAt.current > TYPING_EVERY_MS) {
-                typedAt.current = now
-                realtime.emit('typing:started', { channelId, userId: meId })
-              }
-            }
-          }}
-          placeholder={placeholder}
-          aria-label="Сообщение"
-          aria-autocomplete="list"
-          aria-controls={suggesting ? 'mention-list' : undefined}
-          aria-activedescendant={suggesting ? mentionOptionId(active) : undefined}
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          size="sm"
-          icon="send"
-          aria-label="Отправить"
-          loading={busy}
-          disabled={busy}
-        />
+        {note ? (
+          <NoteRecorder kind={note} onSend={(f) => void sendNote(f)} onCancel={() => setNote(null)} />
+        ) : (
+          <>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Прикрепить фото или видео"
+              onClick={() => fileRef.current?.click()}
+            >
+              <Icon name="plus" size={18} />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+              multiple
+              hidden
+              onChange={(e) => {
+                addFiles([...(e.target.files ?? [])])
+                e.target.value = ''
+              }}
+            />
+            <textarea
+              ref={textRef}
+              className="composer__field"
+              rows={1}
+              value={text}
+              onKeyDown={onKeyDown}
+              onPaste={onPaste}
+              onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+              onChange={(e) => {
+                const value = e.target.value
+                setText(value)
+                setCaret(e.target.selectionStart)
+                setMentionActive(0)
+                if (value.trim()) {
+                  const now = Date.now()
+                  if (now - typedAt.current > TYPING_EVERY_MS) {
+                    typedAt.current = now
+                    realtime.emit('typing:started', { channelId, userId: meId })
+                  }
+                }
+              }}
+              placeholder={placeholder}
+              aria-label="Сообщение"
+              aria-autocomplete="list"
+              aria-controls={suggesting ? 'mention-list' : undefined}
+              aria-activedescendant={suggesting ? mentionOptionId(active) : undefined}
+            />
+            {empty && !busy ? (
+              <>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Записать голосовое"
+                  title="Голосовое"
+                  onClick={() => setNote('voice')}
+                >
+                  <Icon name="mic" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Записать кружок"
+                  title="Кружок"
+                  onClick={() => setNote('circle')}
+                >
+                  <Icon name="camera" size={18} />
+                </button>
+              </>
+            ) : (
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                icon="send"
+                aria-label="Отправить"
+                loading={busy}
+                disabled={busy}
+              />
+            )}
+          </>
+        )}
       </div>
     </form>
   )

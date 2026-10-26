@@ -82,3 +82,9 @@
     overflow-y: auto;
   }
 }
+
+/* «Камера» и рядом «Перевернуть», пока камера включена */
+.menu-anchor:has(> .hud-btn--flip) {
+  display: inline-flex;
+  gap: 6px;
+}

@@ -4,8 +4,10 @@ import type { MouseEvent, ReactNode } from 'react'
 import { Avatar, DevBadge, isTeam, MENTION_SPLIT } from '@/entities/user'
 import { formatTime } from '@/shared/lib'
 import { mediaLayoutId } from '@/shared/ui'
+import { noteKindOf } from '../lib/notes'
 import { parseReply } from '../lib/reply'
 import { ClipCard } from './ClipCard'
+import { NoteView } from './Notes'
 
 const nickColors = ['var(--nick-1)', 'var(--nick-2)', 'var(--nick-3)', 'var(--nick-4)']
 const nickColor = (id: string) =>
@@ -160,7 +162,11 @@ export function MessageItem({
             </p>
           ))}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
-        {message.attachments?.some((a) => a.kind === 'image' || a.kind === 'video') && (
+        {message.attachments?.map((a) => {
+          const note = a.kind === 'video' ? noteKindOf(a) : null
+          return a.kind === 'video' && note ? <NoteView key={a.fileId} file={a} kind={note} /> : null
+        })}
+        {message.attachments?.some((a) => (a.kind === 'image' || a.kind === 'video') && !noteKindOf(a)) && (
           <div className="msg__media">
             {message.attachments.map((a) =>
               a.kind === 'image' ? (
@@ -182,7 +188,7 @@ export function MessageItem({
                 ) : (
                   <img key={a.fileId} className="msg__image" src={a.url} alt={a.name} />
                 )
-              ) : a.kind === 'video' ? (
+              ) : a.kind === 'video' && !noteKindOf(a) ? (
                 // biome-ignore lint/a11y/useMediaCaption: у загруженного ролика нет отдельной дорожки субтитров
                 <video key={a.fileId} className="msg__video" src={a.url} controls preload="metadata" />
               ) : null,
