@@ -12,10 +12,12 @@ COPY services/aura_common services/aura_common
 ARG APP
 COPY services/${APP} services/${APP}
 
-ENV MIX_ENV=prod
+ENV MIX_ENV=prod \
+    HEX_HTTP_TIMEOUT=120
 
 WORKDIR /aura/services/${APP}
-RUN mix deps.get --only prod && mix compile
+RUN (mix deps.get --only prod || (sleep 2 && mix deps.get --only prod) || (sleep 5 && mix deps.get --only prod)) \
+    && mix compile
 
 EXPOSE 4000
 HEALTHCHECK --interval=10s --retries=12 CMD curl -fsS http://127.0.0.1:4000/health
