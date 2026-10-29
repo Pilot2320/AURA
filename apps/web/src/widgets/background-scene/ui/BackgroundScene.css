@@ -123,3 +123,9 @@
 :root[data-overlay] .scene * {
   animation-play-state: paused;
 }
+/* Под окном (выбор фона в настройках) сцена меняется сразу: 1,4 с перетекания left/top/размеров под размытым стеклом
+   окна — пересчёт раскладки и перерисовка backdrop-filter каждый кадр, видеокарта не успевала и окно чернело */
+:root[data-overlay] .scene__shape,
+:root[data-overlay] .scene__band {
+  transition: none;
+}

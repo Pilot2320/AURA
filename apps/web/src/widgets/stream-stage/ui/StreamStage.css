@@ -8,6 +8,9 @@
   position: relative;
   aspect-ratio: 16 / 9;
   max-height: calc(100dvh - 260px);
+  /* Под видео выросло (пульт ведущего вторым рядом) — видео ниже, а не прокрутка: кадр вписан (object-fit) */
+  flex: 0 1 auto;
+  min-height: 160px;
   width: 100%;
   border-radius: var(--radius-control);
   overflow: hidden;
