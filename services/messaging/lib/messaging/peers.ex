@@ -11,7 +11,28 @@ defmodule Messaging.Peers do
     _ -> dm_partners(user_id)
   end
 
-  defp dm_partners(user_id) do
+  @doc """
+  Можно ли открыть новую личку: только с другом или участником общего клана (#41). Писать незнакомым по id
+  нельзя — иначе любой, кто увидел id (в эфире, в старом сообщении), мог бы написать кому угодно
+  """
+  def related?(user_id, other_id) do
+    common_guild?(user_id, other_id) or other_id in friends(user_id)
+  end
+
+  defp common_guild?(a, b) do
+    from(m1 in Messaging.Directory.GuildMember,
+      join: m2 in Messaging.Directory.GuildMember,
+      on: m1.guild_id == m2.guild_id,
+      where: m1.user_id == ^a and m2.user_id == ^b,
+      select: 1,
+      limit: 1
+    )
+    |> Repo.one()
+    |> Kernel.==(1)
+  end
+
+  @doc "Собеседники по личкам"
+  def dm_partners(user_id) do
     from(d in DirectChannel, where: d.user_a == ^user_id or d.user_b == ^user_id)
     |> Repo.all()
     |> Enum.map(fn row -> if row.user_a == user_id, do: row.user_b, else: row.user_a end)

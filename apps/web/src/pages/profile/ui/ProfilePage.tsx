@@ -29,7 +29,7 @@ const hexRgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i
  */
 export function ProfilePage() {
   const { userId } = useParams({ from: '/_app/u/$userId' })
-  const users = useUserMap()
+  const users = useUserMap([userId])
   const { data: me } = useQuery(userQueries.me())
   const user = me?.id === userId ? me : users.get(userId)
   const look = useLook(user)

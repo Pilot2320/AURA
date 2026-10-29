@@ -15,8 +15,21 @@ defmodule CoreWeb.UserController do
 
   action_fallback CoreWeb.FallbackController
 
+  # Только знакомые игроки (#41), а не все игроки платформы
   def index(conn, _) do
-    render(conn, :index, users: Core.Accounts.list_users())
+    render(conn, :index, users: Core.Accounts.related_users(conn.assigns.current_user_id))
+  end
+
+  def show(conn, %{"id" => id}) do
+    with {:ok, profile} <- Core.Accounts.get_user(id) do
+      render(conn, :show, profile: profile)
+    end
+  end
+
+  def by_nickname(conn, %{"nickname" => nickname}) do
+    with {:ok, profile} <- Core.Accounts.find_by_nickname(nickname) do
+      render(conn, :show, profile: profile)
+    end
   end
 
   def me(conn, _) do

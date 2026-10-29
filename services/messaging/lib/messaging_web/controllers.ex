@@ -112,7 +112,10 @@ defmodule MessagingWeb.AccessController do
   end
 
   def dms(conn, %{"id" => user_id}) do
-    json(conn, %{channelIds: Messaging.Chat.dm_channel_ids(user_id)})
+    json(conn, %{
+      channelIds: Messaging.Chat.dm_channel_ids(user_id),
+      peerIds: Messaging.Peers.dm_partners(user_id)
+    })
   end
 
   def online(conn, %{"id" => guild_id}) do

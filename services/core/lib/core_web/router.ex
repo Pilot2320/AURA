@@ -42,8 +42,10 @@ defmodule CoreWeb.Router do
 
     get "/users", UserController, :index
     get "/users/me", UserController, :me
+    get "/users/by-nickname/:nickname", UserController, :by_nickname
     patch "/users/me", UserController, :update
     delete "/users/me", UserController, :delete
+    get "/users/:id", UserController, :show
 
     get "/users/me/relationships", RelationshipController, :index
     post "/users/me/relationships", RelationshipController, :create

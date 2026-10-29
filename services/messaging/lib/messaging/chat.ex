@@ -215,25 +215,34 @@ defmodule Messaging.Chat do
       true ->
         {a, b} = if user_id < other_id, do: {user_id, other_id}, else: {other_id, user_id}
 
-        direct =
-          case Repo.get_by(DirectChannel, user_a: a, user_b: b) do
-            nil ->
-              Repo.transaction(fn ->
-                channel = %Channel{} |> Ecto.Changeset.change(%{kind: "dm"}) |> Repo.insert!()
+        case Repo.get_by(DirectChannel, user_a: a, user_b: b) do
+          nil ->
+            if Messaging.Peers.related?(user_id, other_id),
+              do: create_dm(user_id, a, b),
+              else: {:error, :not_related}
 
-                %DirectChannel{}
-                |> Ecto.Changeset.change(%{channel_id: channel.id, user_a: a, user_b: b})
-                |> Repo.insert!()
-              end)
-              |> elem(1)
-
-            existing ->
-              existing
-          end
-
-        {:ok, List.first(Enum.filter(list_dms(user_id), &(&1.id == direct.channel_id)))}
+          existing ->
+            {:ok, dm_view(user_id, existing)}
+        end
     end
   end
+
+  defp create_dm(user_id, a, b) do
+    direct =
+      Repo.transaction(fn ->
+        channel = %Channel{} |> Ecto.Changeset.change(%{kind: "dm"}) |> Repo.insert!()
+
+        %DirectChannel{}
+        |> Ecto.Changeset.change(%{channel_id: channel.id, user_a: a, user_b: b})
+        |> Repo.insert!()
+      end)
+      |> elem(1)
+
+    {:ok, dm_view(user_id, direct)}
+  end
+
+  defp dm_view(user_id, direct),
+    do: List.first(Enum.filter(list_dms(user_id), &(&1.id == direct.channel_id)))
 
   def reaction_map(ids, user_id) do
     if ids == [] do

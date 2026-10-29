@@ -8,7 +8,7 @@ import { GlassPanel, Icon, Soon } from '@/shared/ui'
 import './LiveSidebar.css'
 
 function ChannelRow({ stream }: { stream: LiveStream }) {
-  const host = useUserMap().get(stream.hostId)
+  const host = useUserMap([stream.hostId]).get(stream.hostId)
   return (
     <li>
       <Link to="/live/$streamId" params={{ streamId: stream.id }} className="lside__row">

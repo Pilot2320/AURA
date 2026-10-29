@@ -53,9 +53,10 @@ function StreamCard({ stream, host }: { stream: LiveStream; host?: User }) {
 export function LiveBrowsePage() {
   const { category } = useSearch({ from: '/_app/live/' })
   const navigate = useNavigate()
-  const users = useUserMap()
   const { data: live = [], isSuccess } = useQuery(streamQueries.live())
   const { data: following = [] } = useQuery(streamQueries.following())
+  // Ведущие эфиров площадки обычно не среди знакомых — дозапрашиваем по id
+  const users = useUserMap([...live, ...following].map((s) => s.hostId))
   const followedIds = new Set(following.map((s) => s.id))
   const shown = live.filter((s) => !category || s.category === category)
   const followingShown = following.filter((s) => !category || s.category === category)

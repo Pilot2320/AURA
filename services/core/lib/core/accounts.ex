@@ -122,6 +122,59 @@ defmodule Core.Accounts do
     Profile |> order_by([p], asc: p.nickname) |> Repo.all()
   end
 
+  @doc """
+  Игроки, которых этот игрок знает (#41): он сам, друзья и заявки, участники его кланов, собеседники по личкам.
+  Раньше GET /users отдавал всех игроков платформы любому вошедшему
+  """
+  def related_users(user_id) do
+    relations =
+      from(r in Core.Relationships.Relationship,
+        where: r.requester_id == ^user_id or r.addressee_id == ^user_id,
+        select: [r.requester_id, r.addressee_id]
+      )
+      |> Repo.all()
+      |> List.flatten()
+
+    my_guilds =
+      from(m in Core.Guilds.Membership, where: m.user_id == ^user_id, select: m.guild_id)
+
+    clanmates =
+      from(m in Core.Guilds.Membership,
+        where: m.guild_id in subquery(my_guilds),
+        select: m.user_id
+      )
+      |> Repo.all()
+
+    ids =
+      Enum.uniq([user_id | relations ++ clanmates ++ Core.PresenceClient.dm_peer_ids(user_id)])
+
+    Profile |> where([p], p.id in ^ids) |> order_by([p], asc: p.nickname) |> Repo.all()
+  end
+
+  @doc "Один игрок по id (кроме удалённых) — id случайные, перебором их не найти"
+  def get_user(id) do
+    with true <- uuid?(id),
+         false <- deleted?(id),
+         %Profile{} = profile <- Repo.get(Profile, id) do
+      {:ok, profile}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc "Игрок по точному нику (без учёта регистра) — для заявки в друзья, если знаешь ник"
+  def find_by_nickname(nickname) when is_binary(nickname) do
+    case get_by_nickname(String.trim(nickname)) do
+      %Profile{id: id} = profile ->
+        if deleted?(id), do: {:error, :not_found}, else: {:ok, profile}
+
+      nil ->
+        {:error, :not_found}
+    end
+  end
+
+  defp uuid?(id), do: is_binary(id) and match?({:ok, _}, Ecto.UUID.cast(id))
+
   def get_by_nickname(nickname) do
     Profile
     |> where([p], fragment("lower(?) = lower(?)", p.nickname, ^nickname))
