@@ -65,6 +65,7 @@ services:
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/core
       MEDIA_URL: http://media:4000
       MESSAGING_URL: http://messaging:4000
+      AURA_TEAM: ${AURA_TEAM:-}
     depends_on:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }
