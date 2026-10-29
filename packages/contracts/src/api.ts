@@ -1,4 +1,4 @@
-import type { Guild, GuildRole, GuildScene, LiveStream, User, VoiceSession } from './domain'
+import type { Guild, GuildRole, GuildScene, LiveStream, ProfileLook, User, VoiceSession } from './domain'
 
 /**
  * Форма запросов и ответов HTTP API. Соглашения (camelCase, ошибки, пагинация) — docs/team/backend.md.
@@ -132,6 +132,8 @@ export interface UpdateProfileRequest {
   avatarFileId?: string | null
   /** fileId баннера карточки игрока; null — убрать */
   bannerFileId?: string | null
+  /** Оформление профиля целиком; null — сбросить (#46) */
+  look?: ProfileLook | null
 }
 
 /** POST /auth/password */

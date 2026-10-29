@@ -6,7 +6,7 @@ import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { plainText } from '@/entities/message'
 import { useChannelUnread } from '@/entities/unread'
-import { Avatar, DevBadge, isTeam, useUserMap } from '@/entities/user'
+import { Avatar, DevBadge, isTeam, Nick, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
@@ -67,7 +67,7 @@ export function DmList() {
                 <Avatar user={user} size={36} presence={user.presence} />
                 <span className="dm__text">
                   <b className={isTeam(user) ? 'dev-nick' : undefined}>
-                    {user.nickname}
+                    <Nick user={user} />
                     <DevBadge user={user} compact />
                   </b>
                   <small>{dm.lastMessage && plainText(dm.lastMessage)}</small>

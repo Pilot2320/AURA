@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { guildQueries, useMyRole } from '@/entities/guild'
 import { useSession } from '@/entities/session'
-import { Avatar, DevBadge, isTeam, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
+import { Avatar, DevBadge, isTeam, Nick, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
 import { Button, Field, Select, SettingsGroup, SettingsRow } from '@/shared/ui'
 import { useGuildManage } from '../model/useGuildManage'
 import './GuildSettings.css'
@@ -70,7 +70,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
               <span className="gset__member">
                 <Avatar user={m} size={34} presence={presence} />
                 <span className={isTeam(m) ? 'gset__member-name dev-nick' : 'gset__member-name'}>
-                  {m.nickname}
+                  <Nick user={m} />
                   <DevBadge user={m} />
                   {self && <span className="gset__you">вы</span>}
                 </span>

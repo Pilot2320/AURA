@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useParams } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { streamQueries } from '@/entities/stream'
-import { Avatar, userQueries, useUserMap } from '@/entities/user'
+import { Avatar, Nick, userQueries, useUserMap } from '@/entities/user'
 import { FollowChannelButton } from '@/features/stream-follow'
 import { Emblem, GlassPanel, Icon, LogoLoader, Soon } from '@/shared/ui'
 import './LiveChannelPage.css'
@@ -43,7 +43,9 @@ export function LiveChannelPage() {
           <Avatar user={user} size={88} />
         </span>
         <div className="lchan__who">
-          <h1>{user.nickname}</h1>
+          <h1>
+            <Nick user={user} />
+          </h1>
           <span>
             подписчики <Soon api="GET /users/:id/stream-channel, #37" />
           </span>

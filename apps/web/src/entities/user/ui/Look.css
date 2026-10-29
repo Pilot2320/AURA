@@ -1,0 +1,130 @@
+/* ===== Оформление профиля (entities/user/lib/look): ник и рамки аватара. Всё статично — правило 120 к/с ===== */
+.nick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.nick--plain {
+  color: var(--nick-a);
+}
+.nick--gradient {
+  background: linear-gradient(100deg, var(--nick-a), var(--nick-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nick--glow {
+  color: var(--nick-a);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--nick-b) 75%, transparent);
+}
+.nick__emblem {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  /* В размер ника: в чате мелкий, на странице профиля — крупный */
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, var(--nick-b, var(--accent)) 24%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nick-b, var(--accent)) 55%, transparent);
+  color: var(--nick-b, var(--accent));
+  -webkit-text-fill-color: currentColor;
+  font-style: normal;
+}
+.nick__emblem svg {
+  width: 76%;
+  height: 76%;
+}
+/* Начертание: «клинок» — наклонный жирный, как в логотипе AURA; «капс» — разрядкой */
+.nick[data-font="blade"] {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.nick[data-font="caps"] {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 0.92em;
+}
+/* Светлая тема: светлые цвета ника темнеют, чтобы контраст не падал ниже 4.5:1 */
+[data-theme="light"] :is(.nick--plain, .nick--gradient, .nick--glow) {
+  filter: brightness(0.55) saturate(1.3);
+}
+
+/* Рамка выходит за аватар на 4.5px — без полей её срезали бы края списков с прокруткой («Клан онлайн», лички) */
+.avatar:has(> .avatar__frame) {
+  margin: 5px;
+}
+/* Градиенты рамок симметричны (два одинаковых цикла): иначе светлая сторона и тёмная читаются как сдвинутое
+   кольцо-полумесяц. Рамка — кольцо чуть шире аватара; украшения шеврона и клинка выходят за круг */
+.avatar__frame {
+  position: absolute;
+  /* Кольцо 2.5px снаружи и прозрачный зазор 2px до аватара: виден фон, кольцо не сливается с цветом аватара */
+  inset: -4.5px;
+  border-radius: 50%;
+  corner-shape: round;
+  pointer-events: none;
+}
+.avatar__frame[data-frame="accent"],
+.avatar__frame[data-frame="chevron"],
+.avatar__frame[data-frame="blade"] {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+.avatar__frame[data-frame="double"] {
+  inset: -6.5px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent-lo),
+    inset 0 0 0 3px var(--bg),
+    inset 0 0 0 4.5px var(--accent);
+}
+.avatar__frame[data-frame="facets"],
+.avatar__frame[data-frame="gold"],
+.avatar__frame[data-frame="flame"],
+.avatar__frame[data-frame="ice"] {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.avatar__frame[data-frame="facets"] {
+  background: conic-gradient(
+    from 20deg,
+    var(--accent-hi) 0 25%,
+    var(--accent) 0 50%,
+    var(--accent-lo) 0 75%,
+    var(--accent) 0
+  );
+}
+.avatar__frame[data-frame="gold"] {
+  background: conic-gradient(from 45deg, #ffe29a, #c8902e, #ffe29a, #c8902e, #ffe29a);
+}
+.avatar__frame[data-frame="flame"] {
+  background: conic-gradient(from 45deg, #ffb347, #ff6a3d, #ffb347, #ff6a3d, #ffb347);
+}
+.avatar__frame[data-frame="ice"] {
+  background: conic-gradient(from 45deg, #d6f7ff, #4fb8ff, #d6f7ff, #4fb8ff, #d6f7ff);
+}
+/* Шеврон из эмблемы — над аватаром */
+.avatar__frame[data-frame="chevron"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -16%;
+  width: 48%;
+  aspect-ratio: 34 / 18;
+  translate: -50% 0;
+  background: var(--accent);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 35%, 50% 100%, 0 35%);
+}
+/* Клинок — снизу, стальной */
+.avatar__frame[data-frame="blade"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -13%;
+  width: 12%;
+  aspect-ratio: 1 / 2.6;
+  translate: -50% 0;
+  background: linear-gradient(90deg, var(--blade-hi, #fff), var(--blade-lo, #8c88a4));
+  clip-path: polygon(50% 100%, 100% 22%, 50% 0, 0 22%);
+}

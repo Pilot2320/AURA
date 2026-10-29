@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { swatchFor } from '@/entities/guild'
-import { Avatar, userQueries } from '@/entities/user'
+import { Avatar, Nick, userQueries } from '@/entities/user'
 import type { GuildDraft } from '@/features/create-guild'
 import { spring } from '@/shared/lib/motion'
 import { GlassPanel } from '@/shared/ui'
@@ -62,7 +62,7 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
       <div className="clan-preview__chat">
         {me && <Avatar user={me} size={34} />}
         <div>
-          <b>{me?.nickname}</b>
+          <b>{me && <Nick user={me} />}</b>
           <p>
             Добро пожаловать в <span className="clan-preview__name">{name}</span>! Знакомьтесь в #общий и
             заходите в голосовой канал.

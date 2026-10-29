@@ -1,0 +1,101 @@
+/* Голосовое: кнопка, «волна» (нажатие — перемотка), время */
+.vnote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(320px, 100%);
+  margin-top: 4px;
+  padding: 6px 12px 6px 6px;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+.vnote__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.vnote__wave {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  min-width: 0;
+}
+.vnote__wave i {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0.45;
+}
+.vnote__wave i[data-done] {
+  background: var(--accent-hi);
+  opacity: 1;
+}
+.vnote__time {
+  flex: none;
+  min-width: 34px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Кружок: круглое видео с кольцом хода проигрывания */
+.cnote {
+  position: relative;
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin-top: 4px;
+  border-radius: 50%;
+  corner-shape: round;
+  overflow: hidden;
+  background: #000;
+}
+.cnote__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cnote__ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.cnote:not([data-playing]) .cnote__ring {
+  stroke: rgb(255 255 255 / 0.25);
+}
+.cnote__badge {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .cnote {
+    width: 168px;
+    height: 168px;
+  }
+}

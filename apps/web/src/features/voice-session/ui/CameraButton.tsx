@@ -45,6 +45,14 @@ export function CameraButton({
   }
 
   const choose = cameras.length > 1 && !cameraOn
+  // Во время звонка — следующая камера по кругу (на телефоне: фронтальная ↔ основная). Сохраняем выбор,
+  // а VoiceSync переключает включённую камеру на лету
+  const flip = () => {
+    const i = cameras.findIndex((c) => c.deviceId === current)
+    // Камера «как в системе» — обычно первая в списке, поэтому переворот ведёт ко второй
+    const next = cameras[i < 0 ? 1 : (i + 1) % cameras.length]
+    if (next) onPick(next.deviceId)
+  }
 
   return (
     <div className="menu-anchor" ref={ref}>
@@ -62,6 +70,16 @@ export function CameraButton({
       >
         Камера
       </Button>
+      {cameraOn && cameras.length > 1 && (
+        <Button
+          size="sm"
+          icon="flip"
+          className="hud-btn hud-btn--flip"
+          aria-label="Перевернуть камеру"
+          title="Перевернуть камеру"
+          onClick={flip}
+        />
+      )}
       {open && (
         <div className="screen-menu" role="menu" aria-label="Какую камеру включить">
           <span className="caps screen-menu__title">Какую камеру включить</span>

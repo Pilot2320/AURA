@@ -1,0 +1,270 @@
+.miniapp__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 14px 14px;
+}
+.places__bar {
+  padding: 0 14px 8px;
+}
+.places__note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.places__filters {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.places__sub {
+  margin: 16px 4px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.places__empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-sub);
+}
+.places__empty p {
+  margin: 0;
+  font-size: 13.5px;
+}
+.places__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--divider);
+}
+
+/* Строка места: фото или эмодзи категории, название, адрес или дата, статус и оценка */
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+.prow:hover {
+  background: var(--surface-soft);
+}
+.prow__thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-small);
+  object-fit: cover;
+}
+.prow__thumb--emoji {
+  display: grid;
+  place-items: center;
+  background: var(--surface-soft);
+  font-size: 22px;
+}
+.prow__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.prow__text b,
+.prow__text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prow__text small {
+  color: var(--text-muted);
+}
+.prow__side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.pbadge {
+  padding: 2px 8px;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-soft);
+  color: var(--text-sub);
+}
+.pbadge[data-status="planned"] {
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--accent-hi);
+}
+.pbadge[data-status="visited"] {
+  background: rgb(18 216 165 / 0.16);
+  color: #4fe3b8;
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--text-muted);
+}
+.stars [data-on],
+.stars [aria-pressed="true"] {
+  color: #ffc94d;
+  fill: #ffc94d;
+}
+.stars button {
+  padding: 2px;
+}
+
+/* Карточка места */
+.pdetail p {
+  margin: 0 0 8px;
+}
+.pdetail__photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  scroll-snap-type: x mandatory;
+}
+.pdetail__photos img {
+  flex: none;
+  width: 82%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  scroll-snap-align: start;
+}
+.pdetail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pdetail__when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.pdetail__note {
+  color: var(--text-sub);
+  white-space: pre-wrap;
+}
+.pdetail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent-text, var(--accent-hi));
+}
+.pdetail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Форма */
+.pform {
+  display: grid;
+  gap: 14px;
+}
+.pform__field {
+  display: grid;
+  gap: 6px;
+}
+.pform__field > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.pform__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pchip {
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+.pchip[aria-pressed="true"] {
+  background: rgb(var(--accent-rgb) / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.5);
+}
+.pform__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pform__photo,
+.pform__add {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-small);
+}
+.pform__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.pform__photo button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.pform__add {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--surface-soft-border);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.pform__add[aria-busy] {
+  opacity: 0.6;
+}
+.pform__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Встроенная карта места */
+.pdetail__map {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin: 4px 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+/* Прошедший план: строка места и «Сходили» — одним нажатием в «Были» */
+.places__past {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.places__past .prow {
+  flex: 1;
+  min-width: 0;
+}
+.pbadge[data-status="past"] {
+  color: var(--text-muted);
+}

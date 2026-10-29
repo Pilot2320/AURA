@@ -3,7 +3,7 @@ import { Avatar, isTeam, userQueries } from '@/entities/user'
 import { AppearanceSettings } from '@/features/appearance-settings'
 import { AccountSettings } from '@/features/auth'
 import { DesktopDownload } from '@/features/desktop-download'
-import { ProfileSettings } from '@/features/edit-profile'
+import { LookSettings, ProfileSettings } from '@/features/edit-profile'
 import { ModerationSettings } from '@/features/moderation'
 import { NotificationSettings } from '@/features/notification-settings'
 import { useVoicePrefs, VoiceSettings } from '@/features/voice-settings'
@@ -13,6 +13,7 @@ import { SettingsSheet, type SheetSection } from './SettingsSheet'
 
 const sections: ReadonlyArray<SheetSection<UserSettingsSection>> = [
   { id: 'profile', label: 'Профиль', icon: 'user' },
+  { id: 'look', label: 'Оформление', icon: 'crown' },
   { id: 'account', label: 'Аккаунт', icon: 'lock' },
   { id: 'appearance', label: 'Внешний вид', icon: 'palette' },
   { id: 'voice', label: 'Звук и видео', icon: 'mic' },
@@ -40,6 +41,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
       footer={`AURA ${__APP_VERSION__}`}
     >
       {section === 'profile' && (me ? <ProfileSettings me={me} /> : <LogoLoader />)}
+      {section === 'look' && (me ? <LookSettings me={me} /> : <LogoLoader />)}
       {section === 'account' && <AccountSettings />}
       {section === 'appearance' && <AppearanceSettings />}
       {section === 'voice' && <VoiceSettings />}

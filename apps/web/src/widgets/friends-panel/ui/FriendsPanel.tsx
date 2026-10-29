@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { useState } from 'react'
 import { friendQueries } from '@/entities/friend'
-import { Avatar, presenceLabel, presenceOrder, useUserMap } from '@/entities/user'
+import { Avatar, Nick, presenceLabel, presenceOrder, useUserMap } from '@/entities/user'
 import { AddFriendForm, FriendActions } from '@/features/friend-actions'
 import { dur, ease } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Icon, Segmented } from '@/shared/ui'
@@ -83,7 +83,7 @@ export function FriendsPanel() {
                   />
                   <div className="friend__text">
                     <b>
-                      {user.nickname}
+                      <Nick user={user} />
                       {user.rank && <span className="tag tag--rank">{user.rank}</span>}
                     </b>
                     <small data-presence={r.status === 'friend' ? user.presence : r.status}>{status}</small>

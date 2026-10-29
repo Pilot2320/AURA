@@ -1,5 +1,6 @@
 export { Button } from './Button'
 export { Checkbox } from './Checkbox'
+export { ColorPicker } from './ColorPicker'
 export { CropDialog, type CropKind } from './CropDialog'
 export { Drawer } from './Drawer'
 export { Emblem } from './Emblem'

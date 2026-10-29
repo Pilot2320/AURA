@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { type InboxItem, type InboxKind, useInbox, useInboxUnreadCount } from '@/entities/inbox'
-import { Avatar, useUserMap } from '@/entities/user'
+import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatWhen } from '@/shared/lib'
 import { dur, ease } from '@/shared/lib/motion'
 import { useSettingsNav } from '@/shared/lib/settings'
@@ -122,7 +122,7 @@ export function NotificationBell() {
                           {author ? <Avatar user={author} size={34} /> : <span className="bell__noavatar" />}
                           <span className="bell__body">
                             <span className="bell__line">
-                              <b>{author?.nickname ?? 'Игрок'}</b>
+                              <b>{author ? <Nick user={author} /> : 'Игрок'}</b>
                               <span className="bell__kind" data-kind={item.kind}>
                                 {kindLabel[item.kind]}
                               </span>

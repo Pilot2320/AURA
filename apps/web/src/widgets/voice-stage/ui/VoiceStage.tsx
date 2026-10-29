@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
-import { userQueries, useUserMap } from '@/entities/user'
+import { Nick, userQueries, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { useVoiceControls, useVoiceSession, VoiceVideo } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
@@ -98,7 +98,9 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
                   </>
                 ) : (
                   <>
-                    <b>{stagedUser.nickname}</b>{' '}
+                    <b>
+                      <Nick user={stagedUser} />
+                    </b>{' '}
                     {staged?.source === 'camera' ? '— камера' : 'показывает экран'}
                     {inRoom ? '' : ' — войдите в канал, чтобы смотреть'}
                   </>

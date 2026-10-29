@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { friendQueries } from '@/entities/friend'
 import { streamQueries } from '@/entities/stream'
-import { Avatar, presenceOrder, useUserMap } from '@/entities/user'
+import { Avatar, Nick, presenceOrder, useUserMap } from '@/entities/user'
 import { GlassPanel } from '@/shared/ui'
 import './NowPlaying.css'
 
@@ -30,7 +30,7 @@ function FollowingStreams() {
               <Link to="/live/$streamId" params={{ streamId: s.id }} className="now__item now__item--link">
                 {host && <Avatar user={host} size={42} presence="streaming" />}
                 <div className="now__text">
-                  <b>{host?.nickname ?? 'Ведущий'}</b>
+                  <b>{host ? <Nick user={host} /> : 'Ведущий'}</b>
                   <small data-presence="streaming">{s.title}</small>
                 </div>
                 <span className="badge-live">LIVE</span>
@@ -70,7 +70,9 @@ export function NowPlaying() {
             <li key={u.id} className="now__item">
               <Avatar user={u} size={42} presence={u.presence} />
               <div className="now__text">
-                <b>{u.nickname}</b>
+                <b>
+                  <Nick user={u} />
+                </b>
                 <small data-presence={u.presence}>{u.activity}</small>
               </div>
             </li>

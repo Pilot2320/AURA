@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { categoryLabel, streamCategories, streamQueries } from '@/entities/stream'
-import { Avatar, useUserMap } from '@/entities/user'
+import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
 import { Emblem, GlassPanel, Icon } from '@/shared/ui'
 import './LiveBrowsePage.css'
@@ -37,7 +37,7 @@ function StreamCard({ stream, host }: { stream: LiveStream; host?: User }) {
           {host && <Avatar user={host} size={36} />}
           <span className="scard__text">
             <b>{stream.title}</b>
-            <small>{host?.nickname ?? 'Ведущий'}</small>
+            <small>{host ? <Nick user={host} /> : 'Ведущий'}</small>
             {stream.category && <em>{categoryLabel(stream.category)}</em>}
           </span>
         </span>

@@ -2,7 +2,7 @@ import type { LiveStream } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { categoryLabel, streamQueries } from '@/entities/stream'
-import { Avatar, useUserMap } from '@/entities/user'
+import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
 import { GlassPanel, Icon, Soon } from '@/shared/ui'
 import './LiveSidebar.css'
@@ -18,7 +18,7 @@ function ChannelRow({ stream }: { stream: LiveStream }) {
           </span>
         )}
         <span className="lside__who">
-          <b>{host?.nickname ?? 'Ведущий'}</b>
+          <b>{host ? <Nick user={host} /> : 'Ведущий'}</b>
           <small>{categoryLabel(stream.category) ?? stream.title}</small>
         </span>
         <span className="lside__viewers" title={`${stream.viewers} зрителей`}>

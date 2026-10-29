@@ -24,6 +24,8 @@ export interface User {
   bio?: string
   /** Баннер в шапке карточки игрока (картинка); нет — градиент из color */
   bannerUrl?: string
+  /** Оформление профиля: ник, рамка, статус, страница (задача бэкенду #46) */
+  look?: ProfileLook
 }
 
 /** Роль в клане: капитан — один, офицеры помогают управлять, бойцы — все остальные */
@@ -207,3 +209,73 @@ export interface DirectChannel {
   lastMessageAt?: string
   unread?: number
 }
+
+/** Как выглядит ник: обычный цветом, градиентом из двух цветов или со свечением */
+export type NickStyle = 'plain' | 'gradient' | 'glow'
+/** Начертание ника: обычное, «клинок» (наклонный жирный, как AURA), капс */
+export type NickFont = 'regular' | 'blade' | 'caps'
+/** Значок рядом с ником */
+export type NickEmblem = 'chevron' | 'blade' | 'diamond' | 'flame' | 'crown' | 'shield'
+/** Рамка аватара — в фирменных острых формах */
+export type AvatarFrame = 'accent' | 'chevron' | 'blade' | 'facets' | 'gold' | 'double' | 'flame' | 'ice'
+/** Узор шапки карточки игрока и страницы профиля (когда нет своего баннера) */
+export type CardPattern = 'plain' | 'facets' | 'stripes' | 'chevrons' | 'diamonds'
+
+/** Загруженная картинка из media (POST /media/uploads) — для витрины-галереи */
+export interface LookImage {
+  fileId: string
+  url: string
+}
+
+/**
+ * Оформление профиля, как в Steam: видно всем, где есть ник или аватар игрока.
+ * Хранится в core одним полем (PATCH /users/me { look }) — задача #46; пустое поле — без оформления
+ */
+export interface ProfileLook {
+  nick?: { style: NickStyle; colors: [string, string]; emblem?: NickEmblem; font?: NickFont }
+  frame?: AvatarFrame
+  /** Шапка карточки и страницы профиля: узор и два цвета */
+  card?: { pattern: CardPattern; colors: [string, string] }
+  /** Свой статус под ником: «🎯 собираю пати» */
+  status?: { emoji?: string; text: string }
+  /** Страница профиля /u/:id */
+  page?: {
+    scene?: GuildScene
+    /** Цвет акцентов страницы (#rrggbb) */
+    accent?: string
+    games?: string[]
+    /** Ссылки: Steam, Twitch, YouTube, Telegram, Discord, сайт — только https, до 5 */
+    links?: string[]
+    /** Галерея скриншотов, до 4 */
+    gallery?: LookImage[]
+  }
+}
+
+/** Мини-приложение «Места»: общий список мест у лички или канала (задача бэкенду #47) */
+export type PlaceStatus = 'want' | 'planned' | 'visited'
+export type PlaceCategory = 'food' | 'coffee' | 'bar' | 'fun' | 'nature' | 'culture' | 'other'
+
+export interface Place {
+  id: Id
+  /** Личка или канал, к которому привязан список */
+  chatId: Id
+  title: string
+  address?: string
+  category: PlaceCategory
+  link?: string
+  note?: string
+  /** Фото — обычные вложения media (POST /media/uploads) */
+  photos: Extract<Attachment, { fileId: string }>[]
+  status: PlaceStatus
+  /** Оценка 1–5, когда уже сходили */
+  rating?: number
+  /** Когда идём (ISO), если запланировали */
+  plannedAt?: string
+  createdBy: Id
+  createdAt: string
+  updatedAt: string
+}
+
+/** Что игрок вводит в форме места; остальное ставит сервер */
+export type PlaceInput = Pick<Place, 'title' | 'category' | 'status' | 'photos'> &
+  Partial<Pick<Place, 'address' | 'link' | 'note' | 'rating' | 'plannedAt'>>

@@ -47,6 +47,7 @@ const LiveChannelPage = lazyRouteComponent(live, 'LiveChannelPage')
 const NewGuildPage = lazyRouteComponent(() => import('@/pages/new-guild'), 'NewGuildPage')
 const NewTournamentPage = lazyRouteComponent(() => import('@/pages/tournament'), 'NewTournamentPage')
 const VoicePage = lazyRouteComponent(() => import('@/pages/voice-channel'), 'VoicePage')
+const ProfilePage = lazyRouteComponent(() => import('@/pages/profile'), 'ProfilePage')
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -232,6 +233,13 @@ const liveChannelRoute = createRoute({
   component: LiveChannelPage,
 })
 
+/** Страница профиля игрока, как в Steam: оформление, статус, витрина */
+const profileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/u/$userId',
+  component: ProfilePage,
+})
+
 const newTournamentRoute = createRoute({
   getParentRoute: () => guildRoute,
   path: '/t/new',
@@ -247,6 +255,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     homeRoute.addChildren([friendsRoute, dmRoute]),
     newGuildRoute,
+    profileRoute,
     liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,
