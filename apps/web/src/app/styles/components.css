@@ -1640,25 +1640,23 @@ textarea.input {
   flex: auto;
   display: grid;
 }
-/* Узкий экран: управление, которому не хватает места рядом с подписью (роль, исключить), уходит
-   второй строкой вправо — переключатели помещаются и остаются в той же строке */
-@media (max-width: 560px) {
-  .srow:not(.srow--stack) {
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
-  .srow:not(.srow--stack) > .srow__text {
-    flex: 1 1 190px;
-  }
-  .srow:not(.srow--stack) > .srow__control {
-    margin-left: auto;
-    max-width: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .srow:not(.srow--stack) > .srow__control > * {
-    flex: none;
-  }
+/* Управлению не хватает места рядом с подписью (узкое окно настроек, телефон, широкий выбор) — оно уходит второй
+   строкой вправо. По ширине самой строки, а не окна: окно настроек узкое и на широком экране */
+.srow:not(.srow--stack) {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.srow:not(.srow--stack) > .srow__text {
+  flex: 1 1 190px;
+}
+.srow:not(.srow--stack) > .srow__control {
+  margin-left: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.srow:not(.srow--stack) > .srow__control > * {
+  flex: none;
 }
 /* Строка ждёт API: подпись остаётся читаемой, управление приглушено */
 .srow--soon .srow__control {

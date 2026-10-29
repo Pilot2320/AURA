@@ -3,7 +3,7 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
-import { IncomingCallCard } from '@/features/voice-session'
+import { AfkWarning, IncomingCallCard } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
 import { useDrawers } from '@/shared/lib/drawer'
 import { BackgroundScene, homeScene, sceneFor, useScenePreview } from '@/widgets/background-scene'
@@ -60,6 +60,8 @@ export function AppLayout() {
       <ConnectionStatus />
       <CommandPalette />
       <IncomingCallCard mic={mic} />
+      {/* 5 минут без активности в голосе — предупреждение за 10 с и выход */}
+      <AfkWarning />
     </>
   )
 }

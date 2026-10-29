@@ -21,6 +21,14 @@
 .host-controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
+}
+/* Длинное имя камеры («USB-видеоустройство (3277:0045)») не выталкивает выбор за край карточки */
+.host-controls .select {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
 }
