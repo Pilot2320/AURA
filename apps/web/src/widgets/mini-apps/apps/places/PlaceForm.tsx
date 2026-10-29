@@ -1,6 +1,6 @@
 import type { Place, PlaceInput } from '@aura/contracts'
 import { useState } from 'react'
-import { placeCategories, placeStatuses } from '@/entities/place'
+import { placeCategories, placeStatuses, safeLink } from '@/entities/place'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { Button, Icon, Segmented, toast } from '@/shared/ui'
 
@@ -77,7 +77,12 @@ export function PlaceForm({
       className="pform"
       onSubmit={(e) => {
         e.preventDefault()
-        if (v.title.trim()) onSubmit({ ...v, title: v.title.trim() })
+        if (!v.title.trim()) return
+        if (v.link && !safeLink(v.link)) {
+          toast({ tone: 'error', title: 'Ссылка должна начинаться с https://' })
+          return
+        }
+        onSubmit({ ...v, title: v.title.trim(), link: safeLink(v.link) })
       }}
     >
       <label className="pform__field">

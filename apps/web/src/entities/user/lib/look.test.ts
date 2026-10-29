@@ -32,6 +32,7 @@ describe('cleanLook', () => {
         gallery: [
           { fileId: 'f1', url: '/media/files/f1' },
           { fileId: 'f2', url: 'javascript:alert(1)' },
+          { fileId: 'f3', url: '//evil.example/x.png' },
         ],
         accent: 'red',
       },

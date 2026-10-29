@@ -1,6 +1,6 @@
 import type { Place } from '@aura/contracts'
 import { describe, expect, it } from 'vitest'
-import { filterPlaces, placeMessage, splitPlans } from './places'
+import { cleanPlace, filterPlaces, placeMessage, safeLink, splitPlans } from './places'
 
 const place = (over: Partial<Place>): Place => ({
   id: over.title ?? 'p',
@@ -51,5 +51,43 @@ describe('placeMessage', () => {
     expect(placeMessage(place({ title: 'Пхали', address: 'Покровка 2', status: 'visited', rating: 4 }))).toBe(
       '🍜 Пхали — Покровка 2\nБыли · ★★★★',
     )
+  })
+})
+
+describe('безопасность ссылок места', () => {
+  it('safeLink пропускает только http(s)', () => {
+    expect(safeLink('https://example.com/a')).toBe('https://example.com/a')
+    expect(safeLink('javascript:alert(1)')).toBeUndefined()
+    expect(safeLink(' JaVaScRiPt:alert(1)')).toBeUndefined()
+    expect(safeLink('data:text/html,<script>1</script>')).toBeUndefined()
+    expect(safeLink('не ссылка')).toBeUndefined()
+  })
+  it('cleanPlace выбрасывает опасную ссылку и чужие адреса фото', () => {
+    const p = cleanPlace(
+      place({
+        link: 'javascript:alert(1)',
+        photos: [
+          { kind: 'image', fileId: 'a', name: 'a', url: '/media/a', sizeBytes: 1, contentType: 'image/png' },
+          {
+            kind: 'image',
+            fileId: 'b',
+            name: 'b',
+            url: 'javascript:1',
+            sizeBytes: 1,
+            contentType: 'image/png',
+          },
+          {
+            kind: 'image',
+            fileId: 'c',
+            name: 'c',
+            url: '//evil.example/x',
+            sizeBytes: 1,
+            contentType: 'image/png',
+          },
+        ],
+      }),
+    )
+    expect(p.link).toBeUndefined()
+    expect(p.photos.map((x) => x.fileId)).toEqual(['a'])
   })
 })

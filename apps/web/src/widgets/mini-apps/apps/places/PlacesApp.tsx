@@ -12,6 +12,7 @@ import {
   placeMessage,
   placeQueries,
   placeStatuses,
+  safeLink,
   splitPlans,
   statusLabel,
 } from '@/entities/place'
@@ -167,10 +168,18 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
             src={mapEmbed(opened)}
             title={`Карта: ${opened.address || opened.title}`}
             loading="lazy"
+            /* Яндексу — ни адреса нашей страницы (в нём id чата), ни доступа к ней: только карта и её скрипты */
+            referrerPolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin allow-popups"
           />
           {opened.note && <p className="pdetail__note">{opened.note}</p>}
-          {opened.link && (
-            <a href={opened.link} target="_blank" rel="noreferrer noopener" className="pdetail__link">
+          {safeLink(opened.link) && (
+            <a
+              href={safeLink(opened.link)}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="pdetail__link"
+            >
               <Icon name="link" size={14} /> {opened.link}
             </a>
           )}

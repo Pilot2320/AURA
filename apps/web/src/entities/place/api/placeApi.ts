@@ -1,6 +1,7 @@
 import type { Place, PlaceInput } from '@aura/contracts'
 import { queryOptions } from '@tanstack/react-query'
 import { http } from '@/shared/api'
+import { cleanPlace, safeLink } from '../lib/places'
 
 /**
  * Сервер пока не хранит места (задача #47): список живёт на этом устройстве, фото — уже в media.
@@ -35,12 +36,16 @@ export const placeQueries = {
     queryOptions({
       queryKey: placeKeys.byChat(chatId),
       queryFn: () =>
-        PLACES_SERVER_READY ? http<Place[]>(`/chats/${chatId}/places`) : Promise.resolve(local.read(chatId)),
+        (PLACES_SERVER_READY
+          ? http<Place[]>(`/chats/${chatId}/places`)
+          : Promise.resolve(local.read(chatId))
+        ).then((list) => list.map(cleanPlace)),
     }),
 }
 
 export const placeApi = {
-  async create(chatId: string, input: PlaceInput, meId: string): Promise<Place> {
+  async create(chatId: string, raw: PlaceInput, meId: string): Promise<Place> {
+    const input = { ...raw, link: safeLink(raw.link) }
     if (PLACES_SERVER_READY) {
       return http<Place>(`/chats/${chatId}/places`, { method: 'POST', body: JSON.stringify(input) })
     }
@@ -57,7 +62,8 @@ export const placeApi = {
     return place
   },
 
-  async update(place: Place, patch: Partial<PlaceInput>): Promise<Place> {
+  async update(place: Place, raw: Partial<PlaceInput>): Promise<Place> {
+    const patch = 'link' in raw ? { ...raw, link: safeLink(raw.link) } : raw
     if (PLACES_SERVER_READY) {
       return http<Place>(`/places/${place.id}`, { method: 'PATCH', body: JSON.stringify(patch) })
     }
