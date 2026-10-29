@@ -1,5 +1,9 @@
 import Config
 
+# Команда разработчиков AURA по id аккаунта (значок DEV, будущие права модерации) — см. Core.Team. Во всех
+# окружениях: локально тоже можно задать, чтобы проверить значки
+config :core, :team_json, System.get_env("AURA_TEAM")
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -21,13 +25,20 @@ if System.get_env("PHX_SERVER") do
 end
 
 if config_env() == :prod do
+  # Внутренний токен между сервисами: не задан, короткий или публичный «aura-dev-internal» — сервис не стартует.
+  # Раньше без переменной молча брался «aura-dev-internal», и служебные маршруты открывал любой, кто знает это слово
+  internal_token = System.get_env("INTERNAL_TOKEN", "") |> String.trim() |> String.trim("\"")
+
+  if byte_size(internal_token) < 16 or internal_token == "aura-dev-internal" do
+    raise "INTERNAL_TOKEN: задайте общий для всех сервисов случайный секрет не короче 16 символов"
+  end
+
   config :core,
     jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
     auth_url: System.get_env("AUTH_URL", "http://auth:4000"),
     media_url: System.get_env("MEDIA_URL", "http://media:4000"),
     messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000"),
-    internal_token:
-      System.get_env("INTERNAL_TOKEN", "aura-dev-internal") |> String.trim() |> String.trim("\"")
+    internal_token: internal_token
 
   database_url =
     System.get_env("DATABASE_URL") ||

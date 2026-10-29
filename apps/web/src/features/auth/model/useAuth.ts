@@ -5,7 +5,23 @@ import { authApi, useSession } from '@/entities/session'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
 export function safeRedirect(target: unknown): string {
-  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/'
+  // «/\evil.com» браузер читает как «//evil.com» — обратные слэши и пробелы не пропускаем вовсе
+  if (
+    typeof target !== 'string' ||
+    !target.startsWith('/') ||
+    target.startsWith('//') ||
+    /[\\\s]/.test(target)
+  ) {
+    return '/'
+  }
+  // Последняя проверка — разбором URL: путь должен остаться на нашем же адресе
+  const base = 'https://aura.invalid'
+  try {
+    const url = new URL(target, base)
+    return url.origin === base ? url.pathname + url.search + url.hash : '/'
+  } catch {
+    return '/'
+  }
 }
 
 export interface SignInOptions {

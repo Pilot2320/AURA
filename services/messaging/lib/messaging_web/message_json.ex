@@ -31,12 +31,19 @@ defmodule MessagingWeb.MessageJSON do
     end)
   end
 
+  defp file_url(file_id, _stored) when is_binary(file_id),
+    do: AuraCommon.FileUrl.sign(file_id, Application.fetch_env!(:messaging, :internal_token))
+
+  defp file_url(_file_id, stored), do: stored
+
   defp atomize(map) when is_map(map) do
     %{
       kind: map["kind"] || map[:kind],
       fileId: map["fileId"] || map[:fileId],
       name: map["name"] || map[:name],
-      url: map["url"] || map[:url],
+      # Ссылка подписывается при каждой выдаче (AuraCommon.FileUrl): в сообщении хранится снимок, а подпись
+      # со сроком — значит, и в старых сообщениях ссылка всегда свежая
+      url: file_url(map["fileId"] || map[:fileId], map["url"] || map[:url]),
       sizeBytes: map["sizeBytes"] || map[:sizeBytes],
       contentType: map["contentType"] || map[:contentType]
     }

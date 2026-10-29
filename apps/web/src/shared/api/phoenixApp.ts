@@ -98,7 +98,13 @@ function createLiveTransport(): RealtimeTransport {
       for (const [type, set] of handlers) {
         for (const handler of set) bind(ch, type, handler)
       }
-      ch.join()
+      // Доступа нет (исключили из клана, удалили канал) — сервер закрывает сокет и при повторной подписке отвечает
+      // forbidden. Без leave Phoenix повторял бы вход в этот топик бесконечно каждые несколько секунд
+      ch.join().receive('error', (reply?: { reason?: string }) => {
+        if (reply?.reason !== 'forbidden') return
+        ch.leave()
+        channels.delete(topic)
+      })
     },
     subscribe(type: RealtimeEventType, handler) {
       const fn = handler as Handler

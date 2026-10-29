@@ -66,3 +66,25 @@ export const mapLink = (p: Pick<Place, 'title' | 'address'>) =>
 /** Встроенная Яндекс Карта прямо в карточке места — поиск по адресу или названию, без перехода во вкладку */
 export const mapEmbed = (p: Pick<Place, 'title' | 'address'>) =>
   `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(p.address || p.title)}&z=16`
+
+/**
+ * Ссылка места — только http(s). Поле type="url" пропускает javascript:… — без этой проверки чужая «ссылка места»
+ * выполнила бы код у того, кто на неё нажал (когда список станет общим, #47). Остальное — undefined
+ */
+export function safeLink(raw: string | undefined): string | undefined {
+  if (!raw) return undefined
+  try {
+    const u = new URL(raw.trim())
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Фото места — только адреса media (свои /… или https): данные приходят с сервера или из хранилища */
+const safePhotoUrl = (u: unknown) => typeof u === 'string' && /^(\/(?!\/)|https:\/\/)[^\s"'<>()]+$/i.test(u)
+
+/** Место из хранилища или с сервера — как чужой ввод: опасные ссылки и фото выбрасываем */
+export function cleanPlace(p: Place): Place {
+  return { ...p, link: safeLink(p.link), photos: (p.photos ?? []).filter((ph) => safePhotoUrl(ph?.url)) }
+}

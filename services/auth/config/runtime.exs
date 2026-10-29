@@ -68,12 +68,20 @@ if System.get_env("PHX_SERVER") do
 end
 
 if config_env() == :prod do
+  # Внутренний токен между сервисами: не задан, короткий или публичный «aura-dev-internal» — сервис не стартует.
+  # Раньше без переменной молча брался «aura-dev-internal», и служебные маршруты открывал любой, кто знает это слово
+  internal_token = System.get_env("INTERNAL_TOKEN", "") |> String.trim() |> String.trim("\"")
+
+  if byte_size(internal_token) < 16 or internal_token == "aura-dev-internal" do
+    raise "INTERNAL_TOKEN: задайте общий для всех сервисов случайный секрет не короче 16 символов"
+  end
+
   jwt_private_key_path =
     System.get_env("JWT_PRIVATE_KEY_PATH") ||
       raise "environment variable JWT_PRIVATE_KEY_PATH is missing."
 
   config :auth, :jwt_private_key_path, jwt_private_key_path
-  config :auth, :internal_token, System.get_env("INTERNAL_TOKEN", "aura-dev-internal")
+  config :auth, :internal_token, internal_token
 
   database_url =
     System.get_env("DATABASE_URL") ||

@@ -42,7 +42,7 @@ export function LiveWatchPage() {
         <GlassPanel as="aside" variant="dense" className="lwatch__note">
           <Icon name="chat" size={22} />
           <b>
-            Чат эфира <Soon api="чат эфира, #37" />
+            Чат эфира <Soon />
           </b>
           <p>
             Свой чат у каждого эфира появится с обновлением сервера — писать сможет любой зритель, как на

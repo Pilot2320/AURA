@@ -83,9 +83,9 @@ const pair = (v: unknown): [string, string] | undefined =>
 /** Ссылки — только https, без кавычек и пробелов (идут в href и в CSS) */
 const safeUrl = (u: unknown) =>
   typeof u === 'string' && /^https:\/\/[^\s"'<>()]+$/i.test(u) && u.length <= 200 ? u : undefined
-/** Картинки галереи — из media: свой адрес (/…) или https */
+/** Картинки галереи — из media: свой адрес (/…, но не //чужой-сайт) или https */
 const safeImage = (u: unknown) =>
-  typeof u === 'string' && /^(\/|https:\/\/)[^\s"'<>()]+$/i.test(u) ? u : undefined
+  typeof u === 'string' && /^(\/(?!\/)|https:\/\/)[^\s"'<>()]+$/i.test(u) ? u : undefined
 
 /** Оформление с сервера или из черновика — только известные значения, без лишнего (это чужой ввод) */
 export function cleanLook(raw: unknown): ProfileLook | undefined {

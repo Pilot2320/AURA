@@ -3,11 +3,12 @@ import { cn } from '@/shared/lib'
 
 /**
  * Пометка «скоро»: пункт уже есть в интерфейсе, но сервис его ещё не умеет.
- * api — какой эндпоинт нужен (видно в подсказке), список для бэкендеров — docs/team/backend.md, 6.2.
+ * Какой эндпоинт нужен — только в docs/team/backend.md и задачах: в сборку (и в подсказку пользователю) он не попадает,
+ * иначе по пометкам можно составить карту того, чего ещё нет на сервере.
  */
-export function Soon({ api, className }: { api?: string; className?: string }) {
+export function Soon({ className }: { className?: string }) {
   return (
-    <span className={cn('soon', className)} title={api ? `Ждёт API: ${api}` : 'Скоро'}>
+    <span className={cn('soon', className)} title="Появится с обновлением сервера">
       скоро
     </span>
   )
@@ -54,7 +55,7 @@ export function SettingsRow({
 }: {
   label: ReactNode
   description?: ReactNode
-  soon?: string | true
+  soon?: boolean
   /** Управление под подписью, во всю ширину (поле ввода, список) */
   stack?: boolean
   children?: ReactNode | ((labelId: string) => ReactNode)
@@ -65,7 +66,7 @@ export function SettingsRow({
       <div className="srow__text">
         <span id={labelId} className="srow__label">
           {label}
-          {soon && <Soon api={soon === true ? undefined : soon} />}
+          {soon && <Soon />}
         </span>
         {description && <span className="srow__desc">{description}</span>}
       </div>

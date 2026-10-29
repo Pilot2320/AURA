@@ -159,7 +159,7 @@ export const streamEngine = {
     if (!lp) return
     // Сначала включаем новое, потом выключаем старое: зрители не видят чёрный кадр между ними
     if (source === 'camera') {
-      await lp.setCameraEnabled(true, cameraId ? { deviceId: cameraId } : undefined)
+      await lp.setCameraEnabled(true, cameraId ? { deviceId: { exact: cameraId } } : undefined)
       await lp.setScreenShareEnabled(false)
     } else {
       await lp.setScreenShareEnabled(true, { audio: true }).catch(() => lp.setScreenShareEnabled(true))
@@ -174,7 +174,7 @@ export const streamEngine = {
   async switchCamera(deviceId: string) {
     cameraId = deviceId
     if (!room || useStreamRuntime.getState().source !== 'camera') return
-    await room.switchActiveDevice('videoinput', deviceId || 'default')
+    await room.switchActiveDevice('videoinput', deviceId || 'default', !!deviceId)
   },
 
   /** Отключиться от комнаты эфира (зрителю — уйти, ведущему — до POST /streams/:id/end) */

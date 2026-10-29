@@ -10,6 +10,7 @@ defmodule Messaging.Projections do
     import Ecto.Query
 
     from(m in GuildMember, where: m.user_id == ^user_id) |> Repo.delete_all()
+    disconnect_user(user_id)
     :ok
   end
 
@@ -94,6 +95,9 @@ defmodule Messaging.Projections do
     from(m in GuildMember, where: m.guild_id == ^guild_id and m.user_id == ^user_id)
     |> Repo.delete_all()
 
+    # Права на топики клана проверяются только при подписке: без этого исключённый (или вышедший) продолжал бы
+    # получать сообщения клана в реальном времени до перезагрузки страницы
+    disconnect_user(user_id)
     :ok
   end
 
@@ -123,5 +127,20 @@ defmodule Messaging.Projections do
     :ok
   end
 
+  # «Выйти на всех устройствах» и смена пароля (auth): открытые сокеты других устройств закрываются.
+  # Переподключиться они смогут лишь до истечения токена доступа (15 мин) — продлить его без refresh-сессии нельзя
+  def apply("user.sessions_revoked", %{"userId" => user_id}) when is_binary(user_id) do
+    disconnect_user(user_id)
+    :ok
+  end
+
   def apply(_type, _data), do: :skip
+
+  # Закрывает все сокеты игрока (socket id — "user_socket:<id>", см. MessagingWeb.UserSocket.id/1). Фронт переподключается
+  # сам, и при повторной подписке на топики права проверяются заново
+  defp disconnect_user(user_id) when is_binary(user_id) do
+    MessagingWeb.Endpoint.broadcast("user_socket:" <> user_id, "disconnect", %{})
+  end
+
+  defp disconnect_user(_), do: :ok
 end

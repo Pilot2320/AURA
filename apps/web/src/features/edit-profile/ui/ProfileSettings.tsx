@@ -118,7 +118,7 @@ export function ProfileSettings({ me }: { me: User }) {
       toast({
         tone: 'error',
         title: `Сервер пока не сохраняет: ${missing.join(', ')}`,
-        description: 'Бэкенд ещё не готов (задача #21). Как только будет — сохранение заработает само.',
+        description: 'Сохранение заработает с обновлением сервера.',
       })
     },
     onError: (err) =>

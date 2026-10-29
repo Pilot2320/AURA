@@ -5,7 +5,7 @@ import './VoiceVideo.css'
 
 /**
  * Камера или экран участника из LiveKit в <video>. Звук идёт отдельными <audio> движка, поэтому видео всегда
- * без звука. Свою камеру зеркалим, как в зеркале; экран — никогда, иначе текст читался бы задом наперёд
+ * без звука. Без зеркала — свою камеру вы видите так же, как собеседники
  */
 export function VoiceVideo({ feed, className }: { feed: VideoFeed; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -20,7 +20,6 @@ export function VoiceVideo({ feed, className }: { feed: VideoFeed; className?: s
       ref={ref}
       className={cn('vvideo', className)}
       data-source={feed.source}
-      data-mirror={(feed.local && feed.source === 'camera') || undefined}
       autoPlay
       playsInline
       muted
