@@ -60,7 +60,7 @@ export function LiveSidebar() {
           <p className="lside__empty">Сейчас никто из отслеживаемых не в эфире.</p>
         )}
         <p className="lside__empty lside__soon">
-          Отслеживаемые вне эфира <Soon api="GET /me/following, #37" />
+          Отслеживаемые вне эфира <Soon />
         </p>
       </section>
       {recommended.length > 0 && (

@@ -1,5 +1,6 @@
 import type { Relationship } from '@aura/contracts'
 import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { Icon } from '@/shared/ui'
 import { useFriendActions } from '../model/useFriendActions'
 
@@ -7,6 +8,13 @@ import { useFriendActions } from '../model/useFriendActions'
 export function FriendActions({ relationship, nickname }: { relationship: Relationship; nickname: string }) {
   const { accept, remove } = useFriendActions()
   const { userId, status } = relationship
+  // Удаление из друзей — в два нажатия: первое спрашивает «Удалить?», второе удаляет; через 4 с вопрос гаснет
+  const [confirm, setConfirm] = useState(false)
+  useEffect(() => {
+    if (!confirm) return
+    const t = window.setTimeout(() => setConfirm(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [confirm])
 
   if (status === 'incoming') {
     return (
@@ -71,15 +79,30 @@ export function FriendActions({ relationship, nickname }: { relationship: Relati
       >
         <Icon name="phone" />
       </Link>
-      <button
-        type="button"
-        className="friend-actions__btn friend-actions__btn--danger"
-        aria-label={`Удалить ${nickname} из друзей`}
-        title="Удалить из друзей"
-        onClick={() => remove.mutate(userId)}
-      >
-        <Icon name="close" />
-      </button>
+      {confirm ? (
+        <button
+          type="button"
+          className="friend-actions__btn friend-actions__btn--danger friend-actions__confirm"
+          aria-label={`Точно удалить ${nickname} из друзей?`}
+          disabled={remove.isPending}
+          // biome-ignore lint/a11y/noAutofocus: фокус на вопросе — Enter подтверждает, Tab или клик мимо отменяют
+          autoFocus
+          onBlur={() => setConfirm(false)}
+          onClick={() => remove.mutate(userId)}
+        >
+          Удалить?
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="friend-actions__btn friend-actions__btn--danger"
+          aria-label={`Удалить ${nickname} из друзей`}
+          title="Удалить из друзей"
+          onClick={() => setConfirm(true)}
+        >
+          <Icon name="close" />
+        </button>
+      )}
     </div>
   )
 }

@@ -18,7 +18,7 @@ export function FollowChannelButton({ userId, size = 'sm' }: { userId: string; s
       disabled
       title="Отслеживать игрока вне эфира сервер научится с обновлением"
     >
-      Отслеживать <Soon api="POST /users/:id/follow, #37" />
+      Отслеживать <Soon />
     </Button>
   )
 }

@@ -11,14 +11,3 @@ export const teamRoleLabel: Record<TeamRole, string> = {
   devops: 'DevOps',
   design: 'Design',
 }
-
-/**
- * Разработчики AURA: ник → роли. У них рядом с ником шеврон и «DEV», в карточке — «DEV · роли».
- * Сравнение строгое, с учётом регистра: отметку получает только ник символ в символ. Сменил ник — поправьте здесь.
- */
-export const team: Readonly<Record<string, readonly TeamRole[]>> = {
-  Alexander: ['frontend', 'ui', 'qa'],
-  Lease: ['backend'],
-  PILOT2310: ['architect', 'devops'],
-  AGUGIs: ['lead'],
-}

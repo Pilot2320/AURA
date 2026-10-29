@@ -32,6 +32,7 @@ defmodule CoreWeb.UserJSON do
     extra =
       extra
       |> put_color(profile)
+      |> put_team(profile)
       |> put_opt(:bio, profile.bio)
       |> put_opt(:avatarUrl, Core.MediaFiles.url(profile.avatar_file_id))
       |> put_opt(:bannerUrl, Core.MediaFiles.url(profile.banner_file_id))
@@ -41,6 +42,14 @@ defmodule CoreWeb.UserJSON do
 
   defp put_color(extra, %{color: color}) when is_binary(color), do: Map.put(extra, :color, color)
   defp put_color(extra, _), do: extra
+
+  # Роли в команде разработчиков — только у них, остальным поле не отдаём
+  defp put_team(extra, profile) do
+    case Core.Team.roles(profile.id) do
+      [] -> extra
+      roles -> Map.put(extra, :team, roles)
+    end
+  end
 
   defp put_opt(map, _key, nil), do: map
   defp put_opt(map, key, value), do: Map.put(map, key, value)

@@ -1,6 +1,6 @@
 import type { GuildRole, User } from '@aura/contracts'
 import type { CSSProperties, ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, safeColor } from '@/shared/lib'
 import { cardBackground } from '../lib/look'
 import { presenceColor, presenceLabel } from '../lib/presence'
 import { useLook } from '../model/lookDraft'
@@ -34,7 +34,7 @@ export function PlayerCardView({
     <article
       data-no-card
       className={cn('pcard', className)}
-      style={{ '--pcard-color': user.color } as CSSProperties}
+      style={{ '--pcard-color': safeColor(user.color) } as CSSProperties}
     >
       <div
         className="pcard__banner"

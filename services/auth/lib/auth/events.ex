@@ -9,6 +9,11 @@ defmodule Auth.Events do
     })
   end
 
+  @doc "Сессии игрока отозваны (выйти на всех устройствах, смена пароля) — messaging закроет его открытые сокеты"
+  def publish_sessions_revoked(user_id) do
+    publish("user.sessions_revoked", %{userId: user_id})
+  end
+
   def publish_updated(user) do
     publish("user.updated", %{
       userId: user.id,

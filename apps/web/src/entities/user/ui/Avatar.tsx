@@ -1,6 +1,6 @@
 import type { PresenceStatus, User } from '@aura/contracts'
 import { useState } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, safeColor } from '@/shared/lib'
 import { presenceColor, presenceLabel } from '../lib/presence'
 import { useLook } from '../model/lookDraft'
 import './Look.css'
@@ -37,7 +37,7 @@ export function Avatar({
         ring === 'accent' && 'avatar--ring-accent',
         ring === 'speaking' && 'avatar--ring-speaking',
       )}
-      style={{ width: size, height: size, background: user.color, fontSize: size * 0.36 }}
+      style={{ width: size, height: size, background: safeColor(user.color), fontSize: size * 0.36 }}
       title={user.nickname}
       data-card-user={card && user.id ? user.id : undefined}
     >

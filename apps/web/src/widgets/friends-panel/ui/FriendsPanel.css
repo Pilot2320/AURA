@@ -124,6 +124,15 @@
   background: rgba(255, 59, 92, 0.16);
 }
 
+.friend-actions__confirm {
+  width: auto;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--danger-text);
+  background: rgba(255, 59, 92, 0.16);
+}
+
 .friends__empty {
   display: grid;
   justify-items: center;

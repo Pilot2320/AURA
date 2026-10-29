@@ -257,7 +257,11 @@ export const voiceEngine = {
   /** Камера в звонке. Ошибку (нет разрешения, камера занята) отдаёт наверх; deviceId '' — системная */
   async setCamera(on: boolean, deviceId = '') {
     if (!room) return
-    await room.localParticipant.setCameraEnabled(on, on && deviceId ? { deviceId } : undefined)
+    // exact: выбранная камера — требование, а не пожелание (иначе браузер вправе взять другую)
+    await room.localParticipant.setCameraEnabled(
+      on,
+      on && deviceId ? { deviceId: { exact: deviceId } } : undefined,
+    )
   },
 
   /** Камера сейчас включена */
@@ -268,7 +272,7 @@ export const voiceEngine = {
   /** Сменить камеру на лету (настройки звука и видео) — если она включена */
   async switchCamera(deviceId: string) {
     if (!room?.localParticipant.isCameraEnabled) return
-    await room.switchActiveDevice('videoinput', deviceId || 'default')
+    await room.switchActiveDevice('videoinput', deviceId || 'default', !!deviceId)
   },
 
   /**
@@ -319,7 +323,7 @@ export const voiceEngine = {
 
   /** Сменить микрофон или динамики на лету (настройки звука) */
   async switchDevice(kind: 'audioinput' | 'audiooutput', deviceId: string) {
-    await room?.switchActiveDevice(kind, deviceId || 'default')
+    await room?.switchActiveDevice(kind, deviceId || 'default', !!deviceId)
   },
 
   /** Показать камеру или экран участника (VideoFeed.key) в <video>; возвращает функцию, которая отвязывает его */

@@ -47,7 +47,7 @@ export function LiveChannelPage() {
             <Nick user={user} />
           </h1>
           <span>
-            подписчики <Soon api="GET /users/:id/stream-channel, #37" />
+            подписчики <Soon />
           </span>
         </div>
         {own ? (

@@ -13,6 +13,7 @@ import {
   userQueries,
   useUserMap,
 } from '@/entities/user'
+import { safeColor } from '@/shared/lib'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { useScenePreview } from '@/widgets/background-scene'
@@ -59,7 +60,7 @@ export function ProfilePage() {
   const presence = self ? 'online' : (user.presence ?? 'offline')
   const accent = look?.page?.accent
   const page = {
-    '--profile-color': user.color,
+    '--profile-color': safeColor(user.color),
     ...(accent ? { '--accent': accent, '--accent-hi': accent, '--accent-rgb': hexRgb(accent) } : {}),
   } as CSSProperties
   const hero: CSSProperties = user.bannerUrl

@@ -27,16 +27,20 @@ end
 defmodule MediaWeb.FileController do
   use MediaWeb, :controller
 
-  def show(conn, %{"id" => id}) do
-    case Media.Files.get(id) do
-      nil ->
-        AuraCommon.Error.send(conn, 404, "not_found", "Файл не найден")
+  # Файл — только по подписанной ссылке (AuraCommon.FileUrl): без подписи, с чужой или просроченной — 403.
+  # Раньше любой, у кого была ссылка (переслали, подсмотрели), скачивал файл без входа: фото из личек, голосовые
+  def show(conn, %{"id" => id} = params) do
+    with true <- Media.Files.signed?(id, params["e"], params["s"]),
+         %{} = file <- Media.Files.get(id) do
+      max_age = max(AuraCommon.FileUrl.expires_at(params["e"]) - System.system_time(:second), 0)
 
-      file ->
-        conn
-        |> put_resp_content_type(file.content_type, nil)
-        |> put_resp_header("cache-control", "public, max-age=86400")
-        |> send_file(200, Media.Files.path(file))
+      conn
+      |> put_resp_content_type(file.content_type, nil)
+      |> put_resp_header("cache-control", "private, max-age=#{min(max_age, 86_400)}")
+      |> send_file(200, Media.Files.path(file))
+    else
+      false -> AuraCommon.Error.send(conn, 403, "forbidden", "Ссылка на файл недействительна")
+      nil -> AuraCommon.Error.send(conn, 404, "not_found", "Файл не найден")
     end
   end
 
@@ -139,14 +143,17 @@ defmodule MediaWeb.StreamController do
 
   action_fallback MediaWeb.FallbackController
 
-  def featured(conn, %{"id" => guild_id}) do
-    json(conn, Media.Streams.featured(guild_id))
-  end
+  # Эфир клана — только участникам, как и список эфиров клана (раньше отдавался по id любого клана)
+  def featured(conn, %{"id" => guild_id}),
+    do: for_member(conn, guild_id, fn -> Media.Streams.featured(guild_id) end)
 
-  def index(conn, %{"id" => guild_id}) do
+  def index(conn, %{"id" => guild_id}),
+    do: for_member(conn, guild_id, fn -> Media.Streams.list_guild(guild_id) end)
+
+  defp for_member(conn, guild_id, fetch) do
     case Media.Channels.check_member(conn.assigns.current_user_id, guild_id) do
       :ok ->
-        json(conn, Media.Streams.list_guild(guild_id))
+        json(conn, fetch.())
 
       {:error, :forbidden} ->
         AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")

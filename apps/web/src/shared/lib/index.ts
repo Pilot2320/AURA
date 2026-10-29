@@ -1,5 +1,6 @@
 export { cn } from './cn'
 export { formatCompact, formatDay, formatDuration, formatTime, formatWhen, sameDay } from './format'
+export { safeColor } from './safeColor'
 export { useFullscreen } from './useFullscreen'
 export { deviceOptions, useMediaDevices } from './useMediaDevices'
 export { canShareScreen, TOUCH_QUERY, useMediaQuery } from './useMediaQuery'
