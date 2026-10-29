@@ -1886,10 +1886,13 @@ textarea.input {
 }
 /* Образец сообщения в настройках внешнего вида */
 .appearance-set__scene {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+  /* Сетка, а не flex: рядом с кнопкой выбор сцены сжимался до одной колонки */
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.appearance-set__scene > .scene-picker {
+  width: 100%;
 }
 .appearance-set__sample {
   padding: 16px;
@@ -1911,9 +1914,9 @@ textarea.input {
   align-self: flex-start;
   border-radius: var(--radius-small);
 }
+/* Наведение — лёгкая подсветка, а не подчёркивание: под оформленным ником (градиент, курсив) оно смотрелось криво */
 .msg__author:hover .msg__name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  filter: brightness(1.25);
 }
 .msg__author:focus-visible {
   outline: 2px solid var(--accent);

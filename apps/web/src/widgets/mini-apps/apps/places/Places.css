@@ -243,3 +243,14 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Встроенная карта места */
+.pdetail__map {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin: 4px 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}

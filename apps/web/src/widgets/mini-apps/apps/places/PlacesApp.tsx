@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   categoryOf,
   filterPlaces,
+  mapEmbed,
   mapLink,
   PLACES_SERVER_READY,
   placeApi,
@@ -160,6 +161,13 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
             </p>
           )}
           {opened.address && <p>{opened.address}</p>}
+          {/* Карта сразу в карточке; «В Картах» — открыть полноценно, например для маршрута */}
+          <iframe
+            className="pdetail__map"
+            src={mapEmbed(opened)}
+            title={`Карта: ${opened.address || opened.title}`}
+            loading="lazy"
+          />
           {opened.note && <p className="pdetail__note">{opened.note}</p>}
           {opened.link && (
             <a href={opened.link} target="_blank" rel="noreferrer noopener" className="pdetail__link">
@@ -177,7 +185,7 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
               rel="noreferrer noopener"
             >
               <span className="btn__label">
-                <span className="btn__text">На карте</span>
+                <span className="btn__text">В Картах</span>
               </span>
             </a>
             <Button

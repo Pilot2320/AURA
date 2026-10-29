@@ -30,7 +30,7 @@ import {
 } from '@/entities/user'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { formatTime } from '@/shared/lib'
-import { Button, Icon, Segmented, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
+import { Button, ColorPicker, Icon, Segmented, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
 import { useUpdateProfile } from '../model/useUpdateProfile'
 import './LookSettings.css'
 
@@ -91,19 +91,9 @@ function Swatches({
           onClick={() => onChange([p[0], p[1]])}
         />
       ))}
-      <span className="look-swatch look-swatch--custom" title="Свои цвета">
-        <input
-          type="color"
-          value={value[0]}
-          aria-label="Свой первый цвет"
-          onChange={(e) => onChange([e.target.value, value[1]])}
-        />
-        <input
-          type="color"
-          value={value[1]}
-          aria-label="Свой второй цвет"
-          onChange={(e) => onChange([value[0], e.target.value])}
-        />
+      <span className="look-custom" title="Свои цвета">
+        <ColorPicker label="Свой первый цвет" value={value[0]} onChange={(c) => onChange([c, value[1]])} />
+        <ColorPicker label="Свой второй цвет" value={value[1]} onChange={(c) => onChange([value[0], c])} />
       </span>
     </div>
   )
@@ -323,12 +313,11 @@ export function LookSettings({ me }: { me: User }) {
         </SettingsRow>
         <SettingsRow label="Акцент страницы" description="Цвет кнопок и подсветок на вашей странице.">
           {(labelId) => (
-            <span className="look-accent">
-              <input
-                type="color"
+            <span className="look-accent" id={`${labelId}-value`}>
+              <ColorPicker
+                label="Акцент страницы"
                 value={page.accent ?? '#8b5cff'}
-                aria-labelledby={labelId}
-                onChange={(e) => setPage({ accent: e.target.value })}
+                onChange={(accent) => setPage({ accent })}
               />
               {page.accent && (
                 <Button size="sm" variant="ghost" onClick={() => setPage({ accent: undefined })}>

@@ -62,3 +62,7 @@ export function placeMessage(p: Place) {
 /** Ссылка на Яндекс Карты по адресу или названию */
 export const mapLink = (p: Pick<Place, 'title' | 'address'>) =>
   `https://yandex.ru/maps/?text=${encodeURIComponent(p.address || p.title)}`
+
+/** Встроенная Яндекс Карта прямо в карточке места — поиск по адресу или названию, без перехода во вкладку */
+export const mapEmbed = (p: Pick<Place, 'title' | 'address'>) =>
+  `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(p.address || p.title)}&z=16`

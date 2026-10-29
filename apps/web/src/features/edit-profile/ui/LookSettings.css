@@ -185,3 +185,11 @@
   color: var(--text-muted);
   cursor: pointer;
 }
+
+/* Свои цвета — два образца с палитрой (ColorPicker) после готовых пар */
+.look-custom {
+  display: inline-flex;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--divider);
+}

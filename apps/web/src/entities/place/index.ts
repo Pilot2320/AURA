@@ -2,6 +2,7 @@ export { PLACES_SERVER_READY, placeApi, placeKeys, placeQueries } from './api/pl
 export {
   categoryOf,
   filterPlaces,
+  mapEmbed,
   mapLink,
   placeCategories,
   placeMessage,
