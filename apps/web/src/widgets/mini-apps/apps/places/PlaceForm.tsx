@@ -192,6 +192,7 @@ export function PlaceForm({
           <input
             className="input"
             type="datetime-local"
+            min={toLocalInput(new Date().toISOString())}
             value={toLocalInput(v.plannedAt)}
             onChange={(e) =>
               set({ plannedAt: e.target.value ? new Date(e.target.value).toISOString() : undefined })

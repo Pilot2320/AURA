@@ -96,10 +96,14 @@
   display: flex;
   gap: 8px;
 }
-.look-status__emoji {
+/* Специфичнее общего .input (width: 100%): эмодзи — узкое поле, текст статуса — всё остальное */
+.look-status .look-status__emoji {
   flex: none;
   width: 64px;
   text-align: center;
+}
+.look-status .input:not(.look-status__emoji) {
+  flex: 1;
 }
 .look-actions {
   display: flex;

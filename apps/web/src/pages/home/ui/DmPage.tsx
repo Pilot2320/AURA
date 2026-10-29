@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { dmChannelIdFor, dmKeys, dmQueries } from '@/entities/dm'
-import { Avatar, presenceLabel, useUserMap } from '@/entities/user'
+import { Avatar, Nick, presenceLabel, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { useVoiceSession } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
@@ -98,7 +98,9 @@ export function DmPage() {
         user && (
           <>
             <Avatar user={user} size={32} presence={user.presence} />
-            <h1 className="chat__title">{user.nickname}</h1>
+            <h1 className="chat__title">
+              <Nick user={user} />
+            </h1>
             <span className="chat__topic">{user.activity ?? presenceLabel[user.presence]}</span>
             <span className="chat__head-actions">
               <MiniAppsButton chatId={channelId} />

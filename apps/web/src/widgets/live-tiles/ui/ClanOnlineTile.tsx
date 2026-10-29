@@ -4,6 +4,7 @@ import {
   Avatar,
   DevBadge,
   isTeam,
+  Nick,
   presenceOrder as order,
   presenceColor,
   withLivePresence,
@@ -31,7 +32,7 @@ export function ClanOnlineTile({ guildId }: { guildId: string }) {
             <Avatar user={u} size={30} />
             <div className="person__n">
               <span className={isTeam(u) ? 'person__nick dev-nick' : 'person__nick'}>
-                {u.nickname}
+                <Nick user={u} />
                 <DevBadge user={u} compact />
               </span>
               <small data-presence={u.presence}>{u.activity}</small>

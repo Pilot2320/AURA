@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { useEffect } from 'react'
 import { dmQueries } from '@/entities/dm'
-import { Avatar, useUserMap } from '@/entities/user'
+import { Avatar, Nick, useUserMap } from '@/entities/user'
 import type { MicOptions } from '@/shared/api'
 import { playSound } from '@/shared/lib/audio'
 import { spring } from '@/shared/lib/motion'
@@ -73,7 +73,7 @@ export function IncomingCallCard({ mic }: { mic: MicOptions }) {
           >
             {caller && <Avatar user={caller} size={44} ring="accent" />}
             <div className="incall__text">
-              <b>{caller?.nickname ?? 'Игрок'}</b>
+              <b>{caller ? <Nick user={caller} /> : 'Игрок'}</b>
               <span>звонит вам</span>
             </div>
             <Button size="sm" variant="ghost" icon="close" onClick={() => clear()}>

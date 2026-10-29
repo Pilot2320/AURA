@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib'
+import { Icon } from '@/shared/ui'
 import { useCreateInvite } from '../model/useGuildAdmin'
 import './GuildAdmin.css'
 
@@ -12,7 +13,8 @@ export function InviteButton({ guildId, className }: { guildId: string; classNam
       disabled={invite.isPending}
       onClick={() => invite.mutate()}
     >
-      пригласить
+      <Icon name="userPlus" size={14} />
+      Пригласить
     </button>
   )
 }

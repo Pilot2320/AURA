@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { categoryLabel, streamQueries } from '@/entities/stream'
-import { Avatar, userQueries, useUserMap } from '@/entities/user'
+import { Avatar, Nick, userQueries, useUserMap } from '@/entities/user'
 import { HostControls } from '@/features/stream-broadcast'
 import { FollowButton } from '@/features/stream-follow'
 import { useVoicePrefs } from '@/features/voice-settings'
@@ -139,7 +139,7 @@ export function StreamStage({ streamId }: { streamId: string }) {
           </Link>
           <div className="sstage__meta">
             <Link to="/live/u/$userId" params={{ userId: stream.hostId }} className="sstage__nick">
-              {host?.nickname ?? 'Ведущий'}
+              {host ? <Nick user={host} /> : 'Ведущий'}
             </Link>
             <h1 className="sstage__title">{stream.title}</h1>
             {stream.category && (

@@ -1,6 +1,6 @@
 import type { User } from '@aura/contracts'
 import { m as motion } from 'motion/react'
-import { Avatar } from '@/entities/user'
+import { Avatar, Nick } from '@/entities/user'
 import { VoiceVideo } from '@/features/voice-session'
 import type { VideoFeed } from '@/shared/api'
 import { spring } from '@/shared/lib/motion'
@@ -77,7 +77,9 @@ export function VoiceTile({
       )}
 
       <div className="vtile__name">
-        <b>{user.nickname}</b>
+        <b>
+          <Nick user={user} />
+        </b>
         {isMe && <span className="vtile__me">вы</span>}
       </div>
       <div className="vtile__meta">

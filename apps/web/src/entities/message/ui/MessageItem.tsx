@@ -150,7 +150,9 @@ export function MessageItem({
             onClick={quote.onClick}
             disabled={!quote.onClick}
           >
-            <span className="msg__quote-author">{quote.author?.nickname ?? 'Сообщение'}</span>
+            <span className="msg__quote-author">
+              {quote.author ? <Nick user={quote.author} /> : 'Сообщение'}
+            </span>
             <span className="msg__quote-text">{quote.text}</span>
           </button>
         )}

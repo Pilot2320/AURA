@@ -24,7 +24,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
           <span className="caps">Турнир</span>
         </div>
         <p className="tour__empty">Ближайших турниров нет.</p>
-        <Link to="/g/$guildId/t/new" params={{ guildId }} className="stream__golive">
+        <Link to="/g/$guildId/t/new" params={{ guildId }} className="tile__action">
           <Icon name="plus" size={14} />
           Создать турнир
         </Link>
