@@ -15,8 +15,21 @@ defmodule CoreWeb.UserController do
 
   action_fallback CoreWeb.FallbackController
 
+  # Только знакомые игроки (#41), а не все игроки платформы
   def index(conn, _) do
-    render(conn, :index, users: Core.Accounts.list_users())
+    render(conn, :index, users: Core.Accounts.related_users(conn.assigns.current_user_id))
+  end
+
+  def show(conn, %{"id" => id}) do
+    with {:ok, profile} <- Core.Accounts.get_user(id) do
+      render(conn, :show, profile: profile)
+    end
+  end
+
+  def by_nickname(conn, %{"nickname" => nickname}) do
+    with {:ok, profile} <- Core.Accounts.find_by_nickname(nickname) do
+      render(conn, :show, profile: profile)
+    end
   end
 
   def me(conn, _) do
@@ -340,4 +353,61 @@ defmodule CoreWeb.StreamController do
   """
 
   def featured(conn, %{"id" => _guild_id}), do: json(conn, nil)
+end
+
+defmodule CoreWeb.AdminController do
+  use CoreWeb, :controller
+
+  alias CoreWeb.UserJSON
+
+  action_fallback CoreWeb.FallbackController
+
+  def find(conn, %{"nickname" => nickname}) do
+    with {:ok, profile, ban} <- Core.Admin.find(nickname), do: json(conn, player(profile, ban))
+  end
+
+  def find(_conn, _), do: {:error, :not_found}
+
+  def ban(conn, %{"id" => id} = params) do
+    params = Map.put_new(params, "until", nil)
+
+    with {:ok, profile, ban} <- Core.Admin.ban(me(conn), id, params),
+         do: json(conn, player(profile, ban))
+  end
+
+  def unban(conn, %{"id" => id}) do
+    with {:ok, profile, ban} <- Core.Admin.unban(me(conn), id),
+         do: json(conn, player(profile, ban))
+  end
+
+  def delete(conn, %{"id" => id} = params) do
+    with :ok <- Core.Admin.delete(me(conn), id, params["reason"]), do: send_resp(conn, 204, "")
+  end
+
+  def actions(conn, _) do
+    json(
+      conn,
+      for {a, actor} <- Core.Admin.actions() do
+        %{
+          id: a.id,
+          action: a.action,
+          actor: %{id: a.actor_id, nickname: actor},
+          target: %{id: a.target_id, nickname: a.target_nickname},
+          reason: a.reason,
+          until: a.until && DateTime.to_iso8601(a.until),
+          at: DateTime.to_iso8601(a.inserted_at)
+        }
+      end
+    )
+  end
+
+  defp me(conn), do: conn.assigns.current_user_id
+
+  defp player(profile, ban) do
+    UserJSON.data(profile, %{
+      banned: ban["banned"] == true,
+      bannedUntil: ban["bannedUntil"],
+      banReason: ban["reason"]
+    })
+  end
 end

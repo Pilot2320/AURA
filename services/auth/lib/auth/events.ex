@@ -14,6 +14,16 @@ defmodule Auth.Events do
     publish("user.sessions_revoked", %{userId: user_id})
   end
 
+  @doc "Бан (#41): core и messaging перестают пускать игрока даже с ещё живым токеном доступа (AuraCommon.Banned)"
+  def publish_banned(user) do
+    publish("user.banned", %{
+      userId: user.id,
+      until: user.banned_until && DateTime.to_iso8601(user.banned_until)
+    })
+  end
+
+  def publish_unbanned(user_id), do: publish("user.unbanned", %{userId: user_id})
+
   def publish_updated(user) do
     publish("user.updated", %{
       userId: user.id,

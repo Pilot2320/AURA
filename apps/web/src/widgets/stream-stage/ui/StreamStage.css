@@ -8,6 +8,9 @@
   position: relative;
   aspect-ratio: 16 / 9;
   max-height: calc(100dvh - 260px);
+  /* Под видео выросло (пульт ведущего вторым рядом) — видео ниже, а не прокрутка: кадр вписан (object-fit) */
+  flex: 0 1 auto;
+  min-height: 160px;
   width: 100%;
   border-radius: var(--radius-control);
   overflow: hidden;
@@ -62,6 +65,7 @@
 /* Под видео: ведущий, название, категория, зрители и время, «Отслеживать» */
 .sstage__info {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
   padding: 16px 4px 4px;
@@ -76,8 +80,9 @@
 .sstage__host[data-live] {
   box-shadow: 0 0 0 2px var(--danger);
 }
+/* Пульт ведущего не помещается рядом с названием (узкая колонка) — уходит строкой ниже, а не наезжает */
 .sstage__meta {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
   display: grid;
   gap: 3px;
@@ -109,7 +114,9 @@
   background: rgb(var(--accent-rgb) / 0.14);
 }
 .sstage__side {
-  flex: none;
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin-left: auto;
   display: grid;
   justify-items: end;
   gap: 10px;
@@ -147,9 +154,6 @@
   color: var(--accent-text);
 }
 @media (max-width: 820px) {
-  .sstage__info {
-    flex-wrap: wrap;
-  }
   .sstage__side {
     width: 100%;
     justify-items: start;

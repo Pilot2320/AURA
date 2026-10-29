@@ -92,6 +92,19 @@
   padding-bottom: 12px;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
+.online__group {
+  display: grid;
+  gap: 8px;
+}
+.online__role {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+/* Не в сети — ниже в своей роли и приглушённо, как в Discord */
+.person[data-offline] {
+  opacity: 0.5;
+}
 .person {
   display: flex;
   align-items: center;

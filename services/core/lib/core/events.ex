@@ -11,6 +11,14 @@ end
 defmodule Core.Projections do
   def apply("user.registered", data), do: Core.Accounts.upsert_registered(data)
   def apply("user.updated", data), do: Core.Accounts.apply_updated(data)
+
+  # Бан (#41): core не пускает забаненного и с ещё живым токеном доступа (CoreWeb.Plugs.RequireAuth)
+  def apply("user.banned", %{"userId" => id} = data) when is_binary(id),
+    do: AuraCommon.Banned.put(id, data["until"])
+
+  def apply("user.unbanned", %{"userId" => id}) when is_binary(id),
+    do: AuraCommon.Banned.delete(id)
+
   def apply(_type, _data), do: :skip
 end
 

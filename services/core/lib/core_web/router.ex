@@ -14,6 +14,10 @@ defmodule CoreWeb.Router do
     plug CoreWeb.Plugs.OptionalAuth
   end
 
+  pipeline :team do
+    plug CoreWeb.Plugs.RequireTeam
+  end
+
   pipeline :internal do
     plug CoreWeb.Plugs.Internal
   end
@@ -37,13 +41,26 @@ defmodule CoreWeb.Router do
     get "/channels/:id", InternalController, :channel
   end
 
+  # Модерация (#41): сначала вход, затем — разработчик ли
+  scope "/admin", CoreWeb do
+    pipe_through [:api, :auth, :team]
+
+    get "/users", AdminController, :find
+    post "/users/:id/ban", AdminController, :ban
+    delete "/users/:id/ban", AdminController, :unban
+    delete "/users/:id", AdminController, :delete
+    get "/actions", AdminController, :actions
+  end
+
   scope "/", CoreWeb do
     pipe_through [:api, :auth]
 
     get "/users", UserController, :index
     get "/users/me", UserController, :me
+    get "/users/by-nickname/:nickname", UserController, :by_nickname
     patch "/users/me", UserController, :update
     delete "/users/me", UserController, :delete
+    get "/users/:id", UserController, :show
 
     get "/users/me/relationships", RelationshipController, :index
     post "/users/me/relationships", RelationshipController, :create

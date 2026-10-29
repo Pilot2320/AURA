@@ -11,6 +11,14 @@ export const userQueries = {
       select: withLivePresence,
       staleTime: 60_000,
     }),
+  /** Один игрок по id — для тех, кого нет среди знакомых (GET /users); не найден — не повторяем */
+  one: (id: string) =>
+    queryOptions({
+      queryKey: ['users', 'one', id],
+      queryFn: () => http<User>(`/users/${encodeURIComponent(id)}`),
+      staleTime: 5 * 60_000,
+      retry: false,
+    }),
   me: () =>
     queryOptions({
       queryKey: ['users', 'me'],

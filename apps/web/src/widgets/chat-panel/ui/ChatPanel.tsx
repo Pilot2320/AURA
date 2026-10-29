@@ -84,7 +84,8 @@ export function ChatPanel({
   displayNames,
 }: ChatPanelProps) {
   const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
-  const users = useUserMap()
+  // Авторы, которых нет среди знакомых (вышли из клана), — дозапрашиваются по id
+  const users = useUserMap(messages.map((m) => m.authorId))
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
   const meId = useSession((s) => s.user?.id)
   const feed = useChatScroll(channelId, messages, meId)

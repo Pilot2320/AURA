@@ -72,9 +72,10 @@ defmodule Auth.Accounts do
         |> lock("FOR UPDATE")
         |> Repo.one()
 
-      if token do
+      user = token && get_user!(token.user_id)
+
+      if user && !banned?(user) do
         token |> Ecto.Changeset.change(%{revoked_at: now}) |> Repo.update!()
-        user = get_user!(token.user_id)
         {user, issue_refresh(user)}
       else
         Repo.rollback(:invalid)
@@ -128,6 +129,52 @@ defmodule Auth.Accounts do
     query = if except, do: from(t in query, where: t.token_hash != ^except), else: query
     Repo.update_all(query, set: [revoked_at: now])
     :ok
+  end
+
+  @doc "Бан действует: есть banned_at и срок не вышел (nil — навсегда)"
+  def banned?(%User{banned_at: nil}), do: false
+  def banned?(%User{banned_until: nil}), do: true
+
+  def banned?(%User{banned_until: until}),
+    do: DateTime.compare(until, DateTime.utc_now()) == :gt
+
+  @doc "Бан (#41): все refresh-сессии отзываются, сокеты закрываются, войти нельзя до конца срока"
+  def ban(id, reason, until) do
+    case Repo.get(User, id) do
+      nil ->
+        {:error, :not_found}
+
+      user ->
+        user =
+          user
+          |> Ecto.Changeset.change(%{
+            banned_at: DateTime.utc_now(),
+            banned_until: until,
+            ban_reason: reason
+          })
+          |> Repo.update!()
+
+        revoke_others(id, nil)
+        Auth.Events.publish_banned(user)
+        Auth.Events.publish_sessions_revoked(id)
+        {:ok, user}
+    end
+  end
+
+  def unban(id) do
+    case Repo.get(User, id) do
+      nil ->
+        {:error, :not_found}
+
+      user ->
+        user =
+          user
+          |> Ecto.Changeset.change(%{banned_at: nil, banned_until: nil, ban_reason: nil})
+          |> Repo.update!()
+
+        Auth.Events.publish_unbanned(id)
+        {:ok, user}
+    end
   end
 
   def delete_user(id) do

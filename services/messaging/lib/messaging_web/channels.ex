@@ -8,8 +8,13 @@ defmodule MessagingWeb.UserSocket do
   @impl true
   def connect(%{"token" => token}, socket, _connect_info) do
     case Messaging.Auth.verify(token) do
-      {:ok, %{user_id: user_id}} -> {:ok, assign(socket, :user_id, user_id)}
-      _ -> :error
+      {:ok, %{user_id: user_id}} ->
+        if AuraCommon.Banned.banned?(user_id),
+          do: :error,
+          else: {:ok, assign(socket, :user_id, user_id)}
+
+      _ ->
+        :error
     end
   end
 

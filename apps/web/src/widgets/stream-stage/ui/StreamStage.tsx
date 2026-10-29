@@ -54,7 +54,7 @@ function Placeholder({ title, text }: { title: string; text: string }) {
 export function StreamStage({ streamId }: { streamId: string }) {
   const { data: stream, isError } = useQuery(streamQueries.one(streamId))
   const { data: me } = useQuery(userQueries.me())
-  const host = useUserMap().get(stream?.hostId ?? '')
+  const host = useUserMap([stream?.hostId]).get(stream?.hostId ?? '')
   const runtime = useStreamRuntime()
   const cameraId = useVoicePrefs((s) => s.cameraId)
   const setPrefs = useVoicePrefs((s) => s.set)

@@ -7,7 +7,7 @@ import { Avatar, Nick, presenceLabel, useUserMap } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { useVoiceSession } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
-import { http } from '@/shared/api'
+import { ApiError, http } from '@/shared/api'
 import { Button, Icon, LogoLoader, toast } from '@/shared/ui'
 import { ChatPanel } from '@/widgets/chat-panel'
 import { MiniAppsButton } from '@/widgets/mini-apps'
@@ -18,7 +18,7 @@ import { CallStage } from '@/widgets/voice-stage'
 export function DmPage() {
   const { userId } = useParams({ from: '/_app/home/dm/$userId' })
   const { data: dms = [], isSuccess, isError: listFailed, refetch } = useQuery(dmQueries.all())
-  const user = useUserMap().get(userId)
+  const user = useUserMap([userId]).get(userId)
   const qc = useQueryClient()
   const tried = useRef('')
   const openDm = useMutation({
@@ -56,6 +56,23 @@ export function DmPage() {
   }, [call, channelId, user, inCall, userId, navigate, startCall])
 
   // Сервис личек ответил ошибкой — не крутим загрузку вечно, а говорим об этом и даём повторить
+  // Незнакомому написать нельзя (#41): сервер открывает личку только с другом или участником общего клана
+  const notRelated = openDm.error instanceof ApiError && openDm.error.code === 'not_related'
+  if (!channelId && notRelated) {
+    return (
+      <main className="chat glass glass--dense chat--failed">
+        <div className="chat__empty">
+          <Icon name="userPlus" size={28} />
+          <b>Сначала добавьте игрока в друзья</b>
+          <p>Писать можно друзьям и участникам ваших кланов. Отправьте заявку по нику во вкладке «Друзья».</p>
+          <Button size="sm" variant="secondary" onClick={() => void navigate({ to: '/home' })}>
+            К друзьям
+          </Button>
+        </div>
+      </main>
+    )
+  }
+
   if (!channelId && (listFailed || openDm.isError)) {
     return (
       <main className="chat glass glass--dense chat--failed">

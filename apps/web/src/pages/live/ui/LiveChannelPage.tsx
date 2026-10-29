@@ -13,7 +13,7 @@ import './LiveChannelPage.css'
  */
 export function LiveChannelPage() {
   const { userId } = useParams({ from: '/_app/live/u/$userId' })
-  const user = useUserMap().get(userId)
+  const user = useUserMap([userId]).get(userId)
   const { data: me } = useQuery(userQueries.me())
   const { data: channel, isLoading, isFetchedAfterMount } = useQuery(streamQueries.channel(userId))
   const own = me?.id === userId

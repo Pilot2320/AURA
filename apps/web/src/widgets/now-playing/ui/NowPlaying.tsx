@@ -13,7 +13,7 @@ import './NowPlaying.css'
  */
 function FollowingStreams() {
   const { data: streams = [] } = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
-  const users = useUserMap()
+  const users = useUserMap(streams.map((s) => s.hostId))
   const live = streams
   if (live.length === 0) return null
   return (

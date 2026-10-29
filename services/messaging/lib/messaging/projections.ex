@@ -134,6 +134,18 @@ defmodule Messaging.Projections do
     :ok
   end
 
+  # Бан (#41): сокеты закрываются, и переподключиться с ещё живым токеном нельзя (MessagingWeb.UserSocket.connect)
+  def apply("user.banned", %{"userId" => user_id} = data) when is_binary(user_id) do
+    AuraCommon.Banned.put(user_id, data["until"])
+    disconnect_user(user_id)
+    :ok
+  end
+
+  def apply("user.unbanned", %{"userId" => user_id}) when is_binary(user_id) do
+    AuraCommon.Banned.delete(user_id)
+    :ok
+  end
+
   def apply(_type, _data), do: :skip
 
   # Закрывает все сокеты игрока (socket id — "user_socket:<id>", см. MessagingWeb.UserSocket.id/1). Фронт переподключается

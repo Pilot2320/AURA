@@ -8,8 +8,15 @@ defmodule MessagingWeb.DirectController do
   end
 
   def create(conn, %{"user_id" => other}) do
-    with {:ok, dm} <- Messaging.Chat.open_dm(conn.assigns.current_user_id, other) do
-      json(conn, MessagingWeb.DirectJSON.data(dm))
+    case Messaging.Chat.open_dm(conn.assigns.current_user_id, other) do
+      {:ok, dm} ->
+        json(conn, MessagingWeb.DirectJSON.data(dm))
+
+      {:error, :not_related} ->
+        AuraCommon.Error.send(conn, 403, "not_related", "Сначала добавьте игрока в друзья")
+
+      other ->
+        other
     end
   end
 
