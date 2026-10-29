@@ -27,7 +27,8 @@
     background: var(--glass-dense);
     border-top: 1px solid var(--surface-soft-border);
   }
-  .drawer__panel {
+  /* Специфичнее базового правила шторки — иначе нижние кнопки панелей уходят под панель разделов */
+  .drawer .drawer__panel {
     bottom: calc(var(--mobile-tabs) + 8px);
   }
   :root:has(:is(input, textarea, [contenteditable="true"]):focus) .mtabs {

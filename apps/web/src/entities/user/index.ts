@@ -2,9 +2,14 @@ export { userQueries } from './api/userQueries'
 export { avatarPalette, initialsOf } from './lib/initials'
 export {
   avatarFrames,
+  cardBackground,
+  cardPalettes,
+  cardPatterns,
   cleanLook,
   LOOK_SERVER_READY,
+  linkKind,
   nickEmblems,
+  nickFonts,
   nickPalettes,
   nickStyles,
 } from './lib/look'

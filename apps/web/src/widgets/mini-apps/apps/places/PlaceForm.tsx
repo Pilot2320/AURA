@@ -83,7 +83,7 @@ export function PlaceForm({
       <label className="pform__field">
         <span>Название</span>
         <input
-          className="field__input"
+          className="input"
           value={v.title}
           maxLength={80}
           required
@@ -110,7 +110,7 @@ export function PlaceForm({
       <label className="pform__field">
         <span>Адрес</span>
         <input
-          className="field__input"
+          className="input"
           value={v.address ?? ''}
           maxLength={120}
           placeholder="Покровка, 2"
@@ -120,7 +120,7 @@ export function PlaceForm({
       <label className="pform__field">
         <span>Ссылка</span>
         <input
-          className="field__input"
+          className="input"
           type="url"
           value={v.link ?? ''}
           placeholder="https://"
@@ -130,7 +130,7 @@ export function PlaceForm({
       <label className="pform__field">
         <span>Заметка</span>
         <textarea
-          className="field__input"
+          className="input"
           rows={2}
           value={v.note ?? ''}
           maxLength={300}
@@ -190,7 +190,7 @@ export function PlaceForm({
         <label className="pform__field">
           <span>Когда идём</span>
           <input
-            className="field__input"
+            className="input"
             type="datetime-local"
             value={toLocalInput(v.plannedAt)}
             onChange={(e) =>

@@ -3,7 +3,9 @@ import { Link, useParams } from '@tanstack/react-router'
 import { type CSSProperties, useEffect } from 'react'
 import {
   Avatar,
+  cardBackground,
   DevBadge,
+  linkKind,
   Nick,
   presenceColor,
   presenceLabel,
@@ -12,14 +14,17 @@ import {
   useUserMap,
 } from '@/entities/user'
 import { useSettingsNav } from '@/shared/lib/settings'
-import { Button, Emblem, GlassPanel } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
 import { useScenePreview } from '@/widgets/background-scene'
 import { ServerRail } from '@/widgets/server-rail'
 import './ProfilePage.css'
 
+/** «#8b5cff» → «139 92 255» для rgb(var(--accent-rgb) / …) */
+const hexRgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(' ')
+
 /**
- * Страница профиля, как в Steam: фон-сцена игрока, крупный аватар с рамкой, ник с оформлением, статус,
- * «о себе» и витрина любимых игр. Открывается из карточки игрока; свою можно сразу оформить
+ * Страница профиля, как в Steam: фон-сцена игрока, шапка с узором или баннером, крупный аватар с рамкой,
+ * ник с оформлением, статус, «о себе», любимые игры, ссылки и галерея. Свой профиль — «Оформить профиль»
  */
 export function ProfilePage() {
   const { userId } = useParams({ from: '/_app/u/$userId' })
@@ -52,16 +57,29 @@ export function ProfilePage() {
   const self = user.id === me?.id
   // Свой профиль открыт — значит, вы в сети (в «me» живого присутствия нет)
   const presence = self ? 'online' : (user.presence ?? 'offline')
-  const hero = {
+  const accent = look?.page?.accent
+  const page = {
     '--profile-color': user.color,
-    ...(user.bannerUrl ? { '--profile-banner': `url("${user.bannerUrl}")` } : {}),
+    ...(accent ? { '--accent': accent, '--accent-hi': accent, '--accent-rgb': hexRgb(accent) } : {}),
   } as CSSProperties
+  const hero: CSSProperties = user.bannerUrl
+    ? {
+        backgroundImage: `linear-gradient(180deg, transparent 30%, rgb(7 6 14 / 0.85)), url("${user.bannerUrl}")`,
+      }
+    : look?.card
+      ? {
+          background: `linear-gradient(180deg, transparent 30%, rgb(7 6 14 / 0.85)), ${cardBackground(look.card)}`,
+        }
+      : {}
+  const games = look?.page?.games ?? []
+  const links = look?.page?.links ?? []
+  const gallery = look?.page?.gallery ?? []
 
   return (
-    <div className="profile">
+    <div className="profile" style={page}>
       <ServerRail activeGuildId="" />
       <GlassPanel as="main" variant="dense" className="profile__main">
-        <header className="profile__hero" data-banner={user.bannerUrl ? true : undefined} style={hero}>
+        <header className="profile__hero" style={hero}>
           <div className="profile__id">
             <Avatar user={user} size={120} presence={presence} card={false} />
             <div className="profile__names">
@@ -107,16 +125,46 @@ export function ProfilePage() {
                   : 'Игрок пока ничего о себе не рассказал.')}
             </p>
           </section>
-          {look?.page?.games?.length ? (
+          {games.length > 0 && (
             <section className="profile__block">
               <h2 className="caps">Любимые игры</h2>
               <ul className="profile__games">
-                {look.page.games.map((g) => (
+                {games.map((g) => (
                   <li key={g}>{g}</li>
                 ))}
               </ul>
             </section>
-          ) : null}
+          )}
+          {links.length > 0 && (
+            <section className="profile__block">
+              <h2 className="caps">Ссылки</h2>
+              <ul className="profile__links">
+                {links.map((url) => {
+                  const kind = linkKind(url)
+                  return (
+                    <li key={url}>
+                      <a href={url} target="_blank" rel="noreferrer noopener nofollow">
+                        <Icon name={kind.icon} size={16} />
+                        {kind.label}
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
+          {gallery.length > 0 && (
+            <section className="profile__block profile__block--wide">
+              <h2 className="caps">Галерея</h2>
+              <div className="profile__gallery">
+                {gallery.map((g) => (
+                  <a key={g.fileId} href={g.url} target="_blank" rel="noreferrer noopener">
+                    <img src={g.url} alt="" loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </GlassPanel>
     </div>

@@ -212,22 +212,43 @@ export interface DirectChannel {
 
 /** Как выглядит ник: обычный цветом, градиентом из двух цветов или со свечением */
 export type NickStyle = 'plain' | 'gradient' | 'glow'
+/** Начертание ника: обычное, «клинок» (наклонный жирный, как AURA), капс */
+export type NickFont = 'regular' | 'blade' | 'caps'
 /** Значок рядом с ником */
 export type NickEmblem = 'chevron' | 'blade' | 'diamond' | 'flame' | 'crown' | 'shield'
 /** Рамка аватара — в фирменных острых формах */
-export type AvatarFrame = 'accent' | 'chevron' | 'blade' | 'facets' | 'gold'
+export type AvatarFrame = 'accent' | 'chevron' | 'blade' | 'facets' | 'gold' | 'double' | 'flame' | 'ice'
+/** Узор шапки карточки игрока и страницы профиля (когда нет своего баннера) */
+export type CardPattern = 'plain' | 'facets' | 'stripes' | 'chevrons' | 'diamonds'
+
+/** Загруженная картинка из media (POST /media/uploads) — для витрины-галереи */
+export interface LookImage {
+  fileId: string
+  url: string
+}
 
 /**
  * Оформление профиля, как в Steam: видно всем, где есть ник или аватар игрока.
  * Хранится в core одним полем (PATCH /users/me { look }) — задача #46; пустое поле — без оформления
  */
 export interface ProfileLook {
-  nick?: { style: NickStyle; colors: [string, string]; emblem?: NickEmblem }
+  nick?: { style: NickStyle; colors: [string, string]; emblem?: NickEmblem; font?: NickFont }
   frame?: AvatarFrame
-  /** Свой статус под ником: «🎯 ищу пати в ранкед» */
+  /** Шапка карточки и страницы профиля: узор и два цвета */
+  card?: { pattern: CardPattern; colors: [string, string] }
+  /** Свой статус под ником: «🎯 собираю пати» */
   status?: { emoji?: string; text: string }
-  /** Страница профиля /u/:id: сцена фона и витрина любимых игр */
-  page?: { scene?: GuildScene; games?: string[] }
+  /** Страница профиля /u/:id */
+  page?: {
+    scene?: GuildScene
+    /** Цвет акцентов страницы (#rrggbb) */
+    accent?: string
+    games?: string[]
+    /** Ссылки: Steam, Twitch, YouTube, Telegram, Discord, сайт — только https, до 5 */
+    links?: string[]
+    /** Галерея скриншотов, до 4 */
+    gallery?: LookImage[]
+  }
 }
 
 /** Мини-приложение «Места»: общий список мест у лички или канала (задача бэкенду #47) */

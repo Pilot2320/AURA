@@ -228,7 +228,7 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
           <>
             <div className="places__filters">
               <input
-                className="field__input"
+                className="input"
                 type="search"
                 placeholder="Найти место"
                 aria-label="Поиск мест"

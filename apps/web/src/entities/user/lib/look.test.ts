@@ -25,6 +25,24 @@ describe('cleanLook', () => {
     expect(cleanLook({ nick: { style: 'plain', colors: ['url(x)', '#000000'] } } as never)).toBeUndefined()
   })
 
+  it('ссылки — только https без кавычек, галерея — только адреса media', () => {
+    const look = cleanLook({
+      page: {
+        links: ['https://steamcommunity.com/id/x', 'javascript:alert(1)', 'http://t.me/x', 'https://a.b/")x'],
+        gallery: [
+          { fileId: 'f1', url: '/media/files/f1' },
+          { fileId: 'f2', url: 'javascript:alert(1)' },
+        ],
+        accent: 'red',
+      },
+      card: { pattern: 'stripes', colors: ['#112233', '#445566'] },
+    } as never)
+    expect(look?.page?.links).toEqual(['https://steamcommunity.com/id/x'])
+    expect(look?.page?.gallery).toEqual([{ fileId: 'f1', url: '/media/files/f1' }])
+    expect(look?.page?.accent).toBeUndefined()
+    expect(look?.card).toEqual({ pattern: 'stripes', colors: ['#112233', '#445566'] })
+  })
+
   it('мусор вместо объекта — без оформления', () => {
     expect(cleanLook(null)).toBeUndefined()
     expect(cleanLook('look')).toBeUndefined()

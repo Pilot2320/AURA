@@ -37,7 +37,9 @@ const paths = {
   pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
   crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
   gem: '<path d="M12 3l8 9-8 9-8-9z"/>',
-  chevron: '<path d="M3 6l9 7 9-7v4l-9 8-9-8z" fill="currentColor" stroke="none"/>',
+  // Шевроны звания (вверх, как нашивки) — не путать со стрелкой «раскрыть» (chevronDown)
+  chevron:
+    '<path d="M3 12l9-6 9 6v4l-9-6-9 6z" fill="currentColor" stroke="none"/><path d="M3 19l9-6 9 6v-3l-9-6-9 6z" fill="currentColor" stroke="none" opacity=".6"/>',
   blade: '<path d="M12 2l3 4-3 15-3-15z" fill="currentColor" stroke="none"/><path d="M8 18h8"/>',
   pin: '<path d="M12 22s7-6.5 7-12a7 7 0 00-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',

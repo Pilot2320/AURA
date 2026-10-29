@@ -29,12 +29,18 @@ export function Nick({
   return (
     <span
       className={cn('nick', nick ? `nick--${nick.style}` : user && isTeam(user) && 'dev-nick', className)}
+      data-font={nick?.font && nick.font !== 'regular' ? nick.font : undefined}
       style={
         nick ? ({ ...style, '--nick-a': nick.colors[0], '--nick-b': nick.colors[1] } as CSSProperties) : style
       }
     >
       {name ?? user?.nickname ?? 'unknown'}
-      {emblem && <Icon name={emblem.icon} size={13} className="nick__emblem" aria-label={emblem.label} />}
+      {/* Значок — на плашке, чтобы не читался как стрелка меню */}
+      {emblem && (
+        <span className="nick__emblem" role="img" aria-label={emblem.label}>
+          <Icon name={emblem.icon} size={12} />
+        </span>
+      )}
     </span>
   )
 }

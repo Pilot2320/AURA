@@ -20,11 +20,33 @@
 }
 .nick__emblem {
   flex: none;
+  display: inline-grid;
+  place-items: center;
   /* В размер ника: в чате мелкий, на странице профиля — крупный */
-  width: 0.85em;
-  height: 0.85em;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, var(--nick-b, var(--accent)) 24%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nick-b, var(--accent)) 55%, transparent);
   color: var(--nick-b, var(--accent));
   -webkit-text-fill-color: currentColor;
+  font-style: normal;
+}
+.nick__emblem svg {
+  width: 76%;
+  height: 76%;
+}
+/* Начертание: «клинок» — наклонный жирный, как в логотипе AURA; «капс» — разрядкой */
+.nick[data-font="blade"] {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.nick[data-font="caps"] {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 0.92em;
 }
 /* Светлая тема: светлые цвета ника темнеют, чтобы контраст не падал ниже 4.5:1 */
 [data-theme="light"] :is(.nick--plain, .nick--gradient, .nick--glow) {
@@ -44,8 +66,16 @@
 .avatar__frame[data-frame="blade"] {
   box-shadow: 0 0 0 2px var(--accent);
 }
+.avatar__frame[data-frame="double"] {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 4px var(--surface, #0d0b18),
+    0 0 0 5.5px var(--accent-lo);
+}
 .avatar__frame[data-frame="facets"],
-.avatar__frame[data-frame="gold"] {
+.avatar__frame[data-frame="gold"],
+.avatar__frame[data-frame="flame"],
+.avatar__frame[data-frame="ice"] {
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
 }
@@ -60,6 +90,12 @@
 }
 .avatar__frame[data-frame="gold"] {
   background: conic-gradient(#ffe29a, #c8902e, #fff1c1, #b07a1f, #ffe29a);
+}
+.avatar__frame[data-frame="flame"] {
+  background: conic-gradient(from 200deg, #ff8a2a, #ffd36e, #ff6a3d, #ffd36e, #ff8a2a);
+}
+.avatar__frame[data-frame="ice"] {
+  background: conic-gradient(from 30deg, #e9fbff, #7ee7ff, #3f8cff, #b8f4ff, #e9fbff);
 }
 /* Шеврон из эмблемы — над аватаром */
 .avatar__frame[data-frame="chevron"]::after {
@@ -78,8 +114,8 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -22%;
-  width: 16%;
+  bottom: -13%;
+  width: 12%;
   aspect-ratio: 1 / 2.6;
   translate: -50% 0;
   background: linear-gradient(90deg, var(--blade-hi, #fff), var(--blade-lo, #8c88a4));

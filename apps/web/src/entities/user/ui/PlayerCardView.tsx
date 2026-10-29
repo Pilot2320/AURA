@@ -1,6 +1,7 @@
 import type { GuildRole, User } from '@aura/contracts'
 import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
+import { cardBackground } from '../lib/look'
 import { presenceColor, presenceLabel } from '../lib/presence'
 import { useLook } from '../model/lookDraft'
 import { Avatar } from './Avatar'
@@ -27,7 +28,8 @@ export function PlayerCardView({
   className?: string
 }) {
   const presence = user.presence ?? 'offline'
-  const status = useLook(user)?.status
+  const look = useLook(user)
+  const status = look?.status
   return (
     <article
       data-no-card
@@ -37,7 +39,13 @@ export function PlayerCardView({
       <div
         className="pcard__banner"
         data-image={user.bannerUrl ? true : undefined}
-        style={user.bannerUrl ? { backgroundImage: `url("${user.bannerUrl}")` } : undefined}
+        style={
+          user.bannerUrl
+            ? { backgroundImage: `url("${user.bannerUrl}")` }
+            : look?.card
+              ? { background: cardBackground(look.card) }
+              : undefined
+        }
         aria-hidden="true"
       />
       <div className="pcard__avatar">

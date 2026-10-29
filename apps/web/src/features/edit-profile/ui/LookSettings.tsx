@@ -1,39 +1,155 @@
-import type { AvatarFrame, GuildScene, NickEmblem, NickStyle, ProfileLook, User } from '@aura/contracts'
-import { useState } from 'react'
+import type {
+  AvatarFrame,
+  CardPattern,
+  GuildScene,
+  NickEmblem,
+  NickFont,
+  NickStyle,
+  ProfileLook,
+  User,
+} from '@aura/contracts'
+import { type ReactNode, useState } from 'react'
 import { ScenePicker } from '@/entities/guild'
 import {
   Avatar,
   avatarFrames,
+  cardBackground,
+  cardPalettes,
+  cardPatterns,
   cleanLook,
   LOOK_SERVER_READY,
+  linkKind,
   Nick,
   nickEmblems,
+  nickFonts,
   nickPalettes,
   nickStyles,
   PlayerCardView,
   useLook,
   useLookDraft,
 } from '@/entities/user'
+import { ApiError, uploadMedia } from '@/shared/api'
+import { formatTime } from '@/shared/lib'
 import { Button, Icon, Segmented, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
 import { useUpdateProfile } from '../model/useUpdateProfile'
 import './LookSettings.css'
 
 const NONE = 'none'
+type Page = NonNullable<ProfileLook['page']>
+type Pair = [string, string]
+
+/** Ряд кнопок-вариантов: выбранный подсвечен (aria-pressed) */
+function Options<T extends string>({
+  items,
+  value,
+  onChange,
+  render,
+}: {
+  items: ReadonlyArray<{ value: T; label: string }>
+  value: T
+  onChange: (v: T) => void
+  render?: (v: T) => ReactNode
+}) {
+  return (
+    <div className="look-options">
+      {items.map((it) => (
+        <button
+          key={it.value}
+          type="button"
+          aria-pressed={value === it.value}
+          className="look-option"
+          onClick={() => onChange(it.value)}
+        >
+          {render?.(it.value)}
+          <span>{it.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Палитра пар цветов и «свои цвета» двумя пипетками */
+function Swatches({
+  palettes,
+  value,
+  onChange,
+}: {
+  palettes: ReadonlyArray<Pair>
+  value: Pair
+  onChange: (v: Pair) => void
+}) {
+  return (
+    <div className="look-swatches">
+      {palettes.map((p) => (
+        <button
+          key={p.join()}
+          type="button"
+          aria-pressed={p[0] === value[0] && p[1] === value[1]}
+          aria-label={`Цвета ${p.join(' и ')}`}
+          className="look-swatch"
+          style={{ background: `linear-gradient(135deg, ${p[0]} 50%, ${p[1]} 50%)` }}
+          onClick={() => onChange([p[0], p[1]])}
+        />
+      ))}
+      <span className="look-swatch look-swatch--custom" title="Свои цвета">
+        <input
+          type="color"
+          value={value[0]}
+          aria-label="Свой первый цвет"
+          onChange={(e) => onChange([e.target.value, value[1]])}
+        />
+        <input
+          type="color"
+          value={value[1]}
+          aria-label="Свой второй цвет"
+          onChange={(e) => onChange([value[0], e.target.value])}
+        />
+      </span>
+    </div>
+  )
+}
 
 /**
- * «Оформление» — как витрина профиля в Steam: ник, значок, рамка, статус и страница профиля.
- * Всё видно сразу в предпросмотре. Пока сервер не хранит оформление (#46) — сохраняется на этом устройстве
+ * «Оформление» — как витрина профиля в Steam: ник (цвет, начертание, значок), шапка карточки, рамка аватара,
+ * статус и страница профиля (фон, акцент, игры, ссылки, галерея). Всё видно сразу в предпросмотре.
+ * Пока сервер не хранит оформление (#46) — сохраняется на этом устройстве
  */
 export function LookSettings({ me }: { me: User }) {
   const current = useLook(me)
   const [look, setLook] = useState<ProfileLook>(current ?? {})
+  const [uploading, setUploading] = useState(false)
   const saveDraft = useLookDraft((s) => s.save)
   const update = useUpdateProfile()
-  const nick = look.nick ?? { style: 'plain' as NickStyle, colors: nickPalettes[0] as [string, string] }
-  const preview = { ...me, look: cleanLook(look) }
+  const nick = look.nick ?? { style: 'plain' as NickStyle, colors: nickPalettes[0] as Pair }
+  const card = look.card ?? { pattern: 'facets' as CardPattern, colors: cardPalettes[0] as Pair }
+  const page: Page = look.page ?? {}
+  // В предпросмотре вы в сети — вы же сейчас здесь
+  const preview = { ...me, presence: 'online' as const, look: cleanLook(look) }
+  const links = cleanLook({ page: { links: page.links } })?.page?.links ?? []
 
   const setNick = (patch: Partial<NonNullable<ProfileLook['nick']>>) =>
     setLook((l) => ({ ...l, nick: { ...nick, ...patch } }))
+  const setPage = (patch: Partial<Page>) => setLook((l) => ({ ...l, page: { ...l.page, ...patch } }))
+
+  const addShots = async (files: File[]) => {
+    setUploading(true)
+    try {
+      const shots = [...(page.gallery ?? [])]
+      for (const f of files.filter((x) => x.type.startsWith('image/')).slice(0, 4 - shots.length)) {
+        const a = await uploadMedia(f)
+        shots.push({ fileId: a.fileId, url: a.url })
+      }
+      setPage({ gallery: shots })
+    } catch (err) {
+      toast({
+        tone: 'error',
+        title: 'Картинка не загрузилась',
+        description: err instanceof ApiError ? err.message : undefined,
+      })
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const save = () => {
     const clean = cleanLook(look)
@@ -60,8 +176,8 @@ export function LookSettings({ me }: { me: User }) {
           <Avatar user={preview} size={40} card={false} />
           <span>
             <Nick user={preview} className="look-preview__nick" />
-            <small>сегодня в 21:04</small>
-            <p>Кто на катку? Собираю пати в ранкед</p>
+            <small>{formatTime(new Date().toISOString())}</small>
+            <p>Так ваш ник и аватар выглядят в чате.</p>
           </span>
         </div>
       </div>
@@ -87,53 +203,71 @@ export function LookSettings({ me }: { me: User }) {
         {look.nick && (
           <>
             <SettingsRow label="Цвета" stack>
-              <div className="look-swatches">
-                {nickPalettes.map((p) => (
-                  <button
-                    key={p.join()}
-                    type="button"
-                    aria-pressed={p[0] === nick.colors[0] && p[1] === nick.colors[1]}
-                    aria-label={`Цвета ${p.join(' и ')}`}
-                    className="look-swatch"
-                    style={{ background: `linear-gradient(135deg, ${p[0]} 50%, ${p[1]} 50%)` }}
-                    onClick={() => setNick({ colors: [p[0], p[1]] })}
+              <Swatches
+                palettes={nickPalettes}
+                value={nick.colors}
+                onChange={(colors) => setNick({ colors })}
+              />
+            </SettingsRow>
+            <SettingsRow label="Начертание" stack>
+              <Options
+                items={nickFonts}
+                value={nick.font ?? 'regular'}
+                onChange={(font: NickFont) => setNick({ font })}
+                render={(f) => (
+                  <Nick
+                    user={{ ...preview, look: { ...preview.look, nick: { ...nick, font: f } } }}
+                    className="look-option__nick"
                   />
-                ))}
-                <label className="look-swatch look-swatch--custom" title="Свой цвет">
-                  <input
-                    type="color"
-                    value={nick.colors[0]}
-                    aria-label="Свой основной цвет"
-                    onChange={(e) => setNick({ colors: [e.target.value, nick.colors[1]] })}
-                  />
-                  <input
-                    type="color"
-                    value={nick.colors[1]}
-                    aria-label="Свой второй цвет"
-                    onChange={(e) => setNick({ colors: [nick.colors[0], e.target.value] })}
-                  />
-                </label>
-              </div>
+                )}
+              />
             </SettingsRow>
             <SettingsRow label="Значок рядом с ником" stack>
-              <div className="look-options">
-                {[{ value: NONE, label: 'Без значка', icon: 'close' as const }, ...nickEmblems].map((e) => (
-                  <button
-                    key={e.value}
-                    type="button"
-                    aria-pressed={(nick.emblem ?? NONE) === e.value}
-                    className="look-option"
-                    onClick={() =>
-                      setNick({ emblem: e.value === NONE ? undefined : (e.value as NickEmblem) })
-                    }
-                  >
-                    <Icon name={e.icon} size={18} />
-                    <span>{e.label}</span>
-                  </button>
-                ))}
-              </div>
+              <Options
+                items={[{ value: NONE, label: 'Без значка' }, ...nickEmblems]}
+                value={nick.emblem ?? NONE}
+                onChange={(v) => setNick({ emblem: v === NONE ? undefined : (v as NickEmblem) })}
+                render={(v) => (
+                  <Icon name={nickEmblems.find((e) => e.value === v)?.icon ?? 'close'} size={18} />
+                )}
+              />
             </SettingsRow>
           </>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup
+        title="Шапка карточки"
+        description="Узор в карточке игрока и на странице профиля, если нет своего баннера."
+      >
+        <SettingsRow label="Узор" stack>
+          <Options
+            items={[{ value: NONE, label: 'Как было' }, ...cardPatterns]}
+            value={look.card ? look.card.pattern : NONE}
+            onChange={(v) =>
+              setLook((l) => ({
+                ...l,
+                card: v === NONE ? undefined : { ...card, pattern: v as CardPattern },
+              }))
+            }
+            render={(v) => (
+              <i
+                className="look-pattern"
+                style={{
+                  background: v === NONE ? me.color : cardBackground({ ...card, pattern: v as CardPattern }),
+                }}
+              />
+            )}
+          />
+        </SettingsRow>
+        {look.card && (
+          <SettingsRow label="Цвета" stack>
+            <Swatches
+              palettes={cardPalettes}
+              value={card.colors}
+              onChange={(colors) => setLook((l) => ({ ...l, card: { ...card, colors } }))}
+            />
+          </SettingsRow>
         )}
       </SettingsGroup>
 
@@ -141,48 +275,40 @@ export function LookSettings({ me }: { me: User }) {
         title="Рамка аватара"
         description="Видна везде, где есть ваш аватар: в чате, звонках, списках."
       >
-        <div className="look-options look-options--frames">
-          {[{ value: NONE, label: 'Без рамки' }, ...avatarFrames].map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              aria-pressed={(look.frame ?? NONE) === f.value}
-              className="look-option"
-              onClick={() =>
-                setLook((l) => ({ ...l, frame: f.value === NONE ? undefined : (f.value as AvatarFrame) }))
-              }
-            >
-              <Avatar
-                user={{
-                  ...preview,
-                  look: { ...preview.look, frame: f.value === NONE ? undefined : (f.value as AvatarFrame) },
-                }}
-                size={44}
-                card={false}
-              />
-              <span>{f.label}</span>
-            </button>
-          ))}
-        </div>
+        <Options
+          items={[{ value: NONE, label: 'Без рамки' }, ...avatarFrames]}
+          value={look.frame ?? NONE}
+          onChange={(v) => setLook((l) => ({ ...l, frame: v === NONE ? undefined : (v as AvatarFrame) }))}
+          render={(v) => (
+            <Avatar
+              user={{
+                ...preview,
+                look: { ...preview.look, frame: v === NONE ? undefined : (v as AvatarFrame) },
+              }}
+              size={44}
+              card={false}
+            />
+          )}
+        />
       </SettingsGroup>
 
       <SettingsGroup title="Статус" description="Под ником в карточке и на странице профиля.">
         <div className="look-status">
           <input
-            className="field__input look-status__emoji"
+            className="input look-status__emoji"
             value={look.status?.emoji ?? ''}
             maxLength={4}
-            placeholder="🎯"
+            placeholder="🎮"
             aria-label="Эмодзи статуса"
             onChange={(e) =>
               setLook((l) => ({ ...l, status: { text: l.status?.text ?? '', emoji: e.target.value } }))
             }
           />
           <input
-            className="field__input"
+            className="input"
             value={look.status?.text ?? ''}
             maxLength={60}
-            placeholder="Ищу пати в ранкед"
+            placeholder="Например: открыт для новых знакомств"
             aria-label="Текст статуса"
             onChange={(e) =>
               setLook((l) => ({ ...l, status: { emoji: l.status?.emoji, text: e.target.value } }))
@@ -191,36 +317,106 @@ export function LookSettings({ me }: { me: User }) {
         </div>
       </SettingsGroup>
 
-      <SettingsGroup
-        title="Страница профиля"
-        description="Фон и витрина на вашей странице — её открывают из карточки игрока."
-      >
-        <SettingsRow label="Фон страницы" stack>
-          <ScenePicker
-            value={look.page?.scene ?? 'violet'}
-            onChange={(scene: GuildScene) => setLook((l) => ({ ...l, page: { ...l.page, scene } }))}
-          />
+      <SettingsGroup title="Страница профиля" description="Её открывают кнопкой «Профиль» в вашей карточке.">
+        <SettingsRow label="Фон приложения на странице" stack>
+          <ScenePicker value={page.scene ?? 'violet'} onChange={(scene: GuildScene) => setPage({ scene })} />
+        </SettingsRow>
+        <SettingsRow label="Акцент страницы" description="Цвет кнопок и подсветок на вашей странице.">
+          {(labelId) => (
+            <span className="look-accent">
+              <input
+                type="color"
+                value={page.accent ?? '#8b5cff'}
+                aria-labelledby={labelId}
+                onChange={(e) => setPage({ accent: e.target.value })}
+              />
+              {page.accent && (
+                <Button size="sm" variant="ghost" onClick={() => setPage({ accent: undefined })}>
+                  Как у всех
+                </Button>
+              )}
+            </span>
+          )}
         </SettingsRow>
         <SettingsRow label="Любимые игры" description="До шести, через запятую." stack>
           <input
-            className="field__input"
-            defaultValue={look.page?.games?.join(', ') ?? ''}
-            placeholder="CS2, Dota 2, Valorant"
+            className="input"
+            defaultValue={page.games?.join(', ') ?? ''}
+            placeholder="Например: CS2, Dota 2, Valorant"
             aria-label="Любимые игры"
             onChange={(e) =>
-              setLook((l) => ({
-                ...l,
-                page: {
-                  ...l.page,
-                  games: e.target.value
-                    .split(',')
-                    .map((g) => g.trim())
-                    .filter(Boolean)
-                    .slice(0, 6),
-                },
-              }))
+              setPage({
+                games: e.target.value
+                  .split(',')
+                  .map((g) => g.trim())
+                  .filter(Boolean)
+                  .slice(0, 6),
+              })
             }
           />
+        </SettingsRow>
+        <SettingsRow
+          label="Ссылки"
+          description="Steam, Twitch, YouTube, Telegram, Discord — по одной в строке, до пяти, только https."
+          stack
+        >
+          <div className="look-links">
+            <textarea
+              className="input"
+              rows={3}
+              defaultValue={page.links?.join('\n') ?? ''}
+              placeholder="https://steamcommunity.com/id/…"
+              aria-label="Ссылки"
+              onChange={(e) =>
+                setPage({
+                  links: e.target.value
+                    .split(/\s+/)
+                    .map((u) => u.trim())
+                    .filter(Boolean)
+                    .slice(0, 5),
+                })
+              }
+            />
+            <div>
+              {links.map((u) => (
+                <span key={u} className="look-link">
+                  <Icon name={linkKind(u).icon} size={14} /> {linkKind(u).label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </SettingsRow>
+        <SettingsRow label="Галерея" description="До четырёх скриншотов — загружаются на сервер." stack>
+          <div className="look-gallery">
+            {(page.gallery ?? []).map((g) => (
+              <span key={g.fileId} className="look-shot">
+                <img src={g.url} alt="" />
+                <button
+                  type="button"
+                  aria-label="Убрать картинку"
+                  onClick={() => setPage({ gallery: page.gallery?.filter((x) => x.fileId !== g.fileId) })}
+                >
+                  <Icon name="close" size={12} />
+                </button>
+              </span>
+            ))}
+            {(page.gallery?.length ?? 0) < 4 && (
+              <label className="look-shot look-shot--add" aria-busy={uploading || undefined}>
+                <Icon name={uploading ? 'download' : 'plus'} size={18} />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  multiple
+                  hidden
+                  disabled={uploading}
+                  onChange={(e) => {
+                    void addShots([...(e.target.files ?? [])])
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+            )}
+          </div>
         </SettingsRow>
       </SettingsGroup>
 
@@ -228,7 +424,7 @@ export function LookSettings({ me }: { me: User }) {
         <Button variant="ghost" size="sm" onClick={() => setLook({})}>
           Сбросить
         </Button>
-        <Button variant="primary" size="sm" loading={update.isPending} onClick={save}>
+        <Button variant="primary" size="sm" loading={update.isPending} disabled={uploading} onClick={save}>
           Сохранить
         </Button>
       </div>
