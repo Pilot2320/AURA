@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import {
   createRootRoute,
   createRoute,
@@ -6,18 +5,10 @@ import {
   lazyRouteComponent,
   Outlet,
   redirect,
-  useNavigate,
 } from '@tanstack/react-router'
-import { useEffect } from 'react'
-import { guildQueries } from '@/entities/guild'
 import { bootstrapSession, useSession } from '@/entities/session'
-import { ChannelPage } from '@/pages/channel'
-import { GuildIndexPage, GuildLayout } from '@/pages/guild'
-import { DmPage, HomeLayout } from '@/pages/home'
 import { parseSettingsSearch } from '@/shared/lib/settings'
 import { LogoLoader } from '@/shared/ui'
-import { FriendsPanel } from '@/widgets/friends-panel'
-import { AppLayout } from '../layouts/AppLayout'
 
 /**
  * Дерево маршрутов. Новая страница = новый route + компонент из pages/.
@@ -34,6 +25,20 @@ import { AppLayout } from '../layouts/AppLayout'
  * Редкие разделы грузятся отдельными файлами при первом переходе (или при наведении на ссылку — defaultPreload):
  * телефону не нужно разбирать код витрины, эфиров и турниров, чтобы открыть чат. Клан, лички и чат — в основном файле
  */
+/**
+ * Всё, что после входа (каркас, клан, каналы, лички, друзья), — отдельными файлами: гость на странице входа
+ * не скачивает код приложения. Файлы загружаются, когда игрок вошёл и открыл раздел
+ */
+const AppLayout = lazyRouteComponent(() => import('../layouts/AppLayout'), 'AppLayout')
+const OpenGuild = lazyRouteComponent(() => import('../layouts/OpenGuild'), 'OpenGuild')
+const home = () => import('@/pages/home')
+const HomeLayout = lazyRouteComponent(home, 'HomeLayout')
+const DmPage = lazyRouteComponent(home, 'DmPage')
+const FriendsPanel = lazyRouteComponent(() => import('@/widgets/friends-panel'), 'FriendsPanel')
+const guild = () => import('@/pages/guild')
+const GuildLayout = lazyRouteComponent(guild, 'GuildLayout')
+const GuildIndexPage = lazyRouteComponent(guild, 'GuildIndexPage')
+const ChannelPage = lazyRouteComponent(() => import('@/pages/channel'), 'ChannelPage')
 const AuthPage = lazyRouteComponent(() => import('@/pages/auth'), 'AuthPage')
 const AuthCallbackPage = lazyRouteComponent(() => import('@/pages/auth-callback'), 'AuthCallbackPage')
 const InvitePage = lazyRouteComponent(() => import('@/pages/invite'), 'InvitePage')
@@ -104,26 +109,6 @@ const appLayout = createRoute({
     if (!isAuthenticated()) throw redirect({ to: '/login', search: { redirect: location.href } })
   },
 })
-
-/** Первый сервер и его общий канал. Если серверов нет — главная с личными переписками. */
-function OpenGuild() {
-  const { data: guilds, isSuccess } = useQuery(guildQueries.list())
-  const navigate = useNavigate()
-  useEffect(() => {
-    if (!isSuccess || !guilds) return
-    const guild = guilds.find((g) => g.defaultChannelId) ?? guilds[0]
-    if (guild?.defaultChannelId) {
-      void navigate({
-        to: '/g/$guildId/c/$channelId',
-        params: { guildId: guild.id, channelId: guild.defaultChannelId },
-        replace: true,
-      })
-    } else {
-      void navigate({ to: '/home', replace: true })
-    }
-  }, [guilds, isSuccess, navigate])
-  return null
-}
 
 const indexRoute = createRoute({
   getParentRoute: () => appLayout,

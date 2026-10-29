@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <!-- Тема из настроек (features/appearance-settings) до первой отрисовки, иначе светлая тема мигает тёмной -->
     <script>
+      // AURA внутри чужой страницы (кликджекинг: невидимый фрейм под чужими кнопками) — не показываем ничего.
+      // Основная защита — заголовки шлюза (#50), это запасная на случай, если их нет
+      if (window.top !== window.self) document.documentElement.style.display = 'none'
       try {
         const s = JSON.parse(localStorage.getItem('aura-appearance') || '{}').state || {}
         if (s.theme === 'light') document.documentElement.dataset.theme = 'light'

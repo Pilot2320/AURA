@@ -13,6 +13,10 @@ import { DmList } from '@/widgets/dm-list'
 import { MobileTabs } from '@/widgets/mobile-tabs'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
+import { NotificationSync } from '../providers/NotificationSync'
+import { RealtimeSync } from '../providers/RealtimeSync'
+import { UnreadSync } from '../providers/UnreadSync'
+import { VoiceSync } from '../providers/VoiceSync'
 
 /**
  * Общий каркас приложения после входа. Фон живёт здесь, а не в страницах: он не пересоздаётся
@@ -41,6 +45,11 @@ export function AppLayout() {
 
   return (
     <>
+      {/* Сокет, уведомления, непрочитанное, голос — только после входа (раньше жили в корне и ехали гостю) */}
+      <RealtimeSync />
+      <NotificationSync />
+      <UnreadSync />
+      <VoiceSync />
       <BackgroundScene scene={scene} drift={false} />
       <Outlet />
       {/* Телефон: разделы внизу (на компьютере их роль играет колонка серверов) */}

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { accentVars, useAppearance } from '@/features/appearance-settings'
+import { accentVars, useAppearance } from '@/features/appearance-settings/model'
 
 /** Переносит настройки внешнего вида в атрибуты <html>, на которые завязаны токены и стили. */
 export function AppearanceSync() {

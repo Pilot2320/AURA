@@ -117,7 +117,7 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
                     onClick={() => setStep('finish')}
                   >
                     Завершить турнир
-                    {!SERVER_READY && <Soon api="POST /tournaments/:id/finish, #36" />}
+                    {!SERVER_READY && <Soon />}
                   </button>
                 )}
                 <button
@@ -128,7 +128,7 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
                   onClick={() => setStep('cancel')}
                 >
                   Отменить турнир
-                  {!SERVER_READY && <Soon api="DELETE /tournaments/:id, #36" />}
+                  {!SERVER_READY && <Soon />}
                 </button>
               </>
             )}
