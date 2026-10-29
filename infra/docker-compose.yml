@@ -99,13 +99,14 @@ services:
       DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/media
       CORE_URL: http://core:4000
       MESSAGING_URL: http://messaging:4000
-      UPLOAD_DIR: /aura/services/media/priv/uploads
+      UPLOAD_DIR: ${UPLOAD_DIR:-/aura/services/media/priv/uploads}
       LIVEKIT_URL: ws://livekit:7880
       LIVEKIT_PUBLIC_URL: wss://lk.${DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
     ports: ["127.0.0.1:4004:4000"]
-    volumes: [uploads:/aura/services/media/priv/uploads]
+    volumes:
+      - uploads:${UPLOAD_DIR:-/aura/services/media/priv/uploads}
     depends_on:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }

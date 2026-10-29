@@ -2,8 +2,20 @@
 	email {$ACME_EMAIL}
 }
 
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self)"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' wss: https:; frame-src 'self' https://yandex.ru; frame-ancestors 'none'; object-src 'none'; base-uri 'self';"
+	}
+}
+
 {$DOMAIN} {
 	encode zstd gzip
+	import security_headers
 	import gateway.caddy
 	handle {
 		root * /srv/web
@@ -13,9 +25,17 @@
 }
 
 lk.{$DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+	}
 	reverse_proxy {$LIVEKIT_UPSTREAM:livekit:7880}
 }
 
 files.{$DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+	}
 	reverse_proxy minio:9000
 }
