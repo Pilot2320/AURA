@@ -254,3 +254,17 @@
   border-radius: var(--radius-control);
   background: var(--surface-soft);
 }
+
+/* Прошедший план: строка места и «Сходили» — одним нажатием в «Были» */
+.places__past {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.places__past .prow {
+  flex: 1;
+  min-width: 0;
+}
+.pbadge[data-status="past"] {
+  color: var(--text-muted);
+}

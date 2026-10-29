@@ -33,7 +33,7 @@ const when = (iso: string) =>
     minute: '2-digit',
   })
 
-function PlaceRow({ place, onOpen }: { place: Place; onOpen: () => void }) {
+function PlaceRow({ place, onOpen, past }: { place: Place; onOpen: () => void; past?: boolean }) {
   const cat = categoryOf(place.category)
   return (
     <button type="button" className="prow" onClick={onOpen}>
@@ -53,8 +53,8 @@ function PlaceRow({ place, onOpen }: { place: Place; onOpen: () => void }) {
         </small>
       </span>
       <span className="prow__side">
-        <span className="pbadge" data-status={place.status}>
-          {statusLabel(place.status)}
+        <span className="pbadge" data-status={past ? 'past' : place.status}>
+          {past ? 'Прошло' : statusLabel(place.status)}
         </span>
         {place.rating ? <Stars value={place.rating} /> : null}
       </span>
@@ -277,7 +277,10 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
             {plans.upcoming.map((p) => (
               <PlaceRow key={p.id} place={p} onOpen={() => setView({ kind: 'detail', id: p.id })} />
             ))}
-            {plans.upcoming.length === 0 && (
+            {plans.upcoming.length === 0 && plans.past.length > 0 && (
+              <p className="places__note">Впереди планов нет.</p>
+            )}
+            {plans.upcoming.length === 0 && plans.past.length === 0 && (
               <div className="places__empty">
                 <b>Планов нет</b>
                 <p>Отметьте место «Запланировали» и укажите дату — оно появится здесь.</p>
@@ -285,7 +288,17 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
             )}
             {plans.past.length > 0 && <h3 className="caps places__sub">Прошедшие</h3>}
             {plans.past.map((p) => (
-              <PlaceRow key={p.id} place={p} onOpen={() => setView({ kind: 'detail', id: p.id })} />
+              <div key={p.id} className="places__past">
+                <PlaceRow place={p} past onOpen={() => setView({ kind: 'detail', id: p.id })} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon="check"
+                  onClick={() => save.mutate({ place: p, input: { ...p, status: 'visited' } })}
+                >
+                  Сходили
+                </Button>
+              </div>
             ))}
           </>
         )}
