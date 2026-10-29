@@ -36,15 +36,14 @@
   border-radius: inherit;
   corner-shape: round;
 }
-/* Ромб статуса — центром на самой окружности, под 45° (1 − 1/√2 ≈ 14.6% от края квадрата). Размер растёт с аватаром,
-   но не больше 20px: на аватаре 120px ромб в 30% торчал за круг */
 .avatar__presence {
   position: absolute;
-  left: 85.36%;
-  top: 85.36%;
-  translate: -50% -50%;
-  width: clamp(8px, 24%, 20px);
-  height: clamp(8px, 24%, 20px);
+  right: -1px;
+  bottom: -1px;
+  width: 30%;
+  height: 30%;
+  min-width: 8px;
+  min-height: 8px;
   rotate: 45deg;
   border-radius: 2px;
   box-shadow: 0 0 0 2px var(--bg);
