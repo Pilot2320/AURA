@@ -57,7 +57,9 @@ defmodule Media.LiveKit.Token do
         "roomJoin" => true,
         "canPublish" => Keyword.get(opts, :can_publish, false),
         "canSubscribe" => true,
-        "canPublishData" => true,
+        # Служебные сообщения в комнату — только тем, кто может вещать: зрителю эфира они не нужны,
+        # а с ними он мог бы засыпать комнату ведущего
+        "canPublishData" => Keyword.get(opts, :can_publish, false),
         "canPublishSources" => Keyword.get(opts, :sources, [])
       }
     }

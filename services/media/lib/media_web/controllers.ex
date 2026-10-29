@@ -139,14 +139,17 @@ defmodule MediaWeb.StreamController do
 
   action_fallback MediaWeb.FallbackController
 
-  def featured(conn, %{"id" => guild_id}) do
-    json(conn, Media.Streams.featured(guild_id))
-  end
+  # Эфир клана — только участникам, как и список эфиров клана (раньше отдавался по id любого клана)
+  def featured(conn, %{"id" => guild_id}),
+    do: for_member(conn, guild_id, fn -> Media.Streams.featured(guild_id) end)
 
-  def index(conn, %{"id" => guild_id}) do
+  def index(conn, %{"id" => guild_id}),
+    do: for_member(conn, guild_id, fn -> Media.Streams.list_guild(guild_id) end)
+
+  defp for_member(conn, guild_id, fetch) do
     case Media.Channels.check_member(conn.assigns.current_user_id, guild_id) do
       :ok ->
-        json(conn, Media.Streams.list_guild(guild_id))
+        json(conn, fetch.())
 
       {:error, :forbidden} ->
         AuraCommon.Error.send(conn, 403, "forbidden", "Нет доступа к клану")

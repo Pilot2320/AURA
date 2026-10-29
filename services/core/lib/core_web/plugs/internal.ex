@@ -13,7 +13,8 @@ defmodule CoreWeb.Plugs.Internal do
         _ -> nil
       end
 
-    if token != nil and token == expected do
+    # secure_compare — время сравнения не зависит от того, сколько символов совпало (токен не подобрать по задержке)
+    if is_binary(token) and Plug.Crypto.secure_compare(token, expected) do
       conn
     else
       conn

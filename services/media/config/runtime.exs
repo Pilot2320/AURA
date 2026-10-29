@@ -21,9 +21,25 @@ if System.get_env("PHX_SERVER") do
 end
 
 if config_env() == :prod do
+  # Внутренний токен между сервисами: не задан, короткий или публичный «aura-dev-internal» — сервис не стартует.
+  # Раньше без переменной молча брался «aura-dev-internal», и служебные маршруты открывал любой, кто знает это слово
+  internal_token = System.get_env("INTERNAL_TOKEN", "") |> String.trim() |> String.trim("\"")
+
+  if byte_size(internal_token) < 16 or internal_token == "aura-dev-internal" do
+    raise "INTERNAL_TOKEN: задайте общий для всех сервисов случайный секрет не короче 16 символов"
+  end
+
+  # Ключи LiveKit: с пустым секретом подпись токенов и вебхуков LiveKit подделывается — без них media не стартует
+  livekit_api_key = System.get_env("LIVEKIT_API_KEY", "")
+  livekit_api_secret = System.get_env("LIVEKIT_API_SECRET", "")
+
+  if livekit_api_key == "" or byte_size(livekit_api_secret) < 32 do
+    raise "LIVEKIT_API_KEY и LIVEKIT_API_SECRET (не короче 32 символов) обязательны"
+  end
+
   config :media,
     jwks_url: System.get_env("AUTH_JWKS_URL", "http://auth:4000/auth/.well-known/jwks.json"),
-    internal_token: System.fetch_env!("INTERNAL_TOKEN") |> String.trim() |> String.trim("\""),
+    internal_token: internal_token,
     upload_dir: System.get_env("UPLOAD_DIR", "/aura/services/media/priv/uploads"),
     livekit_url: System.get_env("LIVEKIT_URL", "ws://livekit:7880"),
     livekit_public_url:
@@ -31,8 +47,8 @@ if config_env() == :prod do
         "LIVEKIT_PUBLIC_URL",
         "wss://lk.#{System.get_env("PHX_HOST", "auraoff.space")}"
       ),
-    livekit_api_key: System.get_env("LIVEKIT_API_KEY", ""),
-    livekit_api_secret: System.get_env("LIVEKIT_API_SECRET", ""),
+    livekit_api_key: livekit_api_key,
+    livekit_api_secret: livekit_api_secret,
     messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000"),
     core_url: System.get_env("CORE_URL", "http://core:4000")
 
