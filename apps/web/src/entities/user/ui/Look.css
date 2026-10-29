@@ -53,11 +53,16 @@
   filter: brightness(0.55) saturate(1.3);
 }
 
+/* Рамка выходит за аватар на 4.5px — без полей её срезали бы края списков с прокруткой («Клан онлайн», лички) */
+.avatar:has(> .avatar__frame) {
+  margin: 5px;
+}
 /* Градиенты рамок симметричны (два одинаковых цикла): иначе светлая сторона и тёмная читаются как сдвинутое
    кольцо-полумесяц. Рамка — кольцо чуть шире аватара; украшения шеврона и клинка выходят за круг */
 .avatar__frame {
   position: absolute;
-  inset: -3px;
+  /* Кольцо 2.5px снаружи и прозрачный зазор 2px до аватара: виден фон, кольцо не сливается с цветом аватара */
+  inset: -4.5px;
   border-radius: 50%;
   corner-shape: round;
   pointer-events: none;
@@ -65,20 +70,21 @@
 .avatar__frame[data-frame="accent"],
 .avatar__frame[data-frame="chevron"],
 .avatar__frame[data-frame="blade"] {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2.5px var(--accent);
 }
 .avatar__frame[data-frame="double"] {
+  inset: -6.5px;
   box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 0 4px var(--surface, #0d0b18),
-    0 0 0 5.5px var(--accent-lo);
+    inset 0 0 0 1.5px var(--accent-lo),
+    inset 0 0 0 3px var(--bg),
+    inset 0 0 0 4.5px var(--accent);
 }
 .avatar__frame[data-frame="facets"],
 .avatar__frame[data-frame="gold"],
 .avatar__frame[data-frame="flame"],
 .avatar__frame[data-frame="ice"] {
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 }
 .avatar__frame[data-frame="facets"] {
   background: conic-gradient(

@@ -33,10 +33,14 @@
   height: 26px;
   border: 0;
   border-radius: calc(var(--radius-small) - 2px);
-  background: rgb(var(--accent-rgb) / 0.22);
-  color: var(--text);
-  font: 700 15px / 1 var(--font);
+  background: transparent;
+  color: var(--accent-text);
+  font: 700 16px / 1 var(--font);
   cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.tab-create button:hover:not(:disabled) {
+  background: rgb(var(--accent-rgb) / 0.2);
 }
 .tab-create .tab-create__kind {
   background: transparent;

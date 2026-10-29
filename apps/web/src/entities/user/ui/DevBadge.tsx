@@ -37,7 +37,7 @@ export function DevBadge({
         role="img"
         aria-label={title}
       >
-        <Chevron />
+        DEV
       </span>
     )
   }
