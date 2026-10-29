@@ -77,13 +77,22 @@ defmodule Media.Files do
   def path(%File{storage_key: key}), do: path(key)
   def path(key), do: Path.join(Application.fetch_env!(:media, :upload_dir), key)
 
+  @doc "Подписанная ссылка на файл (см. AuraCommon.FileUrl)"
+  def signed_url(id),
+    do: AuraCommon.FileUrl.sign(id, Application.fetch_env!(:media, :internal_token))
+
+  @doc "Ссылка на файл подписана и не просрочена"
+  def signed?(id, expires, sig),
+    do:
+      AuraCommon.FileUrl.valid?(id, expires, sig, Application.fetch_env!(:media, :internal_token))
+
   def public(file) do
     %{
       "fileId" => file.id,
       "ownerId" => file.owner_id,
       "kind" => file.kind,
       "name" => file.name,
-      "url" => "/api/media/files/" <> file.id,
+      "url" => signed_url(file.id),
       "contentType" => file.content_type,
       "sizeBytes" => file.size_bytes
     }

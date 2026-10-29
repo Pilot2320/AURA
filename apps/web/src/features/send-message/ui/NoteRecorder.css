@@ -44,7 +44,6 @@
   border-radius: 50%;
   corner-shape: round;
   object-fit: cover;
-  scale: -1 1;
   background: #000;
   box-shadow:
     0 0 0 3px var(--accent),

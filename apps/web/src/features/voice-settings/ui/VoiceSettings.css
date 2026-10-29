@@ -58,7 +58,7 @@
   text-align: center;
 }
 
-/* Проверка камеры: превью 16:9 над кнопкой, зеркально — как в зеркале, так привычнее */
+/* Проверка камеры: превью 16:9 над кнопкой, без зеркала — так вас и увидят */
 .voice-set__cam {
   display: grid;
   justify-items: start;
@@ -70,7 +70,6 @@
   object-fit: cover;
   border-radius: var(--radius-control);
   background: #000;
-  scale: -1 1;
 }
 .voice-set__cam-error {
   margin: 0;

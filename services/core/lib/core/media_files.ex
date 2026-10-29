@@ -6,7 +6,10 @@ defmodule Core.MediaFiles do
   @max_bytes 8 * 1024 * 1024
 
   def url(nil), do: nil
-  def url(id) when is_binary(id), do: "/api/media/files/" <> id
+
+  # Подписанная ссылка (AuraCommon.FileUrl): media отдаёт файл только по ней
+  def url(id) when is_binary(id),
+    do: AuraCommon.FileUrl.sign(id, Application.fetch_env!(:core, :internal_token))
 
   def check(_user_id, nil), do: {:ok, nil}
   def check(_user_id, ""), do: {:ok, nil}
