@@ -15,9 +15,15 @@ defmodule AuthWeb.SessionController do
 
     if Auth.RateLimit.allow?(key, 10, 60_000) do
       case Auth.Accounts.authenticate(email, password) do
-        {:ok, %{login_two_factor: true} = user} -> send_login_code(conn, user)
-        {:ok, user} -> session(conn, user)
-        {:error, reason} -> {:error, reason}
+        {:ok, user} ->
+          cond do
+            Auth.Accounts.banned?(user) -> banned(conn, user)
+            user.login_two_factor -> send_login_code(conn, user)
+            true -> session(conn, user)
+          end
+
+        {:error, reason} ->
+          {:error, reason}
       end
     else
       {:error, :rate_limited}
@@ -106,7 +112,24 @@ defmodule AuthWeb.SessionController do
   defp purpose("login"), do: :login
   defp purpose("email_change"), do: :email_change
 
+  # Бан проверяется на любом пути к сессии: пароль, код с почты, смена почты (#41). Login проверяет его раньше кода —
+  # забаненному код на почту не уходит; и только после верного пароля, чтобы ответ не выдавал, есть ли аккаунт
   defp session(conn, user) do
+    if Auth.Accounts.banned?(user), do: banned(conn, user), else: open_session(conn, user)
+  end
+
+  defp banned(conn, user) do
+    term =
+      case user.banned_until do
+        nil -> "навсегда"
+        at -> "до #{Calendar.strftime(at, "%d.%m.%Y %H:%M")} UTC"
+      end
+
+    reason = if user.ban_reason, do: ". Причина: #{user.ban_reason}", else: ""
+    AuraCommon.Error.send(conn, 403, "banned", "Аккаунт заблокирован #{term}#{reason}")
+  end
+
+  defp open_session(conn, user) do
     {:ok, access} = Auth.Token.issue(user)
     raw = Auth.Accounts.issue_refresh(user)
 

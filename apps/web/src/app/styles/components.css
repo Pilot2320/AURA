@@ -1869,6 +1869,47 @@ textarea.input {
   justify-content: flex-end;
   gap: 8px;
 }
+/* Модерация (#41): поиск игрока, его состояние и журнал действий */
+.mod-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+}
+.mod-ban--on {
+  color: var(--danger-text);
+}
+.mod-log {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mod-log__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-sub);
+}
+.mod-log__item b {
+  font-weight: 600;
+  color: var(--text);
+}
+.mod-log__why {
+  grid-column: 1;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.mod-log__at {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
 .account-set__password {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

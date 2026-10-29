@@ -43,5 +43,8 @@ defmodule AuthWeb.Router do
 
     post "/users/:id/password", InternalController, :password
     delete "/users/:id", InternalController, :delete
+    get "/users/:id/ban", InternalController, :ban_status
+    post "/users/:id/ban", InternalController, :ban
+    delete "/users/:id/ban", InternalController, :unban
   end
 end

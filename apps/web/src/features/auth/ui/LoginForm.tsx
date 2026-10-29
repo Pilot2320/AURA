@@ -1,5 +1,6 @@
 import { m as motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
+import { ApiError } from '@/shared/api'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button, Field, toast } from '@/shared/ui'
 import { authErrorToFields } from '../lib/errors'
@@ -32,6 +33,10 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
         onError: (err) => {
           const fields = authErrorToFields(err, 'password')
           if (fields) return fail(fields)
+          // Бан (#41): срок и причину присылает сервер
+          if (err instanceof ApiError && err.code === 'banned') {
+            return toast({ tone: 'error', title: 'Аккаунт заблокирован', description: err.message }, 10_000)
+          }
           toast({
             tone: 'error',
             title: 'Не удалось войти',

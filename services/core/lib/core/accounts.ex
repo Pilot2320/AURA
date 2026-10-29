@@ -108,15 +108,21 @@ defmodule Core.Accounts do
 
   def delete_me(id, password) when is_binary(password) do
     with :ok <- Core.AuthClient.verify_password(id, password),
-         :ok <- ensure_not_captain(id),
-         :ok <- Core.AuthClient.delete_account(id) do
+         :ok <- ensure_not_captain(id) do
+      delete_account(id)
+    end
+  end
+
+  def delete_me(_id, _), do: {:error, password_required()}
+
+  @doc "Удаление аккаунта: в auth, затем профиль и связи здесь. Капитанство решает вызывающий (delete_me, Core.Admin)"
+  def delete_account(id) do
+    with :ok <- Core.AuthClient.delete_account(id) do
       purge(id)
       Core.Events.publish("user.deleted", %{userId: id})
       :ok
     end
   end
-
-  def delete_me(_id, _), do: {:error, password_required()}
 
   def list_users do
     Profile |> order_by([p], asc: p.nickname) |> Repo.all()

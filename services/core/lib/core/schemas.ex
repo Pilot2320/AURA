@@ -188,3 +188,18 @@ defmodule Core.Relationships.Relationship do
     timestamps(type: :utc_datetime_usec)
   end
 end
+
+defmodule Core.Admin.Action do
+  use Ecto.Schema
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  schema "admin_actions" do
+    field :actor_id, :binary_id
+    field :target_id, :binary_id
+    field :target_nickname, :string
+    field :action, :string
+    field :reason, :string
+    field :until, :utc_datetime_usec
+    timestamps(type: :utc_datetime_usec, updated_at: false)
+  end
+end

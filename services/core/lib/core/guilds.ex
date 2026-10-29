@@ -271,6 +271,10 @@ defmodule Core.Guilds do
     {:ok, member_tuple(membership)}
   end
 
+  @doc "Капитанство — участнику без проверки прав: аккаунт капитана удаляет модератор (Core.Admin)"
+  def hand_over(guild_id, captain_id, %Membership{} = target),
+    do: transfer(guild_id, captain_id, target)
+
   defp transfer(guild_id, actor_id, target) do
     Repo.transaction(fn ->
       actor = Repo.get_by!(Membership, guild_id: guild_id, user_id: actor_id)
