@@ -25,6 +25,7 @@ defmodule Messaging.Directory.Channel do
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "channels" do
+    field :stream_host_id, :binary_id
     field :guild_id, :binary_id
     field :kind, :string
     timestamps(type: :utc_datetime_usec)

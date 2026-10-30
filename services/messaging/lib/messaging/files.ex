@@ -1,4 +1,5 @@
 defmodule Messaging.Files do
+  require Logger
   @moduledoc "Файлы чата. Сначала локальная проекция из NATS, если её ещё нет — запрос в media."
 
   alias Messaging.Files.File
@@ -26,6 +27,24 @@ defmodule Messaging.Files do
     )
 
     :ok
+  end
+
+  def notes(files, inputs) do
+    Enum.reduce_while(files, {:ok, []}, fn file, {:ok, acc} ->
+      input = Enum.find(inputs, &(&1["file_id"] == file["fileId"])) || %{}
+      note = input["note"]
+
+      if is_nil(note) or (note == "voice" and file["kind"] in ["audio", "video"]) or
+           (note == "circle" and file["kind"] == "video") do
+        {:cont, {:ok, acc ++ [Map.put(file, "note", note)]}}
+      else
+        {:halt,
+         {:error,
+          %File{}
+          |> Ecto.Changeset.change()
+          |> Ecto.Changeset.add_error(:note, "Некорректный тип записи")}}
+      end
+    end)
   end
 
   def resolve([], _author_id), do: {:ok, []}
@@ -65,8 +84,16 @@ defmodule Messaging.Files do
         upsert(body)
         Repo.get(File, id)
 
-      _ ->
+      {:ok, %{status: 404}} ->
         nil
+
+      {:ok, %{status: status}} ->
+        Logger.error("Media file lookup #{id}: HTTP #{status} from #{base}")
+        {:error, :unavailable}
+
+      {:error, reason} ->
+        Logger.error("Media file lookup #{id}: #{inspect(reason)} from #{base}")
+        {:error, :unavailable}
     end
   end
 

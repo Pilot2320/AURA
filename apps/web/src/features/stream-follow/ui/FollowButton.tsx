@@ -14,6 +14,7 @@ export function FollowButton({ stream, size = 'sm' }: { stream: LiveStream; size
         cur ? { ...cur, following: state.following, followerCount: state.followerCount } : cur,
       )
       void qc.invalidateQueries({ queryKey: streamKeys.following })
+      void qc.invalidateQueries({ queryKey: streamKeys.followedChannels })
       void qc.invalidateQueries({ queryKey: streamKeys.channel(stream.hostId) })
     },
     onError: () => toast({ tone: 'error', title: 'Не получилось', description: 'Попробуйте ещё раз.' }),

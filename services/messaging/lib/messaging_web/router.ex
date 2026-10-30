@@ -30,6 +30,10 @@ defmodule MessagingWeb.Router do
     delete "/messages/:id/reactions/:key", ReactionController, :delete
 
     get "/dms", DirectController, :index
+    get "/chats/:chat_id/places", PlaceController, :index
+    post "/chats/:chat_id/places", PlaceController, :create
+    patch "/places/:id", PlaceController, :update
+    delete "/places/:id", PlaceController, :delete
     post "/dms", DirectController, :create
 
     put "/channels/:id/read", ReadController, :update
@@ -40,6 +44,7 @@ defmodule MessagingWeb.Router do
     pipe_through [:api, :internal]
 
     get "/channels/:id/access/:user_id", AccessController, :channel
+    post "/stream-channels", StreamChatController, :create
     get "/channels/:id/peers", AccessController, :peers
     get "/guilds/:id/members/:user_id", AccessController, :guild
     get "/guilds/:id/online", AccessController, :online

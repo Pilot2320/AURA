@@ -59,7 +59,8 @@ defmodule Messaging.Chat do
 
       true ->
         with {:ok, reply_to_id} <- reply_target(channel_id, params["reply_to_id"]),
-             {:ok, attachments} <- Messaging.Files.resolve(file_ids, author_id) do
+             {:ok, attachments} <- Messaging.Files.resolve(file_ids, author_id),
+             {:ok, attachments} <- Messaging.Files.notes(attachments, params["attachments"] || []) do
           message =
             %Message{}
             |> Ecto.Changeset.change(%{
@@ -237,6 +238,14 @@ defmodule Messaging.Chat do
         |> Repo.insert!()
       end)
       |> elem(1)
+
+    other_id = if user_id == a, do: b, else: a
+
+    MessagingWeb.Endpoint.broadcast!(
+      "user:" <> other_id,
+      "dm:created",
+      MessagingWeb.DirectJSON.data(dm_view(other_id, direct))
+    )
 
     {:ok, dm_view(user_id, direct)}
   end

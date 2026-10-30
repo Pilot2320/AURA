@@ -37,7 +37,15 @@ defmodule Core.Auth do
 
     case result do
       {:ok, %{"sub" => user_id} = claims} ->
-        {:ok, %{user_id: user_id, nickname: claims["nickname"]}}
+        with :ok <- AuraCommon.AccessSession.check(:core, claims),
+             do:
+               {:ok,
+                %{
+                  user_id: user_id,
+                  nickname: claims["nickname"],
+                  session_id: claims["sid"],
+                  expires_at: claims["exp"]
+                }}
 
       other ->
         Logger.warning("jwt verify failed: #{inspect(other)}")

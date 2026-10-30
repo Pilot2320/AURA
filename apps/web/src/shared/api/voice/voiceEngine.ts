@@ -6,7 +6,7 @@ import type {
   Track,
   TrackPublishOptions,
 } from 'livekit-client'
-import { type LiveKit, loadLiveKit } from '../livekit'
+import { type LiveKit, livekitUserId, loadLiveKit } from '../livekit'
 import { resetVoiceRuntime, useVoiceRuntime, type VideoFeed } from './voiceStore'
 
 /**
@@ -67,7 +67,7 @@ function levelLoop() {
     for (const p of people) {
       const level = p.audioLevel.toFixed(3)
       for (const el of document.querySelectorAll<HTMLElement>(
-        `[data-voice-level="${CSS.escape(p.identity)}"]`,
+        `[data-voice-level="${CSS.escape(livekitUserId(p.identity))}"]`,
       )) {
         el.style.setProperty('--level', level)
       }
@@ -96,7 +96,7 @@ function refreshVideos(r: Room, lk: LiveKit) {
       if (!source || !pub.track || pub.isMuted) continue
       const key = `${p.identity}:${source}`
       videoTracks.set(key, pub.track)
-      feeds.push({ key, userId: p.identity, source, local, trackSid: pub.trackSid })
+      feeds.push({ key, userId: livekitUserId(p.identity), source, local, trackSid: pub.trackSid })
     }
   }
   collect(r.localParticipant, true)
@@ -142,8 +142,8 @@ export const voiceEngine = {
     const roster = () =>
       set({
         participantIds: [
-          r.localParticipant.identity,
-          ...[...r.remoteParticipants.values()].map((p) => p.identity),
+          livekitUserId(r.localParticipant.identity),
+          ...[...r.remoteParticipants.values()].map((p) => livekitUserId(p.identity)),
         ],
       })
     const videos = () => refreshVideos(r, lk)
@@ -153,7 +153,7 @@ export const voiceEngine = {
         videos()
       })
       .on(RoomEvent.ActiveSpeakersChanged, (speakers) =>
-        set({ speakingIds: speakers.map((p) => p.identity) }),
+        set({ speakingIds: speakers.map((p) => livekitUserId(p.identity)) }),
       )
       .on(RoomEvent.TrackSubscribed, (track) => {
         if (track.kind === 'audio') {

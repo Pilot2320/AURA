@@ -11,6 +11,9 @@ defmodule CoreWeb.Plugs.RequireAuth do
       Logger.metadata(user_id: user_id)
       conn |> assign(:current_user_id, user_id) |> assign(:claims, claims)
     else
+      {:error, :unavailable} ->
+        conn |> AuraCommon.Error.fallback({:error, :unavailable}) |> halt()
+
       _ ->
         conn
         |> put_status(401)

@@ -16,7 +16,12 @@ defmodule MediaWeb.UploadController do
   action_fallback MediaWeb.FallbackController
 
   def create(conn, %{"file" => %Plug.Upload{} = upload}) do
-    with {:ok, file} <- Media.Files.store(conn.assigns.current_user_id, upload) do
+    with {:ok, file} <-
+           Media.Files.store(
+             conn.assigns.current_user_id,
+             upload,
+             conn.assigns.upload_reservation
+           ) do
       conn |> put_status(201) |> json(Media.Files.public(file))
     end
   end
@@ -75,7 +80,13 @@ defmodule MediaWeb.VoiceController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Voice.join(user_id, nickname, channel_id, params) do
+    with {:ok, payload} <-
+           Media.Voice.join(
+             user_id,
+             nickname,
+             channel_id,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ) do
       json(conn, payload)
     end
   end
@@ -143,6 +154,42 @@ defmodule MediaWeb.StreamController do
 
   action_fallback MediaWeb.FallbackController
 
+  def create_standalone(conn, params) do
+    user = conn.assigns.current_user_id
+    nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
+
+    with {:ok, payload} <-
+           Media.Streams.start(
+             user,
+             nickname,
+             nil,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ),
+         do: conn |> put_status(201) |> json(payload)
+  end
+
+  def channel(conn, %{"id" => id}) do
+    with :ok <- Media.Users.check(id),
+         do: json(conn, Media.Streams.channel(id, conn.assigns.current_user_id))
+  end
+
+  def followers(conn, %{"id" => id}) do
+    with :ok <- Media.Users.check(id), do: json(conn, Media.Streams.followers(id))
+  end
+
+  def followed_channels(conn, _),
+    do: json(conn, Media.Streams.followed_channels(conn.assigns.current_user_id))
+
+  def follow_host(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.follow_host(conn.assigns.current_user_id, id),
+         do: json(conn, state)
+  end
+
+  def unfollow_host(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.unfollow_host(conn.assigns.current_user_id, id),
+         do: json(conn, state)
+  end
+
   # Эфир клана — только участникам, как и список эфиров клана (раньше отдавался по id любого клана)
   def featured(conn, %{"id" => guild_id}),
     do: for_member(conn, guild_id, fn -> Media.Streams.featured(guild_id) end)
@@ -186,7 +233,13 @@ defmodule MediaWeb.StreamController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Streams.start(user_id, nickname, guild_id, params) do
+    with {:ok, payload} <-
+           Media.Streams.start(
+             user_id,
+             nickname,
+             guild_id,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ) do
       conn |> put_status(201) |> json(payload)
     end
   end
@@ -201,7 +254,8 @@ defmodule MediaWeb.StreamController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Streams.viewer_token(user_id, nickname, id) do
+    with {:ok, payload} <-
+           Media.Streams.viewer_token(user_id, nickname, id, conn.assigns.claims.session_id) do
       json(conn, payload)
     end
   end

@@ -29,7 +29,17 @@ lk.{$DOMAIN} {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
 	}
-	reverse_proxy {$LIVEKIT_UPSTREAM:livekit:7880}
+	handle /rtc* {
+		forward_auth {$MEDIA_UPSTREAM:media:4000} {
+			uri /internal/livekit/access?{query}
+			header_up X-Internal-Token {$INTERNAL_TOKEN}
+			header_up X-Forwarded-Proto https
+		}
+		reverse_proxy {$LIVEKIT_UPSTREAM:livekit:7880}
+	}
+	handle {
+		respond 404
+	}
 }
 
 files.{$DOMAIN} {

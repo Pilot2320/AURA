@@ -29,16 +29,25 @@ defmodule Media.Files do
     "image/gif" => "image"
   }
   @videos %{"video/mp4" => "video", "video/webm" => "video", "video/quicktime" => "video"}
-  @types Map.merge(@images, @videos)
+  @audio Map.new(~w(audio/webm audio/ogg audio/mp4 audio/mpeg), &{&1, "audio"})
+  @types @images |> Map.merge(@videos) |> Map.merge(@audio)
   @image_limit 20_000_000
   @video_limit 100_000_000
 
-  def store(owner_id, %Plug.Upload{} = upload) do
-    content_type = upload.content_type || "application/octet-stream"
+  def store(owner_id, %Plug.Upload{} = upload, reservation) do
+    content_type =
+      (upload.content_type || "application/octet-stream")
+      |> String.split(";")
+      |> hd()
+      |> String.trim()
+
     stat = Elixir.File.stat!(upload.path)
 
     cond do
       not Map.has_key?(@types, content_type) ->
+        {:error, type_changeset()}
+
+      not Media.FileType.matches?(upload.path, content_type) ->
         {:error, type_changeset()}
 
       @types[content_type] == "image" and stat.size > @image_limit ->
@@ -47,6 +56,9 @@ defmodule Media.Files do
       @types[content_type] == "video" and stat.size > @video_limit ->
         {:error, size_changeset("Видео больше 100 МБ")}
 
+      @types[content_type] == "audio" and stat.size > @image_limit ->
+        {:error, size_changeset("Аудио больше 20 МБ")}
+
       true ->
         id = Ecto.UUID.generate()
         key = id
@@ -54,21 +66,32 @@ defmodule Media.Files do
         Elixir.File.mkdir_p!(Path.dirname(dest))
         Elixir.File.cp!(upload.path, dest)
 
-        file =
-          %File{}
-          |> Ecto.Changeset.change(%{
-            id: id,
-            owner_id: owner_id,
-            kind: @types[content_type],
-            name: upload.filename || "file",
-            content_type: content_type,
-            size_bytes: stat.size,
-            storage_key: key
-          })
-          |> Repo.insert!()
+        result =
+          Repo.transaction(fn ->
+            Media.UploadBudget.commit(reservation, owner_id, stat.size)
 
-        Media.Events.publish_uploaded(file)
-        {:ok, file}
+            %File{}
+            |> Ecto.Changeset.change(%{
+              id: id,
+              owner_id: owner_id,
+              kind: @types[content_type],
+              name: upload.filename || "file",
+              content_type: content_type,
+              size_bytes: stat.size,
+              storage_key: key
+            })
+            |> Repo.insert!()
+          end)
+
+        case result do
+          {:ok, file} ->
+            Media.Events.publish_uploaded(file)
+            {:ok, file}
+
+          error ->
+            Elixir.File.rm(dest)
+            error
+        end
     end
   end
 
@@ -103,7 +126,7 @@ defmodule Media.Files do
     |> Ecto.Changeset.change(%{})
     |> Ecto.Changeset.add_error(
       :file,
-      "Можно прикрепить фото (JPEG, PNG, WebP, GIF) или видео (MP4, WebM)"
+      "Можно прикрепить фото, видео (MP4, WebM) или аудио (WebM, Ogg, MP4, MP3)"
     )
   end
 

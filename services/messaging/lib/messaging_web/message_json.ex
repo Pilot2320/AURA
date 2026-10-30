@@ -39,6 +39,7 @@ defmodule MessagingWeb.MessageJSON do
   defp atomize(map) when is_map(map) do
     %{
       kind: map["kind"] || map[:kind],
+      note: map["note"] || map[:note],
       fileId: map["fileId"] || map[:fileId],
       name: map["name"] || map[:name],
       # Ссылка подписывается при каждой выдаче (AuraCommon.FileUrl): в сообщении хранится снимок, а подпись

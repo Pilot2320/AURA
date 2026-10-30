@@ -6,6 +6,7 @@
 
 # General application configuration
 import Config
+config :os_mon, start_cpu_sup: false, start_memsup: false, start_os_sup: false
 
 config :media,
   ecto_repos: [Media.Repo],

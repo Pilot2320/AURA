@@ -20,7 +20,7 @@ const stopAll = (s: MediaStream | null) => {
 
 /**
  * Запись голосового или кружка вместо строки ввода: идёт сразу, «Отправить» — готово, корзина — передумали.
- * Файл уходит в media под типом video/* (голосовое — без картинки, пока сервер не принимает audio/*)
+ * Голосовые загружаются как audio/*, кружки — как video/*.
  */
 export function NoteRecorder({
   kind,
@@ -80,7 +80,11 @@ export function NoteRecorder({
               return done.current.onCancel()
             }
             const ext = (rec.mimeType || mimeType).includes('mp4') ? 'mp4' : 'webm'
-            done.current.onSend(new File(chunks, noteFileName(kind, ext), { type: `video/${ext}` }))
+            done.current.onSend(
+              new File(chunks, noteFileName(kind, ext), {
+                type: `${kind === 'voice' ? 'audio' : 'video'}/${ext}`,
+              }),
+            )
           }
           recorder.current = rec
           rec.start(1000)

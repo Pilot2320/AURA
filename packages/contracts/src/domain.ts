@@ -81,7 +81,8 @@ export type Attachment =
   | { kind: 'clip'; title: string; durationSec: number; views: number }
   | { kind: 'file'; name: string; sizeBytes: number }
   | {
-      kind: 'image' | 'video'
+      kind: 'image' | 'video' | 'audio'
+      note?: 'voice' | 'circle' | null
       fileId: string
       name: string
       url: string
@@ -158,13 +159,13 @@ export interface Tournament {
   /** Нет у бэкенда до 0.1.9 — тогда статус выводим из startsAt */
   status?: TournamentStatus
   /** Победитель, когда турнир завершён */
-  winner?: string
+  winner?: string | null
 }
 
 export interface LiveStream {
   id: Id
   hostId: Id
-  guildId?: Id
+  guildId?: Id | null
   title: string
   category?: string
   viewers: number
@@ -190,7 +191,7 @@ export interface StreamChannel {
   /** Идущий эфир или null */
   live: LiveStream | null
   /** Когда был последний эфир — «был в эфире 3 дня назад» */
-  lastLiveAt?: string
+  lastLiveAt?: string | null
 }
 
 /** Связь с другим игроком: друг, входящая или исходящая заявка */

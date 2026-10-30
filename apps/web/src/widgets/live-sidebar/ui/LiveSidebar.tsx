@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { categoryLabel, streamQueries } from '@/entities/stream'
 import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
-import { GlassPanel, Icon, Soon } from '@/shared/ui'
+import { GlassPanel, Icon } from '@/shared/ui'
 import './LiveSidebar.css'
 
 function ChannelRow({ stream }: { stream: LiveStream }) {
@@ -35,6 +35,8 @@ function ChannelRow({ stream }: { stream: LiveStream }) {
  * смотримые из остальных. Списки обновляются сами (раз в 30–60 с) и по stream:changed / stream:live
  */
 export function LiveSidebar() {
+  const { data: channels = [] } = useQuery(streamQueries.followedChannels())
+  const offline = channels.filter((c) => !c.live)
   const { data: following = [] } = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
   const { data: live = [] } = useQuery(streamQueries.live())
   const followed = new Set(following.map((s) => s.id))
@@ -59,9 +61,11 @@ export function LiveSidebar() {
         ) : (
           <p className="lside__empty">Сейчас никто из отслеживаемых не в эфире.</p>
         )}
-        <p className="lside__empty lside__soon">
-          Отслеживаемые вне эфира <Soon />
-        </p>
+        <ul className="lside__list">
+          {offline.map((c) => (
+            <OfflineRow key={c.userId} userId={c.userId} />
+          ))}
+        </ul>
       </section>
       {recommended.length > 0 && (
         <section aria-labelledby="lside-recommended">
@@ -76,5 +80,20 @@ export function LiveSidebar() {
         </section>
       )}
     </GlassPanel>
+  )
+}
+
+function OfflineRow({ userId }: { userId: string }) {
+  const user = useUserMap([userId]).get(userId)
+  return (
+    <li>
+      <Link to="/live/u/$userId" params={{ userId }} className="lside__row">
+        {user && <Avatar user={user} size={32} />}
+        <span className="lside__who">
+          <b>{user ? <Nick user={user} /> : 'Игрок'}</b>
+          <small>Не в эфире</small>
+        </span>
+      </Link>
+    </li>
   )
 }

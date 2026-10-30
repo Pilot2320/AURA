@@ -44,6 +44,7 @@ defmodule Core.Relationships do
             })
             |> Repo.insert!()
 
+          notify(user_id, other.id, "outgoing", "incoming")
           {:ok, %{user_id: other.id, status: "outgoing", since: rel.inserted_at}}
         end
     end
@@ -60,6 +61,7 @@ defmodule Core.Relationships do
 
       rel ->
         rel = rel |> Ecto.Changeset.change(%{status: "accepted"}) |> Repo.update!()
+        notify(user_id, other_id, "friend", "friend")
         {:ok, %{user_id: other_id, status: "friend", since: rel.updated_at}}
     end
   end
@@ -73,7 +75,12 @@ defmodule Core.Relationships do
       )
       |> Repo.delete_all()
 
-    if count > 0, do: :ok, else: {:error, :not_found}
+    if count > 0 do
+      notify(user_id, other_id, nil, nil)
+      :ok
+    else
+      {:error, :not_found}
+    end
   end
 
   def friend_ids(user_id) do
@@ -93,5 +100,10 @@ defmodule Core.Relationships do
 
   defp other(rel, user_id) do
     if rel.requester_id == user_id, do: rel.addressee_id, else: rel.requester_id
+  end
+
+  defp notify(a, b, status_a, status_b) do
+    Core.Events.publish("relationship.changed", %{userId: a, otherId: b, status: status_a})
+    Core.Events.publish("relationship.changed", %{userId: b, otherId: a, status: status_b})
   end
 end

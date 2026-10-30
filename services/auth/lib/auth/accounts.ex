@@ -47,13 +47,14 @@ defmodule Auth.Accounts do
     end
   end
 
-  def issue_refresh(user) do
+  def issue_refresh(user, session_id \\ Ecto.UUID.generate()) do
     raw = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
     now = DateTime.utc_now()
 
     %RefreshToken{}
     |> Ecto.Changeset.change(%{
       user_id: user.id,
+      session_id: session_id,
       token_hash: hash(raw),
       expires_at: DateTime.add(now, @refresh_days, :day)
     })
@@ -66,6 +67,13 @@ defmodule Auth.Accounts do
     now = DateTime.utc_now()
 
     Repo.transaction(fn ->
+      sid = Auth.Sessions.id_for(raw)
+      if is_nil(sid), do: Repo.rollback(:invalid)
+
+      Ecto.Adapters.SQL.query!(Repo, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+        sid
+      ])
+
       token =
         RefreshToken
         |> where([t], t.token_hash == ^hash(raw) and is_nil(t.revoked_at) and t.expires_at > ^now)
@@ -74,9 +82,9 @@ defmodule Auth.Accounts do
 
       user = token && get_user!(token.user_id)
 
-      if user && !banned?(user) do
+      if user && !banned?(user) && Auth.Sessions.active?(user.id, token.session_id) do
         token |> Ecto.Changeset.change(%{revoked_at: now}) |> Repo.update!()
-        {user, issue_refresh(user)}
+        {user, issue_refresh(user, token.session_id)}
       else
         Repo.rollback(:invalid)
       end
@@ -89,17 +97,7 @@ defmodule Auth.Accounts do
 
   def rotate_refresh(_), do: {:error, :unauthorized}
 
-  def revoke_refresh(raw) when is_binary(raw) do
-    now = DateTime.utc_now()
-
-    RefreshToken
-    |> where([t], t.token_hash == ^hash(raw) and is_nil(t.revoked_at))
-    |> Repo.update_all(set: [revoked_at: now])
-
-    :ok
-  end
-
-  def revoke_refresh(_), do: :ok
+  def revoke_refresh(raw), do: Auth.Sessions.revoke_raw(raw)
 
   def change_password(user_id, current, new_password, except_raw) do
     user = get_user!(user_id)
@@ -122,13 +120,7 @@ defmodule Auth.Accounts do
   end
 
   def revoke_others(user_id, except_raw) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
-    except = if is_binary(except_raw) and except_raw != "", do: hash(except_raw), else: nil
-
-    query = from t in RefreshToken, where: t.user_id == ^user_id and is_nil(t.revoked_at)
-    query = if except, do: from(t in query, where: t.token_hash != ^except), else: query
-    Repo.update_all(query, set: [revoked_at: now])
-    :ok
+    Auth.Sessions.revoke_others(user_id, except_raw)
   end
 
   @doc "Бан действует: есть banned_at и срок не вышел (nil — навсегда)"

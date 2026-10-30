@@ -78,25 +78,19 @@ defmodule Core.Accounts do
       {:error, :not_found}
     else
       profile = Repo.get!(Profile, id)
-      before = profile.nickname
 
       profile
       |> Ecto.Changeset.change()
       |> put_nickname(attrs)
       |> put_color(attrs)
       |> put_bio(attrs)
+      |> Core.ProfileLook.put(attrs)
       |> put_file(attrs, "avatar_file_id", :avatar_file_id)
       |> put_file(attrs, "banner_file_id", :banner_file_id)
       |> Repo.update()
       |> case do
         {:ok, saved} = ok ->
-          if saved.nickname != before do
-            Core.Events.publish("user.updated", %{
-              userId: saved.id,
-              nickname: saved.nickname,
-              email: saved.email
-            })
-          end
+          Core.Events.publish("user.updated", %{userId: saved.id, nickname: saved.nickname})
 
           ok
 

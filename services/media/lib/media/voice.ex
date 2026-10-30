@@ -29,7 +29,8 @@ defmodule Media.Voice do
   def join(user_id, nickname, channel_id, params) do
     with {:ok, access} <- Media.Channels.authorize(user_id, channel_id),
          :ok <- voice_kind(access),
-         {:ok, token} <- Media.LiveKit.Token.voice(user_id, nickname, channel_id) do
+         {:ok, token} <-
+           Media.LiveKit.Token.voice(user_id, nickname, channel_id, params["session_id"]) do
       now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
       previous = Repo.get(Participant, user_id)
       before_prev = if previous, do: participant_ids(previous.channel_id), else: []

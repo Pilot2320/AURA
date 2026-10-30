@@ -81,34 +81,47 @@ defmodule Media.Streams do
         {:error, title_error()}
 
       true ->
-        with :ok <- Media.Channels.check_member(user_id, guild_id) do
-          end_host_live(user_id)
+        id = Ecto.UUID.generate()
+
+        with :ok <- check_guild(user_id, guild_id),
+             {:ok, chat_id} <- Media.StreamChat.ensure(id, user_id),
+             {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, id, params["session_id"]) do
           now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-          stream =
-            %Stream{}
-            |> Ecto.Changeset.change(%{
-              guild_id: guild_id,
-              host_id: user_id,
-              chat_channel_id: blank(params["chat_channel_id"]),
-              title: String.slice(title, 0, 120),
-              category: blank(params["category"]),
-              status: "live",
-              viewer_count: 0,
-              started_at: now
-            })
-            |> Repo.insert!()
+          {:ok, stream} =
+            Repo.transaction(fn ->
+              Ecto.Adapters.SQL.query!(
+                Repo,
+                "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+                [user_id]
+              )
 
-          stream =
-            stream
-            |> Ecto.Changeset.change(%{livekit_room: Media.LiveKit.room_stream(stream.id)})
-            |> Repo.update!()
+              end_host_live(user_id)
 
-          with {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, stream.id) do
-            payload = present(stream, user_id)
-            publish(payload)
-            {:ok, %{stream: payload, token: token, url: Media.LiveKit.public_url()}}
-          end
+              %Stream{}
+              |> Ecto.Changeset.change(%{
+                id: id,
+                guild_id: guild_id,
+                host_id: user_id,
+                chat_channel_id: chat_id,
+                title: String.slice(title, 0, 120),
+                category: blank(params["category"]),
+                status: "live",
+                viewer_count: 0,
+                started_at: now,
+                livekit_room: Media.LiveKit.room_stream(id)
+              })
+              |> Repo.insert!()
+            end)
+
+          payload = present(stream, user_id)
+          publish(payload)
+
+          followers =
+            from(f in Follow, where: f.host_id == ^user_id, select: f.follower_id) |> Repo.all()
+
+          Media.Events.publish("stream.live", %{userIds: followers, stream: present(stream, nil)})
+          {:ok, %{stream: payload, token: token, url: Media.LiveKit.public_url()}}
         end
     end
   end
@@ -138,10 +151,10 @@ defmodule Media.Streams do
     end
   end
 
-  def viewer_token(user_id, nickname, id) do
+  def viewer_token(user_id, nickname, id, sid \\ nil) do
     case Repo.get(Stream, id) do
       %Stream{status: "live"} = stream ->
-        with {:ok, token} <- Media.LiveKit.Token.viewer(user_id, nickname, stream.id) do
+        with {:ok, token} <- Media.LiveKit.Token.viewer(user_id, nickname, stream.id, sid) do
           {:ok,
            %{stream: present(stream, user_id), token: token, url: Media.LiveKit.public_url()}}
         end
@@ -255,12 +268,13 @@ defmodule Media.Streams do
       status: stream.status,
       viewers: stream.viewer_count,
       chatChannelId: stream.chat_channel_id,
+      chatOpen: stream.chat_channel_id == stream.id,
       room: stream.livekit_room,
       startedAt: stream.started_at,
       followerCount: follower_count(stream.host_id),
       following: following?(viewer_id, stream.host_id)
     }
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.reject(fn {k, v} -> is_nil(v) and k != :guildId end)
     |> Map.new()
   end
 
@@ -276,6 +290,60 @@ defmodule Media.Streams do
 
   defp publish(stream) do
     Media.Events.publish("stream.changed", %{"guildId" => stream.guildId, "stream" => stream})
+  end
+
+  defp check_guild(_, nil), do: :ok
+  defp check_guild(user_id, guild_id), do: Media.Channels.check_member(user_id, guild_id)
+
+  def channel(host, viewer) do
+    live =
+      Repo.one(
+        from s in Stream,
+          where: s.host_id == ^host and s.status == "live",
+          order_by: [desc: s.started_at],
+          limit: 1
+      )
+
+    last = Repo.one(from s in Stream, where: s.host_id == ^host, select: max(s.started_at))
+
+    %{
+      userId: host,
+      followerCount: follower_count(host),
+      following: following?(viewer, host),
+      live: live && present(live, viewer),
+      lastLiveAt: last
+    }
+  end
+
+  def followed_channels(user) do
+    from(f in Follow, where: f.follower_id == ^user, order_by: [desc: f.inserted_at])
+    |> Repo.all()
+    |> Enum.map(&channel(&1.host_id, user))
+  end
+
+  def followers(host) do
+    from(f in Follow, where: f.host_id == ^host, order_by: [desc: f.inserted_at])
+    |> Repo.all()
+    |> Enum.map(&%{userId: &1.follower_id, since: &1.inserted_at})
+  end
+
+  def follow_host(user, host) when user == host, do: {:error, follow_self()}
+
+  def follow_host(user, host) do
+    with :ok <- Media.Users.check(host) do
+      %Follow{}
+      |> Ecto.Changeset.change(%{host_id: host, follower_id: user})
+      |> Repo.insert(on_conflict: :nothing, conflict_target: [:host_id, :follower_id])
+
+      {:ok, %{hostId: host, following: true, followerCount: follower_count(host)}}
+    end
+  end
+
+  def unfollow_host(user, host) do
+    with :ok <- Media.Users.check(host) do
+      from(f in Follow, where: f.host_id == ^host and f.follower_id == ^user) |> Repo.delete_all()
+      {:ok, %{hostId: host, following: false, followerCount: follower_count(host)}}
+    end
   end
 
   defp blank(nil), do: nil

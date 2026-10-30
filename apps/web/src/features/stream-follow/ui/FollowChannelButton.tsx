@@ -1,24 +1,30 @@
-import { useQuery } from '@tanstack/react-query'
-import { streamQueries } from '@/entities/stream'
-import { Button, Soon } from '@/shared/ui'
-import { FollowButton } from './FollowButton'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { setHostFollow, streamKeys, streamQueries } from '@/entities/stream'
+import { Button, toast } from '@/shared/ui'
 
-/**
- * «Отслеживать» игрока где угодно (карточка игрока, канал). Сервер умеет подписку только через идущий эфир:
- * игрок в эфире — обычная кнопка с числом подписчиков; не в эфире — кнопка неактивна с пометкой «скоро» (#37)
- */
+/** Подписка на игрока, независимо от того, идёт ли сейчас его эфир. */
 export function FollowChannelButton({ userId, size = 'sm' }: { userId: string; size?: 'sm' | 'md' }) {
   const { data: channel } = useQuery(streamQueries.channel(userId))
-  if (channel?.live) return <FollowButton stream={channel.live} size={size} />
+  const qc = useQueryClient()
+  const toggle = useMutation({
+    mutationFn: () => setHostFollow(userId, !channel?.following),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: streamKeys.all })
+    },
+    onError: () => toast({ tone: 'error', title: 'Не удалось изменить подписку' }),
+  })
   return (
     <Button
       size={size === 'sm' ? 'sm' : undefined}
       variant="ghost"
       icon="heart"
-      disabled
-      title="Отслеживать игрока вне эфира сервер научится с обновлением"
+      loading={toggle.isPending}
+      disabled={!channel}
+      aria-pressed={channel?.following}
+      onClick={() => toggle.mutate()}
     >
-      Отслеживать <Soon />
+      {channel?.following ? 'Отслеживаете' : 'Отслеживать'}
+      {channel?.followerCount ? ` · ${channel.followerCount}` : ''}
     </Button>
   )
 }

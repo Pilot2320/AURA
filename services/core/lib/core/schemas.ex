@@ -7,6 +7,7 @@ defmodule Core.Accounts.Profile do
     field :nickname, :string
     field :color, :string
     field :bio, :string
+    field :look, :map
     field :avatar_file_id, :binary_id
     field :banner_file_id, :binary_id
     timestamps(type: :utc_datetime_usec)
@@ -127,6 +128,8 @@ defmodule Core.Tournaments.Tournament do
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "tournaments" do
+    field :status, :string, default: "scheduled"
+    field :winner, :string
     field :guild_id, :binary_id
     field :title, :string
     field :starts_at, :utc_datetime_usec

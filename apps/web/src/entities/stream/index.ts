@@ -3,6 +3,7 @@ export {
   type FollowState,
   type StartStreamRequest,
   setFollow,
+  setHostFollow,
   startStream,
   streamToken,
 } from './api/streamApi'

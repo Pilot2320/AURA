@@ -4,10 +4,9 @@ import { http } from '@/shared/api'
 import { cleanPlace, safeLink } from '../lib/places'
 
 /**
- * Сервер пока не хранит места (задача #47): список живёт на этом устройстве, фото — уже в media.
- * Когда будет готово — true, и всё пойдёт в /chats/:id/places (общий список у всех участников чата)
+ * Общий список участников чата хранится на сервере; старые локальные списки остаются на устройстве.
  */
-export const PLACES_SERVER_READY = false
+export const PLACES_SERVER_READY = true
 
 const key = (chatId: string) => `aura-places:${chatId}`
 
