@@ -65,14 +65,15 @@ export default defineConfig({
       // Прямо в сервисы на хосте, теми же правилами, что шлюз на проде (infra/gateway.caddy).
       // Ключ с «^» — регулярное выражение; порядок важен, последним — core
       '/api/auth': { target: 'http://127.0.0.1:4001', rewrite: stripApi },
-      '^/api/(channels/[^/]+/(messages|read)|messages|dms|me/unread)(/|\\?|$)': {
+      '^/api/(channels/[^/]+/(messages|read)|messages|dms|me/unread|chats/[^/]+/places|places)(/|\\?|$)': {
         target: 'http://127.0.0.1:4003',
         rewrite: stripApi,
       },
-      '^/api/(media|voice|streams|me/following|guilds/[^/]+/(voice|streams))(/|\\?|$)': {
-        target: 'http://127.0.0.1:4004',
-        rewrite: stripApi,
-      },
+      '^/api/(media|voice|streams|me/following|guilds/[^/]+/(voice|streams)|users/[^/]+/(follow|followers|stream-channel))(/|\\?|$)':
+        {
+          target: 'http://127.0.0.1:4004',
+          rewrite: stripApi,
+        },
       '/api': { target: 'http://127.0.0.1:4002', rewrite: stripApi },
       '/socket': { target: 'ws://127.0.0.1:4003', ws: true },
       '/desktop': { target: 'http://127.0.0.1:4005' },
