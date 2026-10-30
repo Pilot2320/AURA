@@ -33,7 +33,7 @@ export function useSendMessage(channelId: string) {
       }),
     onMutate: async ({ text, attachments, replyToId }) => {
       await qc.cancelQueries({ queryKey: key })
-      const tempId = `temp-${Date.now()}`
+      const tempId = `temp-${crypto.randomUUID()}`
       // Цитата видна сразу, ещё до ответа сервера — из оригинала в ленте
       const original = replyToId
         ? qc.getQueryData<Message[]>(key)?.find((m) => m.id === replyToId)

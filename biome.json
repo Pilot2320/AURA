@@ -6,6 +6,8 @@
       "!**/dist",
       "!**/node_modules",
       "!**/.turbo",
+      "!**/test-results",
+      "!**/playwright-report",
       "!**/_build",
       "!**/deps",
       "!docs",

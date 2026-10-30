@@ -27,7 +27,7 @@
   position: relative;
   width: min(1040px, 100%);
   /* Высота — от окна, а не от содержимого: длинный раздел прокручивается внутри */
-  height: min(760px, calc(100dvh - 48px));
+  height: min(760px, calc(var(--app-height, 100dvh) - 48px));
   outline: none;
 }
 /* Плотная плита вместо прозрачного стекла: настройки читаются, а не «прозрачное на прозрачном».
@@ -190,7 +190,7 @@
   }
   .sheet__frame {
     width: 100%;
-    height: 100dvh;
+    height: var(--app-height, 100dvh);
   }
   .sheet__card {
     grid-template-columns: minmax(0, 1fr);

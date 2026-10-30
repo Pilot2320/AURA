@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { Icon } from '@/shared/ui'
 import './Notes.css'
 
-/** Загруженный файл (фото или видео) — у заметок всегда видео */
+/** Файл голосового или кружка. */
 type MediaFile = Extract<Attachment, { fileId: string }>
 type Media = HTMLAudioElement | HTMLVideoElement
 const BARS = 36
@@ -19,26 +19,35 @@ function usePlayback(ref: RefObject<Media | null>) {
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let probing = false
+    let probed = false
     const onMeta = () => {
-      if (Number.isFinite(el.duration)) return setDuration(el.duration)
-      probing = true
-      el.currentTime = 1e101
+      if (Number.isFinite(el.duration) && el.duration > 0) return setDuration(el.duration)
+      if (el.duration !== Infinity || probed) return
+      probed = true
+      try {
+        probing = true
+        el.currentTime = 1e6
+      } catch {
+        probing = false
+      }
     }
     const onTime = () => {
       if (probing) {
         probing = false
-        setDuration(el.duration)
+        if (Number.isFinite(el.duration)) setDuration(el.duration)
         el.currentTime = 0
         return
       }
       setTime(el.currentTime)
     }
     const onPlay = () => {
+      setFailed(false)
       setPlaying(true)
       window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: el }))
     }
@@ -49,7 +58,10 @@ function usePlayback(ref: RefObject<Media | null>) {
       el.currentTime = 0
     }
     const onOther = (e: Event) => (e as CustomEvent).detail !== el && el.pause()
+    const onError = () => setFailed(true)
     el.addEventListener('loadedmetadata', onMeta)
+    el.addEventListener('durationchange', onMeta)
+    el.addEventListener('error', onError)
     el.addEventListener('timeupdate', onTime)
     el.addEventListener('play', onPlay)
     el.addEventListener('pause', onPause)
@@ -57,22 +69,25 @@ function usePlayback(ref: RefObject<Media | null>) {
     window.addEventListener(PLAY_EVENT, onOther)
     return () => {
       el.removeEventListener('loadedmetadata', onMeta)
+      el.removeEventListener('durationchange', onMeta)
+      el.removeEventListener('error', onError)
       el.removeEventListener('timeupdate', onTime)
       el.removeEventListener('play', onPlay)
       el.removeEventListener('pause', onPause)
       el.removeEventListener('ended', onEnded)
       window.removeEventListener(PLAY_EVENT, onOther)
+      el.pause()
     }
   }, [ref])
 
   const toggle = () => {
     const el = ref.current
     if (!el) return
-    if (el.paused) void el.play().catch(() => undefined)
+    if (el.paused) void el.play().catch(() => setFailed(true))
     else el.pause()
   }
   const progress = duration > 0 ? Math.min(time / duration, 1) : 0
-  return { playing, time, duration, progress, toggle }
+  return { playing, time, duration, progress, toggle, failed }
 }
 
 /** Псевдо-волна: высоты столбиков из id файла — у каждого голосового своя и не меняется */
@@ -124,7 +139,9 @@ function VoiceNote({ file }: { file: MediaFile }) {
           />
         ))}
       </button>
-      <span className="vnote__time">{clock(p.playing || p.time ? p.time : p.duration)}</span>
+      <span className="vnote__time">
+        {p.failed ? 'Ошибка' : clock(p.playing || p.time ? p.time : p.duration)}
+      </span>
     </div>
   )
 }
@@ -152,7 +169,7 @@ function CircleNote({ file }: { file: MediaFile }) {
       {!p.playing && (
         <span className="cnote__badge">
           <Icon name="play" size={12} />
-          {clock(p.time || p.duration)}
+          {p.failed ? 'Не удалось открыть видео' : clock(p.time || p.duration)}
         </span>
       )}
     </button>

@@ -576,7 +576,7 @@
   max-height: min(40vh, 220px);
   padding: 8px 0;
   /* Прокрутку включает MessageComposer, только когда текст выше потолка */
-  overflow-y: hidden;
+  overflow-y: auto;
   resize: none;
   border: 0;
   outline: 0;

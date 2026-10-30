@@ -1,0 +1,277 @@
+/* Общие ограничения телефона. Компонентные стили могут грузиться позже при смене маршрута. */
+@media (max-width: 820px), (max-width: 1024px) and (max-height: 560px) and (pointer: coarse) {
+  :root :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  :root .chat {
+    min-width: 0;
+  }
+  :root .chat__head {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  :root .chat__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root .chat__head-actions {
+    flex: none;
+  }
+  :root .chat__list {
+    padding: 12px 14px 8px;
+    overscroll-behavior-y: contain;
+  }
+  :root .typing {
+    flex: none;
+    padding: 0 14px 4px;
+    min-height: 22px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :root .typing__line {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root .msg {
+    gap: 10px;
+  }
+  :root .msg__meta {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+  :root .msg__author {
+    min-width: 0;
+    max-width: 100%;
+  }
+  :root .msg__name {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+  :root .msg__meta time {
+    white-space: nowrap;
+  }
+  :root .composer {
+    flex: none;
+    margin: 0 8px 8px;
+    padding: 4px;
+    gap: 6px;
+    max-width: calc(100% - 16px);
+  }
+  :root .composer__row {
+    flex: 1 0 100%;
+    gap: 4px;
+  }
+  :root .composer__field {
+    max-height: min(120px, calc(var(--app-height, 100dvh) * 0.28));
+    padding: 10px 0;
+    overflow-y: auto;
+  }
+  :root .composer__row > .icon-btn,
+  :root .composer__row > .btn,
+  :root .noterec > .btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+  :root .composer__reply-to {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 65%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root .composer__files {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-height: 84px;
+  }
+  :root .composer__file {
+    flex: none;
+    max-width: min(220px, 100%);
+  }
+  :root .sheet,
+  :root .drawer,
+  :root .palette,
+  :root .viewer,
+  :root .crop-dialog {
+    top: var(--app-top, 0px);
+    bottom: auto;
+    height: var(--app-height, 100dvh);
+  }
+  :root .palette {
+    padding: max(8px, env(safe-area-inset-top)) 8px 8px;
+  }
+  :root .palette__panel {
+    max-height: 100%;
+  }
+  /* Плотный чат уже непрозрачен: blur под прокручиваемыми сообщениями только нагружает GPU. */
+  :root .chat.glass--dense {
+    backdrop-filter: none;
+    background: var(--glass-dense);
+  }
+  :root .callstage {
+    flex: none;
+  }
+  :root .callstage__main {
+    height: clamp(100px, calc(var(--app-height, 100dvh) * 0.25), 240px);
+  }
+  :root .callstage__thumb {
+    width: 80px;
+  }
+  :root .profile__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  :root .profile__nick,
+  :root .profile__nick .nick {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root .profile__status {
+    overflow-wrap: anywhere;
+  }
+  :root .friend {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 6px;
+  }
+  :root .friend__text {
+    flex-basis: 100px;
+  }
+  :root .friend__text b,
+  :root .friend__text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root .friend-actions {
+    flex: none;
+    margin-left: auto;
+  }
+  :root .friend-actions__btn {
+    min-width: 44px;
+    height: 44px;
+  }
+  :root .lbrowse__head {
+    flex-wrap: wrap;
+  }
+  :root .lbrowse__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  }
+  :root .crop-dialog__card {
+    max-height: calc(var(--app-height, 100dvh) - 32px);
+    overflow-y: auto;
+    padding: 16px;
+  }
+  :root .crop-dialog__actions {
+    flex-wrap: wrap;
+  }
+  :root .hud__people {
+    gap: 0;
+    min-width: 0;
+    overflow: hidden;
+    flex-shrink: 1;
+  }
+  :root .hud__people > * + * {
+    margin-left: -8px;
+  }
+  :root :is(.shell, .home, .livehub) .hud-slot .hud {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  :root .hud .voice-controls {
+    flex: none;
+    gap: 4px;
+  }
+  :root :is(.shell, .home, .livehub) .hud .hud-btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+  /* Во время набора важнее переписка: убираем вторую строку навигации, видео делаем компактнее. */
+  :root[data-keyboard-open="true"] :is(.shell, .home, .livehub) {
+    grid-template-rows: 44px minmax(0, 1fr) 52px;
+    gap: 4px;
+    padding-top: max(4px, env(safe-area-inset-top));
+    transition: none;
+  }
+  :root[data-keyboard-open="true"] :is(.shell, .home, .livehub):not(:has(> .hud-slot)) {
+    grid-template-rows: 44px minmax(0, 1fr) 0px;
+  }
+  :root[data-keyboard-open="true"] .shell .tabs {
+    display: none;
+  }
+  :root[data-keyboard-open="true"] .callstage__main {
+    height: 90px;
+  }
+  :root[data-keyboard-open="true"] .lwatch[data-chat] {
+    grid-template-rows: minmax(70px, 25%) minmax(0, 1fr);
+  }
+  :root[data-keyboard-open="true"] .lwatch__main {
+    overflow-y: auto;
+    padding: 4px;
+  }
+  :root[data-keyboard-open="true"] .lwatch__main .sstage__info {
+    display: none;
+  }
+}
+/* Повернули iPhone: ширина уже больше 820px, но места по высоте меньше, чем в портрете. */
+@media (min-width: 821px) and (max-width: 1024px) and (max-height: 560px) and (pointer: coarse) {
+  :root :is(.shell, .home, .livehub) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 1fr) 52px;
+    gap: 4px;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px
+      max(8px, env(safe-area-inset-left));
+  }
+  :root :is(.shell, .home, .livehub):not(:has(> .hud-slot)) {
+    grid-template-rows: 44px minmax(0, 1fr) 0px;
+  }
+  :root :is(.shell, .home, .livehub) > :is(.rail, .dms, .now, .lside, .tiles),
+  :root :is(.shell, .home, .livehub) :is(.topbar__meta, .hud__lobby, .hud__now, .hud__sep, .eq),
+  :root .hud-btn .btn__text {
+    display: none;
+  }
+  :root :is(.shell, .home, .livehub) > :is(main, .topbar, .home__bar, .livehub__bar, .hud-slot) {
+    grid-column: 1;
+  }
+  :root .topbar__clan {
+    min-width: 0;
+    max-width: 25vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root .shell .tabs {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  :root .hud__people > :nth-child(n + 2) {
+    display: none;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  /* На телефоне не анимируем геометрию фона под стеклом при навигации. */
+  :root .scene__shape,
+  :root .scene__band {
+    animation: none;
+    transition: none;
+    will-change: auto;
+  }
+}

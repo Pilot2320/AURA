@@ -1,7 +1,7 @@
 .profile {
   position: relative;
   z-index: 1;
-  height: calc(100dvh - var(--mobile-tabs, 0px));
+  height: calc(var(--app-height, 100dvh) - var(--mobile-tabs, 0px));
   padding: 16px;
   display: grid;
   gap: 12px;
