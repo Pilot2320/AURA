@@ -33,7 +33,13 @@ export function OperationStatus({
           <p>{pending.label}</p>
         </>
       )}
-      {operation.error && <p>{operation.error.message}</p>}
+      {operation.error && (
+        <p>
+          {operation.error instanceof ApiError && operation.error.code === 'catalog_changed'
+            ? 'Каталог обновился. Откройте предмет заново, проверьте цену и подтвердите покупку ещё раз.'
+            : operation.error.message}
+        </p>
+      )}
       {pending && !operation.isPending && (
         <>
           <p>Ответ мог потеряться после выполнения. Проверка восстановит исходный результат.</p>

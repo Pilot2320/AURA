@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { Avatar, userQueries } from '@/entities/user'
 import { AppearanceMenu } from '@/features/appearance-settings'
 import { LogoutButton } from '@/features/auth'
@@ -13,6 +14,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 export function TopBarActions() {
   const { data: me } = useQuery(userQueries.me())
   const settings = useSettingsNav()
+  const navigate = useNavigate()
   return (
     <>
       <button
@@ -31,6 +33,14 @@ export function TopBarActions() {
           trigger={<Avatar user={me} size={32} ring="accent" />}
           lead={
             <>
+              <button
+                type="button"
+                role="menuitem"
+                data-menu-close
+                onClick={() => void navigate({ to: '/shop' })}
+              >
+                Магазин и коллекция
+              </button>
               <button
                 type="button"
                 role="menuitem"

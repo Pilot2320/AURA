@@ -62,6 +62,18 @@ export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
         </span>
         {activeGuildId !== 'live' && <FollowingLive />}
       </Link>
+      <Link
+        to="/shop"
+        className="rail__srv"
+        data-active={activeGuildId === 'shop'}
+        aria-label="Магазин и коллекция"
+        title="Магазин"
+      >
+        {activeGuildId === 'shop' && <ActivePlate />}
+        <span className="rail__label">
+          <Icon name="gem" size={18} />
+        </span>
+      </Link>
       <span className="rail__div" />
       {guilds.map((g) => (
         <Link

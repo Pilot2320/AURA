@@ -6,6 +6,36 @@ const uid = '00000000-0000-4000-8000-000000000001'
 const other = '00000000-0000-4000-8000-000000000002'
 afterEach(() => vi.unstubAllGlobals())
 describe('economic intentions', () => {
+  it('restores shop actions with the original revision, instance ID, method and key', () => {
+    const purchase = createIntent(
+      uid,
+      { kind: 'purchase', itemId: 'avatar_frame-classic-blue', revision: 7 },
+      'Покупка',
+    )
+    expect(readIntents(JSON.stringify([purchase]))[0]).toEqual(purchase)
+    expect(intentRequest(purchase)).toEqual({
+      path: '/shop/items/avatar_frame-classic-blue/buy',
+      body: { revision: 7 },
+    })
+    const equip = createIntent(uid, { kind: 'equip', category: 'avatar_frame', inventoryId: other }, 'Надеть')
+    expect(intentRequest(equip)).toEqual({
+      path: '/shop/equipment/avatar_frame',
+      method: 'PUT',
+      body: { inventoryId: other },
+    })
+    const box = createIntent(uid, { kind: 'case', caseId: 'basic', revision: 2 }, 'Кейс')
+    const restoredBox = readIntents(JSON.stringify([box]))[0]
+    expect(restoredBox).toBeDefined()
+    if (!restoredBox) throw new Error('Missing saved case')
+    expect(intentRequest(restoredBox)).toEqual({
+      path: '/shop/cases/basic/open',
+      body: { revision: 2 },
+    })
+    expect(() =>
+      createIntent(uid, { kind: 'purchase', itemId: '../unsafe', revision: 1 }, 'Покупка'),
+    ).toThrow()
+    expect(() => createIntent(uid, { kind: 'purchase', itemId: 'frame', revision: 0 }, 'Покупка')).toThrow()
+  })
   it('keeps one pending action per account and only clears the matching key', () => {
     let data: string | null = null
     vi.stubGlobal('localStorage', {

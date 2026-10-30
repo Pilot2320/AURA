@@ -8,6 +8,7 @@ import {
   sendEconomyIntent,
 } from '@/entities/economy'
 import { useSession } from '@/entities/session'
+import { shopKeys, useShopReveal } from '@/entities/shop'
 import { userQueries } from '@/entities/user'
 import { ApiError } from '@/shared/api'
 import { toast } from '@/shared/ui'
@@ -33,6 +34,18 @@ export function useEconomyOperation() {
         useSession.setState((s) => (s.user?.id === intent.accountId ? { user: { ...s.user, ...user } } : s))
         void qc.invalidateQueries({ queryKey: ['guilds'] })
       }
+      if (intent.action.kind === 'case' && result.item && result.inventoryId) {
+        useShopReveal.getState().show({
+          accountId: intent.accountId,
+          key: intent.key,
+          inventoryId: result.inventoryId,
+          item: result.item,
+        })
+      }
+      if (['purchase', 'case', 'equip', 'preferences'].includes(intent.action.kind)) {
+        void qc.invalidateQueries({ queryKey: shopKeys.inventory(intent.accountId) })
+        void qc.invalidateQueries({ queryKey: shopKeys.appearance(intent.accountId, intent.accountId) })
+      }
       try {
         completeIntent(intent)
       } catch {
@@ -48,6 +61,12 @@ export function useEconomyOperation() {
     },
     onError: (error, intent) => {
       if (useSession.getState().user?.id !== intent.accountId) return
+      if (['purchase', 'case', 'equip', 'preferences'].includes(intent.action.kind)) {
+        void qc.invalidateQueries({ queryKey: shopKeys.inventory(intent.accountId) })
+        void qc.invalidateQueries({ queryKey: shopKeys.appearance(intent.accountId, intent.accountId) })
+      }
+      if (error instanceof ApiError && error.code === 'catalog_changed')
+        void qc.invalidateQueries({ queryKey: shopKeys.catalog })
       if (definitiveRejection(error)) {
         try {
           completeIntent(intent)

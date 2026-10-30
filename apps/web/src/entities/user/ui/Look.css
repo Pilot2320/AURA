@@ -128,3 +128,40 @@
   background: linear-gradient(90deg, var(--blade-hi, #fff), var(--blade-lo, #8c88a4));
   clip-path: polygon(50% 100%, 100% 22%, 50% 0, 0 22%);
 }
+.avatar__shop-frame {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--shop-frame-color, #7eafff);
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 12px color-mix(in srgb, var(--shop-frame-color, #7eafff) 30%, transparent);
+  pointer-events: none;
+}
+.avatar:has(> .avatar__shop-frame) {
+  margin: 7px;
+}
+.avatar__shop-frame[data-rarity="pink"] {
+  --shop-frame-color: #f18cd2;
+}
+.avatar__shop-frame[data-rarity="red"] {
+  --shop-frame-color: #ff728b;
+}
+.avatar__shop-frame[data-rarity="gold"] {
+  --shop-frame-color: #f7d27b;
+  border-style: double;
+  border-width: 4px;
+  inset: -7px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .avatar:hover .avatar__shop-frame[data-animated] {
+    animation: shop-frame-glint 650ms ease-out;
+  }
+}
+@keyframes shop-frame-glint {
+  50% {
+    scale: 1.08;
+    opacity: 0.65;
+  }
+}

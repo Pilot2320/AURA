@@ -1,0 +1,125 @@
+.shop-dialog {
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(var(--app-height, 100dvh) - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--bg, #100e1c);
+  box-shadow: 0 24px 100px rgb(0 0 0 / 0.5);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.shop-dialog::backdrop {
+  background: rgb(5 4 12 / 0.8);
+}
+.shop-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--divider);
+}
+.shop-dialog__head h2 {
+  margin: 0;
+  font-size: 20px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shop-dialog__body {
+  padding: 20px;
+}
+.shop-dialog__body p {
+  line-height: 1.6;
+  color: var(--text-sub);
+}
+.shop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.shop-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--shop-blue, #9dccff);
+}
+.shop-rarity::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.shop-rarity[data-rarity="pink"] {
+  color: var(--shop-pink, #ffb1e8);
+}
+.shop-rarity[data-rarity="red"] {
+  color: var(--shop-red, #ffb1b8);
+}
+.shop-rarity[data-rarity="gold"] {
+  color: var(--shop-gold, #ffe5a4);
+}
+:root[data-theme="light"] {
+  --shop-blue: #245caf;
+  --shop-pink: #9f267e;
+  --shop-red: #b42643;
+  --shop-gold: #79510b;
+}
+.shop-reveal {
+  text-align: center;
+}
+.shop-reveal .item-art {
+  height: 230px;
+  animation: shop-reveal-in 550ms ease-out both;
+}
+.shop-reveal h3 {
+  font-size: 26px;
+  margin: 12px 0;
+}
+.shop-equipped-public {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.shop-equipped-public__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+.shop-equipped-public__item div {
+  min-width: 0;
+}
+.shop-equipped-public__item b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.shop-equipped-public__item small {
+  display: block;
+  color: var(--text-sub);
+}
+@keyframes shop-reveal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduced"] .shop-reveal .item-art {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-reveal .item-art {
+    animation: none;
+  }
+}

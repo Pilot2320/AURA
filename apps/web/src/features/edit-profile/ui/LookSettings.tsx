@@ -8,8 +8,11 @@ import type {
   ProfileLook,
   User,
 } from '@aura/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { ScenePicker } from '@/entities/guild'
+import { shopQueries } from '@/entities/shop'
 import {
   Avatar,
   avatarFrames,
@@ -25,7 +28,7 @@ import {
   nickPalettes,
   nickStyles,
   PlayerCardView,
-  useLook,
+  useBaseLook,
   useLookDraft,
 } from '@/entities/user'
 import { ApiError, uploadMedia } from '@/shared/api'
@@ -105,7 +108,12 @@ function Swatches({
  * Пока сервер не хранит оформление (#46) — сохраняется на этом устройстве
  */
 export function LookSettings({ me }: { me: User }) {
-  const current = useLook(me)
+  const current = useBaseLook(me)
+  const appearance = useQuery(shopQueries.appearance(me.id, me.id))
+  const equipped =
+    appearance.data?.equipped.filter(
+      (item) => item.category === 'avatar_frame' || item.category === 'nickname_style',
+    ) ?? []
   const [look, setLook] = useState<ProfileLook>(current ?? {})
   const [uploading, setUploading] = useState(false)
   const saveDraft = useLookDraft((s) => s.save)
@@ -160,6 +168,16 @@ export function LookSettings({ me }: { me: User }) {
 
   return (
     <>
+      {equipped.length > 0 && (
+        <p className="look-note">
+          Сейчас надеты: {equipped.map((item) => item.name).join(', ')}. Они применяются поверх базового
+          оформления. Снять их можно в{' '}
+          <Link to="/shop" search={{ tab: 'inventory' }}>
+            инвентаре
+          </Link>
+          .
+        </p>
+      )}
       <div className="look-preview">
         <PlayerCardView user={preview} className="look-preview__card" />
         <div className="look-preview__chat" aria-hidden="true">

@@ -1,5 +1,6 @@
 import type { EconomyIntent, EconomyResult, LedgerEntry, Referrals, Wallet } from '@aura/contracts'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { validEquipped, validOdds, validShopItem } from '@/entities/shop'
 import { ApiError, http } from '@/shared/api'
 
 export const economyKeys = {
@@ -93,6 +94,24 @@ export const economyQueries = {
 
 export function intentRequest(intent: EconomyIntent) {
   const action = intent.action
+  if (action.kind === 'purchase')
+    return {
+      path: `/shop/items/${encodeURIComponent(action.itemId)}/buy`,
+      body: { revision: action.revision },
+    }
+  if (action.kind === 'case')
+    return {
+      path: `/shop/cases/${encodeURIComponent(action.caseId)}/open`,
+      body: { revision: action.revision },
+    }
+  if (action.kind === 'equip')
+    return {
+      path: `/shop/equipment/${action.category}`,
+      body: { inventoryId: action.inventoryId },
+      method: 'PUT',
+    }
+  if (action.kind === 'preferences')
+    return { path: '/shop/preferences', body: { petsEnabled: action.petsEnabled }, method: 'PATCH' }
   if (action.kind === 'gift')
     return { path: '/economy/gifts', body: { recipientId: action.recipientId, amount: action.amount } }
   if (action.kind === 'nickname') return { path: '/economy/nickname', body: { nickname: action.nickname } }
@@ -100,17 +119,34 @@ export function intentRequest(intent: EconomyIntent) {
 }
 
 export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyResult> {
-  const { path, body } = intentRequest(intent)
+  const { path, body, method = 'POST' } = intentRequest(intent)
   const result = await http<EconomyResult>(path, {
-    method: 'POST',
+    method,
     headers: { 'Idempotency-Key': intent.key },
     body: JSON.stringify(body),
   })
   const action = intent.action
   if (
     !result ||
-    !Number.isSafeInteger(result.balance) ||
-    result.balance < 0 ||
+    (!['equip', 'preferences'].includes(action.kind) &&
+      (!Number.isSafeInteger(result.balance) || (result.balance ?? -1) < 0)) ||
+    ((action.kind === 'purchase' || action.kind === 'case') &&
+      (!validShopItem(result.item) || !/^[0-9a-f-]{36}$/i.test(result.inventoryId ?? ''))) ||
+    (action.kind === 'purchase' && result.item?.id !== action.itemId) ||
+    (action.kind === 'case' &&
+      (result.caseId !== action.caseId ||
+        result.caseRevision !== action.revision ||
+        !validOdds(result.odds) ||
+        !result.odds.entries.some((entry) => entry.item_id === result.item?.id))) ||
+    (action.kind === 'equip' &&
+      (!Array.isArray(result.equipped) ||
+        !result.equipped.every(validEquipped) ||
+        (action.inventoryId === null
+          ? result.equipped.some((e) => e.category === action.category)
+          : !result.equipped.some(
+              (e) => e.category === action.category && e.inventoryId === action.inventoryId,
+            )))) ||
+    (action.kind === 'preferences' && result.petsEnabled !== action.petsEnabled) ||
     (action.kind === 'nickname' &&
       (result.user?.id !== intent.accountId || typeof result.user?.nickname !== 'string')) ||
     (action.kind === 'gift' &&

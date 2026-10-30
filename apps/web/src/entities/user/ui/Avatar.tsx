@@ -29,7 +29,9 @@ export function Avatar({
   const [broken, setBroken] = useState<string>()
   const src = user.avatarUrl && user.avatarUrl !== broken ? user.avatarUrl : undefined
   // Рамка из оформления профиля; на совсем маленьких аватарах (меньше 24px) её не разглядеть — не рисуем
-  const frame = useLook(user)?.frame
+  const look = useLook(user)
+  const frame = look?.frame
+  const paidFrame = look?.equippedFrame
   return (
     <span
       className={cn(
@@ -46,7 +48,17 @@ export function Avatar({
       ) : (
         user.initials
       )}
-      {frame && size >= 24 && <i className="avatar__frame" data-frame={frame} aria-hidden="true" />}
+      {size >= 24 &&
+        (paidFrame ? (
+          <i
+            className="avatar__shop-frame"
+            data-rarity={paidFrame.rarity}
+            data-animated={paidFrame.animated || undefined}
+            aria-hidden="true"
+          />
+        ) : (
+          frame && <i className="avatar__frame" data-frame={frame} aria-hidden="true" />
+        ))}
       {presence && (
         <i
           className="avatar__presence"

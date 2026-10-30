@@ -1,4 +1,5 @@
 import type { User } from './domain'
+import type { CaseOdds, EquippedItem, ShopCategory, ShopItem } from './shop'
 
 export interface DailyTask {
   id: string
@@ -37,6 +38,10 @@ export type EconomyAction =
   | { kind: 'gift'; recipientId: string; amount: number }
   | { kind: 'claim'; taskId: string; day: string }
   | { kind: 'nickname'; nickname: string }
+  | { kind: 'purchase'; itemId: string; revision: number }
+  | { kind: 'case'; caseId: string; revision: number }
+  | { kind: 'equip'; category: ShopCategory; inventoryId: string | null }
+  | { kind: 'preferences'; petsEnabled: boolean }
 export interface EconomyIntent {
   accountId: string
   key: string
@@ -45,10 +50,17 @@ export interface EconomyIntent {
   action: EconomyAction
 }
 export interface EconomyResult {
-  balance: number
+  balance?: number
   user?: User
   recipientId?: string
   amount?: number
   taskId?: string
   day?: string
+  inventoryId?: string
+  item?: ShopItem
+  caseId?: string
+  caseRevision?: number
+  odds?: CaseOdds
+  equipped?: EquippedItem[]
+  petsEnabled?: boolean
 }

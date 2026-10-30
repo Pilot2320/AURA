@@ -1,6 +1,10 @@
 import type { Message, User } from '@aura/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { ScenePicker } from '@/entities/guild'
 import { MessageItem } from '@/entities/message'
+import { useSession } from '@/entities/session'
+import { knownRenderer, shopQueries } from '@/entities/shop'
 import { Button, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
@@ -49,6 +53,9 @@ const sample: Message = {
 /** Раздел «Внешний вид»: тема, стекло, анимации, чат. Всё хранится в этом браузере. */
 export function AppearanceSettings() {
   const a = useAppearance()
+  const uid = useSession((s) => s.user?.id ?? '')
+  const { data } = useQuery(shopQueries.appearance(uid, uid))
+  const shopTheme = data?.equipped.find((item) => item.category === 'theme' && knownRenderer(item))
   return (
     <>
       <SettingsGroup title="Тема">
@@ -57,10 +64,19 @@ export function AppearanceSettings() {
         </SettingsRow>
         <SettingsRow
           label="Акцент"
-          description="Цвет кнопок, подсветок и вкладок — по всему приложению."
+          description={
+            shopTheme
+              ? `Сейчас действует тема «${shopTheme.name}» из коллекции. Базовый акцент вернётся после её снятия.`
+              : 'Цвет кнопок, подсветок и вкладок — по всему приложению.'
+          }
           stack
         >
           <AccentPicker value={a.accent} onChange={(accent) => a.set({ accent })} />
+          {shopTheme && (
+            <Link to="/shop" search={{ tab: 'inventory' }}>
+              Управлять темой в инвентаре
+            </Link>
+          )}
         </SettingsRow>
         <SettingsRow
           label="Фон главной"

@@ -1,5 +1,6 @@
-import type { EconomyAction, EconomyIntent } from '@aura/contracts'
+import { type EconomyAction, type EconomyIntent, shopCategories } from '@aura/contracts'
 import { useSyncExternalStore } from 'react'
+import { validShopId } from '@/entities/shop'
 
 const STORAGE_KEY = 'aura-economy-intents-v1'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -21,6 +22,12 @@ export function isIntent(value: unknown): value is EconomyIntent {
     return false
   const a = v.action
   return (
+    (a.kind === 'purchase' && validShopId(a.itemId) && Number.isSafeInteger(a.revision) && a.revision > 0) ||
+    (a.kind === 'case' && validShopId(a.caseId) && Number.isSafeInteger(a.revision) && a.revision > 0) ||
+    (a.kind === 'equip' &&
+      shopCategories.includes(a.category) &&
+      (a.inventoryId === null || UUID.test(a.inventoryId))) ||
+    (a.kind === 'preferences' && typeof a.petsEnabled === 'boolean') ||
     (a.kind === 'gift' &&
       UUID.test(a.recipientId) &&
       Number.isSafeInteger(a.amount) &&
