@@ -2,27 +2,18 @@ import type { Tournament } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { cancelTournament, finishTournament, tournamentKeys, tournamentStatus } from '@/entities/tournament'
+import { cancelTournament, finishTournament, tournamentKeys } from '@/entities/tournament'
 import { ApiError } from '@/shared/api'
-import { Button, Field, Icon, Soon, toast } from '@/shared/ui'
+import { Button, Field, Icon, toast } from '@/shared/ui'
 import './TournamentManage.css'
 
 type Step = 'menu' | 'finish' | 'cancel'
 
 /**
- * Сервер пока не умеет отменять и завершать турниры (#36). До тех пор пункты меню — с пометкой «скоро» и без
- * запросов; когда бэкенд готов — true, и шаги с подтверждением ниже заработают как есть
- */
-const SERVER_READY = false
-
-/** Сервер ещё не умеет — ответ «нет такого адреса» или «метод не поддерживается» */
-const notReady = (err: unknown) => err instanceof ApiError && [404, 405, 501].includes(err.status)
-
-/**
  * Управление турниром для капитана и офицеров: завершить идущий (с победителем, если хотите) или отменить.
  * Оба действия — со вторым шагом-подтверждением прямо в меню: случайным нажатием турнир не потерять
  */
-export function TournamentManage({ tournament }: { tournament: Tournament }) {
+export function TournamentManage({ tournament, live }: { tournament: Tournament; live: boolean }) {
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('menu')
@@ -30,7 +21,6 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<CSSProperties>()
-  const live = tournamentStatus(tournament) === 'live'
 
   // Меню — поверх страницы (портал): плитка обрезает всё, что выходит за её край. Встаёт под шестерёнкой.
   // Клик снаружи закрывает; composedPath, а не contains — кнопка шага уже убрана из DOM, когда событие всплывёт
@@ -57,7 +47,11 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
   }, [open])
 
   const done = (title: string) => {
-    qc.setQueryData(tournamentKeys.upcoming(tournament.guildId), null)
+    const queryKey = tournamentKeys.upcoming(tournament.guildId)
+    qc.setQueryData<Tournament | null>(queryKey, (current) =>
+      current?.id === tournament.id ? null : current,
+    )
+    void qc.invalidateQueries({ queryKey })
     setOpen(false)
     toast({ tone: 'success', title })
   }
@@ -65,9 +59,7 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
     toast({
       tone: 'error',
       title,
-      description: notReady(err)
-        ? 'Сервер пока этого не умеет — кнопка заработает с обновлением бэкенда.'
-        : 'Попробуйте ещё раз.',
+      description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
     })
 
   const cancel = useMutation({
@@ -109,26 +101,18 @@ export function TournamentManage({ tournament }: { tournament: Tournament }) {
           >
             {step === 'menu' && (
               <>
-                {(live || !SERVER_READY) && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!SERVER_READY}
-                    onClick={() => setStep('finish')}
-                  >
+                {live && (
+                  <button type="button" role="menuitem" onClick={() => setStep('finish')}>
                     Завершить турнир
-                    {!SERVER_READY && <Soon />}
                   </button>
                 )}
                 <button
                   type="button"
                   role="menuitem"
                   className="menu__danger"
-                  disabled={!SERVER_READY}
                   onClick={() => setStep('cancel')}
                 >
                   Отменить турнир
-                  {!SERVER_READY && <Soon />}
                 </button>
               </>
             )}

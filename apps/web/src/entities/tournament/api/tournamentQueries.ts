@@ -37,9 +37,11 @@ export const finishTournament = (id: string, winner?: string) =>
     body: JSON.stringify(winner ? { winner } : {}),
   })
 
-/** Статус турнира; старый бэкенд статус не присылает — тогда по времени старта */
-export const tournamentStatus = (t: Tournament, now = Date.now()): TournamentStatus =>
-  t.status ?? (Date.parse(t.startsAt) > now ? 'scheduled' : 'live')
+/** Ожидающий турнир становится live по времени, даже если ответ сервера был получен до старта. */
+export function tournamentStatus(t: Tournament, now = Date.now()): TournamentStatus {
+  if (t.status && t.status !== 'scheduled') return t.status
+  return Date.parse(t.startsAt) > now ? 'scheduled' : 'live'
+}
 
 /** Записаться (true) или отменить запись (false) */
 export const setTournamentJoined = (id: string, join: boolean) =>
