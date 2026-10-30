@@ -1,6 +1,7 @@
 import type { UpdateProfileRequest, User } from '@aura/contracts'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import {
   Avatar,
   avatarPalette,
@@ -9,6 +10,7 @@ import {
   userQueries,
   validateNickname,
 } from '@/entities/user'
+import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
 import { Button, CropDialog, Field, ImagePick, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
@@ -21,7 +23,7 @@ type ProfileImage = 'avatar' | 'banner'
 import './ProfileSettings.css'
 
 /**
- * Раздел «Профиль»: как вас видят другие. Ник сохраняется сразу; внешность (аватар, баннер, цвет, «о себе») —
+ * Раздел «Профиль»: платная смена ника с подтверждением; внешность (аватар, баннер, цвет, «о себе») —
  * черновиком с предпросмотром карточки. Если сервис ещё не хранит эти поля (бэкенд #21), фронт видит это по
  * ответу и честно говорит — без новой версии фронта сохранение заработает, когда сервис будет готов.
  */
@@ -30,6 +32,11 @@ export function ProfileSettings({ me }: { me: User }) {
   const [nickname, setNickname] = useState(me.nickname)
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
+  const [confirmNickname, setConfirmNickname] = useState(false)
+  const wallet = useQuery(economyQueries.wallet(me.id))
+  const operation = useEconomyOperation()
+  const pending = usePendingIntent(me.id)
+  const storageError = useIntentStorageError()
   const [draft, setDraft] = useState<LookDraft>({ avatar: undefined, banner: undefined })
   const [crop, setCrop] = useState<{ kind: ProfileImage; url: string }>()
 
@@ -41,17 +48,24 @@ export function ProfileSettings({ me }: { me: User }) {
     const problem = validateNickname(trimmed)
     setError(problem)
     setAttempt((n) => n + 1)
-    if (problem || !changed) return
-    update.mutate(
-      { nickname: trimmed },
-      {
-        onSuccess: (user) => toast({ tone: 'success', title: 'Ник сохранён', description: user.nickname }),
-        onError: (err) => {
-          setError(err instanceof ApiError ? (err.fields.nickname?.[0] ?? err.message) : 'Попробуйте ещё раз')
-          setAttempt((n) => n + 1)
-        },
-      },
+    if (
+      problem ||
+      !changed ||
+      !wallet.data?.verified ||
+      wallet.isError ||
+      pending ||
+      storageError ||
+      operation.isPending ||
+      wallet.data.balance < wallet.data.nicknamePrice
     )
+      return
+    if (!confirmNickname) return setConfirmNickname(true)
+    operation.start(
+      me.id,
+      { kind: 'nickname', nickname: trimmed },
+      `Смена ника на ${trimmed}: ${wallet.data.nicknamePrice} Ауронов`,
+    )
+    setConfirmNickname(false)
   }
 
   // Присутствие — живое, из списка игроков (его обновляет сокет); инициалы — как их посчитает сервис
@@ -134,24 +148,62 @@ export function ProfileSettings({ me }: { me: User }) {
       <div className="profile-set__form">
         <SettingsGroup title="Ник" description="Под ним вас видят в чате, в лобби и в списке друзей.">
           <SettingsRow label="Ник игрока" stack>
+            <p>
+              Смена ника — {wallet.data?.nicknamePrice ?? '…'} Ауронов. Баланс: {wallet.data?.balance ?? '…'}.
+            </p>
+            {wallet.isError && (
+              <>
+                <p role="alert">Не удалось загрузить цену смены ника.</p>
+                <Button onClick={() => void wallet.refetch()}>Обновить цену</Button>
+              </>
+            )}
+            {storageError && <p role="alert">{storageError}</p>}
+            <OperationStatus uid={me.id} operation={operation} />
             <form className="profile-set__nick" onSubmit={save} noValidate>
               <Field
                 label="Ник"
                 className="profile-set__field field--bare"
                 value={nickname}
+                disabled={!!pending || confirmNickname || operation.isPending}
                 maxLength={24}
                 autoComplete="nickname"
-                error={error}
+                error={
+                  error ??
+                  (operation.error instanceof ApiError ? operation.error.fields.nickname?.[0] : undefined)
+                }
                 attempt={attempt}
                 onChange={(e) => {
                   setNickname(e.target.value)
                   if (error) setError(undefined)
                 }}
               />
-              <Button type="submit" variant="primary" loading={update.isPending} disabled={!changed}>
-                Сохранить
+              <Button
+                type="submit"
+                variant="primary"
+                loading={operation.isPending}
+                disabled={
+                  !changed ||
+                  !!pending ||
+                  !!storageError ||
+                  !wallet.data?.verified ||
+                  wallet.isError ||
+                  wallet.data.balance < wallet.data.nicknamePrice
+                }
+              >
+                {confirmNickname ? 'Подтвердить смену ника' : 'Изменить ник'}
               </Button>
+              {confirmNickname && (
+                <>
+                  <p>
+                    Изменить ник на {trimmed} за {wallet.data?.nicknamePrice} Ауронов?
+                  </p>
+                  <Button onClick={() => setConfirmNickname(false)}>Назад</Button>
+                </>
+              )}
             </form>
+            {wallet.data && wallet.data.balance < wallet.data.nicknamePrice && (
+              <p>Для смены ника недостаточно Ауронов.</p>
+            )}
           </SettingsRow>
         </SettingsGroup>
 

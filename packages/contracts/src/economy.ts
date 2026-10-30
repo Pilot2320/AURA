@@ -1,0 +1,54 @@
+import type { User } from './domain'
+
+export interface DailyTask {
+  id: string
+  action: string
+  name: string
+  target: number
+  progress: number
+  reward: number
+  claimed: boolean
+}
+export interface Wallet {
+  balance: number
+  verified: boolean
+  currency: 'AURON'
+  dailyLogin: number
+  nicknamePrice: number
+  day: string
+  resetsAt: string
+  tasks: DailyTask[]
+}
+export interface LedgerEntry {
+  id: string
+  delta: number
+  balance: number
+  reason: string
+  reference: string | null
+  created_at: string
+}
+export interface Referrals {
+  code: string
+  path: string
+  reward: number
+  counts: { status: 'pending' | 'qualified' | 'paid'; count: number }[]
+}
+export type EconomyAction =
+  | { kind: 'gift'; recipientId: string; amount: number }
+  | { kind: 'claim'; taskId: string; day: string }
+  | { kind: 'nickname'; nickname: string }
+export interface EconomyIntent {
+  accountId: string
+  key: string
+  createdAt: number
+  label: string
+  action: EconomyAction
+}
+export interface EconomyResult {
+  balance: number
+  user?: User
+  recipientId?: string
+  amount?: number
+  taskId?: string
+  day?: string
+}

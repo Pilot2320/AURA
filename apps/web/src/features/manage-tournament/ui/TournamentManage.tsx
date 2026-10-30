@@ -1,9 +1,12 @@
-import type { Tournament } from '@aura/contracts'
+import type { Tournament, User } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { economyKeys } from '@/entities/economy'
+import { useSession } from '@/entities/session'
 import { cancelTournament, finishTournament, tournamentKeys } from '@/entities/tournament'
-import { ApiError } from '@/shared/api'
+import { Avatar } from '@/entities/user'
+import { ApiError, http } from '@/shared/api'
 import { Button, Field, Icon, toast } from '@/shared/ui'
 import './TournamentManage.css'
 
@@ -18,6 +21,14 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('menu')
   const [winner, setWinner] = useState('')
+  const [recipient, setRecipient] = useState<User | null>(null)
+  const monetary = (tournament.auronPrize ?? 0) > 0
+  const lookup = useMutation({
+    mutationFn: () => http<User>(`/users/by-nickname/${encodeURIComponent(winner.trim())}`),
+    onSuccess: setRecipient,
+    onError: () => setRecipient(null),
+    retry: false,
+  })
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<CSSProperties>()
@@ -52,6 +63,8 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
       current?.id === tournament.id ? null : current,
     )
     void qc.invalidateQueries({ queryKey })
+    const uid = useSession.getState().user?.id
+    if (uid) void qc.invalidateQueries({ queryKey: economyKeys.all(uid) })
     setOpen(false)
     toast({ tone: 'success', title })
   }
@@ -65,13 +78,16 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
   const cancel = useMutation({
     mutationFn: () => cancelTournament(tournament.id),
     onSuccess: () => done('Турнир отменён'),
-    onError: failed('Турнир не отменён'),
+    onError: failed('Не удалось подтвердить отмену турнира'),
   })
   const finish = useMutation({
-    mutationFn: () => finishTournament(tournament.id, winner.trim() || undefined),
+    mutationFn: () => {
+      if (monetary && !recipient) throw new Error('Выберите получателя приза.')
+      return finishTournament(tournament.id, winner.trim() || undefined, monetary ? recipient?.id : undefined)
+    },
     onSuccess: () =>
       done(winner.trim() ? `Турнир завершён · победитель ${winner.trim()}` : 'Турнир завершён'),
-    onError: failed('Турнир не завершён'),
+    onError: failed('Не удалось подтвердить завершение турнира'),
   })
 
   return (
@@ -127,13 +143,47 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
                 <b>Завершить «{tournament.title}»?</b>
                 <Field
                   label="Победитель"
-                  hint="Необязательно — ник игрока или команда"
+                  hint={
+                    monetary
+                      ? 'Ник зарегистрированного участника, который получит весь приз.'
+                      : 'Необязательно — ник игрока или команда'
+                  }
                   placeholder="Например, Night Raid"
                   maxLength={60}
                   value={winner}
-                  onChange={(e) => setWinner(e.target.value)}
+                  disabled={lookup.isPending || finish.isPending}
+                  onChange={(e) => {
+                    setWinner(e.target.value)
+                    setRecipient(null)
+                    lookup.reset()
+                  }}
                 />
-                <Button type="submit" size="sm" variant="primary" loading={finish.isPending}>
+                {monetary && (
+                  <>
+                    <Button
+                      size="sm"
+                      disabled={!winner.trim()}
+                      loading={lookup.isPending}
+                      onClick={() => lookup.mutate()}
+                    >
+                      Найти получателя
+                    </Button>
+                    {lookup.error && <p role="alert">{lookup.error.message}</p>}
+                    {recipient && (
+                      <p>
+                        <Avatar user={recipient} size={28} card={false} /> {recipient.nickname} получит{' '}
+                        {tournament.auronPrize} Ауронов.
+                      </p>
+                    )}
+                  </>
+                )}
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="primary"
+                  loading={finish.isPending}
+                  disabled={monetary && !recipient}
+                >
                   Завершить
                 </Button>
               </form>
@@ -142,6 +192,13 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
               <div className="tmanage__confirm">
                 <b>Отменить «{tournament.title}»?</b>
                 <p>Сетка распустится, записавшиеся увидят, что турнира больше нет.</p>
+                {monetary && (
+                  <p>
+                    {tournament.prizeSponsored
+                      ? 'Спонсорский приз выпущен не будет.'
+                      : `${tournament.auronPrize} Ауронов вернутся создателю турнира.`}
+                  </p>
+                )}
                 <Button size="sm" variant="danger" loading={cancel.isPending} onClick={() => cancel.mutate()}>
                   Да, отменить
                 </Button>

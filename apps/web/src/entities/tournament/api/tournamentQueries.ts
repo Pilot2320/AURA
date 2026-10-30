@@ -31,10 +31,10 @@ export const createTournament = (guildId: string, body: CreateTournamentRequest)
 export const cancelTournament = (id: string) => http<void>(`/tournaments/${id}`, { method: 'DELETE' })
 
 /** Завершить идущий турнир (капитан и офицеры); победитель — ник игрока или название команды */
-export const finishTournament = (id: string, winner?: string) =>
+export const finishTournament = (id: string, winner?: string, winnerUserId?: string) =>
   http<Tournament>(`/tournaments/${id}/finish`, {
     method: 'POST',
-    body: JSON.stringify(winner ? { winner } : {}),
+    body: JSON.stringify({ ...(winner ? { winner } : {}), ...(winnerUserId ? { winnerUserId } : {}) }),
   })
 
 /** Ожидающий турнир становится live по времени, даже если ответ сервера был получен до старта. */

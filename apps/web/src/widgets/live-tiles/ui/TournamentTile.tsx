@@ -58,6 +58,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
       <div className="tour__foot">
         <span className="tile__muted">
           Приз: <b>{t.prize}</b>
+          {(t.auronPrize ?? 0) > 0 && <span> · {t.auronPrize?.toLocaleString('ru-RU')} Ауронов</span>}
         </span>
         {!live && <JoinTournamentButton tournament={t} />}
       </div>

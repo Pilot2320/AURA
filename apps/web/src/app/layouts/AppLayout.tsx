@@ -3,6 +3,7 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
+import { EconomyRecovery } from '@/features/economy'
 import { AfkWarning, IncomingCallCard } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
 import { useDrawers } from '@/shared/lib/drawer'
@@ -47,6 +48,7 @@ export function AppLayout() {
     <>
       {/* Сокет, уведомления, непрочитанное, голос — только после входа (раньше жили в корне и ехали гостю) */}
       <RealtimeSync />
+      <EconomyRecovery />
       <NotificationSync />
       <UnreadSync />
       <VoiceSync />

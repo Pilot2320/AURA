@@ -35,6 +35,14 @@ export function TopBarActions() {
                 type="button"
                 role="menuitem"
                 data-menu-close
+                onClick={() => settings.openUser('wallet')}
+              >
+                Ауроны
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                data-menu-close
                 onClick={() => settings.openUser('profile')}
               >
                 Профиль

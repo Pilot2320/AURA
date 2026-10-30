@@ -1,0 +1,122 @@
+import type { EconomyAction, EconomyIntent } from '@aura/contracts'
+import { useSyncExternalStore } from 'react'
+
+const STORAGE_KEY = 'aura-economy-intents-v1'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const parseAurons = (text: string) =>
+  /^\d{1,7}$/.test(text.trim()) && Number(text) >= 1 && Number(text) <= 1_000_000 ? Number(text) : null
+
+export function isIntent(value: unknown): value is EconomyIntent {
+  if (!value || typeof value !== 'object') return false
+  const v = value as EconomyIntent
+  if (
+    !UUID.test(v.accountId) ||
+    typeof v.key !== 'string' ||
+    !/^[a-zA-Z0-9_-]{16,100}$/.test(v.key) ||
+    !Number.isFinite(v.createdAt) ||
+    typeof v.label !== 'string' ||
+    v.label.length > 200 ||
+    !v.action
+  )
+    return false
+  const a = v.action
+  return (
+    (a.kind === 'gift' &&
+      UUID.test(a.recipientId) &&
+      Number.isSafeInteger(a.amount) &&
+      a.amount > 0 &&
+      a.amount <= 1_000_000) ||
+    (a.kind === 'nickname' &&
+      typeof a.nickname === 'string' &&
+      a.nickname.length >= 2 &&
+      a.nickname.length <= 24) ||
+    (a.kind === 'claim' &&
+      typeof a.taskId === 'string' &&
+      /^[a-z0-9_-]{1,80}$/i.test(a.taskId) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(a.day))
+  )
+}
+
+export function readIntents(text: string | null): EconomyIntent[] {
+  if (!text) return []
+  const values: unknown = JSON.parse(text)
+  if (
+    !Array.isArray(values) ||
+    values.length > 8 ||
+    !values.every(isIntent) ||
+    new Set(values.map((v) => v.accountId)).size !== values.length
+  ) {
+    throw new Error('Не удалось прочитать незавершённые операции. Не создавайте повторную оплату.')
+  }
+  return values
+}
+
+export function createIntent(accountId: string, action: EconomyAction, label: string): EconomyIntent {
+  const intent = {
+    accountId,
+    action: structuredClone(action),
+    label,
+    key: crypto.randomUUID(),
+    createdAt: Date.now(),
+  }
+  if (!isIntent(intent)) throw new Error('Проверьте параметры операции.')
+  return intent
+}
+
+let snapshot: EconomyIntent[] = []
+let storageError: string | null = null
+const listeners = new Set<() => void>()
+const emit = () => {
+  for (const listener of listeners) listener()
+}
+function load() {
+  try {
+    snapshot = readIntents(localStorage.getItem(STORAGE_KEY))
+    storageError = null
+  } catch {
+    storageError = 'Хранилище операций недоступно или повреждено. Проверьте настройки браузера перед оплатой.'
+  }
+}
+if (typeof window !== 'undefined') {
+  load()
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      load()
+      emit()
+    }
+  })
+}
+function persist(next: EconomyIntent[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+  snapshot = next
+  storageError = null
+  emit()
+}
+export function beginIntent(accountId: string, action: EconomyAction, label: string) {
+  load()
+  if (storageError) throw new Error(storageError)
+  if (snapshot.some((v) => v.accountId === accountId))
+    throw new Error('Сначала проверьте результат незавершённой операции в кошельке.')
+  if (snapshot.length >= 8)
+    throw new Error('Слишком много незавершённых операций. Завершите проверку прежних аккаунтов.')
+  const intent = createIntent(accountId, action, label)
+  persist([...snapshot, intent])
+  return intent
+}
+export function completeIntent(intent: EconomyIntent) {
+  load()
+  if (storageError) throw new Error(storageError)
+  persist(snapshot.filter((v) => v.accountId !== intent.accountId || v.key !== intent.key))
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+export function usePendingIntent(uid: string) {
+  return useSyncExternalStore(subscribe, () => snapshot.find((v) => v.accountId === uid))
+}
+export function useIntentStorageError() {
+  return useSyncExternalStore(subscribe, () => storageError)
+}

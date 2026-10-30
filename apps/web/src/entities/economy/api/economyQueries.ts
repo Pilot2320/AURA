@@ -1,0 +1,132 @@
+import type { EconomyIntent, EconomyResult, LedgerEntry, Referrals, Wallet } from '@aura/contracts'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { ApiError, http } from '@/shared/api'
+
+export const economyKeys = {
+  all: (uid: string) => ['economy', uid] as const,
+  wallet: (uid: string) => ['economy', uid, 'wallet'] as const,
+}
+
+export function validWallet(value: Wallet): Wallet {
+  if (
+    !value ||
+    !Number.isSafeInteger(value.balance) ||
+    value.balance < 0 ||
+    value.currency !== 'AURON' ||
+    typeof value.verified !== 'boolean' ||
+    !Number.isSafeInteger(value.nicknamePrice) ||
+    value.nicknamePrice < 0 ||
+    !Number.isSafeInteger(value.dailyLogin) ||
+    value.dailyLogin < 0 ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value.day) ||
+    !Number.isFinite(Date.parse(value.resetsAt)) ||
+    !Array.isArray(value.tasks) ||
+    value.tasks.length !== 5 ||
+    value.tasks.some(
+      (t) =>
+        !t ||
+        typeof t.id !== 'string' ||
+        typeof t.name !== 'string' ||
+        !Number.isSafeInteger(t.target) ||
+        t.target < 1 ||
+        !Number.isSafeInteger(t.progress) ||
+        t.progress < 0 ||
+        !Number.isSafeInteger(t.reward) ||
+        t.reward < 0 ||
+        typeof t.claimed !== 'boolean',
+    )
+  )
+    throw new Error('Сервер вернул неполный кошелёк. Обновите данные.')
+  return value
+}
+
+function validHistory(value: { entries: LedgerEntry[] }) {
+  if (
+    !value ||
+    !Array.isArray(value.entries) ||
+    value.entries.some(
+      (entry) =>
+        !entry ||
+        typeof entry.id !== 'string' ||
+        !/^\d+$/.test(entry.id) ||
+        !Number.isSafeInteger(entry.delta) ||
+        !Number.isSafeInteger(entry.balance) ||
+        typeof entry.reason !== 'string' ||
+        !Number.isFinite(Date.parse(entry.created_at)),
+    )
+  )
+    throw new Error('Сервер вернул неполную историю. Повторите загрузку.')
+  return value
+}
+export const economyQueries = {
+  wallet: (uid: string) =>
+    queryOptions({
+      queryKey: economyKeys.wallet(uid),
+      enabled: !!uid,
+      queryFn: async () => validWallet(await http<Wallet>('/economy/wallet')),
+      staleTime: 0,
+      retry: false,
+      refetchOnWindowFocus: 'always',
+    }),
+  history: (uid: string) =>
+    infiniteQueryOptions({
+      queryKey: [...economyKeys.all(uid), 'history'],
+      enabled: !!uid,
+      initialPageParam: undefined as string | undefined,
+      queryFn: async ({ pageParam }) =>
+        validHistory(
+          await http<{ entries: LedgerEntry[] }>(
+            `/economy/history${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`,
+          ),
+        ),
+      getNextPageParam: (page) => (page.entries.length === 50 ? page.entries.at(-1)?.id : undefined),
+      retry: false,
+    }),
+  referrals: (uid: string) =>
+    queryOptions({
+      queryKey: [...economyKeys.all(uid), 'referrals'],
+      enabled: !!uid,
+      queryFn: () => http<Referrals>('/economy/referrals'),
+      retry: false,
+    }),
+}
+
+export function intentRequest(intent: EconomyIntent) {
+  const action = intent.action
+  if (action.kind === 'gift')
+    return { path: '/economy/gifts', body: { recipientId: action.recipientId, amount: action.amount } }
+  if (action.kind === 'nickname') return { path: '/economy/nickname', body: { nickname: action.nickname } }
+  return { path: `/economy/tasks/${encodeURIComponent(action.taskId)}/claim`, body: { day: action.day } }
+}
+
+export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyResult> {
+  const { path, body } = intentRequest(intent)
+  const result = await http<EconomyResult>(path, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': intent.key },
+    body: JSON.stringify(body),
+  })
+  const action = intent.action
+  if (
+    !result ||
+    !Number.isSafeInteger(result.balance) ||
+    result.balance < 0 ||
+    (action.kind === 'nickname' &&
+      (result.user?.id !== intent.accountId || typeof result.user?.nickname !== 'string')) ||
+    (action.kind === 'gift' &&
+      (result.recipientId !== action.recipientId || result.amount !== action.amount)) ||
+    (action.kind === 'claim' && (result.taskId !== action.taskId || result.day !== action.day))
+  ) {
+    throw new Error('Ответ неполный. Проверьте результат операции тем же запросом.')
+  }
+  return result
+}
+
+/** Only an explicit business rejection proves that this attempt did not succeed. */
+export function definitiveRejection(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    [400, 403, 404, 409, 422].includes(error.status) &&
+    !['unknown', 'idempotency_conflict', 'account_changed'].includes(error.code)
+  )
+}

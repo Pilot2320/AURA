@@ -3,6 +3,7 @@ import { Avatar, isTeam, userQueries } from '@/entities/user'
 import { AppearanceSettings } from '@/features/appearance-settings'
 import { AccountSettings } from '@/features/auth'
 import { DesktopDownload } from '@/features/desktop-download'
+import { WalletSettings } from '@/features/economy'
 import { LookSettings, ProfileSettings } from '@/features/edit-profile'
 import { ModerationSettings } from '@/features/moderation'
 import { NotificationSettings } from '@/features/notification-settings'
@@ -13,6 +14,7 @@ import { SettingsSheet, type SheetSection } from './SettingsSheet'
 
 const sections: ReadonlyArray<SheetSection<UserSettingsSection>> = [
   { id: 'profile', label: 'Профиль', icon: 'user' },
+  { id: 'wallet', label: 'Ауроны', icon: 'gem' },
   { id: 'look', label: 'Оформление', icon: 'crown' },
   { id: 'account', label: 'Аккаунт', icon: 'lock' },
   { id: 'appearance', label: 'Внешний вид', icon: 'palette' },
@@ -41,6 +43,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
       footer={`AURA ${__APP_VERSION__}`}
     >
       {section === 'profile' && (me ? <ProfileSettings me={me} /> : <LogoLoader />)}
+      {section === 'wallet' && <WalletSettings key={me?.id} />}
       {section === 'look' && (me ? <LookSettings me={me} /> : <LogoLoader />)}
       {section === 'account' && <AccountSettings />}
       {section === 'appearance' && <AppearanceSettings />}

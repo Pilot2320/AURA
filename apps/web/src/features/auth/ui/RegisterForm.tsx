@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { fadeUp } from '@/shared/lib/motion'
 import { Button, Field, toast } from '@/shared/ui'
 import { authErrorToFields } from '../lib/errors'
+import { registrationReferral } from '../lib/referral'
 import {
   type FieldErrors,
   hasErrors,
@@ -18,6 +19,7 @@ type Fields = 'nickname' | 'email' | 'password'
 /** Поля появляются каскадом, если родитель задаёт variants hidden → visible со staggerChildren */
 export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
   const [nickname, setNickname] = useState('')
+  const [referralCode] = useState(registrationReferral)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors<Fields>>({})
@@ -39,7 +41,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
     if (hasErrors(next)) return fail(next)
     setErrors({})
     register.mutate(
-      { nickname: nickname.trim(), email: email.trim(), password },
+      { nickname: nickname.trim(), email: email.trim(), password, ...(referralCode ? { referralCode } : {}) },
       {
         onError: (err) => {
           const fields = authErrorToFields(err, 'password')
