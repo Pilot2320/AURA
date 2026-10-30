@@ -19,23 +19,26 @@ defmodule Media.LiveKit.Token do
   @voice_sources ["microphone", "camera", "screen_share", "screen_share_audio"]
   @host_sources ["microphone", "camera", "screen_share", "screen_share_audio"]
 
-  def voice(user_id, nickname, channel_id) do
+  def voice(user_id, nickname, channel_id, sid \\ nil) do
     build(user_id, nickname, Media.LiveKit.room_voice(channel_id),
       can_publish: true,
+      session_id: sid,
       sources: @voice_sources
     )
   end
 
-  def host(user_id, nickname, stream_id) do
+  def host(user_id, nickname, stream_id, sid \\ nil) do
     build(user_id, nickname, Media.LiveKit.room_stream(stream_id),
       can_publish: true,
+      session_id: sid,
       sources: @host_sources
     )
   end
 
-  def viewer(user_id, nickname, stream_id) do
+  def viewer(user_id, nickname, stream_id, sid \\ nil) do
     build(user_id, nickname, Media.LiveKit.room_stream(stream_id),
       can_publish: false,
+      session_id: sid,
       sources: []
     )
   end
@@ -48,15 +51,16 @@ defmodule Media.LiveKit.Token do
 
     claims = %{
       "iss" => key,
-      "sub" => user_id,
+      "sub" => Media.Admission.identity(user_id, Keyword.get(opts, :session_id)),
       "name" => nickname || "",
       "nbf" => now,
-      "exp" => now + 6 * 60 * 60,
+      "exp" => now + 2 * 60,
       "video" => %{
         "room" => room,
         "roomJoin" => true,
         "canPublish" => Keyword.get(opts, :can_publish, false),
         "canSubscribe" => true,
+        "canUpdateOwnMetadata" => false,
         # Служебные сообщения в комнату — только тем, кто может вещать: зрителю эфира они не нужны,
         # а с ними он мог бы засыпать комнату ведущего
         "canPublishData" => Keyword.get(opts, :can_publish, false),
@@ -118,6 +122,7 @@ defmodule Media.LiveKit.Webhook do
 
   defp apply_event(%{"event" => event, "room" => %{"name" => room}} = payload) do
     identity = get_in(payload, ["participant", "identity"])
+    identity = if is_binary(identity), do: identity |> String.split(":") |> hd(), else: identity
     source = get_in(payload, ["track", "source"]) || get_in(payload, ["track", "Source"])
 
     event = event |> to_string() |> String.downcase()

@@ -50,7 +50,13 @@ if config_env() == :prod do
     livekit_api_key: livekit_api_key,
     livekit_api_secret: livekit_api_secret,
     messaging_url: System.get_env("MESSAGING_URL", "http://messaging:4000"),
-    core_url: System.get_env("CORE_URL", "http://core:4000")
+    core_url: System.get_env("CORE_URL", "http://core:4000"),
+    upload_daily_bytes: String.to_integer(System.get_env("UPLOAD_DAILY_BYTES", "524288000")),
+    upload_storage_bytes:
+      String.to_integer(System.get_env("UPLOAD_STORAGE_BYTES", "10737418240")),
+    upload_parallel_user: 2,
+    upload_parallel_total: 8,
+    upload_timeout_ms: 120_000
 
   database_url =
     System.get_env("DATABASE_URL") ||

@@ -9,9 +9,8 @@ defmodule AuthWeb.AccountController do
              conn.assigns.user_id,
              current,
              new,
-             conn.req_cookies["aura_refresh"]
+             {:session, conn.assigns.session_id}
            ) do
-      Auth.Events.publish_sessions_revoked(conn.assigns.user_id)
       send_resp(conn, 204, "")
     end
   end
@@ -42,8 +41,7 @@ defmodule AuthWeb.AccountController do
   end
 
   def logout_all(conn, _) do
-    Auth.Accounts.revoke_others(conn.assigns.user_id, conn.req_cookies["aura_refresh"])
-    Auth.Events.publish_sessions_revoked(conn.assigns.user_id)
+    Auth.Accounts.revoke_others(conn.assigns.user_id, {:session, conn.assigns.session_id})
     send_resp(conn, 204, "")
   end
 end

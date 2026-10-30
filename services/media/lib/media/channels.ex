@@ -76,7 +76,8 @@ defmodule Media.Channels do
         if core_url() do
           case remote(core_url() <> "/internal/guilds/#{guild_id}/members/#{user_id}") do
             {:ok, _} = ok -> ok
-            _ -> {:error, :forbidden}
+            {:error, reason} when reason in [:forbidden, :not_found] -> {:error, :forbidden}
+            error -> error
           end
         else
           {:error, :forbidden}
@@ -116,8 +117,11 @@ defmodule Media.Channels do
             {:error, :not_found} ->
               {:error, :not_found}
 
-            _ ->
+            {:error, :forbidden} ->
               {:error, :forbidden}
+
+            error ->
+              error
           end
         else
           if reason == :not_found, do: {:error, :not_found}, else: {:error, :forbidden}

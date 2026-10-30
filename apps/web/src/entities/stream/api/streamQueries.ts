@@ -7,6 +7,8 @@ export const streamKeys = {
   featured: (guildId: string) => ['streams', 'featured', guildId] as const,
   one: (id: string) => ['streams', 'one', id] as const,
   following: ['streams', 'following'] as const,
+  followedChannels: ['streams', 'followed-channels'] as const,
+  followers: (id: string) => ['streams', 'followers', id] as const,
   live: ['streams', 'live'] as const,
   channel: (userId: string) => ['streams', 'channel', userId] as const,
 }
@@ -22,6 +24,16 @@ async function orEmpty<T>(request: Promise<T>, empty: T): Promise<T> {
 }
 
 export const streamQueries = {
+  followedChannels: () =>
+    queryOptions({
+      queryKey: streamKeys.followedChannels,
+      queryFn: () => http<StreamChannel[]>('/me/following'),
+    }),
+  followers: (id: string) =>
+    queryOptions({
+      queryKey: streamKeys.followers(id),
+      queryFn: () => http<Array<{ userId: string; since: string }>>(`/users/${id}/followers`),
+    }),
   /** Текущий эфир клана для плитки; обновляется событием stream:changed */
   featured: (guildId: string) =>
     queryOptions({
@@ -50,18 +62,10 @@ export const streamQueries = {
       },
       refetchInterval: 30_000,
     }),
-  /**
-   * Канал ведущего — из того, что есть на сервере: идёт ли эфир (общий список) и, если идёт, подписчики и ваша
-   * подписка из самого эфира. Канал вне эфира (GET /users/:id/stream-channel) — #37: известно только «не в эфире»
-   */
+  /** Канал ведущего и подписка доступны и вне эфира. */
   channel: (userId: string) =>
     queryOptions({
       queryKey: streamKeys.channel(userId),
-      queryFn: async (): Promise<StreamChannel> => {
-        const all = await orEmpty(http<LiveStream[]>('/streams/live'), [])
-        const live = all.find((s) => s.hostId === userId) ?? null
-        const full = live ? await http<LiveStream>(`/streams/${live.id}`).catch(() => live) : null
-        return { userId, live: full, followerCount: full?.followerCount ?? 0, following: !!full?.following }
-      },
+      queryFn: () => http<StreamChannel>(`/users/${userId}/stream-channel`),
     }),
 }

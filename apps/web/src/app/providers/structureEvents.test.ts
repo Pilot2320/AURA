@@ -78,6 +78,13 @@ describe('structureEvents', () => {
     expect(qc.getQueryData<DirectChannel[]>(['dms'])?.map((d) => d.id)).toEqual(['d2', 'd1'])
   })
 
+  it('dm:created создаёт список до завершения первого запроса', () => {
+    const { qc } = setup()
+    const dm: DirectChannel = { id: 'new', userId: 'sender' }
+    structureEvents['dm:created'](qc, dm)
+    expect(qc.getQueryData(['dms'])).toEqual([dm])
+  })
+
   it('relationship:changed: входящая заявка — тост', () => {
     const { qc, ctx } = setup()
     structureEvents['relationship:changed'](qc, { userId: 'u2', status: 'incoming' }, ctx)

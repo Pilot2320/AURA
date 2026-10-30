@@ -1,6 +1,6 @@
 import type { Channel, DirectChannel, Guild, Message, User } from '@aura/contracts'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { dmKeys, dmQueries } from '@/entities/dm'
 import { guildQueries, notifyLevelOf, useGuildPrefs } from '@/entities/guild'
@@ -38,6 +38,10 @@ function openChannelId(path: string, dms: DirectChannel[] | undefined) {
 export function NotificationSync() {
   const qc = useQueryClient()
   const signedIn = useSession((s) => s.status === 'authenticated')
+  const delivered = useRef(new Set<string>())
+  useEffect(() => {
+    if (!signedIn) delivered.current.clear()
+  }, [signedIn])
   // Провайдер стоит вне RouterProvider (useRouterState тут недоступен) — следим за адресом через сам роутер
   const [pathname, setPathname] = useState(router.state.location.pathname)
   useEffect(() => router.subscribe('onResolved', () => setPathname(router.state.location.pathname)), [])
@@ -99,6 +103,13 @@ export function NotificationSync() {
         ? undefined
         : qc.getQueryData<DirectChannel[]>(dmKeys.all)?.find((d) => d.id === msg.channelId)
       if (!channel && !dm) return
+      // DM messages can arrive through both the chat and personal topics.
+      if (delivered.current.has(msg.id)) return
+      delivered.current.add(msg.id)
+      if (delivered.current.size > 2000) {
+        const oldest = delivered.current.values().next().value
+        if (oldest) delivered.current.delete(oldest)
+      }
 
       const { body, replyToId } = parseReply(msg.text)
       const replyTarget = msg.replyTo?.id ?? replyToId

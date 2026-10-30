@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { guildQueries } from '@/entities/guild'
+import { useInbox } from '@/entities/inbox'
 import { messageKeys } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { applyFeaturedChange, applyStreamChange, streamKeys } from '@/entities/stream'
@@ -15,8 +16,7 @@ import { router } from '../router/router'
 import { type StructureContext, structureEvents, touchDm } from './structureEvents'
 
 /**
- * Страховка до задачи #43: о новых личках и заявках в друзья сервер пока не сообщает — опрашиваем, пока вкладка
- * видна (в фоне TanStack не опрашивает). Когда сервер начнёт слать dm:created и relationship:changed — убрать
+ * Редкий опрос страхует потерю событий при обрывах связи; основной путь обновления — сокет.
  */
 const STOPGAP_POLL_MS = { dms: 30_000, friends: 60_000 } as const
 
@@ -50,6 +50,27 @@ export function RealtimeSync() {
   useEffect(() => {
     const ctx = structureCtx(meId)
     const offs = [
+      realtime.subscribe('place:reminder', ({ place, minutes, guildId, dmUserId }) => {
+        const title = `План через ${minutes === 120 ? '2 часа' : '15 минут'}`
+        const inbox = useInbox.getState()
+        inbox.push({
+          id: `place:${place.id}:${place.plannedAt}:${minutes}`,
+          kind: 'place',
+          channelId: place.chatId,
+          guildId: guildId ?? null,
+          dmUserId,
+          authorId: place.createdBy,
+          text: place.title,
+          place: title,
+          at: new Date().toISOString(),
+        })
+        toast({ tone: 'info', title, description: place.title }, 10000)
+        void qc.invalidateQueries({ queryKey: ['places', place.chatId] })
+      }),
+      realtime.subscribe('place:changed', (event) => {
+        const chatId = 'place' in event ? event.place.chatId : event.chatId
+        void qc.invalidateQueries({ queryKey: ['places', chatId] })
+      }),
       realtime.subscribe('message:created', (msg) => {
         qc.setQueryData<Message[]>(messageKeys.byChannel(msg.channelId), (old) => {
           if (!old || old.some((m) => m.id === msg.id)) return old
@@ -109,6 +130,7 @@ export function RealtimeSync() {
       }),
       // Эфиры клана: плитка «Стрим», открытая страница эфира (зрители, «закончился»), подписки
       realtime.subscribe('stream:changed', (stream) => {
+        void qc.invalidateQueries({ queryKey: streamKeys.followedChannels })
         if (stream.guildId) {
           qc.setQueryData<LiveStream | null>(streamKeys.featured(stream.guildId), (cur) =>
             applyFeaturedChange(cur, stream),
@@ -125,6 +147,7 @@ export function RealtimeSync() {
       }),
       // Тот, кого вы отслеживаете, начал эфир (user:<id>) — как уведомление Twitch; список слева обновляется
       realtime.subscribe('stream:live', (stream) => {
+        void qc.invalidateQueries({ queryKey: streamKeys.followedChannels })
         const host = qc.getQueryData<User[]>(['users'])?.find((u) => u.id === stream.hostId)
         toast(
           { tone: 'info', title: `${host?.nickname ?? 'Канал'} в эфире`, description: stream.title },
@@ -180,9 +203,10 @@ export function RealtimeSync() {
 
   // После подписок: при входе в топик сервис сразу присылает, кто из клана уже в сети
   useEffect(() => {
+    if (signedIn) realtime.join('streams')
     if (!guildTopics) return
     for (const topic of guildTopics.split(' ')) realtime.join(topic)
-  }, [guildTopics])
+  }, [guildTopics, signedIn])
 
   return null
 }

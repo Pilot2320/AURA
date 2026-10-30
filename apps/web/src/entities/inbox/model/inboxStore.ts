@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 /** mention — упомянули @ником, reply — ответили на ваше сообщение, dm — личное сообщение */
-export type InboxKind = 'mention' | 'reply' | 'dm'
+export type InboxKind = 'mention' | 'reply' | 'dm' | 'place'
 
 export interface InboxItem {
   /** id сообщения — одно уведомление на сообщение */

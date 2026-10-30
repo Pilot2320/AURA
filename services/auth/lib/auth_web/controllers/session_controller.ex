@@ -64,7 +64,7 @@ defmodule AuthWeb.SessionController do
 
   def refresh(conn, _) do
     with {:ok, {user, raw}} <- Auth.Accounts.rotate_refresh(conn.req_cookies["aura_refresh"]),
-         {:ok, access} <- Auth.Token.issue(user) do
+         {:ok, access} <- Auth.Token.issue(user, Auth.Sessions.id_for(raw)) do
       conn
       |> put_refresh(raw)
       |> json(%{accessToken: access})
@@ -130,8 +130,8 @@ defmodule AuthWeb.SessionController do
   end
 
   defp open_session(conn, user) do
-    {:ok, access} = Auth.Token.issue(user)
     raw = Auth.Accounts.issue_refresh(user)
+    {:ok, access} = Auth.Token.issue(user, Auth.Sessions.id_for(raw))
 
     conn
     |> put_refresh(raw)

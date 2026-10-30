@@ -16,15 +16,34 @@ defmodule Messaging.Application do
         {DNSCluster, query: Application.get_env(:messaging, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Messaging.PubSub},
         MessagingWeb.Presence
-      ] ++ jwks_children() ++ [MessagingWeb.Endpoint] ++ nats_children()
+      ] ++
+        jwks_children() ++
+        [
+          {Task.Supervisor, name: Messaging.SessionChecks},
+          Messaging.SocketSessions,
+          MessagingWeb.Endpoint
+        ] ++
+        nats_children() ++ reminder_children()
 
-    opts = [strategy: :one_for_one, name: Messaging.Supervisor, max_restarts: 20, max_seconds: 30]
+    opts = [
+      strategy: :rest_for_one,
+      name: Messaging.Supervisor,
+      max_restarts: 20,
+      max_seconds: 30
+    ]
+
     Supervisor.start_link(children, opts)
   end
 
   defp jwks_children do
     if Application.get_env(:messaging, :start_jwks, true),
       do: [{Messaging.Auth.Jwks, time_interval: 60_000}],
+      else: []
+  end
+
+  defp reminder_children do
+    if Application.get_env(:messaging, :start_reminders, true),
+      do: [Messaging.Places.Reminders],
       else: []
   end
 

@@ -28,6 +28,7 @@ defmodule MediaWeb.Router do
   scope "/", MediaWeb do
     pipe_through [:api, :internal]
     get "/internal/files/:id", FileController, :internal
+    get "/internal/livekit/access", LivekitAccessController, :show
   end
 
   scope "/", MediaWeb do
@@ -46,6 +47,12 @@ defmodule MediaWeb.Router do
     post "/guilds/:id/streams", StreamController, :create
     get "/guilds/:id/streams/featured", StreamController, :featured
     get "/streams/live", StreamController, :live
+    post "/streams", StreamController, :create_standalone
+    post "/users/:id/follow", StreamController, :follow_host
+    delete "/users/:id/follow", StreamController, :unfollow_host
+    get "/users/:id/stream-channel", StreamController, :channel
+    get "/users/:id/followers", StreamController, :followers
+    get "/me/following", StreamController, :followed_channels
     get "/me/following/streams", StreamController, :following
     get "/streams/:id", StreamController, :show
     post "/streams/:id/token", StreamController, :token

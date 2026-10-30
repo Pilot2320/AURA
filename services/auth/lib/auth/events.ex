@@ -1,5 +1,7 @@
 defmodule Auth.Events do
   @moduledoc false
+  def publish_session_revoked(user_id, id),
+    do: publish("session.revoked", %{userId: user_id, sessionId: id})
 
   def publish_registered(user) do
     publish("user.registered", %{

@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/deps
+**/_build
+**/dist
+**/.turbo
+**/.env
+**/.env.*
+**/secrets
+**/*.pem
+**/*.key
+**/priv/uploads
+**/tmp
+**/test

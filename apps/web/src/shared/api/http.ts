@@ -67,7 +67,7 @@ export async function http<T>(path: string, init?: RequestInit, retried = false)
 
 /** Загрузка фото или видео. Content-Type не ставим: браузер сам добавит границу multipart. */
 export async function uploadMedia(file: File): Promise<{
-  kind: 'image' | 'video'
+  kind: 'image' | 'video' | 'audio'
   fileId: string
   name: string
   url: string
@@ -80,7 +80,7 @@ export async function uploadMedia(file: File): Promise<{
   const res = await fetch(`${env.apiUrl}/media/uploads`, {
     method: 'POST',
     credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'X-Upload-Size': String(file.size) },
     body,
   })
   if (!res.ok) throw await toApiError(res)

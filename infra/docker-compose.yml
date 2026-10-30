@@ -31,6 +31,7 @@ services:
       MEDIA_UPSTREAM: media:4000
       LIVEKIT_UPSTREAM: livekit:7880
       DESKTOP_UPSTREAM: desktop:4000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     volumes: [caddy_data:/data]
     depends_on: [auth, core, messaging, media, desktop]
 
@@ -101,6 +102,8 @@ services:
       CORE_URL: http://core:4000
       MESSAGING_URL: http://messaging:4000
       UPLOAD_DIR: ${UPLOAD_DIR:-/aura/services/media/priv/uploads}
+      UPLOAD_DAILY_BYTES: ${UPLOAD_DAILY_BYTES:-524288000}
+      UPLOAD_STORAGE_BYTES: ${UPLOAD_STORAGE_BYTES:-10737418240}
       LIVEKIT_URL: ws://livekit:7880
       LIVEKIT_PUBLIC_URL: wss://lk.${DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
@@ -182,7 +185,7 @@ services:
     image: livekit/livekit-server
     restart: unless-stopped
     command: ["--config", "/etc/livekit.yaml", "--bind", "0.0.0.0", "--node-ip", "${SERVER_IP}"]
-    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+    ports: ["127.0.0.1:7880:7880", "7881:7881", "7882:7882/udp"]
     environment:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
     configs:

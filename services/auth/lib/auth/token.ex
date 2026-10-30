@@ -11,8 +11,8 @@ defmodule Auth.Token do
     end
   end
 
-  def issue(user) do
-    extra = %{"sub" => user.id, "nickname" => user.nickname}
+  def issue(user, session_id) do
+    extra = %{"sub" => user.id, "nickname" => user.nickname, "sid" => session_id}
 
     case generate_and_sign(extra, Auth.Keys.signer()) do
       {:ok, token, _claims} -> {:ok, token}

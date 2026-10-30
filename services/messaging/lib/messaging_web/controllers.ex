@@ -29,6 +29,17 @@ defmodule MessagingWeb.MessageController do
     with {:ok, message, reactions} <- Messaging.Chat.create_message(channel_id, user_id, params) do
       payload = MessagingWeb.MessageJSON.show(%{message: message, reactions: reactions})
       MessagingWeb.Endpoint.broadcast!("channel:" <> channel_id, "message:created", payload)
+      # A newly opened DM may not have joined channel:<id> yet. Deliver to the personal topic too.
+      case Messaging.Chat.channel_peers(channel_id) do
+        {:ok, %{kind: "dm", userIds: peers}} ->
+          for peer <- peers,
+              peer != user_id,
+              do: MessagingWeb.Endpoint.broadcast!("user:" <> peer, "message:created", payload)
+
+        _ ->
+          :ok
+      end
+
       conn |> put_status(201) |> json(payload)
     end
   end

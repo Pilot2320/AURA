@@ -1,11 +1,10 @@
 import type { LiveStream } from '@aura/contracts'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
-import { guildQueries } from '@/entities/guild'
 import { streamCategories } from '@/entities/stream'
 import { ApiError, type MicOptions, type StreamSource } from '@/shared/api'
 import { canShareScreen, deviceOptions, useMediaDevices } from '@/shared/lib'
-import { Button, Field, Segmented, Select, Soon, toast } from '@/shared/ui'
+import { Button, Field, Segmented, Select, toast } from '@/shared/ui'
 import { goLive } from '../model/broadcast'
 import './StreamBroadcast.css'
 
@@ -48,9 +47,6 @@ export function GoLiveForm({
   onStarted: (stream: LiveStream) => void
 }) {
   const qc = useQueryClient()
-  const { data: guilds = [] } = useQuery(guildQueries.list())
-  // Сервер запускает эфир только через клан ведущего (#37) — берём любой его клан, в интерфейсе клана нет
-  const viaGuildId = guilds[0]?.id
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<string>(streamCategories[0].value)
   const [source, setSource] = useState<StreamSource>(sources[0].value)
@@ -59,8 +55,7 @@ export function GoLiveForm({
   const [attempt, setAttempt] = useState(0)
 
   const start = useMutation({
-    mutationFn: () =>
-      goLive(qc, { title: title.trim(), category, viaGuildId: viaGuildId ?? '' }, { source, mic, cameraId }),
+    mutationFn: () => goLive(qc, { title: title.trim(), category }, { source, mic, cameraId }),
     onSuccess: onStarted,
     onError: (err) => toast({ tone: 'error', ...failure(err) }),
   })
@@ -118,20 +113,14 @@ export function GoLiveForm({
       )}
       <p className="golive__hint">
         Эфир увидят все в разделе «Эфиры», а те, кто вас отслеживает, — у себя слева. Микрофон — из настроек
-        звука. Свой чат эфира <Soon />
+        звука. В чат эфира может написать любой вошедший зритель.
       </p>
-      {!viaGuildId && (
-        <p className="golive__hint golive__soon">
-          Эфир без клана <Soon /> — пока сервер запускает эфиры только игрокам, которые состоят хотя бы в
-          одном клане.
-        </p>
-      )}
       <Button
         type="submit"
         variant="primary"
         icon="play"
         loading={start.isPending}
-        disabled={start.isPending || !viaGuildId}
+        disabled={start.isPending}
       >
         Начать эфир
       </Button>

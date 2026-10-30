@@ -1,4 +1,5 @@
 import Config
+config :core, verify_sessions: false
 
 # Configure your database
 #
