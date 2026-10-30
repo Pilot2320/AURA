@@ -5,9 +5,15 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "turbo run typecheck && pnpm typecheck:browser",
+    "typecheck:browser": "tsc --noEmit -p tests/tsconfig.json",
     "test": "turbo run test",
     "test:mobile": "playwright test --config playwright.mobile.config.ts",
+    "test:system": "playwright test --config playwright.system.config.ts",
+    "qa:up": "node tests/system/stack.mjs up",
+    "qa:web": "node tests/system/stack.mjs web",
+    "qa:stop": "node tests/system/stack.mjs stop",
+    "qa:status": "node tests/system/stack.mjs status",
     "lint": "biome check .",
     "format": "biome format --write ."
   },

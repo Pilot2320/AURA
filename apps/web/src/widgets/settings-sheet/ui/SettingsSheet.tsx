@@ -58,7 +58,7 @@ export function SettingsSheet<T extends string>({
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     card.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose()
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)

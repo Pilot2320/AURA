@@ -167,6 +167,18 @@
 }
 .sheet__body {
   max-width: 760px;
+  container: settings-body / inline-size;
+}
+@container settings-body (max-width: 560px) {
+  .segmented {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .segmented__item {
+    flex: 1 1 96px;
+    min-width: 0;
+    min-height: 44px;
+  }
 }
 
 /* Знак рядом с заголовком: тег клана */

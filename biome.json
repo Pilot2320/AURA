@@ -8,6 +8,7 @@
       "!**/.turbo",
       "!**/test-results",
       "!**/playwright-report",
+      "!tests/system/.state",
       "!**/_build",
       "!**/deps",
       "!docs",

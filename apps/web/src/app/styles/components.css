@@ -1565,6 +1565,7 @@ textarea.input {
 
 .sgroup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .sgroup + .sgroup {
@@ -1588,6 +1589,7 @@ textarea.input {
 }
 .sgroup__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-radius: var(--radius-control);
   background: var(--surface-soft);
   border: 1px solid var(--surface-soft-border);
@@ -1618,6 +1620,7 @@ textarea.input {
   flex: 1;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
 }
 .srow__label {
@@ -1639,6 +1642,7 @@ textarea.input {
 .srow--stack > .srow__control {
   flex: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 /* Управлению не хватает места рядом с подписью (узкое окно настроек, телефон, широкий выбор) — оно уходит второй
    строкой вправо. По ширине самой строки, а не окна: окно настроек узкое и на широком экране */

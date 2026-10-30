@@ -3,6 +3,31 @@
   :root :is(input, textarea, select) {
     font-size: 16px;
   }
+  :root :is(.home, .livehub) .topbar {
+    min-width: 0;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  :root :is(.home, .livehub) .topbar__clan {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  :root :is(.home, .livehub) :is(.topbar__drawer, .topbar__search, .bell__btn, .menu-anchor > button) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-left: 0;
+  }
+  :root :is(.home, .livehub) :is(.bell, .menu-anchor) {
+    flex: none;
+  }
   :root .chat {
     min-width: 0;
   }

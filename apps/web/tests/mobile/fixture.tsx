@@ -9,20 +9,13 @@ import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
-import { GlassPanel, Toaster } from '../../src/shared/ui'
+import { ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
 import '../../src/pages/home/ui/HomeLayout.css'
 import '../../src/widgets/chat-panel/ui/ChatPanel.css'
 import '../../src/widgets/mobile-tabs/ui/MobileTabs.css'
 import '../../src/widgets/voice-hud/ui/VoiceHud.css'
-
-declare global {
-  interface Window {
-    __recordedFile?: File
-    __recordingSends?: number
-  }
-}
 
 const me = {
   id: 'tester',
@@ -71,6 +64,10 @@ function RecorderCase() {
 
 function SettingsCase() {
   const [active, setActive] = useState('profile')
+  const [closed, setClosed] = useState(false)
+  const [color, setColor] = useState('#8b5cff')
+  const [option, setOption] = useState('0')
+  if (closed) return <p>Настройки закрыты</p>
   return (
     <SettingsSheet
       title="Настройки"
@@ -80,8 +77,19 @@ function SettingsCase() {
       ]}
       active={active}
       onSelect={setActive}
-      onClose={() => undefined}
+      onClose={() => setClosed(true)}
     >
+      {new URLSearchParams(location.search).has('controls') && (
+        <div style={{ display: 'grid', justifyItems: 'start', gap: 12, overflow: 'hidden' }}>
+          <ColorPicker label="Цвет ника" value={color} onChange={setColor} />
+          <Select
+            aria-label="Тестовый список"
+            value={option}
+            onChange={setOption}
+            options={Array.from({ length: 20 }, (_, i) => ({ value: String(i), label: `Вариант ${i + 1}` }))}
+          />
+        </div>
+      )}
       <label className="field">
         Подпись профиля
         <input className="field__input" aria-label="Подпись профиля" />

@@ -11,13 +11,13 @@
     0 0 0 1px var(--surface-soft-border);
 }
 .cpick__pop {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 30;
+  position: fixed;
+  z-index: 90;
   display: grid;
   gap: 10px;
   width: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   border-radius: var(--radius-control);
   background: var(--glass-dense);

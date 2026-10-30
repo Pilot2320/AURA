@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/mobile',
+  outputDir: './test-results/mobile',
   fullyParallel: false,
   workers: 1,
   timeout: 30_000,
