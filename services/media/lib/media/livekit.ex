@@ -127,6 +127,16 @@ defmodule Media.LiveKit.Webhook do
 
     event = event |> to_string() |> String.downcase()
 
+    if event == "participant_joined" and String.starts_with?(room, "voice-") and
+         is_binary(identity) do
+      Media.Events.publish("economy.activity", %{
+        userId: identity,
+        action: "voice",
+        source: get_in(payload, ["participant", "sid"]) || room,
+        at: DateTime.utc_now()
+      })
+    end
+
     cond do
       String.starts_with?(room, "voice-") ->
         channel_id = String.replace_prefix(room, "voice-", "")

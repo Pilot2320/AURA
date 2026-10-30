@@ -41,6 +41,7 @@ defmodule AuthWeb.Router do
   scope "/internal", AuthWeb do
     pipe_through [:api, :internal]
     get "/sessions/:id/users/:user_id", SessionAccessController, :show
+    get "/users/:id/economy", EconomyIdentityController, :show
 
     post "/users/:id/password", InternalController, :password
     delete "/users/:id", InternalController, :delete

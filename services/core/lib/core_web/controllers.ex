@@ -22,6 +22,9 @@ defmodule CoreWeb.UserController do
 
   def show(conn, %{"id" => id}) do
     with {:ok, profile} <- Core.Accounts.get_user(id) do
+      if id != conn.assigns.current_user_id,
+        do: Core.Economy.activity(conn.assigns.current_user_id, "visit", id)
+
       render(conn, :show, profile: profile)
     end
   end
@@ -34,13 +37,18 @@ defmodule CoreWeb.UserController do
 
   def me(conn, _) do
     case Core.Accounts.ensure_from_claims(conn.assigns.claims) do
-      nil -> AuraCommon.Error.send(conn, 401, "unauthorized", "Нужно войти заново")
-      profile -> render(conn, :show, profile: profile)
+      nil ->
+        AuraCommon.Error.send(conn, 401, "unauthorized", "Нужно войти заново")
+
+      profile ->
+        Core.Economy.wallet(profile.id)
+        render(conn, :show, profile: profile)
     end
   end
 
   def update(conn, params) do
     with {:ok, profile} <- Core.Accounts.update_me(conn.assigns.current_user_id, params) do
+      Core.Economy.activity(profile.id, "profile", Date.to_iso8601(Core.Economy.day()))
       render(conn, :show, profile: profile)
     end
   end
@@ -230,7 +238,12 @@ defmodule CoreWeb.TournamentController do
 
   def create(conn, %{"id" => guild_id} = params) do
     with {:ok, tournament} <-
-           Core.Tournaments.create(guild_id, conn.assigns.current_user_id, params) do
+           Core.Tournaments.create(
+             guild_id,
+             conn.assigns.current_user_id,
+             Map.drop(params, ["id"]),
+             List.first(get_req_header(conn, "idempotency-key"))
+           ) do
       conn |> put_status(201) |> json(tournament)
     end
   end

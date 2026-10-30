@@ -27,7 +27,11 @@ defmodule Auth.Codes do
           {:error, :rate_limited}
 
         true ->
-          issue("register", email, nickname: nickname, password_hash: password_hash)
+          issue("register", email,
+            nickname: nickname,
+            password_hash: password_hash,
+            referral_code: Ecto.Changeset.get_change(changeset, :referral_code)
+          )
       end
     else
       {:error, changeset}
@@ -196,6 +200,7 @@ defmodule Auth.Codes do
       %User{}
       |> Ecto.Changeset.change(%{
         email: challenge.email,
+        referral_code: challenge.referral_code,
         nickname: challenge.nickname,
         password_hash: challenge.password_hash,
         email_verified_at: now,

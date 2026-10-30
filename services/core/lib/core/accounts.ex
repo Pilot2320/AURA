@@ -73,29 +73,37 @@ defmodule Core.Accounts do
     end
   end
 
-  def update_me(id, attrs) do
+  def update_me(id, attrs, mode \\ :normal) do
     if deleted?(id) do
       {:error, :not_found}
     else
       profile = Repo.get!(Profile, id)
 
-      profile
-      |> Ecto.Changeset.change()
-      |> put_nickname(attrs)
-      |> put_color(attrs)
-      |> put_bio(attrs)
-      |> Core.ProfileLook.put(attrs)
-      |> put_file(attrs, "avatar_file_id", :avatar_file_id)
-      |> put_file(attrs, "banner_file_id", :banner_file_id)
-      |> Repo.update()
-      |> case do
-        {:ok, saved} = ok ->
-          Core.Events.publish("user.updated", %{userId: saved.id, nickname: saved.nickname})
+      changing_nickname =
+        Map.has_key?(attrs, "nickname") and
+          (not is_binary(attrs["nickname"]) or String.trim(attrs["nickname"]) != profile.nickname)
 
-          ok
+      if mode != :paid and changing_nickname do
+        {:error, :nickname_purchase_required}
+      else
+        profile
+        |> Ecto.Changeset.change()
+        |> put_nickname(attrs)
+        |> put_color(attrs)
+        |> put_bio(attrs)
+        |> Core.ProfileLook.put(attrs)
+        |> put_file(attrs, "avatar_file_id", :avatar_file_id)
+        |> put_file(attrs, "banner_file_id", :banner_file_id)
+        |> Repo.update()
+        |> case do
+          {:ok, saved} = ok ->
+            Core.Events.publish("user.updated", %{userId: saved.id, nickname: saved.nickname})
 
-        error ->
-          error
+            ok
+
+          error ->
+            error
+        end
       end
     end
   end
@@ -111,10 +119,17 @@ defmodule Core.Accounts do
 
   @doc "Удаление аккаунта: в auth, затем профиль и связи здесь. Капитанство решает вызывающий (delete_me, Core.Admin)"
   def delete_account(id) do
-    with :ok <- Core.AuthClient.delete_account(id) do
-      purge(id)
-      Core.Events.publish("user.deleted", %{userId: id})
-      :ok
+    with {:ok, _} <- Core.Economy.close_account(id) do
+      case Core.AuthClient.delete_account(id) do
+        :ok ->
+          {:ok, _} = Core.EconomyDB.transaction(fn -> purge(id) end)
+          Core.Events.publish("user.deleted", %{userId: id})
+          :ok
+
+        error ->
+          Core.Economy.reopen_account(id)
+          error
+      end
     end
   end
 
@@ -211,6 +226,11 @@ defmodule Core.Accounts do
     from(m in Core.Guilds.Membership, where: m.user_id == ^id) |> Repo.delete_all()
 
     if profile = Repo.get(Profile, id), do: Repo.delete!(profile)
+
+    for table <- ["shop_equipment", "shop_inventory", "shop_preferences", "steam_links"] do
+      Core.EconomyDB.query("DELETE FROM #{table} WHERE user_id=$1", [Ecto.UUID.dump!(id)])
+    end
+
     :ok
   end
 

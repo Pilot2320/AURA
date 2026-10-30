@@ -4,6 +4,28 @@ import Config
 # окружениях: локально тоже можно задать, чтобы проверить значки
 config :core, :team_json, System.get_env("AURA_TEAM")
 
+shop_admin_ids =
+  case System.get_env("AURA_SHOP_ADMIN_IDS") do
+    value when value in [nil, ""] ->
+      Jason.encode!([
+        "b5b36a0a-f7ac-49eb-aa4f-6bc27f89d74d",
+        "666b6f8e-21ab-4a13-bdee-e4d28cc7ab6d",
+        "8bf8224e-b101-4437-a07f-4fa6bc44824b",
+        "f04ef10d-f2c1-4bc3-a168-c9711981653f"
+      ])
+
+    value ->
+      value
+  end
+
+config :core,
+  shop_admin_ids_json: shop_admin_ids,
+  shop_asset_hosts:
+    System.get_env("AURA_SHOP_ASSET_HOSTS", "")
+    |> String.split(",", trim: true)
+    |> Enum.map(&String.trim/1),
+  steam_api_key: System.get_env("STEAM_WEB_API_KEY", "")
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration

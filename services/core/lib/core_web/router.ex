@@ -8,6 +8,7 @@ defmodule CoreWeb.Router do
 
   pipeline :auth do
     plug CoreWeb.Plugs.RequireAuth
+    plug CoreWeb.Plugs.EconomyLimit
   end
 
   pipeline :optional_auth do
@@ -57,6 +58,27 @@ defmodule CoreWeb.Router do
     pipe_through [:api, :auth]
 
     get "/users", UserController, :index
+    get "/economy/wallet", EconomyController, :wallet
+    get "/economy/history", EconomyController, :history
+    get "/economy/referrals", EconomyController, :referrals
+    post "/economy/gifts", EconomyController, :gift
+    post "/economy/tasks/:id/claim", EconomyController, :claim
+    post "/economy/nickname", EconomyController, :rename
+    get "/shop", ShopController, :catalog
+    get "/shop/inventory", ShopController, :me
+    post "/shop/items/:id/buy", ShopController, :purchase
+    post "/shop/cases/:id/open", ShopController, :open
+    put "/shop/equipment/:category", ShopController, :equip
+    patch "/shop/preferences", ShopController, :settings
+    get "/shop/capabilities", ShopController, :capabilities
+    get "/shop/admin", ShopController, :admin
+    put "/shop/admin/items/:id", ShopController, :save_item
+    put "/shop/admin/cases/:id", ShopController, :save_case
+    get "/shop/admin/audit", ShopController, :audit
+    get "/users/:id/appearance", ShopController, :appearance
+    get "/users/:id/steam", SteamController, :show
+    put "/users/me/steam", SteamController, :update
+    delete "/users/me/steam", SteamController, :delete
     get "/users/me", UserController, :me
     get "/users/by-nickname/:nickname", UserController, :by_nickname
     patch "/users/me", UserController, :update

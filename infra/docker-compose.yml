@@ -67,6 +67,9 @@ services:
       MEDIA_URL: http://media:4000
       MESSAGING_URL: http://messaging:4000
       AURA_TEAM: ${AURA_TEAM:-}
+      AURA_SHOP_ADMIN_IDS: ${AURA_SHOP_ADMIN_IDS:-}
+      AURA_SHOP_ASSET_HOSTS: ${AURA_SHOP_ASSET_HOSTS:-}
+      STEAM_WEB_API_KEY: ${STEAM_WEB_API_KEY:-}
     depends_on:
       postgres: { condition: service_healthy }
       nats: { condition: service_started }
