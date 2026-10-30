@@ -28,6 +28,7 @@ defmodule MediaWeb.Router do
   scope "/", MediaWeb do
     pipe_through [:api, :internal]
     get "/internal/files/:id", FileController, :internal
+    get "/internal/livekit/access", LivekitAccessController, :show
   end
 
   scope "/", MediaWeb do

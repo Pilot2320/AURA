@@ -37,12 +37,8 @@ defmodule MediaWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
-  plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
-    pass: ["*/*"],
-    body_reader: {MediaWeb.CacheBodyReader, :read_body, []},
-    json_decoder: Phoenix.json_library(),
-    length: 100_000_000
+  plug MediaWeb.Plugs.UploadGuard
+  plug MediaWeb.RequestParser
 
   plug Plug.MethodOverride
   plug Plug.Head

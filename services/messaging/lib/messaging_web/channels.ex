@@ -9,10 +9,10 @@ defmodule MessagingWeb.UserSocket do
   @impl true
   def connect(%{"token" => token}, socket, _connect_info) do
     case Messaging.Auth.verify(token) do
-      {:ok, %{user_id: user_id}} ->
+      {:ok, %{user_id: user_id, session_id: sid, expires_at: exp}} ->
         if AuraCommon.Banned.banned?(user_id),
           do: :error,
-          else: {:ok, assign(socket, :user_id, user_id)}
+          else: begin_session(socket, user_id, sid, exp)
 
       _ ->
         :error
@@ -22,7 +22,14 @@ defmodule MessagingWeb.UserSocket do
   def connect(_params, _socket, _connect_info), do: :error
 
   @impl true
-  def id(socket), do: "user_socket:#{socket.assigns.user_id}"
+  def id(socket), do: "session_socket:#{socket.assigns.session_id}"
+
+  defp begin_session(socket, user, sid, exp) when is_binary(sid) and is_integer(exp) do
+    :ok = Messaging.SocketSessions.watch(socket.transport_pid || self(), user, sid, exp)
+    {:ok, socket |> assign(:user_id, user) |> assign(:session_id, sid)}
+  end
+
+  defp begin_session(_, _, _, _), do: :error
 end
 
 defmodule MessagingWeb.ChatChannel do

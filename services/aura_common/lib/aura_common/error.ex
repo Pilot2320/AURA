@@ -52,6 +52,18 @@ defmodule AuraCommon.Error do
   def fallback(conn, {:error, :rate_limited}),
     do: send(conn, 429, "rate_limited", "Слишком часто, попробуйте чуть позже")
 
+  def fallback(conn, {:error, :upload_quota}),
+    do: send(conn, 429, "upload_unavailable", "Загрузка временно недоступна. Попробуйте позже")
+
+  def fallback(conn, {:error, :upload_busy}),
+    do: send(conn, 429, "upload_unavailable", "Загрузка временно недоступна. Попробуйте позже")
+
+  def fallback(conn, {:error, :storage_full}),
+    do: send(conn, 503, "upload_unavailable", "Загрузка временно недоступна. Попробуйте позже")
+
+  def fallback(conn, {:error, :upload_size}),
+    do: send(conn, 413, "payload_too_large", "Не удалось загрузить файл")
+
   def fallback(conn, {:error, :invalid_code}),
     do: send(conn, 422, "validation_failed", "Проверьте код", %{code: ["Неверный код"]})
 

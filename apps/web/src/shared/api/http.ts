@@ -80,7 +80,7 @@ export async function uploadMedia(file: File): Promise<{
   const res = await fetch(`${env.apiUrl}/media/uploads`, {
     method: 'POST',
     credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'X-Upload-Size': String(file.size) },
     body,
   })
   if (!res.ok) throw await toApiError(res)

@@ -5,8 +5,9 @@ defmodule AuthWeb.Plugs.RequireAuth do
 
   def call(conn, _opts) do
     with ["Bearer " <> token] <- get_req_header(conn, "authorization"),
-         {:ok, %{"sub" => user_id}} <- Auth.Token.verify_access(token) do
-      assign(conn, :user_id, user_id)
+         {:ok, %{"sub" => user_id, "sid" => sid}} <- Auth.Token.verify_access(token),
+         true <- Auth.Sessions.active?(user_id, sid) do
+      conn |> assign(:user_id, user_id) |> assign(:session_id, sid)
     else
       _ ->
         conn

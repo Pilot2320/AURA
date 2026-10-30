@@ -63,6 +63,16 @@ defmodule MediaWeb.FrontendFeaturesTest do
     on_exit(fn -> File.rm(source) end)
 
     for type <- ~w(audio/webm audio/ogg audio/mp4 audio/mpeg) do
+      header =
+        case type do
+          "audio/webm" -> <<0x1A, 0x45, 0xDF, 0xA3, 0, 0, 0, 0>>
+          "audio/ogg" -> "OggSdata"
+          "audio/mp4" -> <<0, 0, 0, 16, "ftypisom">>
+          "audio/mpeg" -> "ID3data"
+        end
+
+      File.write!(source, header)
+
       upload = %Plug.Upload{
         path: source,
         filename: "voice",

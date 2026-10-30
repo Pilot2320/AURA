@@ -33,8 +33,15 @@ defmodule Messaging.Auth do
           )
       end
 
-    with {:ok, %{"sub" => user_id} = claims} <- result do
-      {:ok, %{user_id: user_id, nickname: claims["nickname"]}}
+    with {:ok, %{"sub" => user_id} = claims} <- result,
+         :ok <- AuraCommon.AccessSession.check(:messaging, claims) do
+      {:ok,
+       %{
+         user_id: user_id,
+         nickname: claims["nickname"],
+         session_id: claims["sid"],
+         expires_at: claims["exp"]
+       }}
     end
   end
 end

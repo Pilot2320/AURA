@@ -170,6 +170,11 @@ defmodule Messaging.Projections do
     :ok
   end
 
+  def apply("session.revoked", %{"sessionId" => sid}) do
+    Messaging.SocketSessions.revoke(sid)
+    :ok
+  end
+
   # Бан (#41): сокеты закрываются, и переподключиться с ещё живым токеном нельзя (MessagingWeb.UserSocket.connect)
   def apply("user.banned", %{"userId" => user_id} = data) when is_binary(user_id) do
     AuraCommon.Banned.put(user_id, data["until"])
@@ -187,6 +192,7 @@ defmodule Messaging.Projections do
   # Закрывает все сокеты игрока (socket id — "user_socket:<id>", см. MessagingWeb.UserSocket.id/1). Фронт переподключается
   # сам, и при повторной подписке на топики права проверяются заново
   defp disconnect_user(user_id) when is_binary(user_id) do
+    Messaging.SocketSessions.revoke_user(user_id)
     MessagingWeb.Endpoint.broadcast("user_socket:" <> user_id, "disconnect", %{})
   end
 

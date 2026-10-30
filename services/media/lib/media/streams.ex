@@ -85,7 +85,7 @@ defmodule Media.Streams do
 
         with :ok <- check_guild(user_id, guild_id),
              {:ok, chat_id} <- Media.StreamChat.ensure(id, user_id),
-             {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, id) do
+             {:ok, token} <- Media.LiveKit.Token.host(user_id, nickname, id, params["session_id"]) do
           now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
           {:ok, stream} =
@@ -151,10 +151,10 @@ defmodule Media.Streams do
     end
   end
 
-  def viewer_token(user_id, nickname, id) do
+  def viewer_token(user_id, nickname, id, sid \\ nil) do
     case Repo.get(Stream, id) do
       %Stream{status: "live"} = stream ->
-        with {:ok, token} <- Media.LiveKit.Token.viewer(user_id, nickname, stream.id) do
+        with {:ok, token} <- Media.LiveKit.Token.viewer(user_id, nickname, stream.id, sid) do
           {:ok,
            %{stream: present(stream, user_id), token: token, url: Media.LiveKit.public_url()}}
         end

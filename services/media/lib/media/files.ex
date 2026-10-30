@@ -34,7 +34,7 @@ defmodule Media.Files do
   @image_limit 20_000_000
   @video_limit 100_000_000
 
-  def store(owner_id, %Plug.Upload{} = upload) do
+  def store(owner_id, %Plug.Upload{} = upload, reservation) do
     content_type =
       (upload.content_type || "application/octet-stream")
       |> String.split(";")
@@ -45,6 +45,9 @@ defmodule Media.Files do
 
     cond do
       not Map.has_key?(@types, content_type) ->
+        {:error, type_changeset()}
+
+      not Media.FileType.matches?(upload.path, content_type) ->
         {:error, type_changeset()}
 
       @types[content_type] == "image" and stat.size > @image_limit ->
@@ -63,21 +66,32 @@ defmodule Media.Files do
         Elixir.File.mkdir_p!(Path.dirname(dest))
         Elixir.File.cp!(upload.path, dest)
 
-        file =
-          %File{}
-          |> Ecto.Changeset.change(%{
-            id: id,
-            owner_id: owner_id,
-            kind: @types[content_type],
-            name: upload.filename || "file",
-            content_type: content_type,
-            size_bytes: stat.size,
-            storage_key: key
-          })
-          |> Repo.insert!()
+        result =
+          Repo.transaction(fn ->
+            Media.UploadBudget.commit(reservation, owner_id, stat.size)
 
-        Media.Events.publish_uploaded(file)
-        {:ok, file}
+            %File{}
+            |> Ecto.Changeset.change(%{
+              id: id,
+              owner_id: owner_id,
+              kind: @types[content_type],
+              name: upload.filename || "file",
+              content_type: content_type,
+              size_bytes: stat.size,
+              storage_key: key
+            })
+            |> Repo.insert!()
+          end)
+
+        case result do
+          {:ok, file} ->
+            Media.Events.publish_uploaded(file)
+            {:ok, file}
+
+          error ->
+            Elixir.File.rm(dest)
+            error
+        end
     end
   end
 

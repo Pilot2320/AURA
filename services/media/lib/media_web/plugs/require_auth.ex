@@ -5,10 +5,14 @@ defmodule MediaWeb.Plugs.RequireAuth do
 
   def call(conn, _opts) do
     with ["Bearer " <> token] <- get_req_header(conn, "authorization"),
-         {:ok, %{user_id: user_id} = claims} <- Media.Auth.verify(token) do
+         {:ok, %{user_id: user_id} = claims} <- Media.Auth.verify(token),
+         false <- AuraCommon.Banned.banned?(user_id) do
       Logger.metadata(user_id: user_id)
       conn |> assign(:current_user_id, user_id) |> assign(:claims, claims)
     else
+      {:error, :unavailable} ->
+        conn |> AuraCommon.Error.fallback({:error, :unavailable}) |> halt()
+
       _ ->
         conn
         |> put_status(401)

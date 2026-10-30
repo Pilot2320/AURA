@@ -22,6 +22,16 @@ if config_env() != :test do
 
   password = System.get_env("SMTP_APP_PASSWORD", "") |> String.replace(" ", "")
   user = System.get_env("SMTP_USER")
+  smtp_host = System.get_env("SMTP_HOST", "smtp.gmail.com")
+  smtp_port = String.to_integer(System.get_env("SMTP_PORT", "587"))
+
+  smtp_tls_options = [
+    verify: :verify_peer,
+    cacerts: :public_key.cacerts_get(),
+    server_name_indication: String.to_charlist(smtp_host),
+    depth: 5,
+    customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
+  ]
 
   config :auth, :smtp,
     username: user,
@@ -31,20 +41,17 @@ if config_env() != :test do
 
   config :auth, Auth.Mailer,
     adapter: Swoosh.Adapters.SMTP,
-    relay: System.get_env("SMTP_HOST", "smtp.gmail.com"),
-    port: String.to_integer(System.get_env("SMTP_PORT", "587")),
+    relay: smtp_host,
+    port: smtp_port,
     username: user,
     password: password,
-    ssl: false,
-    tls: :always,
+    ssl: smtp_port == 465,
+    tls: if(smtp_port == 465, do: :never, else: :always),
     auth: :always,
     retries: 1,
     no_mx_lookups: true,
-    tls_options: [
-      # На macOS проверка отзыва сертификата до smtp.gmail.com зависает,
-      # хотя само соединение STARTTLS уже шифруется. Так же было в diROLL.
-      verify: :verify_none
-    ]
+    tls_options: smtp_tls_options,
+    sockopts: if(smtp_port == 465, do: smtp_tls_options, else: [])
 end
 
 # config/runtime.exs is executed for all environments, including

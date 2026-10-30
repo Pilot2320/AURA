@@ -1,4 +1,5 @@
 import Config
+config :media, verify_sessions: false, livekit_admin: false, check_upload_disk: false
 
 # Configure your database
 #

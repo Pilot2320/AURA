@@ -1,7 +1,7 @@
 import type { AuthResponse, User } from '@aura/contracts'
 import { create } from 'zustand'
 import { configureAuth } from '@/shared/api'
-import { configureRealtimeToken } from '@/shared/api/phoenixApp'
+import { configureRealtimeToken, refreshRealtimeAuthentication, resetRealtime } from '@/shared/api/phoenixApp'
 import { authApi } from '../api/authApi'
 
 type SessionStatus = 'unknown' | 'authenticated' | 'guest'
@@ -19,8 +19,12 @@ export const useSession = create<SessionState>()((set) => ({
   status: 'unknown',
   user: null,
   accessToken: null,
-  signIn: ({ accessToken, user }) => set({ status: 'authenticated', user, accessToken }),
+  signIn: ({ accessToken, user }) => {
+    resetRealtime()
+    set({ status: 'authenticated', user, accessToken })
+  },
   signOut: () => {
+    resetRealtime()
     set({ status: 'guest', user: null, accessToken: null })
   },
 }))
@@ -28,14 +32,18 @@ export const useSession = create<SessionState>()((set) => ({
 /** Один refresh на всех: параллельные 401 ждут один и тот же запрос */
 let refreshing: Promise<boolean> | null = null
 function refreshAccessToken(): Promise<boolean> {
+  const originalToken = useSession.getState().accessToken
   refreshing ??= authApi
     .refresh()
     .then((accessToken) => {
+      if (useSession.getState().accessToken !== originalToken || useSession.getState().status === 'guest')
+        return false
       useSession.setState({ accessToken })
+      refreshRealtimeAuthentication()
       return true
     })
     .catch(() => {
-      useSession.getState().signOut()
+      if (useSession.getState().accessToken === originalToken) useSession.getState().signOut()
       return false
     })
     .finally(() => {
@@ -46,6 +54,22 @@ function refreshAccessToken(): Promise<boolean> {
 
 configureAuth({ getAccessToken: () => useSession.getState().accessToken, refreshAccessToken })
 configureRealtimeToken(() => useSession.getState().accessToken)
+
+let refreshTimer: ReturnType<typeof setTimeout> | undefined
+useSession.subscribe((state, previous) => {
+  if (state.accessToken === previous.accessToken) return
+  clearTimeout(refreshTimer)
+  if (!state.accessToken) return
+  try {
+    const encoded = state.accessToken.split('.')[1]
+    const { exp } = JSON.parse(atob((encoded ?? '').replaceAll('-', '+').replaceAll('_', '/')))
+    if (typeof exp === 'number')
+      refreshTimer = setTimeout(
+        () => void refreshAccessToken(),
+        Math.max(1000, exp * 1000 - Date.now() - 60_000),
+      )
+  } catch {}
+})
 
 let bootstrap: Promise<void> | null = null
 

@@ -1,4 +1,5 @@
 import Config
+config :messaging, verify_sessions: false
 config :messaging, start_reminders: false
 
 # Configure your database

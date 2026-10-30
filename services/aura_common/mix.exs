@@ -22,7 +22,8 @@ defmodule AuraCommon.MixProject do
       {:jason, "~> 1.2"},
       {:joken, "~> 2.6"},
       {:gnat, "~> 1.11"},
-      {:plug, "~> 1.16"}
+      {:plug, "~> 1.16"},
+      {:req, "~> 0.5"}
     ]
   end
 end

@@ -32,6 +32,14 @@ handle /desktop/* {
 }
 
 handle /api/* {
+	@upload path /api/media/uploads
+	request_body @upload {
+		max_size 101MB
+	}
+	@ordinary not path /api/media/uploads
+	request_body @ordinary {
+		max_size 1MB
+	}
 	uri strip_prefix /api
 
 	@auth path /auth/*

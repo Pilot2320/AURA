@@ -16,7 +16,12 @@ defmodule MediaWeb.UploadController do
   action_fallback MediaWeb.FallbackController
 
   def create(conn, %{"file" => %Plug.Upload{} = upload}) do
-    with {:ok, file} <- Media.Files.store(conn.assigns.current_user_id, upload) do
+    with {:ok, file} <-
+           Media.Files.store(
+             conn.assigns.current_user_id,
+             upload,
+             conn.assigns.upload_reservation
+           ) do
       conn |> put_status(201) |> json(Media.Files.public(file))
     end
   end
@@ -75,7 +80,13 @@ defmodule MediaWeb.VoiceController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Voice.join(user_id, nickname, channel_id, params) do
+    with {:ok, payload} <-
+           Media.Voice.join(
+             user_id,
+             nickname,
+             channel_id,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ) do
       json(conn, payload)
     end
   end
@@ -147,7 +158,13 @@ defmodule MediaWeb.StreamController do
     user = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Streams.start(user, nickname, nil, params),
+    with {:ok, payload} <-
+           Media.Streams.start(
+             user,
+             nickname,
+             nil,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ),
          do: conn |> put_status(201) |> json(payload)
   end
 
@@ -216,7 +233,13 @@ defmodule MediaWeb.StreamController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Streams.start(user_id, nickname, guild_id, params) do
+    with {:ok, payload} <-
+           Media.Streams.start(
+             user_id,
+             nickname,
+             guild_id,
+             Map.put(params, "session_id", conn.assigns.claims.session_id)
+           ) do
       conn |> put_status(201) |> json(payload)
     end
   end
@@ -231,7 +254,8 @@ defmodule MediaWeb.StreamController do
     user_id = conn.assigns.current_user_id
     nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
 
-    with {:ok, payload} <- Media.Streams.viewer_token(user_id, nickname, id) do
+    with {:ok, payload} <-
+           Media.Streams.viewer_token(user_id, nickname, id, conn.assigns.claims.session_id) do
       json(conn, payload)
     end
   end

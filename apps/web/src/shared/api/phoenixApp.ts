@@ -7,6 +7,10 @@ import type { RealtimeTransport } from './realtime'
 type Handler = (payload: unknown) => void
 
 let readToken: () => string | null = () => null
+let resetConnection = () => {}
+let reconnectAuthentication = () => {}
+export const resetRealtime = () => resetConnection()
+export const refreshRealtimeAuthentication = () => reconnectAuthentication()
 
 /** Сессия регистрирует, откуда брать access-токен для сокета. */
 export function configureRealtimeToken(getToken: () => string | null) {
@@ -46,7 +50,11 @@ function createLiveTransport(): RealtimeTransport {
   }
 
   const ensureSocket = () => {
-    if (socket) return socket
+    if (socket) {
+      intentional = false
+      if (!socket.isConnected()) socket.connect()
+      return socket
+    }
     socket = new Socket(env.socketUrl, { params: () => ({ token: readToken() ?? '' }) })
     // Для плашки «Переподключение…»: Phoenix сам пробует снова, мы только показываем, что происходит
     socket.onOpen(() => setConnectionStatus('online'))
@@ -67,6 +75,21 @@ function createLiveTransport(): RealtimeTransport {
   let hiddenTimer: ReturnType<typeof setTimeout> | undefined
   /** Отключились сами (вкладка скрыта или закрывается) — это не обрыв, плашку не показываем */
   let intentional = false
+  resetConnection = () => {
+    intentional = true
+    clearTimeout(hiddenTimer)
+    for (const ch of channels.values()) ch.leave()
+    channels.clear()
+    for (const offs of bindings.values()) for (const off of offs) off()
+    bindings.clear()
+    socket?.disconnect()
+    setConnectionStatus('idle')
+  }
+  reconnectAuthentication = () => {
+    if (!socket || !readToken()) return
+    intentional = false
+    socket.disconnect(() => socket?.connect())
+  }
   const watchVisibility = () => {
     const goOffline = () => {
       if (!socket?.isConnected()) return
@@ -76,7 +99,7 @@ function createLiveTransport(): RealtimeTransport {
     }
     const comeBack = () => {
       clearTimeout(hiddenTimer)
-      if (socket && !socket.isConnected()) {
+      if (socket && readToken() && !socket.isConnected()) {
         intentional = false
         socket.connect()
       }
