@@ -48,6 +48,10 @@ export function SettingsSheet<T extends string>({
   const card = useRef<HTMLDivElement>(null)
   const current = sections.find((s) => s.id === active)
   const activeItem = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
 
   // На телефоне разделы — лента с прокруткой: открытый раздел всегда в поле зрения
   // biome-ignore lint/correctness/useExhaustiveDependencies: active — прокрутить при смене раздела
@@ -57,14 +61,14 @@ export function SettingsSheet<T extends string>({
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
-    card.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose()
+    if (!card.current?.contains(document.activeElement)) card.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && closeRef.current()
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
       opener?.focus?.({ preventScroll: true })
     }
-  }, [onClose])
+  }, [])
 
   useOverlay()
 

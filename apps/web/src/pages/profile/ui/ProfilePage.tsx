@@ -118,7 +118,7 @@ export function ProfilePage() {
         </header>
 
         <div className="profile__body">
-          <PublicEquipment userId={user.id} />
+          <PublicEquipment key={user.id} userId={user.id} />
           <section className="profile__block">
             <h2 className="caps">О себе</h2>
             <p>

@@ -136,7 +136,10 @@
 }
 .item-art[data-compact] {
   min-height: 64px;
+  height: 64px;
   width: 64px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   flex: none;
 }
 .item-art[data-compact]

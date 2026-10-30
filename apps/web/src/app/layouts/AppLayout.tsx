@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
 import { EconomyRecovery } from '@/features/economy'
+import { PetCompanion } from '@/features/pet'
 import { ShopRevealHost } from '@/features/shop'
 import { AfkWarning, IncomingCallCard } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
@@ -51,6 +52,7 @@ export function AppLayout() {
       <RealtimeSync />
       <EconomyRecovery />
       <ShopRevealHost />
+      <PetCompanion />
       <NotificationSync />
       <UnreadSync />
       <VoiceSync />

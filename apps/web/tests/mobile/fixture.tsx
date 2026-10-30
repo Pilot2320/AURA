@@ -63,6 +63,7 @@ function RecorderCase() {
 }
 
 function SettingsCase() {
+  const [bio, setBio] = useState('')
   const [active, setActive] = useState('profile')
   const [closed, setClosed] = useState(false)
   const [color, setColor] = useState('#8b5cff')
@@ -92,7 +93,12 @@ function SettingsCase() {
       )}
       <label className="field">
         Подпись профиля
-        <input className="field__input" aria-label="Подпись профиля" />
+        <input
+          className="field__input"
+          aria-label="Подпись профиля"
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+        />
       </label>
       <p style={{ minHeight: 300 }}>Длинный раздел настроек с прокруткой.</p>
       <button type="button" className="btn">

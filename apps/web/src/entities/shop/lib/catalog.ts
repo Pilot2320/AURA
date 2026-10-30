@@ -128,7 +128,8 @@ export function knownRenderer(item: Pick<EquippedItem, 'category' | 'definition'
   for (const rarity of shopRarities) {
     if (item.category === 'pet') {
       for (const species of petSpecies)
-        if (key === `pet-${species}-${rarity}`) return { rarity, species, animated: true }
+        if (key === `pet-${species}-${rarity}`)
+          return { rarity, species, animated: item.definition.animated === true }
     } else {
       for (const variant of item.category === 'avatar_frame' ? ['classic', 'static'] : ['classic']) {
         if (key === `${item.category}-${variant}-${rarity}`)

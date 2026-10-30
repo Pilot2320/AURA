@@ -1,0 +1,54 @@
+.pet-art {
+  --pet-ink: #20162b;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pet-art__shadow {
+  fill: #000;
+  opacity: 0.18;
+}
+.pet-art__body {
+  transform-origin: 64px 132px;
+}
+.pet-art[data-animate] .pet-art__body {
+  animation: pet-idle 6s ease-in-out infinite;
+}
+.pet-art[data-animate][data-mood="pet"] .pet-art__body {
+  animation: pet-nuzzle 650ms ease-out;
+}
+.pet-art[data-animate][data-mood="voice"] .pet-art__body {
+  animation: pet-chirp 450ms ease-out;
+}
+.pet-art__eyes {
+  transition: transform 100ms ease-out;
+}
+@keyframes pet-idle {
+  50% {
+    transform: translateY(-2px) rotate(1deg);
+  }
+}
+@keyframes pet-nuzzle {
+  40% {
+    transform: translateY(2px) rotate(-5deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes pet-chirp {
+  40% {
+    transform: translateY(-4px) scale(1.025);
+  }
+}
+html[data-motion="reduced"] .pet-art * {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-art * {
+    animation: none;
+    transition: none;
+  }
+}

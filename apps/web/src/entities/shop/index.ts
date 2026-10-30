@@ -1,5 +1,7 @@
 export * from './api/shopQueries'
 export * from './lib/catalog'
 export * from './lib/equippedLook'
+export type { PetSpecies } from './lib/petShapes'
 export * from './model/reveal'
 export { ItemArt } from './ui/ItemArt'
+export { PetArt, type PetMood } from './ui/PetArt'

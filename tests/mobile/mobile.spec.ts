@@ -145,7 +145,9 @@ test('настройки остаются над клавиатурой и пр�
   })
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(`${fixture}?settings`)
-  await page.getByRole('textbox', { name: 'Подпись профиля' }).focus()
+  const bio = page.getByRole('textbox', { name: 'Подпись профиля' })
+  await bio.fill('Подпись остаётся в фокусе при обновлении настроек')
+  await expect(bio).toBeFocused()
   await page.evaluate(() => {
     Object.assign(window.visualViewport as object, { height: 350, offsetTop: 20 })
     window.visualViewport?.dispatchEvent(new Event('resize'))

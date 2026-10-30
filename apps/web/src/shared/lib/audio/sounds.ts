@@ -132,3 +132,62 @@ export async function playSound(kind: SoundKind, { sinkId = '', volume = 0.16 } 
 /** Можно ли выбрать устройство вывода в этом браузере */
 export const canPickOutput = () =>
   typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype
+
+// Stylized local voices; they share the interface output and never publish an audio track.
+const PET_VOICES = {
+  kitten: [620, 980, 500, 0.42],
+  puppy: [190, 330, 155, 0.26],
+  hamster: [1400, 2000, 1200, 0.16],
+  fox: [440, 920, 310, 0.35],
+  piglet: [260, 500, 180, 0.32],
+  bunny: [900, 1300, 820, 0.2],
+  hippo: [110, 155, 85, 0.5],
+  dragon: [150, 430, 110, 0.55],
+} as const
+export type PetVoice = keyof typeof PET_VOICES
+let petGeneration = 0
+let petLastAt = -Infinity
+let stopPetVoice = () => {}
+
+/** One short voice at a time, only on an explicit gesture. Abort also cancels a pending resume. */
+export async function playPetVoice(voice: PetVoice, pitch: number, signal: AbortSignal) {
+  if (signal.aborted || typeof AudioContext === 'undefined' || Date.now() - petLastAt < 700) return false
+  const generation = ++petGeneration
+  petLastAt = Date.now()
+  stopPetVoice()
+  // Reuse the current output without changing the user's selected device.
+  const c = await getContext(ctxSink)
+  if (signal.aborted || generation !== petGeneration || c.state !== 'running') return false
+  const [base, peak, end, duration] = PET_VOICES[voice]
+  const factor = Math.max(0.8, Math.min(1.2, pitch))
+  const oscillator = c.createOscillator()
+  const gain = c.createGain()
+  const start = c.currentTime + 0.01
+  oscillator.type = voice === 'hippo' || voice === 'hamster' || voice === 'bunny' ? 'sine' : 'triangle'
+  oscillator.frequency.setValueAtTime(base * factor, start)
+  oscillator.frequency.exponentialRampToValueAtTime(peak * factor, start + duration * 0.35)
+  oscillator.frequency.exponentialRampToValueAtTime(end * factor, start + duration)
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(0.065, start + 0.012)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  oscillator.connect(gain).connect(c.destination)
+  let stopped = false
+  const cleanup = () => {
+    signal.removeEventListener('abort', stop)
+    oscillator.disconnect()
+    gain.disconnect()
+    if (generation === petGeneration) stopPetVoice = () => {}
+  }
+  const stop = () => {
+    if (stopped) return
+    stopped = true
+    oscillator.stop()
+    cleanup()
+  }
+  signal.addEventListener('abort', stop, { once: true })
+  oscillator.onended = cleanup
+  stopPetVoice = stop
+  oscillator.start(start)
+  oscillator.stop(start + duration + 0.02)
+  return true
+}

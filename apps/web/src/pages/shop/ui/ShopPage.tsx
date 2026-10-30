@@ -23,6 +23,7 @@ import {
   shopQueries,
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
+import { PetPlayground } from '@/features/pet'
 import { ShopDialog } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
@@ -39,8 +40,15 @@ const tabs = [
   { value: 'cases', label: 'Кейсы' },
   { value: 'inventory', label: 'Инвентарь' },
 ] as const
-const futureCategories: ShopCategory[] = ['pet', 'sound_pack', 'animation_pack']
+const futureCategories: ShopCategory[] = ['sound_pack', 'animation_pack']
 function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> }) {
+  if (item.category === 'pet' && knownRenderer(item)?.species)
+    return (
+      <p className="shop-note">
+        После надевания питомец появится поверх интерфейса. Его можно переместить, свернуть или скрыть в
+        инвентаре.
+      </p>
+    )
   if (!knownRenderer(item))
     return (
       <p className="shop-note">
@@ -308,7 +316,7 @@ function ShopContent({ uid }: { uid: string }) {
               </div>
               <p className="shop-note">
                 Каждое открытие — один случайный предмет. Возможны повторы: каждый экземпляр остаётся у вас.
-                Питомцы, звуки и анимации пока доступны как предметы коллекции и в витрине профиля.
+                Наборы звуков и анимаций пока доступны как предметы коллекции и в витрине профиля.
               </p>
               {catalog.isPending ? (
                 <p role="status" className="shop-empty">
@@ -417,8 +425,8 @@ function ShopContent({ uid }: { uid: string }) {
                     <div>
                       <b>Показывать питомцев у меня</b>
                       <p>
-                        Личное предпочтение. Питомец в публичной витрине останется надетым. Интерактивные
-                        питомцы появятся позже.
+                        Личное предпочтение. Питомец в публичной витрине останется надетым. При открытой
+                        клавиатуре и поверх окон спутник временно скрывается.
                       </p>
                     </div>
                     <Switch
@@ -522,7 +530,7 @@ function ShopContent({ uid }: { uid: string }) {
                 Закрытие окна не отменяет открытие.
               </p>
               <p className="shop-note">
-                Питомцы, звуки и анимации пока доступны как предметы коллекции и в витрине профиля.
+                Наборы звуков и анимаций пока доступны как предметы коллекции и в витрине профиля.
               </p>
               <h3>Состав и точные шансы</h3>
               <div className="shop-odds-list">
@@ -545,7 +553,11 @@ function ShopContent({ uid }: { uid: string }) {
             </>
           ) : (
             <>
-              <ItemArt item={confirm.item} />
+              {confirm.item.category === 'pet' && knownRenderer(confirm.item)?.species ? (
+                <PetPlayground item={confirm.item} />
+              ) : (
+                <ItemArt item={confirm.item} />
+              )}
               <h3>{confirm.item.name}</h3>
               <Rarity rarity={confirm.item.rarity} />
               <ItemNote item={confirm.item} />
