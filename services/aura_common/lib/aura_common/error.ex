@@ -64,6 +64,44 @@ defmodule AuraCommon.Error do
   def fallback(conn, {:error, :upload_size}),
     do: send(conn, 413, "payload_too_large", "Не удалось загрузить файл")
 
+  def fallback(conn, {:error, reason})
+      when reason in [
+             :invalid_economy_request,
+             :invalid_asset,
+             :invalid_case_pool,
+             :invalid_steam_id
+           ],
+      do: send(conn, 422, Atom.to_string(reason), "Проверьте параметры запроса")
+
+  def fallback(conn, {:error, :idempotency_required}),
+    do: send(conn, 422, "idempotency_required", "Передайте Idempotency-Key")
+
+  def fallback(conn, {:error, :insufficient_aurons}),
+    do: send(conn, 409, "insufficient_aurons", "Недостаточно Ауронов")
+
+  def fallback(conn, {:error, :nickname_purchase_required}),
+    do: send(conn, 409, "nickname_purchase_required", "Смена никнейма стоит 350 Ауронов")
+
+  def fallback(conn, {:error, :email_unverified}),
+    do: send(conn, 403, "email_unverified", "Подтвердите почту")
+
+  def fallback(conn, {:error, reason})
+      when reason in [
+             :idempotency_conflict,
+             :catalog_changed,
+             :task_incomplete,
+             :task_day_expired,
+             :winner_required,
+             :winner_not_entered,
+             :item_in_active_case,
+             :active_tournament_prize,
+             :account_closed
+           ],
+      do: send(conn, 409, Atom.to_string(reason), "Состояние изменилось. Обновите данные")
+
+  def fallback(conn, {:error, reason}) when reason in [:steam_unavailable, :steam_not_configured],
+    do: send(conn, 503, Atom.to_string(reason), "Данные Steam временно недоступны")
+
   def fallback(conn, {:error, :invalid_code}),
     do: send(conn, 422, "validation_failed", "Проверьте код", %{code: ["Неверный код"]})
 

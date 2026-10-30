@@ -4,6 +4,7 @@ defmodule Auth.Accounts.EmailChallenge do
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "email_challenges" do
     field :purpose, :string
+    field :referral_code, :string
     field :email, :string
     field :code_hash, :string
     field :nickname, :string

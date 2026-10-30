@@ -13,7 +13,9 @@ defmodule Core.Application do
         Core.Repo,
         {DNSCluster, query: Application.get_env(:core, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Core.PubSub}
-      ] ++ jwks_children() ++ [CoreWeb.Endpoint] ++ nats_children()
+      ] ++
+        jwks_children() ++
+        [Core.EconomyRateLimit, CoreWeb.Endpoint] ++ economy_children() ++ nats_children()
 
     opts = [strategy: :one_for_one, name: Core.Supervisor, max_restarts: 20, max_seconds: 30]
     Supervisor.start_link(children, opts)
@@ -23,6 +25,10 @@ defmodule Core.Application do
     if Application.get_env(:core, :start_jwks, true),
       do: [{Core.Auth.Jwks, time_interval: 60_000}],
       else: []
+  end
+
+  defp economy_children do
+    if Application.get_env(:core, :start_economy_worker, true), do: [Core.EconomyWorker], else: []
   end
 
   defp nats_children do

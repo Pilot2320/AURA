@@ -62,6 +62,7 @@ defmodule Core.Relationships do
       rel ->
         rel = rel |> Ecto.Changeset.change(%{status: "accepted"}) |> Repo.update!()
         notify(user_id, other_id, "friend", "friend")
+        Core.Economy.activity(user_id, "friend", other_id)
         {:ok, %{user_id: other_id, status: "friend", since: rel.updated_at}}
     end
   end

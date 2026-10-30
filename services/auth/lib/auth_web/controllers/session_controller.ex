@@ -131,6 +131,7 @@ defmodule AuthWeb.SessionController do
 
   defp open_session(conn, user) do
     raw = Auth.Accounts.issue_refresh(user)
+    Auth.Events.publish_login(user)
     {:ok, access} = Auth.Token.issue(user, Auth.Sessions.id_for(raw))
 
     conn

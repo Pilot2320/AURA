@@ -9,7 +9,49 @@ defmodule Core.Events do
 end
 
 defmodule Core.Projections do
-  def apply("user.registered", data), do: Core.Accounts.upsert_registered(data)
+  def apply("economy.login", %{"userId" => user, "at" => at}) do
+    with {:ok, stamp, _} <- DateTime.from_iso8601(at),
+         true <- Core.Economy.day(stamp) == Core.Economy.day(),
+         {:ok, _} <- Core.Economy.ensure(user),
+         {:ok, _} <- Core.Economy.activity(user, "login", "auth", stamp) do
+      :ok
+    else
+      false -> :skip
+      error -> error
+    end
+  end
+
+  def apply("user.registered", data) do
+    with :ok <- Core.Accounts.upsert_registered(data) do
+      if data["verified"] == true and is_binary(data["registeredAt"]) do
+        case Core.EconomyDB.transaction(fn -> Core.Economy.register!(data["userId"], data) end) do
+          {:ok, _} -> :ok
+          error -> error
+        end
+      else
+        :ok
+      end
+    end
+  end
+
+  def apply("economy.activity", %{
+        "userId" => user,
+        "action" => action,
+        "source" => source,
+        "at" => at
+      })
+      when action in ["message", "voice"] and is_binary(source) do
+    with {:ok, stamp, _} <- DateTime.from_iso8601(at),
+         true <-
+           Core.Economy.day(stamp) == Core.Economy.day() and
+             DateTime.diff(stamp, DateTime.utc_now()) <= 60,
+         {:ok, _} <- Core.Economy.activity(user, action, source, stamp) do
+      :ok
+    else
+      _ -> :skip
+    end
+  end
+
   def apply("user.updated", data), do: Core.Accounts.apply_updated(data)
 
   # Бан (#41): core не пускает забаненного и с ещё живым токеном доступа (CoreWeb.Plugs.RequireAuth)
