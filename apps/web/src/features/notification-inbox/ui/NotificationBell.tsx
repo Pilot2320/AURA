@@ -13,6 +13,7 @@ const kindLabel: Record<InboxKind, string> = {
   mention: 'Упоминание',
   reply: 'Ответ вам',
   dm: 'Личное сообщение',
+  place: 'Напоминание о плане',
 }
 
 /**

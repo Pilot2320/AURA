@@ -6,6 +6,7 @@ import type {
   Id,
   LiveStream,
   Message,
+  Place,
   PresenceStatus,
   Reaction,
   RelationshipStatus,
@@ -19,6 +20,8 @@ import type {
  * TypeScript подскажет все места, где его нужно обработать.
  */
 export type RealtimeEvent =
+  | { type: 'place:changed'; payload: { place: Place } | { deleted: Id; chatId: Id } }
+  | { type: 'place:reminder'; payload: { place: Place; minutes: number; guildId?: Id | null; dmUserId?: Id } }
   | { type: 'message:created'; payload: Message }
   | { type: 'message:updated'; payload: Message }
   | { type: 'message:deleted'; payload: { id: Id; channelId: Id } }

@@ -4,6 +4,7 @@ defmodule MessagingWeb.UserSocket do
   channel "channel:*", MessagingWeb.ChatChannel
   channel "guild:*", MessagingWeb.GuildChannel
   channel "user:*", MessagingWeb.UserChannel
+  channel "streams", MessagingWeb.StreamsChannel
 
   @impl true
   def connect(%{"token" => token}, socket, _connect_info) do
@@ -185,7 +186,6 @@ defmodule MessagingWeb.GuildChannel do
   def handle_in(_event, _payload, socket), do: {:noreply, socket}
 
   defp member?(user_id, guild_id) do
-    Messaging.Repo.get_by(Messaging.Directory.GuildMember, guild_id: guild_id, user_id: user_id) !=
-      nil
+    Messaging.Membership.guild_role(user_id, guild_id) != nil
   end
 end

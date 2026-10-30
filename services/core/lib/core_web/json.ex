@@ -34,6 +34,7 @@ defmodule CoreWeb.UserJSON do
       |> put_color(profile)
       |> put_team(profile)
       |> put_opt(:bio, profile.bio)
+      |> put_opt(:look, Core.ProfileLook.present(profile.look))
       |> put_opt(:avatarUrl, Core.MediaFiles.url(profile.avatar_file_id))
       |> put_opt(:bannerUrl, Core.MediaFiles.url(profile.banner_file_id))
 

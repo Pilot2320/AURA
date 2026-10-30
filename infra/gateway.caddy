@@ -35,11 +35,15 @@ handle /api/* {
 	uri strip_prefix /api
 
 	@auth path /auth/*
-	@messaging path /channels/*/messages /channels/*/read /messages/* /dms /dms/* /me/unread
-	@media path /media/* /voice/* /guilds/*/voice /guilds/*/streams /guilds/*/streams/* /streams /streams/* /me/following /me/following/*
+	@internal path /internal /internal/*
+	@messaging path /channels/*/messages /channels/*/read /messages/* /dms /dms/* /me/unread /chats/*/places /places/*
+	@media path /media/* /voice/* /guilds/*/voice /guilds/*/streams /guilds/*/streams/* /streams /streams/* /me/following /me/following/* /users/*/follow /users/*/followers /users/*/stream-channel
 
 	handle @auth {
 		reverse_proxy {$AUTH_UPSTREAM:host.docker.internal:4001}
+	}
+	handle @internal {
+		respond 404
 	}
 	handle @messaging {
 		reverse_proxy {$MESSAGING_UPSTREAM:host.docker.internal:4003}

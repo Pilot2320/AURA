@@ -218,6 +218,16 @@ defmodule CoreWeb.TournamentController do
 
   action_fallback CoreWeb.FallbackController
 
+  def cancel(conn, %{"id" => id}) do
+    with {:ok, _} <- Core.Tournaments.cancel(id, conn.assigns.current_user_id),
+         do: send_resp(conn, 204, "")
+  end
+
+  def finish(conn, %{"id" => id} = params) do
+    with {:ok, tournament} <- Core.Tournaments.finish(id, conn.assigns.current_user_id, params),
+         do: json(conn, tournament)
+  end
+
   def create(conn, %{"id" => guild_id} = params) do
     with {:ok, tournament} <-
            Core.Tournaments.create(guild_id, conn.assigns.current_user_id, params) do
@@ -288,6 +298,13 @@ end
 defmodule CoreWeb.InternalController do
   use CoreWeb, :controller
   alias Core.Repo
+
+  def user(conn, %{"id" => id}) do
+    case Core.Accounts.get_user(id) do
+      {:ok, profile} -> json(conn, %{id: profile.id})
+      {:error, _} -> AuraCommon.Error.send(conn, 404, "not_found", "Игрок не найден")
+    end
+  end
 
   def friends(conn, %{"id" => user_id}) do
     json(conn, %{friendIds: Core.Relationships.friend_ids(user_id)})

@@ -1,6 +1,6 @@
 import type { Attachment, Message } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { messageKeys, plainText } from '@/entities/message'
+import { messageKeys, noteKindOf, plainText } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { http } from '@/shared/api'
 
@@ -25,7 +25,9 @@ export function useSendMessage(channelId: string) {
           text,
           replyToId,
           attachments: (attachments ?? []).flatMap((a) =>
-            a.kind === 'image' || a.kind === 'video' ? [{ fileId: a.fileId }] : [],
+            a.kind === 'image' || a.kind === 'video' || a.kind === 'audio'
+              ? [{ fileId: a.fileId, note: noteKindOf(a) }]
+              : [],
           ),
         }),
       }),

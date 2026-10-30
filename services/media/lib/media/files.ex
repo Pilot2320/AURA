@@ -29,12 +29,18 @@ defmodule Media.Files do
     "image/gif" => "image"
   }
   @videos %{"video/mp4" => "video", "video/webm" => "video", "video/quicktime" => "video"}
-  @types Map.merge(@images, @videos)
+  @audio Map.new(~w(audio/webm audio/ogg audio/mp4 audio/mpeg), &{&1, "audio"})
+  @types @images |> Map.merge(@videos) |> Map.merge(@audio)
   @image_limit 20_000_000
   @video_limit 100_000_000
 
   def store(owner_id, %Plug.Upload{} = upload) do
-    content_type = upload.content_type || "application/octet-stream"
+    content_type =
+      (upload.content_type || "application/octet-stream")
+      |> String.split(";")
+      |> hd()
+      |> String.trim()
+
     stat = Elixir.File.stat!(upload.path)
 
     cond do
@@ -46,6 +52,9 @@ defmodule Media.Files do
 
       @types[content_type] == "video" and stat.size > @video_limit ->
         {:error, size_changeset("Видео больше 100 МБ")}
+
+      @types[content_type] == "audio" and stat.size > @image_limit ->
+        {:error, size_changeset("Аудио больше 20 МБ")}
 
       true ->
         id = Ecto.UUID.generate()
@@ -103,7 +112,7 @@ defmodule Media.Files do
     |> Ecto.Changeset.change(%{})
     |> Ecto.Changeset.add_error(
       :file,
-      "Можно прикрепить фото (JPEG, PNG, WebP, GIF) или видео (MP4, WebM)"
+      "Можно прикрепить фото, видео (MP4, WebM) или аудио (WebM, Ogg, MP4, MP3)"
     )
   end
 

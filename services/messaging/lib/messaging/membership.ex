@@ -5,10 +5,20 @@ defmodule Messaging.Membership do
   def can_read?(user_id, channel_id), do: can?(user_id, channel_id)
   def can_write?(user_id, channel_id), do: can?(user_id, channel_id)
 
+  def guild_role(user_id, guild_id) do
+    case Repo.get_by(GuildMember, guild_id: guild_id, user_id: user_id) do
+      nil -> reconcile_member_role(guild_id, user_id)
+      member -> member.role
+    end
+  end
+
   def role(user_id, channel_id) do
     channel = Repo.get(Channel, channel_id) || reconcile_channel(channel_id)
 
     case channel do
+      %{kind: "stream", stream_host_id: host} when is_binary(host) ->
+        if host == user_id, do: "captain", else: "member"
+
       %{kind: "dm"} ->
         if dm_member?(user_id, channel_id), do: "member", else: nil
 

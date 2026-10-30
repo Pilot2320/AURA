@@ -3,7 +3,7 @@ defmodule Core.Invites do
   alias Core.Invites.Invite
   alias Core.Repo
 
-  @alphabet String.graphemes("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+  @alphabet "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
   def create(guild_id, user_id) do
     with :ok <- Core.Guilds.manage?(guild_id, user_id) do
@@ -119,6 +119,13 @@ defmodule Core.Invites do
   end
 
   defp code do
-    1..8 |> Enum.map_join(fn _ -> Enum.random(@alphabet) end)
+    # Rejection sampling avoids modulo bias if the alphabet changes.
+    size = byte_size(@alphabet)
+    ceiling = 256 - rem(256, size)
+
+    Stream.repeatedly(fn -> :crypto.strong_rand_bytes(1) |> :binary.first() end)
+    |> Stream.filter(&(&1 < ceiling))
+    |> Stream.take(12)
+    |> Enum.map_join(&binary_part(@alphabet, rem(&1, size), 1))
   end
 end

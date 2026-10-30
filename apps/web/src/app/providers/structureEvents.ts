@@ -79,7 +79,7 @@ export const structureEvents = {
   // С вами начали личку — в список; NotificationSync подпишется на её топик, и придут сообщения
   'dm:created': (qc: QueryClient, dm: EventPayload<'dm:created'>) => {
     qc.setQueryData<DirectChannel[]>(dmKeys.all, (old) =>
-      old && !old.some((d) => d.id === dm.id) ? [dm, ...old] : old,
+      (old ?? []).some((d) => d.id === dm.id) ? old : [dm, ...(old ?? [])],
     )
     void qc.invalidateQueries({ queryKey: dmKeys.all })
   },

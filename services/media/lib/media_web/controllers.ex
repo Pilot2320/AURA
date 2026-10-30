@@ -143,6 +143,36 @@ defmodule MediaWeb.StreamController do
 
   action_fallback MediaWeb.FallbackController
 
+  def create_standalone(conn, params) do
+    user = conn.assigns.current_user_id
+    nickname = conn.assigns.claims[:nickname] || conn.assigns.claims["nickname"]
+
+    with {:ok, payload} <- Media.Streams.start(user, nickname, nil, params),
+         do: conn |> put_status(201) |> json(payload)
+  end
+
+  def channel(conn, %{"id" => id}) do
+    with :ok <- Media.Users.check(id),
+         do: json(conn, Media.Streams.channel(id, conn.assigns.current_user_id))
+  end
+
+  def followers(conn, %{"id" => id}) do
+    with :ok <- Media.Users.check(id), do: json(conn, Media.Streams.followers(id))
+  end
+
+  def followed_channels(conn, _),
+    do: json(conn, Media.Streams.followed_channels(conn.assigns.current_user_id))
+
+  def follow_host(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.follow_host(conn.assigns.current_user_id, id),
+         do: json(conn, state)
+  end
+
+  def unfollow_host(conn, %{"id" => id}) do
+    with {:ok, state} <- Media.Streams.unfollow_host(conn.assigns.current_user_id, id),
+         do: json(conn, state)
+  end
+
   # Эфир клана — только участникам, как и список эфиров клана (раньше отдавался по id любого клана)
   def featured(conn, %{"id" => guild_id}),
     do: for_member(conn, guild_id, fn -> Media.Streams.featured(guild_id) end)

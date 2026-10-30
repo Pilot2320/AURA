@@ -36,6 +36,7 @@ defmodule CoreWeb.Router do
   scope "/internal", CoreWeb do
     pipe_through [:api, :internal]
     get "/users/:id/friends", InternalController, :friends
+    get "/users/:id", InternalController, :user
     get "/guilds/:id/members/:user_id", InternalController, :guild_member
     get "/channels/:id/access/:user_id", InternalController, :channel_access
     get "/channels/:id", InternalController, :channel
@@ -90,6 +91,8 @@ defmodule CoreWeb.Router do
     post "/invites/:code/accept", InviteController, :accept
 
     post "/tournaments/:id/join", TournamentController, :join
+    delete "/tournaments/:id", TournamentController, :cancel
+    post "/tournaments/:id/finish", TournamentController, :finish
     delete "/tournaments/:id/join", TournamentController, :leave
   end
 end

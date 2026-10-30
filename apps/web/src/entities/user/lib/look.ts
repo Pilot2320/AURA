@@ -9,8 +9,8 @@ import type {
 } from '@aura/contracts'
 import type { IconName } from '@/shared/ui'
 
-/** Сервер пока не хранит оформление (задача #46): сохраняем черновик локально, видно только вам */
-export const LOOK_SERVER_READY = false
+/** Оформление хранится в core и доступно другим игрокам. */
+export const LOOK_SERVER_READY = true
 
 export const nickStyles: ReadonlyArray<{ value: NickStyle; label: string }> = [
   { value: 'plain', label: 'Один цвет' },

@@ -4,12 +4,12 @@ import type { CSSProperties } from 'react'
 import { streamQueries } from '@/entities/stream'
 import { Avatar, Nick, userQueries, useUserMap } from '@/entities/user'
 import { FollowChannelButton } from '@/features/stream-follow'
-import { Emblem, GlassPanel, Icon, LogoLoader, Soon } from '@/shared/ui'
+import { Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
 import './LiveChannelPage.css'
 
 /**
  * Канал ведущего, как на Twitch: идёт эфир — сразу открываем его; нет — шапка канала (баннер, аватар, «о себе»).
- * Подписчики и «Отслеживать» вне эфира — когда сервер научится (#37), пока «скоро»
+ * Подписчики и подписка доступны и вне эфира.
  */
 export function LiveChannelPage() {
   const { userId } = useParams({ from: '/_app/live/u/$userId' })
@@ -46,9 +46,7 @@ export function LiveChannelPage() {
           <h1>
             <Nick user={user} />
           </h1>
-          <span>
-            подписчики <Soon />
-          </span>
+          <span>Подписчики · {channel?.followerCount ?? 0}</span>
         </div>
         {own ? (
           <Link to="/live/new" className="lchan__golive">
@@ -60,6 +58,7 @@ export function LiveChannelPage() {
         )}
       </div>
       {user.bio && <p className="lchan__bio">{user.bio}</p>}
+      <Followers userId={userId} />
       <div className="lchan__empty">
         <Emblem size={96} className="empty-emblem" />
         <b>{own ? 'Вы сейчас не в эфире' : `${user.nickname} сейчас не в эфире`}</b>
@@ -73,5 +72,31 @@ export function LiveChannelPage() {
         </Link>
       </div>
     </GlassPanel>
+  )
+}
+
+function Followers({ userId }: { userId: string }) {
+  const { data: list = [] } = useQuery(streamQueries.followers(userId))
+  const users = useUserMap(list.map((f) => f.userId))
+  return (
+    <details className="lchan__followers">
+      <summary>Подписчики · {list.length}</summary>
+      {list.length === 0 ? (
+        <p>Пока нет подписчиков.</p>
+      ) : (
+        <ul>
+          {list.map((f) => {
+            const user = users.get(f.userId)
+            return (
+              <li key={f.userId}>
+                <Link to="/u/$userId" params={{ userId: f.userId }}>
+                  {user ? <Nick user={user} /> : 'Игрок'}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </details>
   )
 }

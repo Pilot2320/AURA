@@ -165,8 +165,10 @@ export function MessageItem({
           ))}
         {clip?.kind === 'clip' && <ClipCard {...clip} />}
         {message.attachments?.map((a) => {
-          const note = a.kind === 'video' ? noteKindOf(a) : null
-          return a.kind === 'video' && note ? <NoteView key={a.fileId} file={a} kind={note} /> : null
+          const note = noteKindOf(a)
+          return (a.kind === 'video' || a.kind === 'audio') && note ? (
+            <NoteView key={a.fileId} file={a} kind={note} />
+          ) : null
         })}
         {message.attachments?.some((a) => (a.kind === 'image' || a.kind === 'video') && !noteKindOf(a)) && (
           <div className="msg__media">

@@ -1,9 +1,24 @@
 defmodule Messaging.Projections do
+  import Ecto.Query
   alias Messaging.Directory.{Channel, GuildMember}
   alias Messaging.Repo
 
-  def apply("user.updated", %{"userId" => id, "nickname" => nickname}) when is_binary(nickname) do
-    __MODULE__.apply("user.registered", %{"userId" => id, "nickname" => nickname})
+  def apply("user.updated", %{"userId" => id} = data) do
+    if is_binary(data["nickname"]),
+      do: __MODULE__.apply("user.registered", data)
+
+    guild_ids = from(m in GuildMember, where: m.user_id == ^id, select: m.guild_id) |> Repo.all()
+    for guild_id <- guild_ids, do: broadcast("guild:" <> guild_id, "user:updated", %{userId: id})
+
+    for peer <- Enum.uniq([id | Messaging.Peers.ids(id)]),
+        do: broadcast("user:" <> peer, "user:updated", %{userId: id})
+
+    :ok
+  end
+
+  def apply("relationship.changed", %{"userId" => id, "otherId" => other, "status" => status}) do
+    broadcast("user:" <> id, "relationship:changed", %{userId: other, status: status})
+    :ok
   end
 
   def apply("user.deleted", %{"userId" => user_id}) do
@@ -17,8 +32,14 @@ defmodule Messaging.Projections do
   def apply("guild.deleted", %{"guildId" => guild_id}) do
     import Ecto.Query
 
+    users =
+      from(m in GuildMember, where: m.guild_id == ^guild_id, select: m.user_id) |> Repo.all()
+
+    broadcast("guild:" <> guild_id, "guild:deleted", %{guildId: guild_id})
+    for user <- users, do: broadcast("user:" <> user, "guild:deleted", %{guildId: guild_id})
     from(c in Channel, where: c.guild_id == ^guild_id) |> Repo.delete_all()
     from(m in GuildMember, where: m.guild_id == ^guild_id) |> Repo.delete_all()
+    Enum.each(users, &disconnect_user/1)
     :ok
   end
 
@@ -86,6 +107,9 @@ defmodule Messaging.Projections do
       conflict_target: [:guild_id, :user_id]
     )
 
+    payload = %{guildId: guild_id, userId: user_id, role: role}
+    broadcast("guild:" <> guild_id, "member:changed", payload)
+    broadcast("user:" <> user_id, "member:changed", payload)
     :ok
   end
 
@@ -97,6 +121,9 @@ defmodule Messaging.Projections do
 
     # Права на топики клана проверяются только при подписке: без этого исключённый (или вышедший) продолжал бы
     # получать сообщения клана в реальном времени до перезагрузки страницы
+    payload = %{guildId: guild_id, userId: user_id, role: nil}
+    broadcast("guild:" <> guild_id, "member:changed", payload)
+    broadcast("user:" <> user_id, "member:changed", payload)
     disconnect_user(user_id)
     :ok
   end
@@ -106,11 +133,13 @@ defmodule Messaging.Projections do
     |> Ecto.Changeset.change(%{id: id, guild_id: guild_id, kind: kind})
     |> Repo.insert(on_conflict: :nothing, conflict_target: :id)
 
+    broadcast("guild:" <> guild_id, "channel:created", %{id: id, guildId: guild_id, kind: kind})
     :ok
   end
 
-  def apply("channel.deleted", %{"channelId" => id}) do
+  def apply("channel.deleted", %{"channelId" => id, "guildId" => guild_id}) do
     if channel = Repo.get(Channel, id), do: Repo.delete(channel)
+    broadcast("guild:" <> guild_id, "channel:deleted", %{id: id, guildId: guild_id})
     :ok
   end
 
@@ -121,9 +150,16 @@ defmodule Messaging.Projections do
     :ok
   end
 
-  def apply("stream.changed", %{"guildId" => guild_id, "stream" => stream})
-      when is_binary(guild_id) do
-    MessagingWeb.Endpoint.broadcast!("guild:" <> guild_id, "stream:changed", stream)
+  def apply("stream.changed", %{"stream" => stream}) do
+    if is_binary(stream["guildId"]),
+      do: broadcast("guild:" <> stream["guildId"], "stream:changed", stream)
+
+    broadcast("streams", "stream:changed", stream)
+    :ok
+  end
+
+  def apply("stream.live", %{"userIds" => users, "stream" => stream}) do
+    for user <- users, do: broadcast("user:" <> user, "stream:live", stream)
     :ok
   end
 
@@ -155,4 +191,7 @@ defmodule Messaging.Projections do
   end
 
   defp disconnect_user(_), do: :ok
+
+  defp broadcast(topic, event, payload),
+    do: MessagingWeb.Endpoint.broadcast!(topic, event, payload)
 end

@@ -67,7 +67,7 @@ export async function http<T>(path: string, init?: RequestInit, retried = false)
 
 /** Загрузка фото или видео. Content-Type не ставим: браузер сам добавит границу multipart. */
 export async function uploadMedia(file: File): Promise<{
-  kind: 'image' | 'video'
+  kind: 'image' | 'video' | 'audio'
   fileId: string
   name: string
   url: string
