@@ -107,6 +107,7 @@ function ShopContent({ uid }: { uid: string }) {
   const catalog = useQuery(shopQueries.catalog())
   const wallet = useQuery(economyQueries.wallet(uid))
   const inventory = useInfiniteQuery(shopQueries.inventory(uid))
+  const cap = useQuery(shopQueries.capabilities(uid))
   const operation = useEconomyOperation()
   const pending = usePendingIntent(uid)
   const storageError = useIntentStorageError()
@@ -200,6 +201,15 @@ function ShopContent({ uid }: { uid: string }) {
           <Icon name="back" size={18} />
         </Link>
         <div className="shop__bar-title">Коллекция AURA</div>
+        {cap.data?.manageShop && (
+          <Link
+            to="/shop/pets/editor"
+            className="shop-mod-pets-btn"
+            title="Мастерская создания и редактирования питомцев"
+          >
+            🐾 Мод. петов
+          </Link>
+        )}
         <TopBarActions />
       </GlassPanel>
       <GlassPanel variant="dense" className="shop-panel">
