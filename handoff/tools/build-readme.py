@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[2]
 themes=json.loads((root/'AURA Themes/theme-pack/catalog.json').read_text())
 items=json.loads((root/'AURA Profile/catalog.json').read_text())
 original=(root/'handoff/templates/project-readme.md').read_text()
-lines=['# AURA','','Мессенджер для игроков: кланы, каналы, голосовые лобби, стримы и турниры.','','В этом README объединены документация основного проекта и каталог дизайна для фронтендера. В поставке **25 тем интерфейса, 72 рамки и 72 аватара**. Питомцы удалены по запросу и в каталог не входят.','','## Оглавление','','- [Документация основного проекта](#project-documentation)','- [Как передать и подключить дизайн](#frontend-handoff)','- [25 тем интерфейса](#interface-themes)']
+lines=['# AURA','','Мессенджер для игроков: кланы, каналы, голосовые лобби, стримы и турниры.','','В этом README объединены документация основного проекта и каталог дизайна для фронтендера. В поставке **25 тем интерфейса, 72 рамки, 72 аватара и 640 персонажей из первоначальной коллекции**.','','## Оглавление','','- [Документация основного проекта](#project-documentation)','- [Как передать и подключить дизайн](#frontend-handoff)','- [640 персонажей из первого README](#original-characters)','- [25 тем интерфейса](#interface-themes)']
 for t in themes:lines += [f"  - [{t['number']}. {t['name']}](#theme-{t['id']})"]
 lines += ['- [18 серий рамок и аватаров](#profile-series)']
 for key in dict.fromkeys(x['theme'] for x in items):
@@ -30,8 +30,14 @@ for i,key in enumerate(dict.fromkeys(x['theme'] for x in items),1):
   lines += [f"#### {pair[0]['rarityLabel']} · {pair[0]['name']}",'','| Предмет | Тёмный фон | Светлый фон |','|---|---|---|']
   for x in pair:
    kind='Аватар' if x['kind']=='avatar' else 'Рамка'
-   lines += [f"| {kind} | ![{label}: {x['name']}, {kind.lower()}, тёмный фон](AURA%20Profile/{x['previews']['dark']}) | ![{label}: {x['name']}, {kind.lower()}, светлый фон](AURA%20Profile/{x['previews']['light']}) |"]
+   lines += [f"| {kind} | ![{kind}, тёмный фон](AURA%20Profile/{x['previews']['dark']}) | ![{kind}, светлый фон](AURA%20Profile/{x['previews']['light']}) |"]
   lines += ['']
  lines += ['','[↑ К сериям рамок и аватаров](#profile-series)']
+characters=(root/'handoff/templates/characters-readme.md').read_text()
+# Keep all original character portraits visible, rather than hiding them in details.
+import re
+characters=re.sub(r'</?details>\n?', '', characters)
+characters=re.sub(r'<summary>.*?</summary>\n?', '', characters)
+lines += ['', '<a id="original-characters"></a>', '## 640 персонажей из первого README', '', characters.rstrip()]
 (root/'README.md').write_text('\n'.join(lines)+'\n')
 print('README: original project documentation +',len(themes),'individual themes +',len({x['theme'] for x in items}),'profile series')

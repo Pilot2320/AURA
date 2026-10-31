@@ -10,7 +10,7 @@ p=root/'AURA Profile';manifest=json.loads((p/'manifest.json').read_text());catal
 check(len(themes)==25,'Expected 25 themes');check(len(manifest)==len(catalog)==144,'Expected 144 profile assets');check(len({t['id'] for t in themes})==25,'Duplicate theme id')
 for key in ['id','rendererKey','file']:check(len({x[key] for x in catalog})==144,'Duplicate profile '+key)
 for kind in ['avatar','frame']:check(sum(x['kind']==kind for x in manifest)==72,'Wrong count '+kind)
-check(len({x['theme'] for x in manifest})==18,'Wrong series count');check(not (root/'AURA Collection').exists(),'Pet collection is present')
+check(len({x['theme'] for x in manifest})==18,'Wrong series count');check((root/'AURA Collection/catalog.json').is_file(),'Original character collection missing')
 for t in themes:
  check(bool(t.get('tokens')) and bool(t.get('rendererKey')),'Incomplete theme '+t['id'])
  for a in re.findall(r'url\([\'"]?([^\'"\)]+)',t['tokens'].get('--theme-scene','')):check((root/'AURA Themes/theme-pack'/a).is_file(),'Missing theme art '+a)
@@ -43,9 +43,19 @@ original=(root/'handoff/templates/project-readme.md').read_text()
 check(original in readme,'Original project README not preserved')
 check(readme.count('<a id="theme-')==25,'Expected 25 individual README theme sections')
 check(sum(f'<a id="profile-{key}"></a>' in readme for key in {x['theme'] for x in catalog})==18,'Expected 18 README profile series sections')
-check(len(re.findall(r'!\[',readme))==338,'Expected 338 individual README previews')
-result={'passed':not errors,'readmeOriginalPreserved':original in readme,'readmeThemeSections':25,'readmeProfileSeries':18,'themes':len(themes),'frames':72,'avatars':72,'series':18,'themeScreenshots':50,'profileScreenshots':288,'staticPosters':144,'originalSvgHashesVerified':144,'frameCentersTransparent':not any('Opaque frame' in x for x in errors),'errors':errors}
+check(len(re.findall(r'!\[',readme))+len(re.findall(r'<img\b',readme))==999,'Expected 999 README images including original collection')
+for image_url in re.findall(r'<img[^>]+src="([^"]+)"',readme):
+ check((root/unquote(image_url)).is_file(),'Missing README character image '+image_url)
+characters=json.loads((root/'AURA Collection/catalog.json').read_text())
+check(len(characters['skins'])==640,'Expected 640 restored characters')
+for skin in characters['skins']:
+ folder=(root/'AURA Collection'/skin['skin']).parent
+ check((folder/'skin.svg').is_file() and (folder/'portrait.png').is_file(),'Missing character artwork '+skin['id'])
+ for action in ['jump','land','pet']:
+  check((folder/'animations'/(action+'.svg')).is_file(),'Missing character animation '+skin['id']+'/'+action)
+  check((folder/'audio'/(action+'.wav')).is_file(),'Missing character sound '+skin['id']+'/'+action)
+result={'passed':not errors,'readmeOriginalPreserved':original in readme,'readmeThemeSections':25,'readmeProfileSeries':18,'restoredCharacters':640,'themes':len(themes),'frames':72,'avatars':72,'series':18,'themeScreenshots':50,'profileScreenshots':288,'staticPosters':144,'originalSvgHashesVerified':144,'frameCentersTransparent':not any('Opaque frame' in x for x in errors),'errors':errors}
 (root/'handoff/validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-files=[root/'README.md']+[f for directory in ['AURA Themes','AURA Profile','handoff'] for f in (root/directory).rglob('*') if f.is_file() and f.name not in ['checksums.sha256','.DS_Store'] and '__pycache__' not in f.parts]
+files=[root/'README.md']+[f for directory in ['AURA Themes','AURA Profile','AURA Collection','handoff'] for f in (root/directory).rglob('*') if f.is_file() and f.name not in ['checksums.sha256','.DS_Store'] and '__pycache__' not in f.parts]
 (root/'handoff/checksums.sha256').write_text(''.join(f'{sha(f)}  {f.relative_to(root)}\n' for f in sorted(files)))
 print(json.dumps(result,ensure_ascii=False,indent=2));sys.exit(bool(errors))
