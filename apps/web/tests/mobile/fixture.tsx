@@ -9,13 +9,15 @@ import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
-import { ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
+import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
+import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
 import '../../src/pages/home/ui/HomeLayout.css'
 import '../../src/widgets/chat-panel/ui/ChatPanel.css'
 import '../../src/widgets/mobile-tabs/ui/MobileTabs.css'
 import '../../src/widgets/voice-hud/ui/VoiceHud.css'
+import '../../src/pages/shop/ui/ShopPage.css'
 
 const me = {
   id: 'tester',
@@ -108,6 +110,52 @@ function SettingsCase() {
   )
 }
 
+function ControlsCase() {
+  const [open, setOpen] = useState(false)
+  return (
+    <main id="quality-controls" style={{ height: '100%', overflow: 'auto', padding: 16 }}>
+      <div style={{ display: 'grid', gap: 16, maxWidth: 560 }}>
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <div key={size} data-size={size} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <Button size={size} variant="primary">
+              Основная
+            </Button>
+            <Button size={size} icon="settings">
+              Настройки
+            </Button>
+            <Button size={size} icon="close" aria-label={`Закрыть ${size}`} />
+            <Button size={size} loading>
+              Загрузка
+            </Button>
+            <Button size={size} disabled>
+              Недоступно
+            </Button>
+          </div>
+        ))}
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          Состав и подтверждение
+        </Button>
+        <Button>Очень длинная подпись кнопки для узкого экрана и проверки переноса текста</Button>
+      </div>
+      {open && (
+        <ShopDialog title="Состав коллекции" onClose={() => setOpen(false)}>
+          <div className="shop-odds-list">
+            {Array.from({ length: 30 }, (_, i) => `Тестовый предмет ${i + 1}`).map((name) => (
+              <div key={name}>
+                <span>{name}</span>
+                <b>3,33%</b>
+              </div>
+            ))}
+          </div>
+          <div className="shop-actions">
+            <Button onClick={() => setOpen(false)}>Подтвердить выбор</Button>
+          </div>
+        </ShopDialog>
+      )}
+    </main>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -115,59 +163,65 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        <div className="home">
-          <header className="home__bar">Мобильный чат</header>
-          <GlassPanel as="main" variant="dense" className="chat">
-            <div className="chat__head">
-              <h2 className="chat__title">Очень длинное название чата для проверки узкого экрана</h2>
-              <div className="chat__head-actions">
-                <button type="button" className="icon-btn" aria-label="Позвонить">
-                  ☎
-                </button>
-              </div>
-            </div>
-            <div className="chat__feed">
-              <div className="chat__list">
-                <MessageItem
-                  author={me}
-                  message={{
-                    id: 'original',
-                    channelId: 'mobile',
-                    authorId: me.id,
-                    text: 'Длинное сообщение с длинным ником и плашками не должно выходить за края телефона.',
-                    createdAt: '2026-10-30T12:00:00Z',
-                  }}
-                />
-              </div>
-            </div>
-            {recorder ? <RecorderCase /> : <MessageComposer channelId="mobile" placeholder="Сообщение" />}
-          </GlassPanel>
-          {hud && (
-            <div className="hud-slot">
-              <div className="hud">
-                <div className="hud__people">
-                  <span>Я</span>
-                </div>
-                <div className="voice-controls">
-                  {['Микрофон', 'Звук', 'Камера', 'Экран', 'Выйти'].map((name) => (
-                    <button key={name} type="button" className="btn hud-btn" aria-label={name}>
-                      ●
+        {new URLSearchParams(location.search).has('quality') ? (
+          <ControlsCase />
+        ) : (
+          <>
+            <div className="home">
+              <header className="home__bar">Мобильный чат</header>
+              <GlassPanel as="main" variant="dense" className="chat">
+                <div className="chat__head">
+                  <h2 className="chat__title">Очень длинное название чата для проверки узкого экрана</h2>
+                  <div className="chat__head-actions">
+                    <button type="button" className="icon-btn" aria-label="Позвонить">
+                      ☎
                     </button>
-                  ))}
+                  </div>
                 </div>
-              </div>
+                <div className="chat__feed">
+                  <div className="chat__list">
+                    <MessageItem
+                      author={me}
+                      message={{
+                        id: 'original',
+                        channelId: 'mobile',
+                        authorId: me.id,
+                        text: 'Длинное сообщение с длинным ником и плашками не должно выходить за края телефона.',
+                        createdAt: '2026-10-30T12:00:00Z',
+                      }}
+                    />
+                  </div>
+                </div>
+                {recorder ? <RecorderCase /> : <MessageComposer channelId="mobile" placeholder="Сообщение" />}
+              </GlassPanel>
+              {hud && (
+                <div className="hud-slot">
+                  <div className="hud">
+                    <div className="hud__people">
+                      <span>Я</span>
+                    </div>
+                    <div className="voice-controls">
+                      {['Микрофон', 'Звук', 'Камера', 'Экран', 'Выйти'].map((name) => (
+                        <button key={name} type="button" className="btn hud-btn" aria-label={name}>
+                          ●
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <nav className="mtabs" aria-label="Разделы">
-          {['Главная', 'Лички', 'Кланы', 'Эфиры'].map((label) => (
-            <button type="button" className="mtabs__tab" key={label}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        {new URLSearchParams(location.search).has('settings') && <SettingsCase />}
-        <Toaster />
+            <nav className="mtabs" aria-label="Разделы">
+              {['Главная', 'Лички', 'Кланы', 'Эфиры'].map((label) => (
+                <button type="button" className="mtabs__tab" key={label}>
+                  {label}
+                </button>
+              ))}
+            </nav>
+            {new URLSearchParams(location.search).has('settings') && <SettingsCase />}
+            <Toaster />
+          </>
+        )}
       </LazyMotion>
     </QueryClientProvider>
   )

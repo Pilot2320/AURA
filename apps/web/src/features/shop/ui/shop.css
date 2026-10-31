@@ -8,8 +8,12 @@
   color: var(--text);
   background: var(--bg, #100e1c);
   box-shadow: 0 24px 100px rgb(0 0 0 / 0.5);
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
+}
+.shop-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 .shop-dialog::backdrop {
   background: rgb(5 4 12 / 0.8);
@@ -20,16 +24,23 @@
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
 }
 .shop-dialog__head h2 {
   margin: 0;
   font-size: 20px;
+  line-height: 1.3;
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .shop-dialog__body {
   padding: 20px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  font-size: 14px;
 }
 .shop-dialog__body p {
   line-height: 1.6;

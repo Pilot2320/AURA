@@ -5,7 +5,8 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { useSession } from '@/entities/session'
 import { knownRenderer, PetArt, shopQueries } from '@/entities/shop'
 import { ShopDialog } from '@/features/shop/ui/ShopDialog'
-import { Icon, toast } from '@/shared/ui'
+import { Button, Icon, toast } from '@/shared/ui'
+import { usePetAttention } from '../model/usePetAttention'
 import { usePetEnvironment } from '../model/usePetEnvironment'
 import { usePetInteraction } from '../model/usePetInteraction'
 import { usePetPlacement } from '../model/usePetPlacement'
@@ -23,7 +24,12 @@ export function PetCompanion() {
 function OwnedPet({ item }: { item: EquippedItem }) {
   const active = usePetEnvironment()
   const [details, setDetails] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const [focusToken, setFocusToken] = useState(0)
+  const closeDetails = () => {
+    setDetails(false)
+    setFocusToken((value) => value + 1)
+  }
   return (
     <>
       <FloatingPet
@@ -31,20 +37,27 @@ function OwnedPet({ item }: { item: EquippedItem }) {
         active={active && !details}
         focusToken={focusToken}
         onDetails={() => setDetails(true)}
+        collapsed={collapsed}
+        onExpand={() => setCollapsed(false)}
       />
       {details && (
-        <ShopDialog
-          title={item.name}
-          onClose={() => {
-            setDetails(false)
-            setFocusToken((value) => value + 1)
-          }}
-        >
+        <ShopDialog title={item.name} onClose={closeDetails}>
           <PetPlayground item={item} />
           <p className="shop-note">
             Питомца можно перетащить или переместить стрелками, когда он в фокусе. При открытой клавиатуре и
             поверх окон он временно скрывается.
           </p>
+          <div className="shop-actions">
+            <Button
+              icon="chevronDown"
+              onClick={() => {
+                setCollapsed(true)
+                closeDetails()
+              }}
+            >
+              Свернуть питомца
+            </Button>
+          </div>
           <Link
             to="/shop"
             search={{ tab: 'inventory' }}
@@ -63,13 +76,16 @@ function FloatingPet({
   active,
   focusToken,
   onDetails,
+  collapsed,
+  onExpand,
 }: {
   item: EquippedItem
   active: boolean
   focusToken: number
   onDetails: () => void
+  collapsed: boolean
+  onExpand: () => void
 }) {
-  const [collapsed, setCollapsed] = useState(false)
   const place = usePetPlacement(collapsed, active)
   const compact = collapsed || place.compact
   const pet = usePetInteraction(item, active && !compact)
@@ -86,11 +102,14 @@ function FloatingPet({
     }
   }, [active, place.dragging])
   const restore = useRef<HTMLButtonElement>(null)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const attention = usePetAttention(active && !!place.point && pet.animate && !compact, restore, pet.eyesRef)
   const focusRestore = useRef(false)
   const focusedToken = useRef(0)
   useEffect(() => {
-    if ((focusRestore.current || focusedToken.current !== focusToken) && restore.current) {
-      restore.current?.focus({ preventScroll: true })
+    const target = focusedToken.current !== focusToken && !compact ? menuTrigger.current : restore.current
+    if ((focusRestore.current || focusedToken.current !== focusToken) && target) {
+      target.focus({ preventScroll: true })
       focusRestore.current = false
       focusedToken.current = focusToken
     }
@@ -138,7 +157,7 @@ function FloatingPet({
           aria-label={place.compact ? 'Открыть питомца' : 'Развернуть питомца'}
           onClick={() => {
             if (place.compact) return onDetails()
-            setCollapsed(false)
+            onExpand()
             focusRestore.current = true
           }}
         >
@@ -180,30 +199,26 @@ function FloatingPet({
             }}
             data-mood={pet.mood}
           >
-            <PetArt
-              species={pet.renderer.species}
-              rarity={item.rarity}
-              mood={pet.mood}
-              animate={pet.animate}
-              eyesRef={pet.eyesRef}
-            />
+            <div ref={attention} className="pet-companion__attention">
+              <PetArt
+                species={pet.renderer.species}
+                rarity={item.rarity}
+                mood={pet.mood}
+                animate={pet.animate}
+                eyesRef={pet.eyesRef}
+              />
+            </div>
           </button>
-          <div className="pet-companion__tools surface-soft">
-            <button type="button" aria-label="Управление питомцем" onClick={onDetails}>
-              <Icon name="settings" size={16} />
-            </button>
-            <button
-              type="button"
-              aria-label="Свернуть питомца"
-              onClick={() => {
-                pet.cancelClick()
-                focusRestore.current = true
-                setCollapsed(true)
-              }}
-            >
-              <Icon name="chevronDown" size={18} />
-            </button>
-          </div>
+          <button
+            ref={menuTrigger}
+            type="button"
+            className="pet-companion__menu-toggle"
+            aria-label="Управление питомцем"
+            aria-haspopup="dialog"
+            onClick={onDetails}
+          >
+            <Icon name="plus" size={16} />
+          </button>
         </>
       )}
     </aside>

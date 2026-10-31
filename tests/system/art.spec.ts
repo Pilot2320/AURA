@@ -55,6 +55,30 @@ test('all starter products and cases have their own art and styled controls', as
   expect(await close.evaluate((button) => getComputedStyle(button).outlineStyle)).not.toBe('none')
   await expect(page.locator('.shop-odds-list [data-art-renderer="unavailable"]')).toHaveCount(0)
   await assertFits(page, '.shop-dialog')
+  const scrollers = await page
+    .getByRole('dialog')
+    .evaluate((dialog) =>
+      [...dialog.querySelectorAll('*')]
+        .filter(
+          (el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1,
+        )
+        .map((el) => el.className),
+    )
+  expect(scrollers).toEqual(['shop-dialog__body'])
+  const rarityWraps = await page
+    .locator('.shop-odds-list .shop-rarity')
+    .evaluateAll((badges) =>
+      badges.some(
+        (badge) => badge.scrollWidth > badge.clientWidth + 1 || badge.getBoundingClientRect().height > 20,
+      ),
+    )
+  expect(rarityWraps).toBe(false)
+  await page.locator('.shop-dialog__body').evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await expect(page.getByRole('button', { name: 'Открыть кейс', exact: true })).toBeInViewport()
+  await expect(close).toBeInViewport()
+  await page.screenshot({ path: `tests/system/.state/case-dialog-polish-${info.project.name}.png` })
 })
 
 test('each animal preview plays its actual bounded local recording only after a gesture', async ({

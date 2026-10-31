@@ -419,9 +419,6 @@
 .shop-odds-list {
   display: grid;
   gap: 10px;
-  max-height: 300px;
-  overflow: auto;
-  overscroll-behavior: contain;
 }
 .shop-odds-list > div {
   display: flex;
@@ -440,10 +437,26 @@
   display: flex;
   font-size: 9px;
   margin-top: 4px;
+  white-space: nowrap;
 }
 .shop-odds-list b {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .shop-odds-list > div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .shop-odds-list > div > .item-art {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .shop-odds-list > div > span,
+  .shop-odds-list > div > b {
+    grid-column: 2;
+  }
 }
 .shop-shell .btn,
 .shop-dialog .btn {

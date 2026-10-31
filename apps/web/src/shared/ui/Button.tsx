@@ -62,7 +62,7 @@ export function Button({
         ) : leading ? (
           leading
         ) : icon ? (
-          <Icon name={icon} size={size === 'sm' ? 15 : 17} />
+          <Icon name={icon} size={size === 'sm' ? 16 : size === 'lg' ? 20 : 18} />
         ) : (
           showGem && <i className="btn__gem" aria-hidden="true" />
         )}
