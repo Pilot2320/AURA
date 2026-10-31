@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "packSections": 20,
+  "individualPortraits": 640,
+  "packOverviews": 20,
+  "branchReadmePortraits": 640,
+  "charactersWithPaths": 640,
+  "soundAndAnimationPathsVerified": 3840,
+  "packDescriptionFiles": 20,
+  "localLinksChecked": 7192,
+  "branchReadmeBytes": 377312,
+  "integrationGuide": "INTEGRATION.md"
+}
