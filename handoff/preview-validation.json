@@ -1,0 +1,1947 @@
+{
+  "themes": [
+    {
+      "id": "graphite-still",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/graphite-still-desktop.png",
+      "state": {
+        "theme": "graphite-still",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "graphite-still",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/graphite-still-mobile.png",
+      "state": {
+        "theme": "graphite-still",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "polar-porcelain",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/polar-porcelain-desktop.png",
+      "state": {
+        "theme": "polar-porcelain",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "polar-porcelain",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/polar-porcelain-mobile.png",
+      "state": {
+        "theme": "polar-porcelain",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "tea-leaf",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/tea-leaf-desktop.png",
+      "state": {
+        "theme": "tea-leaf",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "tea-leaf",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/tea-leaf-mobile.png",
+      "state": {
+        "theme": "tea-leaf",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "warm-sand",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/warm-sand-desktop.png",
+      "state": {
+        "theme": "warm-sand",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "warm-sand",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/warm-sand-mobile.png",
+      "state": {
+        "theme": "warm-sand",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "lavender-hour",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/lavender-hour-desktop.png",
+      "state": {
+        "theme": "lavender-hour",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "lavender-hour",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/lavender-hour-mobile.png",
+      "state": {
+        "theme": "lavender-hour",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "sea-salt",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/sea-salt-desktop.png",
+      "state": {
+        "theme": "sea-salt",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "sea-salt",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/sea-salt-mobile.png",
+      "state": {
+        "theme": "sea-salt",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "blueberry-evening",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/blueberry-evening-desktop.png",
+      "state": {
+        "theme": "blueberry-evening",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "blueberry-evening",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/blueberry-evening-mobile.png",
+      "state": {
+        "theme": "blueberry-evening",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "terracotta-light",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/terracotta-light-desktop.png",
+      "state": {
+        "theme": "terracotta-light",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "terracotta-light",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/terracotta-light-mobile.png",
+      "state": {
+        "theme": "terracotta-light",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "pistachio-cream",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/pistachio-cream-desktop.png",
+      "state": {
+        "theme": "pistachio-cream",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "pistachio-cream",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/pistachio-cream-mobile.png",
+      "state": {
+        "theme": "pistachio-cream",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "cherry-velvet",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/cherry-velvet-desktop.png",
+      "state": {
+        "theme": "cherry-velvet",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "cherry-velvet",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/cherry-velvet-mobile.png",
+      "state": {
+        "theme": "cherry-velvet",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "copper-sunset",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/copper-sunset-desktop.png",
+      "state": {
+        "theme": "copper-sunset",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "copper-sunset",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/copper-sunset-mobile.png",
+      "state": {
+        "theme": "copper-sunset",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "tropical-silk",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/tropical-silk-desktop.png",
+      "state": {
+        "theme": "tropical-silk",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "tropical-silk",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/tropical-silk-mobile.png",
+      "state": {
+        "theme": "tropical-silk",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "northern-opal",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/northern-opal-desktop.png",
+      "state": {
+        "theme": "northern-opal",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "northern-opal",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/northern-opal-mobile.png",
+      "state": {
+        "theme": "northern-opal",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "plum-nectar",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/plum-nectar-desktop.png",
+      "state": {
+        "theme": "plum-nectar",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "plum-nectar",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/plum-nectar-mobile.png",
+      "state": {
+        "theme": "plum-nectar",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "petrol-pearl",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/petrol-pearl-desktop.png",
+      "state": {
+        "theme": "petrol-pearl",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "petrol-pearl",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/petrol-pearl-mobile.png",
+      "state": {
+        "theme": "petrol-pearl",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "polar-aurora",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/polar-aurora-desktop.png",
+      "state": {
+        "theme": "polar-aurora",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "polar-aurora",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/polar-aurora-mobile.png",
+      "state": {
+        "theme": "polar-aurora",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "moon-lagoon",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/moon-lagoon-desktop.png",
+      "state": {
+        "theme": "moon-lagoon",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "moon-lagoon",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/moon-lagoon-mobile.png",
+      "state": {
+        "theme": "moon-lagoon",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "firefly-grove",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/firefly-grove-desktop.png",
+      "state": {
+        "theme": "firefly-grove",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "firefly-grove",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/firefly-grove-mobile.png",
+      "state": {
+        "theme": "firefly-grove",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "amethyst-dream",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/amethyst-dream-desktop.png",
+      "state": {
+        "theme": "amethyst-dream",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "amethyst-dream",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/amethyst-dream-mobile.png",
+      "state": {
+        "theme": "amethyst-dream",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "stardust",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/stardust-desktop.png",
+      "state": {
+        "theme": "stardust",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "stardust",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/stardust-mobile.png",
+      "state": {
+        "theme": "stardust",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "edo",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/edo-desktop.png",
+      "state": {
+        "theme": "edo",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "edo",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/edo-mobile.png",
+      "state": {
+        "theme": "edo",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "ink-dragon",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/ink-dragon-desktop.png",
+      "state": {
+        "theme": "ink-dragon",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "ink-dragon",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/ink-dragon-mobile.png",
+      "state": {
+        "theme": "ink-dragon",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "neon-cyberpunk",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/neon-cyberpunk-desktop.png",
+      "state": {
+        "theme": "neon-cyberpunk",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "neon-cyberpunk",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/neon-cyberpunk-mobile.png",
+      "state": {
+        "theme": "neon-cyberpunk",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "pink-tenderness",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/pink-tenderness-desktop.png",
+      "state": {
+        "theme": "pink-tenderness",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "pink-tenderness",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/pink-tenderness-mobile.png",
+      "state": {
+        "theme": "pink-tenderness",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "apple-maniac",
+      "view": "desktop",
+      "file": "AURA Themes/previews/themes/apple-maniac-desktop.png",
+      "state": {
+        "theme": "apple-maniac",
+        "images": [],
+        "scene": 1
+      }
+    },
+    {
+      "id": "apple-maniac",
+      "view": "mobile",
+      "file": "AURA Themes/previews/themes/apple-maniac-mobile.png",
+      "state": {
+        "theme": "apple-maniac",
+        "images": [],
+        "scene": 1
+      }
+    }
+  ],
+  "profile": [
+    {
+      "id": "default/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/rare-avatar-dark.png"
+    },
+    {
+      "id": "default/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/default/rare-avatar-light.png"
+    },
+    {
+      "id": "default/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/rare-frame-dark.png"
+    },
+    {
+      "id": "default/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/default/rare-frame-light.png"
+    },
+    {
+      "id": "default/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/epic-avatar-dark.png"
+    },
+    {
+      "id": "default/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/default/epic-avatar-light.png"
+    },
+    {
+      "id": "default/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/epic-frame-dark.png"
+    },
+    {
+      "id": "default/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/default/epic-frame-light.png"
+    },
+    {
+      "id": "default/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/mythic-avatar-dark.png"
+    },
+    {
+      "id": "default/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/default/mythic-avatar-light.png"
+    },
+    {
+      "id": "default/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/mythic-frame-dark.png"
+    },
+    {
+      "id": "default/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/default/mythic-frame-light.png"
+    },
+    {
+      "id": "default/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/legendary-avatar-dark.png"
+    },
+    {
+      "id": "default/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/default/legendary-avatar-light.png"
+    },
+    {
+      "id": "default/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/default/legendary-frame-dark.png"
+    },
+    {
+      "id": "default/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/default/legendary-frame-light.png"
+    },
+    {
+      "id": "aurora/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/rare-avatar-dark.png"
+    },
+    {
+      "id": "aurora/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/rare-avatar-light.png"
+    },
+    {
+      "id": "aurora/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/rare-frame-dark.png"
+    },
+    {
+      "id": "aurora/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/rare-frame-light.png"
+    },
+    {
+      "id": "aurora/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/epic-avatar-dark.png"
+    },
+    {
+      "id": "aurora/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/epic-avatar-light.png"
+    },
+    {
+      "id": "aurora/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/epic-frame-dark.png"
+    },
+    {
+      "id": "aurora/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/epic-frame-light.png"
+    },
+    {
+      "id": "aurora/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/mythic-avatar-dark.png"
+    },
+    {
+      "id": "aurora/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/mythic-avatar-light.png"
+    },
+    {
+      "id": "aurora/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/mythic-frame-dark.png"
+    },
+    {
+      "id": "aurora/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/mythic-frame-light.png"
+    },
+    {
+      "id": "aurora/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/legendary-avatar-dark.png"
+    },
+    {
+      "id": "aurora/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/legendary-avatar-light.png"
+    },
+    {
+      "id": "aurora/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/aurora/legendary-frame-dark.png"
+    },
+    {
+      "id": "aurora/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/aurora/legendary-frame-light.png"
+    },
+    {
+      "id": "cyberpunk/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/rare-avatar-dark.png"
+    },
+    {
+      "id": "cyberpunk/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/rare-avatar-light.png"
+    },
+    {
+      "id": "cyberpunk/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/rare-frame-dark.png"
+    },
+    {
+      "id": "cyberpunk/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/rare-frame-light.png"
+    },
+    {
+      "id": "cyberpunk/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/epic-avatar-dark.png"
+    },
+    {
+      "id": "cyberpunk/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/epic-avatar-light.png"
+    },
+    {
+      "id": "cyberpunk/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/epic-frame-dark.png"
+    },
+    {
+      "id": "cyberpunk/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/epic-frame-light.png"
+    },
+    {
+      "id": "cyberpunk/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/mythic-avatar-dark.png"
+    },
+    {
+      "id": "cyberpunk/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/mythic-avatar-light.png"
+    },
+    {
+      "id": "cyberpunk/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/mythic-frame-dark.png"
+    },
+    {
+      "id": "cyberpunk/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/mythic-frame-light.png"
+    },
+    {
+      "id": "cyberpunk/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/legendary-avatar-dark.png"
+    },
+    {
+      "id": "cyberpunk/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/legendary-avatar-light.png"
+    },
+    {
+      "id": "cyberpunk/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/cyberpunk/legendary-frame-dark.png"
+    },
+    {
+      "id": "cyberpunk/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/cyberpunk/legendary-frame-light.png"
+    },
+    {
+      "id": "ocean/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/rare-avatar-dark.png"
+    },
+    {
+      "id": "ocean/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/rare-avatar-light.png"
+    },
+    {
+      "id": "ocean/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/rare-frame-dark.png"
+    },
+    {
+      "id": "ocean/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/rare-frame-light.png"
+    },
+    {
+      "id": "ocean/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/epic-avatar-dark.png"
+    },
+    {
+      "id": "ocean/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/epic-avatar-light.png"
+    },
+    {
+      "id": "ocean/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/epic-frame-dark.png"
+    },
+    {
+      "id": "ocean/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/epic-frame-light.png"
+    },
+    {
+      "id": "ocean/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/mythic-avatar-dark.png"
+    },
+    {
+      "id": "ocean/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/mythic-avatar-light.png"
+    },
+    {
+      "id": "ocean/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/mythic-frame-dark.png"
+    },
+    {
+      "id": "ocean/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/mythic-frame-light.png"
+    },
+    {
+      "id": "ocean/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/legendary-avatar-dark.png"
+    },
+    {
+      "id": "ocean/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/legendary-avatar-light.png"
+    },
+    {
+      "id": "ocean/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ocean/legendary-frame-dark.png"
+    },
+    {
+      "id": "ocean/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ocean/legendary-frame-light.png"
+    },
+    {
+      "id": "forest/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/rare-avatar-dark.png"
+    },
+    {
+      "id": "forest/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/rare-avatar-light.png"
+    },
+    {
+      "id": "forest/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/rare-frame-dark.png"
+    },
+    {
+      "id": "forest/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/rare-frame-light.png"
+    },
+    {
+      "id": "forest/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/epic-avatar-dark.png"
+    },
+    {
+      "id": "forest/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/epic-avatar-light.png"
+    },
+    {
+      "id": "forest/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/epic-frame-dark.png"
+    },
+    {
+      "id": "forest/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/epic-frame-light.png"
+    },
+    {
+      "id": "forest/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/mythic-avatar-dark.png"
+    },
+    {
+      "id": "forest/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/mythic-avatar-light.png"
+    },
+    {
+      "id": "forest/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/mythic-frame-dark.png"
+    },
+    {
+      "id": "forest/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/mythic-frame-light.png"
+    },
+    {
+      "id": "forest/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/legendary-avatar-dark.png"
+    },
+    {
+      "id": "forest/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/legendary-avatar-light.png"
+    },
+    {
+      "id": "forest/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/forest/legendary-frame-dark.png"
+    },
+    {
+      "id": "forest/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/forest/legendary-frame-light.png"
+    },
+    {
+      "id": "formal-suits/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/rare-avatar-dark.png"
+    },
+    {
+      "id": "formal-suits/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/rare-avatar-light.png"
+    },
+    {
+      "id": "formal-suits/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/rare-frame-dark.png"
+    },
+    {
+      "id": "formal-suits/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/rare-frame-light.png"
+    },
+    {
+      "id": "formal-suits/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/epic-avatar-dark.png"
+    },
+    {
+      "id": "formal-suits/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/epic-avatar-light.png"
+    },
+    {
+      "id": "formal-suits/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/epic-frame-dark.png"
+    },
+    {
+      "id": "formal-suits/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/epic-frame-light.png"
+    },
+    {
+      "id": "formal-suits/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/mythic-avatar-dark.png"
+    },
+    {
+      "id": "formal-suits/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/mythic-avatar-light.png"
+    },
+    {
+      "id": "formal-suits/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/mythic-frame-dark.png"
+    },
+    {
+      "id": "formal-suits/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/mythic-frame-light.png"
+    },
+    {
+      "id": "formal-suits/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/legendary-avatar-dark.png"
+    },
+    {
+      "id": "formal-suits/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/legendary-avatar-light.png"
+    },
+    {
+      "id": "formal-suits/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/formal-suits/legendary-frame-dark.png"
+    },
+    {
+      "id": "formal-suits/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/formal-suits/legendary-frame-light.png"
+    },
+    {
+      "id": "ninja/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/rare-avatar-dark.png"
+    },
+    {
+      "id": "ninja/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/rare-avatar-light.png"
+    },
+    {
+      "id": "ninja/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/rare-frame-dark.png"
+    },
+    {
+      "id": "ninja/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/rare-frame-light.png"
+    },
+    {
+      "id": "ninja/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/epic-avatar-dark.png"
+    },
+    {
+      "id": "ninja/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/epic-avatar-light.png"
+    },
+    {
+      "id": "ninja/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/epic-frame-dark.png"
+    },
+    {
+      "id": "ninja/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/epic-frame-light.png"
+    },
+    {
+      "id": "ninja/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/mythic-avatar-dark.png"
+    },
+    {
+      "id": "ninja/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/mythic-avatar-light.png"
+    },
+    {
+      "id": "ninja/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/mythic-frame-dark.png"
+    },
+    {
+      "id": "ninja/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/mythic-frame-light.png"
+    },
+    {
+      "id": "ninja/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/legendary-avatar-dark.png"
+    },
+    {
+      "id": "ninja/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/legendary-avatar-light.png"
+    },
+    {
+      "id": "ninja/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ninja/legendary-frame-dark.png"
+    },
+    {
+      "id": "ninja/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ninja/legendary-frame-light.png"
+    },
+    {
+      "id": "hackers/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/rare-avatar-dark.png"
+    },
+    {
+      "id": "hackers/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/rare-avatar-light.png"
+    },
+    {
+      "id": "hackers/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/rare-frame-dark.png"
+    },
+    {
+      "id": "hackers/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/rare-frame-light.png"
+    },
+    {
+      "id": "hackers/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/epic-avatar-dark.png"
+    },
+    {
+      "id": "hackers/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/epic-avatar-light.png"
+    },
+    {
+      "id": "hackers/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/epic-frame-dark.png"
+    },
+    {
+      "id": "hackers/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/epic-frame-light.png"
+    },
+    {
+      "id": "hackers/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/mythic-avatar-dark.png"
+    },
+    {
+      "id": "hackers/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/mythic-avatar-light.png"
+    },
+    {
+      "id": "hackers/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/mythic-frame-dark.png"
+    },
+    {
+      "id": "hackers/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/mythic-frame-light.png"
+    },
+    {
+      "id": "hackers/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/legendary-avatar-dark.png"
+    },
+    {
+      "id": "hackers/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/legendary-avatar-light.png"
+    },
+    {
+      "id": "hackers/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/hackers/legendary-frame-dark.png"
+    },
+    {
+      "id": "hackers/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/hackers/legendary-frame-light.png"
+    },
+    {
+      "id": "electric/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/rare-avatar-dark.png"
+    },
+    {
+      "id": "electric/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/rare-avatar-light.png"
+    },
+    {
+      "id": "electric/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/rare-frame-dark.png"
+    },
+    {
+      "id": "electric/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/rare-frame-light.png"
+    },
+    {
+      "id": "electric/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/epic-avatar-dark.png"
+    },
+    {
+      "id": "electric/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/epic-avatar-light.png"
+    },
+    {
+      "id": "electric/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/epic-frame-dark.png"
+    },
+    {
+      "id": "electric/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/epic-frame-light.png"
+    },
+    {
+      "id": "electric/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/mythic-avatar-dark.png"
+    },
+    {
+      "id": "electric/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/mythic-avatar-light.png"
+    },
+    {
+      "id": "electric/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/mythic-frame-dark.png"
+    },
+    {
+      "id": "electric/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/mythic-frame-light.png"
+    },
+    {
+      "id": "electric/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/legendary-avatar-dark.png"
+    },
+    {
+      "id": "electric/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/legendary-avatar-light.png"
+    },
+    {
+      "id": "electric/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/electric/legendary-frame-dark.png"
+    },
+    {
+      "id": "electric/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/electric/legendary-frame-light.png"
+    },
+    {
+      "id": "racing/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/rare-avatar-dark.png"
+    },
+    {
+      "id": "racing/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/rare-avatar-light.png"
+    },
+    {
+      "id": "racing/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/rare-frame-dark.png"
+    },
+    {
+      "id": "racing/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/rare-frame-light.png"
+    },
+    {
+      "id": "racing/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/epic-avatar-dark.png"
+    },
+    {
+      "id": "racing/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/epic-avatar-light.png"
+    },
+    {
+      "id": "racing/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/epic-frame-dark.png"
+    },
+    {
+      "id": "racing/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/epic-frame-light.png"
+    },
+    {
+      "id": "racing/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/mythic-avatar-dark.png"
+    },
+    {
+      "id": "racing/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/mythic-avatar-light.png"
+    },
+    {
+      "id": "racing/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/mythic-frame-dark.png"
+    },
+    {
+      "id": "racing/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/mythic-frame-light.png"
+    },
+    {
+      "id": "racing/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/legendary-avatar-dark.png"
+    },
+    {
+      "id": "racing/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/legendary-avatar-light.png"
+    },
+    {
+      "id": "racing/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/racing/legendary-frame-dark.png"
+    },
+    {
+      "id": "racing/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/racing/legendary-frame-light.png"
+    },
+    {
+      "id": "bubbles/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/rare-avatar-dark.png"
+    },
+    {
+      "id": "bubbles/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/rare-avatar-light.png"
+    },
+    {
+      "id": "bubbles/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/rare-frame-dark.png"
+    },
+    {
+      "id": "bubbles/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/rare-frame-light.png"
+    },
+    {
+      "id": "bubbles/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/epic-avatar-dark.png"
+    },
+    {
+      "id": "bubbles/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/epic-avatar-light.png"
+    },
+    {
+      "id": "bubbles/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/epic-frame-dark.png"
+    },
+    {
+      "id": "bubbles/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/epic-frame-light.png"
+    },
+    {
+      "id": "bubbles/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/mythic-avatar-dark.png"
+    },
+    {
+      "id": "bubbles/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/mythic-avatar-light.png"
+    },
+    {
+      "id": "bubbles/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/mythic-frame-dark.png"
+    },
+    {
+      "id": "bubbles/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/mythic-frame-light.png"
+    },
+    {
+      "id": "bubbles/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/legendary-avatar-dark.png"
+    },
+    {
+      "id": "bubbles/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/legendary-avatar-light.png"
+    },
+    {
+      "id": "bubbles/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/bubbles/legendary-frame-dark.png"
+    },
+    {
+      "id": "bubbles/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/bubbles/legendary-frame-light.png"
+    },
+    {
+      "id": "crystals/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/rare-avatar-dark.png"
+    },
+    {
+      "id": "crystals/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/rare-avatar-light.png"
+    },
+    {
+      "id": "crystals/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/rare-frame-dark.png"
+    },
+    {
+      "id": "crystals/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/rare-frame-light.png"
+    },
+    {
+      "id": "crystals/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/epic-avatar-dark.png"
+    },
+    {
+      "id": "crystals/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/epic-avatar-light.png"
+    },
+    {
+      "id": "crystals/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/epic-frame-dark.png"
+    },
+    {
+      "id": "crystals/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/epic-frame-light.png"
+    },
+    {
+      "id": "crystals/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/mythic-avatar-dark.png"
+    },
+    {
+      "id": "crystals/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/mythic-avatar-light.png"
+    },
+    {
+      "id": "crystals/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/mythic-frame-dark.png"
+    },
+    {
+      "id": "crystals/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/mythic-frame-light.png"
+    },
+    {
+      "id": "crystals/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/legendary-avatar-dark.png"
+    },
+    {
+      "id": "crystals/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/legendary-avatar-light.png"
+    },
+    {
+      "id": "crystals/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/crystals/legendary-frame-dark.png"
+    },
+    {
+      "id": "crystals/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/crystals/legendary-frame-light.png"
+    },
+    {
+      "id": "elements/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/rare-avatar-dark.png"
+    },
+    {
+      "id": "elements/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/rare-avatar-light.png"
+    },
+    {
+      "id": "elements/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/rare-frame-dark.png"
+    },
+    {
+      "id": "elements/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/rare-frame-light.png"
+    },
+    {
+      "id": "elements/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/epic-avatar-dark.png"
+    },
+    {
+      "id": "elements/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/epic-avatar-light.png"
+    },
+    {
+      "id": "elements/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/epic-frame-dark.png"
+    },
+    {
+      "id": "elements/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/epic-frame-light.png"
+    },
+    {
+      "id": "elements/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/mythic-avatar-dark.png"
+    },
+    {
+      "id": "elements/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/mythic-avatar-light.png"
+    },
+    {
+      "id": "elements/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/mythic-frame-dark.png"
+    },
+    {
+      "id": "elements/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/mythic-frame-light.png"
+    },
+    {
+      "id": "elements/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/legendary-avatar-dark.png"
+    },
+    {
+      "id": "elements/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/legendary-avatar-light.png"
+    },
+    {
+      "id": "elements/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/elements/legendary-frame-dark.png"
+    },
+    {
+      "id": "elements/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/elements/legendary-frame-light.png"
+    },
+    {
+      "id": "anime_animal_girls/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/rare-avatar-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/rare-avatar-light.png"
+    },
+    {
+      "id": "anime_animal_girls/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/rare-frame-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/rare-frame-light.png"
+    },
+    {
+      "id": "anime_animal_girls/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/epic-avatar-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/epic-avatar-light.png"
+    },
+    {
+      "id": "anime_animal_girls/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/epic-frame-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/epic-frame-light.png"
+    },
+    {
+      "id": "anime_animal_girls/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/mythic-avatar-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/mythic-avatar-light.png"
+    },
+    {
+      "id": "anime_animal_girls/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/mythic-frame-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/mythic-frame-light.png"
+    },
+    {
+      "id": "anime_animal_girls/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/legendary-avatar-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/legendary-avatar-light.png"
+    },
+    {
+      "id": "anime_animal_girls/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/anime_animal_girls/legendary-frame-dark.png"
+    },
+    {
+      "id": "anime_animal_girls/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/anime_animal_girls/legendary-frame-light.png"
+    },
+    {
+      "id": "military/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/rare-avatar-dark.png"
+    },
+    {
+      "id": "military/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/military/rare-avatar-light.png"
+    },
+    {
+      "id": "military/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/rare-frame-dark.png"
+    },
+    {
+      "id": "military/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/military/rare-frame-light.png"
+    },
+    {
+      "id": "military/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/epic-avatar-dark.png"
+    },
+    {
+      "id": "military/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/military/epic-avatar-light.png"
+    },
+    {
+      "id": "military/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/epic-frame-dark.png"
+    },
+    {
+      "id": "military/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/military/epic-frame-light.png"
+    },
+    {
+      "id": "military/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/mythic-avatar-dark.png"
+    },
+    {
+      "id": "military/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/military/mythic-avatar-light.png"
+    },
+    {
+      "id": "military/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/mythic-frame-dark.png"
+    },
+    {
+      "id": "military/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/military/mythic-frame-light.png"
+    },
+    {
+      "id": "military/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/legendary-avatar-dark.png"
+    },
+    {
+      "id": "military/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/military/legendary-avatar-light.png"
+    },
+    {
+      "id": "military/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/military/legendary-frame-dark.png"
+    },
+    {
+      "id": "military/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/military/legendary-frame-light.png"
+    },
+    {
+      "id": "ww2/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/rare-avatar-dark.png"
+    },
+    {
+      "id": "ww2/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/rare-avatar-light.png"
+    },
+    {
+      "id": "ww2/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/rare-frame-dark.png"
+    },
+    {
+      "id": "ww2/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/rare-frame-light.png"
+    },
+    {
+      "id": "ww2/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/epic-avatar-dark.png"
+    },
+    {
+      "id": "ww2/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/epic-avatar-light.png"
+    },
+    {
+      "id": "ww2/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/epic-frame-dark.png"
+    },
+    {
+      "id": "ww2/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/epic-frame-light.png"
+    },
+    {
+      "id": "ww2/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/mythic-avatar-dark.png"
+    },
+    {
+      "id": "ww2/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/mythic-avatar-light.png"
+    },
+    {
+      "id": "ww2/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/mythic-frame-dark.png"
+    },
+    {
+      "id": "ww2/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/mythic-frame-light.png"
+    },
+    {
+      "id": "ww2/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/legendary-avatar-dark.png"
+    },
+    {
+      "id": "ww2/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/legendary-avatar-light.png"
+    },
+    {
+      "id": "ww2/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/ww2/legendary-frame-dark.png"
+    },
+    {
+      "id": "ww2/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/ww2/legendary-frame-light.png"
+    },
+    {
+      "id": "space_operation/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/rare-avatar-dark.png"
+    },
+    {
+      "id": "space_operation/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/rare-avatar-light.png"
+    },
+    {
+      "id": "space_operation/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/rare-frame-dark.png"
+    },
+    {
+      "id": "space_operation/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/rare-frame-light.png"
+    },
+    {
+      "id": "space_operation/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/epic-avatar-dark.png"
+    },
+    {
+      "id": "space_operation/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/epic-avatar-light.png"
+    },
+    {
+      "id": "space_operation/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/epic-frame-dark.png"
+    },
+    {
+      "id": "space_operation/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/epic-frame-light.png"
+    },
+    {
+      "id": "space_operation/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/mythic-avatar-dark.png"
+    },
+    {
+      "id": "space_operation/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/mythic-avatar-light.png"
+    },
+    {
+      "id": "space_operation/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/mythic-frame-dark.png"
+    },
+    {
+      "id": "space_operation/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/mythic-frame-light.png"
+    },
+    {
+      "id": "space_operation/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/legendary-avatar-dark.png"
+    },
+    {
+      "id": "space_operation/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/legendary-avatar-light.png"
+    },
+    {
+      "id": "space_operation/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/space_operation/legendary-frame-dark.png"
+    },
+    {
+      "id": "space_operation/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/space_operation/legendary-frame-light.png"
+    },
+    {
+      "id": "storybook/rare/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/rare-avatar-dark.png"
+    },
+    {
+      "id": "storybook/rare/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/rare-avatar-light.png"
+    },
+    {
+      "id": "storybook/rare/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/rare-frame-dark.png"
+    },
+    {
+      "id": "storybook/rare/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/rare-frame-light.png"
+    },
+    {
+      "id": "storybook/epic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/epic-avatar-dark.png"
+    },
+    {
+      "id": "storybook/epic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/epic-avatar-light.png"
+    },
+    {
+      "id": "storybook/epic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/epic-frame-dark.png"
+    },
+    {
+      "id": "storybook/epic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/epic-frame-light.png"
+    },
+    {
+      "id": "storybook/mythic/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/mythic-avatar-dark.png"
+    },
+    {
+      "id": "storybook/mythic/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/mythic-avatar-light.png"
+    },
+    {
+      "id": "storybook/mythic/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/mythic-frame-dark.png"
+    },
+    {
+      "id": "storybook/mythic/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/mythic-frame-light.png"
+    },
+    {
+      "id": "storybook/legendary/avatar",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/legendary-avatar-dark.png"
+    },
+    {
+      "id": "storybook/legendary/avatar",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/legendary-avatar-light.png"
+    },
+    {
+      "id": "storybook/legendary/frame",
+      "background": "dark",
+      "file": "AURA Profile/previews/storybook/legendary-frame-dark.png"
+    },
+    {
+      "id": "storybook/legendary/frame",
+      "background": "light",
+      "file": "AURA Profile/previews/storybook/legendary-frame-light.png"
+    }
+  ],
+  "errors": []
+}

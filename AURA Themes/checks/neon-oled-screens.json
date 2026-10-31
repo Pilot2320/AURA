@@ -1,0 +1,162 @@
+[
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "chat"
+  },
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "shop"
+  },
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "profile"
+  },
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "voice"
+  },
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      },
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "settings"
+  },
+  {
+    "body": "rgb(0, 0, 0)",
+    "glass": "on",
+    "overflow": false,
+    "panels": [
+      {
+        "bg": "rgb(0, 0, 0)",
+        "image": "none"
+      }
+    ],
+    "screen": "login"
+  }
+]
