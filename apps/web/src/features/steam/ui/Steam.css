@@ -4,6 +4,59 @@
   gap: 20px;
   min-width: 0;
 }
+.steam-settings .sgroup__body {
+  padding: clamp(14px, 3vw, 22px);
+}
+.steam-settings__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--divider);
+}
+.steam-settings__identity > div {
+  min-width: 0;
+}
+.steam-settings__identity p,
+.steam-settings__privacy p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-sub);
+  overflow-wrap: anywhere;
+}
+.steam-settings__mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: var(--radius-control);
+  color: var(--accent-text);
+  background: rgb(var(--accent-rgb) / 0.1);
+}
+.steam-settings__privacy {
+  display: grid;
+  gap: 10px;
+}
+.steam-settings__privacy > .caps {
+  color: var(--text-sub);
+}
+.steam-settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.steam-card__empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 8px 0;
+  line-height: 1.6;
+}
+.steam-card__empty > svg {
+  color: var(--accent-text);
+}
 .steam-settings__form > .btn {
   justify-self: start;
 }
@@ -91,5 +144,8 @@
 @media (max-width: 480px) {
   .steam-card {
     padding: 16px;
+  }
+  .steam-settings__actions > .btn {
+    flex: 1 1 180px;
   }
 }

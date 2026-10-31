@@ -2,6 +2,8 @@ import type { SVGProps } from 'react'
 
 /** Иконки — набор путей в одном месте. Новая иконка = новая строка в `paths`. */
 const paths = {
+  gamepad:
+    '<path d="M7 7h10c2 0 3 2 3.5 4l1 6c.4 2-1.5 3-3 1l-2-2h-9l-2 2c-1.5 2-3.4 1-3-1l1-6C4 9 5 7 7 7zM6 11h4M8 9v4M16 10h.01M18 12h.01"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   bell: '<path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

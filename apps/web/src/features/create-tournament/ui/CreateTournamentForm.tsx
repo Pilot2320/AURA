@@ -55,6 +55,8 @@ export function CreateTournamentForm({
   const delivered = useRef('')
   const aurons = amount.trim() === '0' || !amount.trim() ? 0 : parseAurons(amount)
   const sponsor = sponsored && cap.data?.manageShop === true && !cap.isError
+  const balance = wallet.isError ? undefined : wallet.data?.balance
+  const remaining = balance === undefined || aurons === null ? undefined : balance - (sponsor ? 0 : aurons)
   const blocked = !!pending || operation.isPending || !!storageError
   useEffect(() => {
     const result = operation.data?.tournament
@@ -134,83 +136,122 @@ export function CreateTournamentForm({
       {storageError && <p role="alert">{storageError}</p>}
       <form className="tour-form" onSubmit={submit}>
         <fieldset disabled={blocked || create.isPending}>
-          <Field
-            label="Название"
-            placeholder="Название турнира"
-            maxLength={60}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            error={errors.title}
-            attempt={attempt}
-            autoFocus
-          />
-          <Field
-            label="Начало"
-            type="datetime-local"
-            value={startsAt}
-            min={localInput(new Date())}
-            onChange={(e) => setStartsAt(e.target.value)}
-            error={errors.startsAt}
-            attempt={attempt}
-          />
-          <div className="tour-form__row">
-            <span className="caps tour-form__label" id="tour-size">
-              Команд
-            </span>
-            <Select aria-labelledby="tour-size" value={teamsMax} options={sizes} onChange={setTeamsMax} />
-          </div>
-          <Field
-            label="Приз"
-            placeholder="Что получит победитель"
-            maxLength={60}
-            value={prize}
-            onChange={(e) => setPrize(e.target.value)}
-            error={errors.prize}
-            attempt={attempt}
-          />
-          <div className="tour-prize">
-            <span className="caps">Призовой фонд</span>
-            <b>{wallet.data ? `${wallet.data.balance.toLocaleString('ru')} А` : '—'}</b>
-            <p>Доступно на вашем балансе</p>
-          </div>
-          {wallet.isError && (
-            <div role="status">
-              <p>Баланс не загрузился. Турнир без Ауронов можно создать.</p>
-              <Button onClick={() => void wallet.refetch()}>Обновить баланс</Button>
+          <section className="tour-form__section" aria-labelledby="tour-details">
+            <header>
+              <span className="tour-form__step" aria-hidden="true">
+                01
+              </span>
+              <div>
+                <h2 id="tour-details">О турнире</h2>
+                <p>Название, время старта и размер сетки.</p>
+              </div>
+            </header>
+            <Field
+              label="Название"
+              placeholder="Название турнира"
+              maxLength={60}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              error={errors.title}
+              attempt={attempt}
+            />
+            <Field
+              label="Начало"
+              type="datetime-local"
+              value={startsAt}
+              min={localInput(new Date())}
+              onChange={(e) => setStartsAt(e.target.value)}
+              error={errors.startsAt}
+              attempt={attempt}
+            />
+            <div className="tour-form__row">
+              <span className="caps tour-form__label" id="tour-size">
+                Команд
+              </span>
+              <Select aria-labelledby="tour-size" value={teamsMax} options={sizes} onChange={setTeamsMax} />
             </div>
-          )}
-          <Field
-            label="Ауроны победителю"
-            value={amount}
-            inputMode="numeric"
-            onChange={(e) => setAmount(e.target.value)}
-            error={errors.amount}
-            attempt={attempt}
-            hint="0 — без денежного приза. Сумма будет зарезервирована при создании."
-          />
-          {cap.data?.manageShop && !cap.isError && (
-            <SettingsRow
-              label="Спонсорский приз AURA"
-              description="Без списания с вашего кошелька. Разрешение проверяется сервером."
-            >
-              {(id) => (
-                <Switch checked={sponsor} onChange={setSponsored} labelledBy={id} disabled={blocked} />
-              )}
-            </SettingsRow>
-          )}
-          <p className="tour-prize__note">
-            Денежный приз получает один зарегистрированный участник. Для командного турнира — выбранный
-            капитан. При отмене обычный резерв возвращается создателю.
-          </p>
+          </section>
+          <section className="tour-form__section" aria-labelledby="tour-reward">
+            <header>
+              <span className="tour-form__step" aria-hidden="true">
+                02
+              </span>
+              <div>
+                <h2 id="tour-reward">Награда победителю</h2>
+                <p>Текстовый приз и необязательный фонд в Ауронах.</p>
+              </div>
+            </header>
+            <Field
+              label="Приз"
+              placeholder="Что получит победитель"
+              maxLength={60}
+              value={prize}
+              onChange={(e) => setPrize(e.target.value)}
+              error={errors.prize}
+              attempt={attempt}
+            />
+            <div className="tour-prize">
+              <div>
+                <span className="caps">Ваш баланс</span>
+                <b>
+                  {balance !== undefined ? `${balance.toLocaleString('ru')} А` : wallet.isPending ? '…' : '—'}
+                </b>
+              </div>
+              <div>
+                <span className="caps">
+                  {remaining !== undefined && remaining < 0 ? 'Не хватает' : 'После резерва'}
+                </span>
+                <strong data-insufficient={remaining !== undefined && remaining < 0 ? '' : undefined}>
+                  {remaining === undefined ? '—' : `${Math.abs(remaining).toLocaleString('ru')} А`}
+                </strong>
+              </div>
+            </div>
+            {wallet.isError && (
+              <div role="status">
+                <p>Баланс не загрузился. Турнир без Ауронов можно создать.</p>
+                <Button onClick={() => void wallet.refetch()}>Обновить баланс</Button>
+              </div>
+            )}
+            <Field
+              label="Ауроны победителю"
+              value={amount}
+              inputMode="numeric"
+              onChange={(e) => setAmount(e.target.value)}
+              error={errors.amount}
+              attempt={attempt}
+              hint="0 — без денежного приза. Сумма будет зарезервирована при создании."
+            />
+            {cap.data?.manageShop && !cap.isError && (
+              <SettingsRow
+                label="Спонсорский приз AURA"
+                description="Без списания с вашего кошелька. Разрешение проверяется сервером."
+              >
+                {(id) => (
+                  <Switch checked={sponsor} onChange={setSponsored} labelledBy={id} disabled={blocked} />
+                )}
+              </SettingsRow>
+            )}
+            <p className="tour-prize__note">
+              Денежный приз получает один зарегистрированный участник. Для командного турнира — выбранный
+              капитан. При отмене обычный резерв возвращается создателю.
+            </p>
+          </section>
         </fieldset>
-        <Button
-          type="submit"
-          variant="primary"
-          loading={create.isPending || operation.isPending}
-          disabled={blocked}
-        >
-          Создать турнир
-        </Button>
+        <footer className="tour-form__actions">
+          <p>
+            {aurons && aurons > 0
+              ? 'Перед созданием покажем сумму и попросим подтвердить приз.'
+              : 'Без денежного приза: Ауроны с вашего баланса не списываются.'}
+          </p>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={create.isPending || operation.isPending}
+            disabled={blocked}
+          >
+            Создать турнир
+          </Button>
+        </footer>
       </form>
       {confirm && (
         <ShopDialog title="Подтвердить призовой турнир" onClose={() => setConfirm(null)}>

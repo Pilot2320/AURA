@@ -5,10 +5,19 @@ import { useSession } from '@/entities/session'
 import { linkSteam, steamHours, steamQueries, unlinkSteam } from '@/entities/steam'
 import { ApiError } from '@/shared/api'
 import { useSettingsNav } from '@/shared/lib/settings'
-import { Button, Field, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
+import { Button, Field, Icon, Select, SettingsGroup } from '@/shared/ui'
+import { type SteamDraft, steamDraft } from '../model/draft'
 import './Steam.css'
 
-export function SteamCard({ userId, self = false }: { userId: string; self?: boolean }) {
+export function SteamCard({
+  userId,
+  self = false,
+  settings = false,
+}: {
+  userId: string
+  self?: boolean
+  settings?: boolean
+}) {
   const uid = useSession((s) => s.user?.id ?? '')
   const q = useInfiniteQuery(steamQueries.profile(uid, userId))
   const nav = useSettingsNav()
@@ -23,16 +32,20 @@ export function SteamCard({ userId, self = false }: { userId: string; self?: boo
           <span className="caps">Игровая библиотека</span>
           <h2>Steam</h2>
         </div>
-        {self && (
+        {self && !settings && (
           <Button size="sm" variant="ghost" onClick={() => nav.openUser('steam')}>
             Настроить
           </Button>
         )}
       </header>
       {q.isPending ? (
-        <p role="status">Загружаем профиль Steam…</p>
+        <div className="steam-card__empty" role="status">
+          <Icon name="gamepad" size={28} />
+          <p>Загружаем профиль Steam…</p>
+        </div>
       ) : q.isError ? (
-        <div role="status">
+        <div className="steam-card__empty" role="status">
+          <Icon name="gamepad" size={28} />
           <p>
             {q.error instanceof ApiError && q.error.code === 'steam_not_configured'
               ? 'Данные Steam пока недоступны. Попробуйте позже.'
@@ -43,11 +56,14 @@ export function SteamCard({ userId, self = false }: { userId: string; self?: boo
           </Button>
         </div>
       ) : !profile ? (
-        <p>
-          {self
-            ? 'Добавьте ссылку на Steam, чтобы показать игры и время в них.'
-            : 'Игрок не поделился профилем Steam.'}
-        </p>
+        <div className="steam-card__empty">
+          <Icon name="gamepad" size={28} />
+          <p>
+            {self
+              ? 'Добавьте ссылку на Steam, чтобы показать игры и время в них.'
+              : 'Игрок не поделился профилем Steam.'}
+          </p>
+        </div>
       ) : (
         <>
           <div className="steam-card__head">
@@ -122,21 +138,39 @@ export function SteamCard({ userId, self = false }: { userId: string; self?: boo
 export function SteamSettings() {
   const uid = useSession((s) => s.user?.id ?? '')
   const qc = useQueryClient()
-  const [input, setInput] = useState('')
-  const [shared, setShared] = useState(false)
+  const profileQuery = useInfiniteQuery(steamQueries.profile(uid, uid))
+  const profile = profileQuery.data?.pages[0]
+  const [draft, setDraft] = useState<Partial<SteamDraft> | null>(null)
+  const [saved, setSaved] = useState<{ steamId: string; shared: boolean } | null | undefined>(undefined)
+  const [savedAt, setSavedAt] = useState(0)
+  // A background refresh may update the pristine form, but never overwrite an edited draft.
+  const current =
+    saved !== undefined && (profileQuery.isError || profileQuery.dataUpdatedAt <= savedAt)
+      ? saved
+      : profileQuery.isError
+        ? undefined
+        : profile
+  const base = steamDraft(current)
+  const mayHaveLink = current ? true : current === undefined && profileQuery.isError
+  const input = draft?.input ?? base.input
+  const shared = draft?.shared !== undefined ? draft.shared : base.shared
+  const dirty = input.trim() !== base.input || shared !== base.shared
+  const valid = !!input.trim() && shared !== null
   const [confirmRemove, setConfirmRemove] = useState(false)
-  const [saved, setSaved] = useState<{ steamId: string; shared: boolean } | null>(null)
   const operation = useMutation({
     retry: false,
     mutationFn: async (remove: boolean) => {
       const account = uid
       if (remove) await unlinkSteam()
-      const result = remove ? null : await linkSteam(input.trim(), shared)
+      if (!remove && shared === null) throw new Error('Выберите, кому виден профиль Steam.')
+      const result = remove ? null : await linkSteam(input.trim(), shared === true)
       if (useSession.getState().user?.id !== account) throw new Error('Аккаунт изменился.')
       return result
     },
     onSuccess: (result) => {
       setSaved(result)
+      setSavedAt(profileQuery.dataUpdatedAt)
+      setDraft(null)
       setConfirmRemove(false)
       void qc.invalidateQueries({ queryKey: ['steam', uid] })
       void qc.invalidateQueries({ queryKey: economyKeys.all(uid) })
@@ -144,7 +178,7 @@ export function SteamSettings() {
   })
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (input.trim()) operation.mutate(false)
+    if (valid && dirty && !operation.isPending) operation.mutate(false)
   }
   return (
     <div className="steam-settings">
@@ -153,6 +187,23 @@ export function SteamSettings() {
         description="Ссылка на открытые данные. Это не вход через Steam и не подтверждение владения аккаунтом."
       >
         <form className="steam-settings__form" onSubmit={submit}>
+          <div className="steam-settings__identity">
+            <span className="steam-settings__mark" aria-hidden="true">
+              <Icon name="gamepad" size={25} />
+            </span>
+            <div>
+              <b>
+                {base.input
+                  ? 'Ссылка сохранена'
+                  : profileQuery.isPending
+                    ? 'Проверяем профиль'
+                    : profileQuery.isError && saved === undefined
+                      ? 'Не удалось прочитать текущую ссылку'
+                      : 'Добавьте свой Steam'}
+              </b>
+              <p>{base.input ? `SteamID ${base.input}` : 'Игры и время в них появятся в профиле AURA.'}</p>
+            </div>
+          </div>
           <Field
             label="SteamID64 или ссылка на профиль"
             value={input}
@@ -160,23 +211,55 @@ export function SteamSettings() {
             placeholder="https://steamcommunity.com/id/…"
             disabled={operation.isPending}
             onChange={(e) => {
-              setInput(e.target.value)
+              setDraft((previous) => ({ ...previous, input: e.target.value }))
               operation.reset()
             }}
           />
-          <SettingsRow
-            label="Показывать другим игрокам"
-            description="При сохранении выбранная видимость заменяет прежнюю."
-          >
-            {(id) => (
-              <Switch checked={shared} onChange={setShared} labelledBy={id} disabled={operation.isPending} />
+          <div className="steam-settings__privacy">
+            <span className="caps" id="steam-privacy">
+              Кому виден Steam
+            </span>
+            <Select
+              aria-labelledby="steam-privacy"
+              value={shared === null ? '' : shared ? 'shared' : 'private'}
+              options={[
+                { value: '', label: 'Выберите видимость' },
+                { value: 'private', label: 'Только мне' },
+                { value: 'shared', label: 'Всем игрокам' },
+              ]}
+              disabled={operation.isPending}
+              onChange={(value) => {
+                setDraft((previous) => ({ ...previous, shared: value === '' ? null : value === 'shared' }))
+                operation.reset()
+              }}
+            />
+            <p>
+              {shared === null
+                ? 'Текущая видимость неизвестна. Выберите её перед сохранением.'
+                : shared
+                  ? 'Другие игроки увидят открытую статистику в вашем профиле.'
+                  : 'Ссылка и статистика доступны только вам в AURA.'}
+            </p>
+          </div>
+          <div className="steam-settings__actions">
+            <Button type="submit" variant="primary" loading={operation.isPending} disabled={!valid || !dirty}>
+              Сохранить Steam
+            </Button>
+            {draft && (
+              <Button
+                variant="ghost"
+                disabled={operation.isPending}
+                onClick={() => {
+                  setDraft(null)
+                  operation.reset()
+                }}
+              >
+                Отменить изменения
+              </Button>
             )}
-          </SettingsRow>
-          <Button type="submit" variant="primary" loading={operation.isPending} disabled={!input.trim()}>
-            Сохранить Steam
-          </Button>
+          </div>
         </form>
-        {saved && (
+        {operation.isSuccess && saved && (
           <p role="status">
             Сохранён Steam {saved.steamId}. {saved.shared ? 'Открыт другим игрокам.' : 'Виден только вам.'}
           </p>
@@ -184,28 +267,30 @@ export function SteamSettings() {
         {operation.isSuccess && saved === null && <p role="status">Ссылка Steam удалена.</p>}
         {operation.error && <p role="alert">{operation.error.message}</p>}
       </SettingsGroup>
-      <SteamCard userId={uid} />
-      <SettingsGroup
-        title="Отвязать Steam"
-        description="Игры и аккаунт Steam сохранятся. Из AURA будет удалена только ссылка."
-        tone="danger"
-      >
-        {confirmRemove ? (
-          <div className="steam-card__head">
-            <p>Удалить ссылку Steam из профиля AURA?</p>
-            <Button disabled={operation.isPending} onClick={() => setConfirmRemove(false)}>
-              Оставить
+      <SteamCard userId={uid} self settings />
+      {mayHaveLink && (
+        <SettingsGroup
+          title="Отвязать Steam"
+          description="Игры и аккаунт Steam сохранятся. Из AURA будет удалена только ссылка."
+          tone="danger"
+        >
+          {confirmRemove ? (
+            <div className="steam-card__head">
+              <p>Удалить ссылку Steam из профиля AURA?</p>
+              <Button disabled={operation.isPending} onClick={() => setConfirmRemove(false)}>
+                Оставить
+              </Button>
+              <Button variant="danger" loading={operation.isPending} onClick={() => operation.mutate(true)}>
+                Да, отвязать
+              </Button>
+            </div>
+          ) : (
+            <Button variant="ghost" onClick={() => setConfirmRemove(true)}>
+              Отвязать Steam
             </Button>
-            <Button loading={operation.isPending} onClick={() => operation.mutate(true)}>
-              Да, отвязать
-            </Button>
-          </div>
-        ) : (
-          <Button variant="ghost" onClick={() => setConfirmRemove(true)}>
-            Отвязать Steam
-          </Button>
-        )}
-      </SettingsGroup>
+          )}
+        </SettingsGroup>
+      )}
     </div>
   )
 }

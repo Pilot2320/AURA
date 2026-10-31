@@ -21,25 +21,45 @@ test('Steam settings persist explicit privacy, survive unavailable statistics, a
   await page.getByLabel('SteamID64 или ссылка на профиль').fill('76561198000000000')
   await expect(page.locator('.sheet__head')).toContainText(a.nickname)
   await expect(page.getByLabel('SteamID64 или ссылка на профиль')).toHaveValue('76561198000000000')
+  await page.getByRole('combobox', { name: 'Кому виден Steam' }).click()
+  await page.getByRole('option', { name: 'Только мне', exact: true }).click()
   const saved = page.waitForResponse(
     (r) => r.url().endsWith('/api/users/me/steam') && r.request().method() === 'PUT',
   )
   await page.getByRole('button', { name: 'Сохранить Steam', exact: true }).click()
   expect((await saved).ok()).toBeTruthy()
   await expect(page.getByText('Сохранён Steam 76561198000000000. Виден только вам.')).toBeVisible()
+  await expect(page.getByLabel('SteamID64 или ссылка на профиль')).toHaveValue('76561198000000000')
+  await expect(page.getByRole('button', { name: 'Сохранить Steam', exact: true })).toBeDisabled()
+  await page.getByLabel('SteamID64 или ссылка на профиль').fill('76561198000000001')
+  await page.getByRole('button', { name: 'Отменить изменения', exact: true }).click()
+  await expect(page.getByLabel('SteamID64 или ссылка на профиль')).toHaveValue('76561198000000000')
   expect((await request.get(`/api/users/${a.user.id}/steam`, { headers: b.headers })).status()).toBe(404)
   await assertFits(page, '.steam-settings')
   await assertFits(page, '.steam-card')
   await page.screenshot({ path: `tests/system/.state/steam-settings-${info.project.name}.png` })
-  await page.getByRole('switch', { name: 'Показывать другим игрокам' }).click()
+  await page.getByRole('combobox', { name: 'Кому виден Steam' }).click()
+  await page.getByRole('option', { name: 'Всем игрокам', exact: true }).click()
   const share = page.waitForResponse(
     (r) => r.url().endsWith('/api/users/me/steam') && r.request().method() === 'PUT',
   )
   await page.getByRole('button', { name: 'Сохранить Steam', exact: true }).click()
   expect(await (await share).json()).toMatchObject({ shared: true, ownershipVerified: false })
+  await expect(page.getByText('Сохранён Steam 76561198000000000. Открыт другим игрокам.')).toBeVisible()
+  const statistics = await page.request.get('/api/users/me/steam', { headers: a.headers })
+  if (statistics.status() === 503) {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.steam-settings__identity')).toContainText(
+      'Не удалось прочитать текущую ссылку',
+    )
+    await page.getByLabel('SteamID64 или ссылка на профиль').fill('76561198000000000')
+    await expect(page.getByRole('button', { name: 'Сохранить Steam', exact: true })).toBeDisabled()
+    await expect(page.getByRole('combobox', { name: 'Кому виден Steam' })).toHaveText('Выберите видимость')
+  }
   await page.getByRole('button', { name: 'Отвязать Steam', exact: true }).click()
   await page.getByRole('button', { name: 'Да, отвязать' }).click()
   await expect(page.getByText('Ссылка Steam удалена.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Отвязать Steam', exact: true })).toHaveCount(0)
   expect((await page.request.get('/api/users/me/steam', { headers: a.headers })).status()).toBe(404)
   await page.goto(`/u/${a.user.id}`, { waitUntil: 'domcontentloaded' })
   await expect(page.getByText('Добавьте ссылку на Steam, чтобы показать игры и время в них.')).toBeVisible()
@@ -73,10 +93,23 @@ test('tournament reserve creation survives a lost response and reload with one o
   })
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto(`/g/${guild.id}/t/new`, { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'Новый турнир', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('INPUT')
   await page.getByLabel('Название', { exact: true }).fill('QA призовой экран')
   await page.getByLabel('Приз', { exact: true }).fill('Капитану команды')
   await page.getByLabel('Ауроны победителю').fill('100')
   await expect(page.locator('.tour-prize b')).toHaveText('1 025 А')
+  await expect(page.locator('.tour-prize strong')).toHaveText('925 А')
+  for (const width of [320, 768, 1600]) {
+    await page.setViewportSize({ width, height: width === 1600 ? 1000 : 740 })
+    await assertFits(page, '.tour-form')
+    for (const section of await page.locator('.tour-form__section').all()) {
+      const box = await section.boundingBox()
+      expect(box?.x).toBeGreaterThanOrEqual(0)
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 740 })
   await expect(page.getByRole('switch', { name: 'Спонсорский приз AURA' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Создать турнир', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Подтвердить призовой турнир' })).toBeVisible()

@@ -1,17 +1,41 @@
+.tour-new-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
 .tour-new {
+  container: tournament-form / inline-size;
   display: grid;
   align-content: start;
-  gap: 18px;
-  padding: 24px 28px;
+  gap: 24px;
+  height: 100%;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 32px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 20px;
 }
-.tour-new h1 {
-  font-size: 20px;
+.tour-new__intro .caps {
+  color: var(--accent-text);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.tour-new__intro h1 {
+  font-size: clamp(25px, 3vw, 36px);
   font-weight: 800;
+  line-height: 1.15;
+  margin: 8px 0 12px;
 }
-.tour-new > p {
-  max-width: 460px;
+.tour-new__intro p {
+  max-width: 550px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-sub);
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .tour-new {
+    padding: 18px 12px;
+  }
 }
