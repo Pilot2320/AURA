@@ -69,7 +69,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
               <Button onClick={() => void cap.refetch()}>Повторить</Button>
             </>
           ) : cap.data?.manageShop ? (
-            <Link to="/shop/manage" search={{}} className="btn btn--primary">
+            <Link to="/shop/manage" search={{}} className="btn btn--primary btn--md">
               Открыть управление
             </Link>
           ) : (

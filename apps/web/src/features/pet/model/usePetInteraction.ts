@@ -23,6 +23,7 @@ export function usePetInteraction(item: PetItem, active = true) {
     active && visible && !!renderer?.animated && mode !== 'reduced' && !(mode === 'system' && systemReduced)
   const [mood, setMood] = useState<PetMood>('idle')
   const [notice, setNotice] = useState('')
+  const [loadingVoice, setLoadingVoice] = useState(false)
   const eyesRef = useRef<SVGGElement>(null)
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const moodTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -52,6 +53,7 @@ export function usePetInteraction(item: PetItem, active = true) {
     clickTimer.current = undefined
     clearTimeout(moodTimer.current)
     setMood('idle')
+    setLoadingVoice(false)
     return () => {
       clearTimeout(clickTimer.current)
       clickTimer.current = undefined
@@ -82,29 +84,41 @@ export function usePetInteraction(item: PetItem, active = true) {
       return
     }
     setNotice('')
-    react('voice')
     audio.current?.abort()
     const controller = new AbortController()
     audio.current = controller
-    const pitch = { blue: 1, pink: 1.07, red: 0.94, gold: 1.14 }[renderer.rarity]
-    void playPetVoice(renderer.species, pitch, controller.signal).catch(() => {
-      if (!controller.signal.aborted)
-        setNotice('Браузер не разрешил звук. Попробуйте кнопку «Голос» ещё раз.')
-    })
+    setLoadingVoice(true)
+    void playPetVoice(renderer.species, 1, controller.signal)
+      .then((started) => {
+        if (!controller.signal.aborted && started) react('voice')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setNotice('Не удалось загрузить или включить звук. Попробуйте кнопку «Голос» ещё раз.')
+      })
+      .finally(() => {
+        if (audio.current === controller) setLoadingVoice(false)
+      })
   }
   const click = (event: MouseEvent) => {
     if (event.detail === 0) return pet()
-    if (clickTimer.current !== undefined) return voice()
+    // Native click count survives a delayed main thread; timer-only recognition missed WebKit double clicks.
+    if (event.detail === 2 || clickTimer.current !== undefined) return voice()
+    if (event.detail > 2) return cancelClick()
     clickTimer.current = setTimeout(() => {
       clickTimer.current = undefined
       pet()
-    }, 320)
+    }, 500)
   }
   const gaze = (event: PointerEvent<HTMLElement>) => {
     if (!animate || event.pointerType !== 'mouse' || !eyesRef.current) return
     const rect = event.currentTarget.getBoundingClientRect()
-    const x = Math.max(-3, Math.min(3, ((event.clientX - rect.x - rect.width / 2) / rect.width) * 6))
-    const y = Math.max(-2, Math.min(2, ((event.clientY - rect.y - rect.height / 2) / rect.height) * 4))
+    const x = Math.round(
+      Math.max(-1, Math.min(1, ((event.clientX - rect.x - rect.width / 2) / rect.width) * 2)),
+    )
+    const y = Math.round(
+      Math.max(-1, Math.min(1, ((event.clientY - rect.y - rect.height / 2) / rect.height) * 2)),
+    )
     eyesRef.current.setAttribute('transform', `translate(${x} ${y})`)
   }
   return {
@@ -112,6 +126,7 @@ export function usePetInteraction(item: PetItem, active = true) {
     animate,
     mood,
     notice,
+    loadingVoice,
     eyesRef,
     pet,
     voice,

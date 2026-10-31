@@ -20,19 +20,19 @@ async function ownedPet(page: Page) {
         super()
         probe.contexts++
       }
-      createOscillator() {
-        const oscillator = super.createOscillator()
-        const start = oscillator.start.bind(oscillator),
-          stop = oscillator.stop.bind(oscillator)
-        oscillator.start = (...args) => {
+      createBufferSource() {
+        const source = super.createBufferSource()
+        const start = source.start.bind(source),
+          stop = source.stop.bind(source)
+        source.start = (...args) => {
           probe.starts++
           return start(...args)
         }
-        oscillator.stop = (...args) => {
+        source.stop = (...args) => {
           probe.stops++
           return stop(...args)
         }
-        return oscillator
+        return source
       }
     }
   })

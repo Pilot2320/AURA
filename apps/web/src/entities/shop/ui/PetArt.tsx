@@ -1,7 +1,7 @@
 import type { ShopRarity } from '@aura/contracts'
 import type { CSSProperties, Ref } from 'react'
 import { rarityColors } from '../lib/catalog'
-import { type PetSpecies, petShapes } from '../lib/petShapes'
+import { type PetSpecies, petPixels } from '../lib/petPixels'
 import './PetArt.css'
 
 export type PetMood = 'idle' | 'pet' | 'voice'
@@ -18,65 +18,53 @@ export function PetArt({
   eyesRef?: Ref<SVGGElement>
   animate?: boolean
 }) {
-  const shape = petShapes[species]
-  const colors = rarityColors[rarity]
+  const sprite = petPixels[species]
+  const [left, top, distance] = sprite.eyes
   return (
     <svg
-      viewBox="0 0 128 144"
+      viewBox="0 0 32 36"
       aria-hidden="true"
       className="pet-art"
       data-species={species}
       data-mood={mood}
       data-animate={animate || undefined}
-      style={{ '--pet-hi': colors[0], '--pet-coat': colors[1] } as CSSProperties}
+      data-pixel-art="true"
+      style={{ '--pet-hi': rarityColors[rarity][0], '--pet-coat': rarityColors[rarity][1] } as CSSProperties}
     >
-      <ellipse cx="64" cy="136" rx="33" ry="5" className="pet-art__shadow" />
+      <path className="pet-art__shadow" d="M9 34h16v1H9z" />
       <g className="pet-art__body">
-        <path
-          d={shape.tail}
-          className="pet-art__tail"
-          fill="none"
-          stroke="var(--pet-coat)"
-          strokeWidth="9"
-          strokeLinecap="round"
+        {sprite.layers.map((layer) => (
+          <path key={layer.fill} d={layer.d} fill={layer.fill} />
+        ))}
+        <rect
+          x={sprite.collar[0]}
+          y={sprite.collar[1]}
+          width={sprite.collar[2]}
+          height={sprite.collar[3]}
+          fill="var(--pet-coat)"
         />
-        <path d="M39 76Q64 66 89 76L98 121 82 135H46L30 121Z" fill="var(--pet-coat)" />
-        <path d="M48 88h32l6 36-22 8-22-8Z" fill="var(--pet-hi)" opacity=".5" />
-        <path d="M43 132h15m12 0h15" stroke="var(--pet-hi)" strokeWidth="7" strokeLinecap="round" />
-        <g transform="translate(16 0)" className="pet-art__head">
-          <path d={shape.ears} fill="var(--pet-coat)" />
-          <path d="M22 35Q48 17 74 35L80 61Q75 84 48 87 21 84 16 61Z" fill="var(--pet-coat)" />
-          <path d="M22 50q26 18 52 0L69 75 48 85 27 75Z" fill="var(--pet-hi)" opacity=".5" />
-          <path
-            d={shape.face}
-            fill="none"
-            stroke="var(--pet-ink)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <g ref={eyesRef} className="pet-art__eyes">
-            <path
-              d={mood === 'pet' ? 'M30 47q4-7 8 0m20 0q4-7 8 0' : 'M30 45h8m20 0h8'}
-              stroke="var(--pet-ink)"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </g>
+        <rect x="16" y={sprite.collar[1]} width="2" height="2" fill="var(--pet-hi)" />
+        <g ref={eyesRef} className="pet-art__eyes" fill="#292330">
+          {[left, left + distance].map((x) =>
+            mood === 'pet' ? (
+              <path key={x} d={`M${x} ${top + 1}v-1h2v1h1v1h-1v-1z`} />
+            ) : (
+              <g key={x}>
+                <rect x={x} y={top} width="2" height="3" />
+                <rect x={x} y={top} width="1" height="1" fill="#fff9eb" />
+              </g>
+            ),
+          )}
         </g>
+        {mood === 'voice' && (
+          <rect x="15" y={species === 'hamster' ? 24 : 21} width="3" height="2" fill="#612d43" />
+        )}
       </g>
       {mood === 'pet' && (
-        <path className="pet-art__heart" d="m100 27-7-8 4-5 4 3 4-3 4 5Z" fill="var(--pet-hi)" />
+        <path className="pet-art__heart" d="M25 4h2v1h1V4h2v3h-1v1h-1v1h-1V8h-1V7h-1z" fill="#ee8298" />
       )}
       {mood === 'voice' && (
-        <path
-          className="pet-art__voice"
-          d="M103 38q8 8 0 16m7-24q16 16 0 32"
-          fill="none"
-          stroke="var(--pet-hi)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        <path className="pet-art__voice" d="M28 11h1v2h1v4h-1v2h-1v-3h1v-2h-1z" fill="var(--pet-hi)" />
       )}
     </svg>
   )

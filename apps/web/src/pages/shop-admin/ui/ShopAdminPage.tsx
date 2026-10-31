@@ -14,6 +14,7 @@ import { type FormEvent, useState } from 'react'
 import { useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
+  CaseArt,
   categoryNames,
   formatChance,
   ItemArt,
@@ -476,7 +477,11 @@ function CatalogManager({ uid }: { uid: string }) {
               )
               .map((item) => (
                 <article key={item.id} className="manage-entry">
-                  {'category' in item && <ItemArt item={item} compact />}
+                  {'category' in item ? (
+                    <ItemArt item={item} compact />
+                  ) : (
+                    <CaseArt id={item.id} name={item.name} compact />
+                  )}
                   <div className="manage-entry__name">
                     <h2>{item.name}</h2>
                     <small>{item.id}</small>

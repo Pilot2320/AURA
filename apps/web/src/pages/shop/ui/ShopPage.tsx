@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
+  CaseArt,
   categoryNames,
   formatChance,
   ItemArt,
@@ -337,10 +338,7 @@ function ShopContent({ uid }: { uid: string }) {
                       const odds = rarityOdds(c.odds, items)
                       return (
                         <article className="shop-card shop-case" key={c.id}>
-                          <div className="shop-case__art" aria-hidden="true">
-                            <Icon name="gem" size={80} />
-                            <i />
-                          </div>
+                          <CaseArt id={c.id} name={c.name} />
                           <div className="shop-card__body">
                             <span className="shop-eyebrow">AURA DROP</span>
                             <h3>{c.name}</h3>
@@ -530,6 +528,7 @@ function ShopContent({ uid }: { uid: string }) {
         >
           {confirm.kind === 'case' ? (
             <>
+              <CaseArt id={confirm.item.id} name={confirm.item.name} />
               <p>
                 Один случайный предмет сразу попадёт в инвентарь. Повторы сохраняются отдельными экземплярами.
                 Закрытие окна не отменяет открытие.

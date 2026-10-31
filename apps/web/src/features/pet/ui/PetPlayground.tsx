@@ -41,12 +41,16 @@ export function PetPlayground({
         <Button onClick={pet.pet} icon="heart">
           Погладить
         </Button>
-        <Button onClick={pet.voice} icon="headphones" disabled={!!pet.blocked}>
+        <Button onClick={pet.voice} icon="headphones" disabled={!!pet.blocked} loading={pet.loadingVoice}>
           Голос
         </Button>
       </div>
       <p role="status">
-        {pet.notice || pet.blocked || 'Короткий синтезированный голос — только по нажатию.'}
+        {pet.notice ||
+          pet.blocked ||
+          (pet.renderer.species === 'dragon'
+            ? 'Негромкий сказочный рык — только по нажатию.'
+            : 'Короткий звук настоящего животного — только по нажатию.')}
       </p>
     </div>
   )

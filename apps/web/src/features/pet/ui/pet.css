@@ -50,6 +50,20 @@
   color: var(--text);
   background: rgb(var(--accent-rgb) / 0.15);
 }
+.pet-companion__tools button:active {
+  background: rgb(var(--accent-rgb) / 0.24);
+  color: var(--accent-text);
+}
+.pet-companion__restore:hover {
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+.pet-companion__restore:active {
+  translate: 0 1px;
+}
+.pet-companion__tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .pet-companion__restore {
   width: 48px;
   height: 48px;
@@ -93,6 +107,14 @@
   background: transparent;
   padding: 0;
   border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.pet-public-preview:hover {
+  background: rgb(var(--accent-rgb) / 0.08);
+}
+.pet-public-preview:active {
+  background: rgb(var(--accent-rgb) / 0.16);
 }
 .pet-companion button:focus-visible,
 .pet-playground__animal:focus-visible {

@@ -318,23 +318,6 @@
 .shop-grid--cases {
   grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
 }
-.shop-case__art {
-  height: 180px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  isolation: isolate;
-  color: var(--accent-text);
-  background: radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.18), transparent 70%);
-}
-.shop-case__art i {
-  position: absolute;
-  width: 94px;
-  height: 94px;
-  border: 1px solid rgb(var(--accent-rgb) / 0.2);
-  transform: rotate(45deg);
-  z-index: -1;
-}
 .shop-odds-summary {
   display: grid;
   gap: 10px;
