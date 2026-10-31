@@ -218,14 +218,19 @@ let petLastAt = -Infinity
 let stopPetVoice = () => {}
 
 /** One quiet voice at a time. Abort also prevents playback after an outstanding download/decode/resume. */
-export async function playPetVoice(voice: PetVoice, _pitch: number, signal: AbortSignal) {
+export async function playPetVoice(
+  voice: PetVoice,
+  _pitch: number,
+  signal: AbortSignal,
+  collectionUrl?: string,
+) {
   if (signal.aborted || typeof AudioContext === 'undefined' || Date.now() - petLastAt < 700) return false
   const generation = ++petGeneration
   petLastAt = Date.now()
   stopPetVoice()
   const c = await getContext(ctxSink)
   if (signal.aborted || generation !== petGeneration || c.state !== 'running') return false
-  const buffer = await loadPetClip(c, voice)
+  const buffer = await loadPetClip(c, voice, collectionUrl)
   if (signal.aborted || generation !== petGeneration || c.state !== 'running') return false
   const source = c.createBufferSource()
   const gain = c.createGain()

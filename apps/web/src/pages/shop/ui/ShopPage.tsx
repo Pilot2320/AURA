@@ -101,19 +101,20 @@ export function ShopPage() {
   return <ShopContent key={uid} uid={uid} />
 }
 function ShopContent({ uid }: { uid: string }) {
-  const { tab = 'catalog' } = useSearch({ from: '/_app/shop' })
+  const { tab = 'catalog', q = '' } = useSearch({ from: '/_app/shop' })
   const navigate = useNavigate()
   const settings = useSettingsNav()
   const catalog = useQuery(shopQueries.catalog())
   const wallet = useQuery(economyQueries.wallet(uid))
   const inventory = useInfiniteQuery(shopQueries.inventory(uid))
+  const cap = useQuery(shopQueries.capabilities(uid))
   const operation = useEconomyOperation()
   const pending = usePendingIntent(uid)
   const storageError = useIntentStorageError()
   const [confirm, setConfirm] = useState<Confirmation | null>(null)
   const [category, setCategory] = useState<ShopCategory | 'all'>('all')
   const [rarity, setRarity] = useState<ShopRarity | 'all'>('all')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(q)
   const [sort, setSort] = useState<'default' | 'price-up' | 'price-down'>('default')
   const [inventoryFilter, setInventoryFilter] = useState<'all' | 'worn' | 'duplicates'>('all')
   const purchase = useShopReveal((s) => s.purchase)
@@ -241,6 +242,16 @@ function ShopContent({ uid }: { uid: string }) {
           )}
           <div className="shop-tabs">
             <Segmented label="Раздел коллекции" options={tabs} value={tab} onChange={changeTab} />
+          </div>
+          <div className="shop-actions">
+            <Link to="/shop/collection" className="btn btn--secondary btn--md">
+              Все паки персонажей · 640 образов
+            </Link>
+            {cap.data?.manageShop && (
+              <Link to="/shop/pets/editor" className="btn btn--secondary btn--md">
+                Мастерская
+              </Link>
+            )}
           </div>
           {storageError && (
             <p role="alert" className="shop-note">

@@ -1,0 +1,44 @@
+{
+  "testedInBrowser": true,
+  "checks": [
+    {
+      "skin": "bubbles/legendary/bunny",
+      "action": "jump",
+      "phaseObserved": "airborne",
+      "audioObserved": "playing"
+    },
+    {
+      "skin": "electric/legendary/fox",
+      "action": "pet",
+      "phaseObserved": "petting",
+      "authorObserved": "Agugis"
+    },
+    {
+      "skin": "mechanical/legendary/fox",
+      "action": "jump",
+      "phaseObserved": "airborne",
+      "packCardsObserved": 20,
+      "brokenImagesObserved": 0
+    },
+    {
+      "skin": "racing/legendary/fox",
+      "action": "land",
+      "phaseObserved": "impact",
+      "suspensionDescriptionObserved": true
+    },
+    {
+      "skin": "space_operation/legendary/fox",
+      "action": "pet",
+      "phaseObserved": "petting"
+    }
+  ],
+  "browserConsoleErrorsObserved": [],
+  "visualCoverage": "Representative skins and shared player; all 640 static rigs and 1920 media sets additionally checked by validate_collection.py.",
+  "previousChecksAudioVersion": 1,
+  "audioVersion2BrowserCheck": {
+    "completed": false,
+    "reason": "Local file navigation was blocked by the browser URL policy; no alternate browser route attempted."
+  },
+  "currentAudioVersion": 3,
+  "audioVersion3Validation": "See audio-qa.json and validation.json; browser playback not retested."
+}

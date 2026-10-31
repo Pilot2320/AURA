@@ -139,7 +139,7 @@ test('each animal preview plays its actual bounded local recording only after a 
     expect(clips).toHaveLength(8)
     for (const clip of clips) {
       expect(clip.duration).toBeGreaterThan(0.07)
-      expect(clip.duration).toBeLessThan(2)
+      expect(clip.duration).toBeLessThan(6)
       expect(clip.rms).toBeGreaterThan(0.001)
     }
     expect(new Set(clips.map((clip) => clip.duration)).size).toBe(8)

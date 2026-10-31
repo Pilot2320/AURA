@@ -10,7 +10,7 @@ const INK = '#292330',
   ROSE = '#e69d9b'
 
 /** Original 32×36 pixel drawings. Merge colour runs so the catalogue needs only a few paths per pet. */
-function draw(species: PetSpecies): PixelPet {
+function drawRaw(species: PetSpecies) {
   const cells: (string | undefined)[][] = Array.from({ length: 36 }, () => Array(32))
   const r = ([x, y, w, h]: Rect, color: string) => {
     for (let row = y; row < y + h; row++) {
@@ -199,6 +199,31 @@ function draw(species: PetSpecies): PixelPet {
           if (row && x + dx >= 0 && x + dx < 32 && !cells[y + dy]?.[x + dx]) row[x + dx] = INK
         }
       }
+  return { outlined, eyes, collar }
+}
+
+export function getSpeciesGrid(species: PetSpecies): (string | null)[][] {
+  const { outlined, eyes, collar } = drawRaw(species)
+  const grid = outlined.map((row) => Array.from(row, (cell) => cell ?? null))
+  for (let y = collar[1]; y < collar[1] + collar[3]; y++)
+    for (let x = collar[0]; x < collar[0] + collar[2]; x++) {
+      const row = grid[y]
+      if (row) row[x] = '#4f7cff'
+    }
+  for (const x of [eyes[0], eyes[0] + eyes[2]]) {
+    for (let y = eyes[1]; y < eyes[1] + 3; y++)
+      for (let at = x; at < x + 2; at++) {
+        const row = grid[y]
+        if (row) row[at] = INK
+      }
+    const row = grid[eyes[1]]
+    if (row) row[x] = '#fff9eb'
+  }
+  return grid
+}
+
+function draw(species: PetSpecies): PixelPet {
+  const { outlined, eyes, collar } = drawRaw(species)
   const paths = new Map<string, string>()
   for (let y = 0; y < 36; y++)
     for (let x = 0; x < 32; ) {

@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { useSession } from '@/entities/session'
-import { knownRenderer, PetArt, shopQueries } from '@/entities/shop'
+import { knownRenderer, PetVisual, shopQueries } from '@/entities/shop'
 import { ShopDialog } from '@/features/shop/ui/ShopDialog'
 import { Button, Icon, toast } from '@/shared/ui'
 import { usePetAttention } from '../model/usePetAttention'
@@ -161,7 +161,7 @@ function FloatingPet({
             focusRestore.current = true
           }}
         >
-          <PetArt species={pet.renderer.species} rarity={item.rarity} />
+          <PetVisual definition={item.definition} species={pet.renderer.species} rarity={item.rarity} />
         </button>
       ) : (
         <>
@@ -200,12 +200,14 @@ function FloatingPet({
             data-mood={pet.mood}
           >
             <div ref={attention} className="pet-companion__attention">
-              <PetArt
+              <PetVisual
+                definition={item.definition}
                 species={pet.renderer.species}
                 rarity={item.rarity}
                 mood={pet.mood}
                 animate={pet.animate}
                 eyesRef={pet.eyesRef}
+                reaction={pet.reaction}
               />
             </div>
           </button>

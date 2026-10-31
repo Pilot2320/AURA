@@ -4,7 +4,7 @@ import { rarityColors } from '../lib/catalog'
 import { type PetSpecies, petPixels } from '../lib/petPixels'
 import './PetArt.css'
 
-export type PetMood = 'idle' | 'pet' | 'voice'
+export type PetMood = 'idle' | 'pet' | 'voice' | 'jump' | 'land'
 export function PetArt({
   species,
   rarity,

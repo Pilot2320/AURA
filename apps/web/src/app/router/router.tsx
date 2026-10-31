@@ -55,6 +55,8 @@ const VoicePage = lazyRouteComponent(() => import('@/pages/voice-channel'), 'Voi
 const ProfilePage = lazyRouteComponent(() => import('@/pages/profile'), 'ProfilePage')
 const ShopPage = lazyRouteComponent(() => import('@/pages/shop'), 'ShopPage')
 const ShopAdminPage = lazyRouteComponent(() => import('@/pages/shop-admin'), 'ShopAdminPage')
+const PetEditorPage = lazyRouteComponent(() => import('@/pages/pet-editor'), 'PetEditorPage')
+const PetCollectionPage = lazyRouteComponent(() => import('@/pages/pet-collection'), 'PetCollectionPage')
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -230,8 +232,10 @@ const profileRoute = createRoute({
 const shopRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/shop',
-  validateSearch: (s: Record<string, unknown>): { tab?: 'catalog' | 'cases' | 'inventory' } =>
-    s.tab === 'cases' || s.tab === 'inventory' ? { tab: s.tab } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: 'catalog' | 'cases' | 'inventory'; q?: string } => ({
+    ...(s.tab === 'cases' || s.tab === 'inventory' ? { tab: s.tab } : {}),
+    ...(typeof s.q === 'string' && s.q.length <= 100 ? { q: s.q } : {}),
+  }),
   component: ShopPage,
 })
 
@@ -247,6 +251,17 @@ const shopAdminRoute = createRoute({
   component: ShopAdminPage,
 })
 
+const petEditorRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/pets/editor',
+  component: PetEditorPage,
+})
+const petCollectionRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/collection',
+  component: PetCollectionPage,
+})
+
 const routeTree = rootRoute.addChildren([
   kitRoute,
   inviteRoute,
@@ -259,6 +274,8 @@ const routeTree = rootRoute.addChildren([
     profileRoute,
     shopRoute,
     shopAdminRoute,
+    petEditorRoute,
+    petCollectionRoute,
     liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,

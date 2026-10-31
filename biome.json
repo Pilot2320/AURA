@@ -3,6 +3,9 @@
   "files": {
     "includes": [
       "**",
+      "!AURA Collection",
+      "!apps/web/public/assets/aura",
+      "!apps/web/src/entities/shop/lib/collectionManifest.ts",
       "!**/dist",
       "!**/node_modules",
       "!**/.turbo",

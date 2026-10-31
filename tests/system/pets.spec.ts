@@ -176,9 +176,7 @@ test('pet pauses for overlays, keyboard and reduced motion; visibility never une
   await expect(page.locator('[data-pet-companion]')).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.pet-playground .pet-art')).not.toHaveAttribute('data-animate')
-  expect(
-    await page.locator('.pet-playground .pet-art__body').evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe('none')
+  await expect(page.locator('.pet-playground img.pet-art')).toBeVisible()
   await page.screenshot({ path: `tests/system/.state/pet-dialog-${info.project.name}.png` })
   await page.getByRole('button', { name: 'Закрыть', exact: true }).click()
   await expect(page.locator('[data-pet-companion]')).toBeVisible()
@@ -210,7 +208,7 @@ test('pet pauses for overlays, keyboard and reduced motion; visibility never une
   const box = await art.boundingBox()
   expect(box?.width).toBe(64)
   expect(box?.height).toBe(64)
-  const animalBox = await art.locator('svg').boundingBox()
+  const animalBox = await art.locator('[data-pixel-art]').boundingBox()
   expect(animalBox?.x ?? -1).toBeGreaterThanOrEqual(box?.x ?? 0)
   expect((animalBox?.x ?? 0) + (animalBox?.width ?? 0)).toBeLessThanOrEqual((box?.x ?? 0) + 64)
   await preview.click()

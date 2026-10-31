@@ -9,25 +9,37 @@ import puppy from './assets/pets/puppy.mp3?url&no-inline'
 
 export const petClips = { kitten, puppy, hamster, fox, piglet, bunny, hippo, dragon } as const
 export type PetVoice = keyof typeof petClips
-const buffers = new Map<PetVoice, Promise<AudioBuffer>>()
+const buffers = new Map<string, Promise<AudioBuffer>>()
 
 /** Fixed local assets only. Downloaded on the first explicit voice gesture, never during catalogue rendering. */
-export function loadPetClip(context: AudioContext, voice: PetVoice) {
-  const cached = buffers.get(voice)
+export function loadPetClip(context: AudioContext, voice: PetVoice, collectionUrl?: string) {
+  if (
+    collectionUrl &&
+    !/^\/assets\/aura\/v1\/packs\/[a-z0-9_-]+\/(rare|epic|mythic|legendary)\/[a-z]+\/audio\/(pet|jump|land)\.wav$/.test(
+      collectionUrl,
+    )
+  )
+    throw new Error('Неизвестный звук.')
+  const key = collectionUrl ?? voice
+  const cached = buffers.get(key)
   if (cached) return cached
-  const request = fetch(petClips[voice], { credentials: 'omit', cache: 'force-cache' })
+  const request = fetch(collectionUrl ?? petClips[voice], { credentials: 'omit', cache: 'force-cache' })
     .then(async (response) => {
       if (!response.ok) throw new Error('Не удалось загрузить звук питомца.')
       const data = await response.arrayBuffer()
-      if (data.byteLength > 64_000) throw new Error('Звуковой файл слишком большой.')
+      if (data.byteLength > (collectionUrl ? 128_000 : 64_000))
+        throw new Error('Звуковой файл слишком большой.')
       const buffer = await context.decodeAudioData(data)
-      if (buffer.duration > 2 || !buffer.length) throw new Error('Звуковой файл повреждён.')
+      if (buffer.duration > (collectionUrl ? 6 : 2) || !buffer.length)
+        throw new Error('Звуковой файл повреждён.')
       return buffer
     })
     .catch((error) => {
-      buffers.delete(voice)
+      buffers.delete(key)
       throw error
     })
-  buffers.set(voice, request)
+  const oldest = buffers.keys().next().value
+  if (buffers.size >= 12 && oldest !== undefined) buffers.delete(oldest)
+  buffers.set(key, request)
   return request
 }

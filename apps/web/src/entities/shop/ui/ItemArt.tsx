@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { Icon } from '@/shared/ui'
 import { knownRenderer, rarityColors } from '../lib/catalog'
 import { CosmeticArt } from './CosmeticArt'
-import { PetArt } from './PetArt'
+import { PetVisual } from './PetVisual'
 import './ItemArt.css'
 
 export function ItemArt({
@@ -31,7 +31,7 @@ export function ItemArt({
         <Icon name="gem" size={compact ? 24 : 46} />
       ) : renderer.species ? (
         <div className="item-art__pet">
-          <PetArt species={renderer.species} rarity={item.rarity} />
+          <PetVisual definition={item.definition} species={renderer.species} rarity={item.rarity} />
         </div>
       ) : item.category === 'nickname_style' ? (
         <div className="item-art__signature">

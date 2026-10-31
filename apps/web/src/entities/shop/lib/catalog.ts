@@ -8,6 +8,8 @@ import {
   shopCategories,
   shopRarities,
 } from '@aura/contracts'
+import { collectionFromDefinition } from './collectionAssets'
+import type { PetSpecies } from './petPixels'
 
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,79}$/
 export const validShopId = (value: unknown): value is string => typeof value === 'string' && SLUG.test(value)
@@ -123,8 +125,20 @@ export function validInventory(value: ShopInventory) {
   return value
 }
 /** Known local renderers only. No remote code or styles are evaluated. */
-export function knownRenderer(item: Pick<EquippedItem, 'category' | 'definition'>) {
+export function knownRenderer(
+  item: Pick<EquippedItem, 'category' | 'definition'>,
+): { rarity: ShopRarity; species: PetSpecies | null; animated: boolean; collection?: string } | null {
   const key = item.definition.renderer_key
+  if (item.category === 'pet') {
+    const skin = collectionFromDefinition(item.definition)
+    if (skin)
+      return {
+        rarity: skin.rarity,
+        species: skin.species,
+        animated: item.definition.animated === true,
+        collection: skin.id,
+      }
+  }
   for (const rarity of shopRarities) {
     if (item.category === 'pet') {
       for (const species of petSpecies)

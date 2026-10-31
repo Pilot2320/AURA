@@ -1,7 +1,7 @@
 import type { EquippedItem, ShopItem } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
-import { knownRenderer, type PetMood } from '@/entities/shop'
+import { collectionSkin, collectionUrl, knownRenderer, type PetMood } from '@/entities/shop'
 import { voiceQueries } from '@/entities/voice'
 import { useAppearance } from '@/features/appearance-settings'
 import { useNotifyPrefs } from '@/features/notification-settings'
@@ -22,6 +22,7 @@ export function usePetInteraction(item: PetItem, active = true) {
   const animate =
     active && visible && !!renderer?.animated && mode !== 'reduced' && !(mode === 'system' && systemReduced)
   const [mood, setMood] = useState<PetMood>('idle')
+  const [reaction, setReaction] = useState(0)
   const [notice, setNotice] = useState('')
   const [loadingVoice, setLoadingVoice] = useState(false)
   const eyesRef = useRef<SVGGElement>(null)
@@ -29,7 +30,8 @@ export function usePetInteraction(item: PetItem, active = true) {
   const moodTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const audio = useRef<AbortController | null>(null)
   const supportedVoice =
-    renderer?.species && item.definition.sound_key === `pet-${renderer.species}-${renderer.rarity}-voice`
+    renderer?.species &&
+    (renderer.collection || item.definition.sound_key === `pet-${renderer.species}-${renderer.rarity}-voice`)
   const blocked =
     typeof AudioContext === 'undefined'
       ? 'В этом браузере звук питомца недоступен.'
@@ -66,13 +68,14 @@ export function usePetInteraction(item: PetItem, active = true) {
     cancelClick()
     clearTimeout(moodTimer.current)
     setMood(next)
+    setReaction((value) => value + 1)
     moodTimer.current = setTimeout(() => setMood('idle'), 900)
   }
   const pet = () => {
     setNotice('')
     react('pet')
   }
-  const voice = () => {
+  const voice = (action: 'pet' | 'jump' | 'land' = 'pet') => {
     cancelClick()
     if (!active || !visible) return
     if (document.querySelector('.noterec')) {
@@ -88,9 +91,15 @@ export function usePetInteraction(item: PetItem, active = true) {
     const controller = new AbortController()
     audio.current = controller
     setLoadingVoice(true)
-    void playPetVoice(renderer.species, 1, controller.signal)
+    const skin = collectionSkin(renderer.collection)
+    void playPetVoice(
+      renderer.species,
+      1,
+      controller.signal,
+      skin ? collectionUrl(skin, `audio/${action}.wav`) : undefined,
+    )
       .then((started) => {
-        if (!controller.signal.aborted && started) react('voice')
+        if (!controller.signal.aborted && started) react(action === 'pet' ? 'voice' : action)
       })
       .catch(() => {
         if (!controller.signal.aborted)
@@ -125,11 +134,13 @@ export function usePetInteraction(item: PetItem, active = true) {
     renderer,
     animate,
     mood,
+    reaction,
     notice,
     loadingVoice,
     eyesRef,
     pet,
     voice,
+    react,
     click,
     gaze,
     cancelClick,

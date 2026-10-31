@@ -10,6 +10,7 @@ import { useSession } from '../../src/entities/session'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
 import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
+import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
 import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
@@ -163,7 +164,11 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('quality') ? (
+        {new URLSearchParams(location.search).has('pet-editor') ? (
+          <main style={{ height: '100%', overflow: 'auto' }}>
+            <PetEditorWorkspace uid="fixture" />
+          </main>
+        ) : new URLSearchParams(location.search).has('quality') ? (
           <ControlsCase />
         ) : (
           <>

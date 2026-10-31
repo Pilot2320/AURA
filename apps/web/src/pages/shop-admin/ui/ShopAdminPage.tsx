@@ -546,6 +546,9 @@ export function ShopAdminPage() {
           ← В магазин
         </Link>
         <b>Управление каталогом</b>
+        <Link to="/shop/pets/editor" className="shop-mod-pets-btn">
+          🐾 Мод. петов
+        </Link>
       </GlassPanel>
       <GlassPanel variant="dense" className="shop-panel">
         <main className="shop-main manage-main">
