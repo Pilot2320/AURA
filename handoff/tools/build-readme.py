@@ -16,7 +16,7 @@ for t in themes:
  lines += ['',f'<a id="theme-{t["id"]}"></a>',f"### {t['number']}. {t['name']}",'',t['description'],'',f"**Детали оформления:** {'; '.join(t['features'])}.",'','| Параметр | Значение |','|---|---|',f"| Редкость | {t['rarityLabel']} · `{t['shopRarity']}` |",f"| Режим | {'Светлый' if t['mode']=='light' else 'Тёмный'} |",f"| Фон / акцент / основной текст | `{tok['--bg']}` / `{tok['--accent']}` / `{tok['--text']}` |",f"| Движение | {'Анимированная сцена; отключается по настройкам движения' if t['animated'] else 'Статичный фон; отдельный анимационный canvas не создаётся'} |",f"| Renderer key | `{t['rendererKey']}` |",f"| Исходный рисунок | [assets/{t['id']}.svg]({art}) |",'']
  if t['id']=='ink-dragon':lines += ['Для движущегося дракона дополнительно используется [локальная PNG-текстура](AURA%20Themes/theme-pack/assets/ink-dragon-minimal.png) и `warp.js`. [Описание художественного решения](AURA%20Themes/docs/ART-DIRECTION.md).','']
  if t['id']=='neon-cyberpunk':lines += ['В OLED-версии фон остаётся чёрным `#000000`; не заменяйте его серой подложкой при подключении. [Заметки по неоновой теме](AURA%20Themes/docs/NEON-REDESIGN.md).','']
- lines += ['<details>',f"<summary>Два скриншота: {t['name']} — desktop и mobile</summary>",'','| Desktop · 1440 × 1000 | Mobile · 390 × 844 |','|---|---|',f"| ![{t['name']} — desktop](AURA%20Themes/previews/themes/{t['id']}-desktop.png) | ![{t['name']} — mobile](AURA%20Themes/previews/themes/{t['id']}-mobile.png) |",'','</details>','',f"**Подключение:** используйте ключ `{t['rendererKey']}` и редкость `{t['shopRarity']}` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).",'','[↑ К списку тем](#interface-themes)']
+ lines += [f"**Скриншоты: {t['name']}**",'','| Desktop · 1440 × 1000 | Mobile · 390 × 844 |','|---|---|',f"| ![{t['name']} — desktop](AURA%20Themes/previews/themes/{t['id']}-desktop.png) | ![{t['name']} — mobile](AURA%20Themes/previews/themes/{t['id']}-mobile.png) |",'',f"**Подключение:** используйте ключ `{t['rendererKey']}` и редкость `{t['shopRarity']}` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).",'','[↑ К списку тем](#interface-themes)']
 lines += ['','<a id="profile-series"></a>','## 18 серий рамок и аватаров','','Это профильная графика, отдельная от 25 тем интерфейса. В каждой серии четыре редкости: редкая, эпическая, мифическая и легендарная. На каждую редкость приходятся один аватар и одна рамка. Всего 72 аватара и 72 рамки.','','Все оригиналы — анимированные SVG с `viewBox="0 0 256 256"`. Рамки имеют прозрачный центр; буква A на превью — тестовая заглушка. Для каждого предмета есть отдельные тёмное и светлое превью, а также [статичный прозрачный постер](AURA%20Profile/posters) для режима без движения.','','[Инструкция подключения профильной графики](handoff/FRONTEND-HANDOFF.md#5-подключить-аватары-и-рамки).']
 for i,key in enumerate(dict.fromkeys(x['theme'] for x in items),1):
  group=[x for x in items if x['theme']==key];label=group[0]['themeLabel']
@@ -24,7 +24,7 @@ for i,key in enumerate(dict.fromkeys(x['theme'] for x in items),1):
  for rarity in ['rare','epic','mythic','legendary']:
   a=next(x for x in group if x['rarity']==rarity and x['kind']=='avatar');f=next(x for x in group if x['rarity']==rarity and x['kind']=='frame')
   lines += [f"| {a['rarityLabel']} · `{a['shopRarity']}` | {a['name']} | [Оригинальный SVG](AURA%20Profile/{a['file']}) | [Оригинальный SVG](AURA%20Profile/{f['file']}) |"]
- lines += ['',f"**Ключи рендеринга:** `avatar-aura-{key}-<rarity>-v1` и `frame-aura-{key}-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).",'','<details>',f'<summary>Превью каждого аватара и каждой рамки серии «{label}»</summary>','']
+ lines += ['',f"**Ключи рендеринга:** `avatar-aura-{key}-<rarity>-v1` и `frame-aura-{key}-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).",'',f'**Превью аватаров и рамок серии «{label}»**','']
  for rarity in ['rare','epic','mythic','legendary']:
   pair=[x for x in group if x['rarity']==rarity]
   lines += [f"#### {pair[0]['rarityLabel']} · {pair[0]['name']}",'','| Предмет | Тёмный фон | Светлый фон |','|---|---|---|']
@@ -32,6 +32,6 @@ for i,key in enumerate(dict.fromkeys(x['theme'] for x in items),1):
    kind='Аватар' if x['kind']=='avatar' else 'Рамка'
    lines += [f"| {kind} | ![{label}: {x['name']}, {kind.lower()}, тёмный фон](AURA%20Profile/{x['previews']['dark']}) | ![{label}: {x['name']}, {kind.lower()}, светлый фон](AURA%20Profile/{x['previews']['light']}) |"]
   lines += ['']
- lines += ['</details>','','[↑ К сериям рамок и аватаров](#profile-series)']
+ lines += ['','[↑ К сериям рамок и аватаров](#profile-series)']
 (root/'README.md').write_text('\n'.join(lines)+'\n')
 print('README: original project documentation +',len(themes),'individual themes +',len({x['theme'] for x in items}),'profile series')

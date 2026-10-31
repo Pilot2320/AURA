@@ -199,14 +199,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-graphite-still-v1` |
 | Исходный рисунок | [assets/graphite-still.svg](AURA%20Themes/theme-pack/assets/graphite-still.svg) |
 
-<details>
-<summary>Два скриншота: Графитовый штиль — desktop и mobile</summary>
+**Скриншоты: Графитовый штиль**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Графитовый штиль — desktop](AURA%20Themes/previews/themes/graphite-still-desktop.png) | ![Графитовый штиль — mobile](AURA%20Themes/previews/themes/graphite-still-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-graphite-still-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -228,14 +225,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-polar-porcelain-v1` |
 | Исходный рисунок | [assets/polar-porcelain.svg](AURA%20Themes/theme-pack/assets/polar-porcelain.svg) |
 
-<details>
-<summary>Два скриншота: Полярный фарфор — desktop и mobile</summary>
+**Скриншоты: Полярный фарфор**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Полярный фарфор — desktop](AURA%20Themes/previews/themes/polar-porcelain-desktop.png) | ![Полярный фарфор — mobile](AURA%20Themes/previews/themes/polar-porcelain-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-polar-porcelain-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -257,14 +251,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-tea-leaf-v1` |
 | Исходный рисунок | [assets/tea-leaf.svg](AURA%20Themes/theme-pack/assets/tea-leaf.svg) |
 
-<details>
-<summary>Два скриншота: Чайный лист — desktop и mobile</summary>
+**Скриншоты: Чайный лист**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Чайный лист — desktop](AURA%20Themes/previews/themes/tea-leaf-desktop.png) | ![Чайный лист — mobile](AURA%20Themes/previews/themes/tea-leaf-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-tea-leaf-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -286,14 +277,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-warm-sand-v1` |
 | Исходный рисунок | [assets/warm-sand.svg](AURA%20Themes/theme-pack/assets/warm-sand.svg) |
 
-<details>
-<summary>Два скриншота: Тёплый песок — desktop и mobile</summary>
+**Скриншоты: Тёплый песок**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Тёплый песок — desktop](AURA%20Themes/previews/themes/warm-sand-desktop.png) | ![Тёплый песок — mobile](AURA%20Themes/previews/themes/warm-sand-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-warm-sand-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -315,14 +303,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-lavender-hour-v1` |
 | Исходный рисунок | [assets/lavender-hour.svg](AURA%20Themes/theme-pack/assets/lavender-hour.svg) |
 
-<details>
-<summary>Два скриншота: Лавандовый час — desktop и mobile</summary>
+**Скриншоты: Лавандовый час**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Лавандовый час — desktop](AURA%20Themes/previews/themes/lavender-hour-desktop.png) | ![Лавандовый час — mobile](AURA%20Themes/previews/themes/lavender-hour-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-lavender-hour-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -344,14 +329,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-sea-salt-v1` |
 | Исходный рисунок | [assets/sea-salt.svg](AURA%20Themes/theme-pack/assets/sea-salt.svg) |
 
-<details>
-<summary>Два скриншота: Морская соль — desktop и mobile</summary>
+**Скриншоты: Морская соль**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Морская соль — desktop](AURA%20Themes/previews/themes/sea-salt-desktop.png) | ![Морская соль — mobile](AURA%20Themes/previews/themes/sea-salt-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-sea-salt-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -373,14 +355,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-blueberry-evening-v1` |
 | Исходный рисунок | [assets/blueberry-evening.svg](AURA%20Themes/theme-pack/assets/blueberry-evening.svg) |
 
-<details>
-<summary>Два скриншота: Черничный вечер — desktop и mobile</summary>
+**Скриншоты: Черничный вечер**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Черничный вечер — desktop](AURA%20Themes/previews/themes/blueberry-evening-desktop.png) | ![Черничный вечер — mobile](AURA%20Themes/previews/themes/blueberry-evening-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-blueberry-evening-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -402,14 +381,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-terracotta-light-v1` |
 | Исходный рисунок | [assets/terracotta-light.svg](AURA%20Themes/theme-pack/assets/terracotta-light.svg) |
 
-<details>
-<summary>Два скриншота: Терракотовый свет — desktop и mobile</summary>
+**Скриншоты: Терракотовый свет**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Терракотовый свет — desktop](AURA%20Themes/previews/themes/terracotta-light-desktop.png) | ![Терракотовый свет — mobile](AURA%20Themes/previews/themes/terracotta-light-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-terracotta-light-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -431,14 +407,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-pistachio-cream-v1` |
 | Исходный рисунок | [assets/pistachio-cream.svg](AURA%20Themes/theme-pack/assets/pistachio-cream.svg) |
 
-<details>
-<summary>Два скриншота: Фисташковый крем — desktop и mobile</summary>
+**Скриншоты: Фисташковый крем**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Фисташковый крем — desktop](AURA%20Themes/previews/themes/pistachio-cream-desktop.png) | ![Фисташковый крем — mobile](AURA%20Themes/previews/themes/pistachio-cream-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-pistachio-cream-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -460,14 +433,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-cherry-velvet-v1` |
 | Исходный рисунок | [assets/cherry-velvet.svg](AURA%20Themes/theme-pack/assets/cherry-velvet.svg) |
 
-<details>
-<summary>Два скриншота: Вишнёвый бархат — desktop и mobile</summary>
+**Скриншоты: Вишнёвый бархат**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Вишнёвый бархат — desktop](AURA%20Themes/previews/themes/cherry-velvet-desktop.png) | ![Вишнёвый бархат — mobile](AURA%20Themes/previews/themes/cherry-velvet-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-cherry-velvet-v1` и редкость `blue` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -489,14 +459,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-copper-sunset-v1` |
 | Исходный рисунок | [assets/copper-sunset.svg](AURA%20Themes/theme-pack/assets/copper-sunset.svg) |
 
-<details>
-<summary>Два скриншота: Медный закат — desktop и mobile</summary>
+**Скриншоты: Медный закат**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Медный закат — desktop](AURA%20Themes/previews/themes/copper-sunset-desktop.png) | ![Медный закат — mobile](AURA%20Themes/previews/themes/copper-sunset-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-copper-sunset-v1` и редкость `pink` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -518,14 +485,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-tropical-silk-v1` |
 | Исходный рисунок | [assets/tropical-silk.svg](AURA%20Themes/theme-pack/assets/tropical-silk.svg) |
 
-<details>
-<summary>Два скриншота: Тропический шёлк — desktop и mobile</summary>
+**Скриншоты: Тропический шёлк**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Тропический шёлк — desktop](AURA%20Themes/previews/themes/tropical-silk-desktop.png) | ![Тропический шёлк — mobile](AURA%20Themes/previews/themes/tropical-silk-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-tropical-silk-v1` и редкость `pink` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -547,14 +511,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-northern-opal-v1` |
 | Исходный рисунок | [assets/northern-opal.svg](AURA%20Themes/theme-pack/assets/northern-opal.svg) |
 
-<details>
-<summary>Два скриншота: Северный опал — desktop и mobile</summary>
+**Скриншоты: Северный опал**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Северный опал — desktop](AURA%20Themes/previews/themes/northern-opal-desktop.png) | ![Северный опал — mobile](AURA%20Themes/previews/themes/northern-opal-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-northern-opal-v1` и редкость `pink` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -576,14 +537,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-plum-nectar-v1` |
 | Исходный рисунок | [assets/plum-nectar.svg](AURA%20Themes/theme-pack/assets/plum-nectar.svg) |
 
-<details>
-<summary>Два скриншота: Сливовый нектар — desktop и mobile</summary>
+**Скриншоты: Сливовый нектар**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Сливовый нектар — desktop](AURA%20Themes/previews/themes/plum-nectar-desktop.png) | ![Сливовый нектар — mobile](AURA%20Themes/previews/themes/plum-nectar-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-plum-nectar-v1` и редкость `pink` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -605,14 +563,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-petrol-pearl-v1` |
 | Исходный рисунок | [assets/petrol-pearl.svg](AURA%20Themes/theme-pack/assets/petrol-pearl.svg) |
 
-<details>
-<summary>Два скриншота: Бензиновый перламутр — desktop и mobile</summary>
+**Скриншоты: Бензиновый перламутр**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Бензиновый перламутр — desktop](AURA%20Themes/previews/themes/petrol-pearl-desktop.png) | ![Бензиновый перламутр — mobile](AURA%20Themes/previews/themes/petrol-pearl-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-petrol-pearl-v1` и редкость `pink` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -634,14 +589,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-polar-aurora-v1` |
 | Исходный рисунок | [assets/polar-aurora.svg](AURA%20Themes/theme-pack/assets/polar-aurora.svg) |
 
-<details>
-<summary>Два скриншота: Полярное сияние — desktop и mobile</summary>
+**Скриншоты: Полярное сияние**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Полярное сияние — desktop](AURA%20Themes/previews/themes/polar-aurora-desktop.png) | ![Полярное сияние — mobile](AURA%20Themes/previews/themes/polar-aurora-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-polar-aurora-v1` и редкость `gold` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -663,14 +615,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-moon-lagoon-v1` |
 | Исходный рисунок | [assets/moon-lagoon.svg](AURA%20Themes/theme-pack/assets/moon-lagoon.svg) |
 
-<details>
-<summary>Два скриншота: Лунная лагуна — desktop и mobile</summary>
+**Скриншоты: Лунная лагуна**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Лунная лагуна — desktop](AURA%20Themes/previews/themes/moon-lagoon-desktop.png) | ![Лунная лагуна — mobile](AURA%20Themes/previews/themes/moon-lagoon-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-moon-lagoon-v1` и редкость `gold` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -692,14 +641,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-firefly-grove-v1` |
 | Исходный рисунок | [assets/firefly-grove.svg](AURA%20Themes/theme-pack/assets/firefly-grove.svg) |
 
-<details>
-<summary>Два скриншота: Лес светлячков — desktop и mobile</summary>
+**Скриншоты: Лес светлячков**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Лес светлячков — desktop](AURA%20Themes/previews/themes/firefly-grove-desktop.png) | ![Лес светлячков — mobile](AURA%20Themes/previews/themes/firefly-grove-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-firefly-grove-v1` и редкость `gold` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -721,14 +667,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-amethyst-dream-v1` |
 | Исходный рисунок | [assets/amethyst-dream.svg](AURA%20Themes/theme-pack/assets/amethyst-dream.svg) |
 
-<details>
-<summary>Два скриншота: Аметистовый сон — desktop и mobile</summary>
+**Скриншоты: Аметистовый сон**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Аметистовый сон — desktop](AURA%20Themes/previews/themes/amethyst-dream-desktop.png) | ![Аметистовый сон — mobile](AURA%20Themes/previews/themes/amethyst-dream-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-amethyst-dream-v1` и редкость `gold` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -750,14 +693,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-stardust-v1` |
 | Исходный рисунок | [assets/stardust.svg](AURA%20Themes/theme-pack/assets/stardust.svg) |
 
-<details>
-<summary>Два скриншота: Звёздная пыль — desktop и mobile</summary>
+**Скриншоты: Звёздная пыль**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Звёздная пыль — desktop](AURA%20Themes/previews/themes/stardust-desktop.png) | ![Звёздная пыль — mobile](AURA%20Themes/previews/themes/stardust-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-stardust-v1` и редкость `gold` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -779,14 +719,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-edo-v1` |
 | Исходный рисунок | [assets/edo.svg](AURA%20Themes/theme-pack/assets/edo.svg) |
 
-<details>
-<summary>Два скриншота: Сны Эдо — desktop и mobile</summary>
+**Скриншоты: Сны Эдо**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Сны Эдо — desktop](AURA%20Themes/previews/themes/edo-desktop.png) | ![Сны Эдо — mobile](AURA%20Themes/previews/themes/edo-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-edo-v1` и редкость `red` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -810,14 +747,11 @@ docs/                  архитектура, правила фронтенда
 
 Для движущегося дракона дополнительно используется [локальная PNG-текстура](AURA%20Themes/theme-pack/assets/ink-dragon-minimal.png) и `warp.js`. [Описание художественного решения](AURA%20Themes/docs/ART-DIRECTION.md).
 
-<details>
-<summary>Два скриншота: Тушь и пепел — desktop и mobile</summary>
+**Скриншоты: Тушь и пепел**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Тушь и пепел — desktop](AURA%20Themes/previews/themes/ink-dragon-desktop.png) | ![Тушь и пепел — mobile](AURA%20Themes/previews/themes/ink-dragon-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-ink-dragon-v1` и редкость `red` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -841,14 +775,11 @@ docs/                  архитектура, правила фронтенда
 
 В OLED-версии фон остаётся чёрным `#000000`; не заменяйте его серой подложкой при подключении. [Заметки по неоновой теме](AURA%20Themes/docs/NEON-REDESIGN.md).
 
-<details>
-<summary>Два скриншота: Неоновый Киберпанк — desktop и mobile</summary>
+**Скриншоты: Неоновый Киберпанк**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Неоновый Киберпанк — desktop](AURA%20Themes/previews/themes/neon-cyberpunk-desktop.png) | ![Неоновый Киберпанк — mobile](AURA%20Themes/previews/themes/neon-cyberpunk-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-neon-cyberpunk-v1` и редкость `red` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -870,14 +801,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-pink-tenderness-v1` |
 | Исходный рисунок | [assets/pink-tenderness.svg](AURA%20Themes/theme-pack/assets/pink-tenderness.svg) |
 
-<details>
-<summary>Два скриншота: Розовая Нежность — desktop и mobile</summary>
+**Скриншоты: Розовая Нежность**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Розовая Нежность — desktop](AURA%20Themes/previews/themes/pink-tenderness-desktop.png) | ![Розовая Нежность — mobile](AURA%20Themes/previews/themes/pink-tenderness-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-pink-tenderness-v1` и редкость `red` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -899,14 +827,11 @@ docs/                  архитектура, правила фронтенда
 | Renderer key | `theme-apple-maniac-v1` |
 | Исходный рисунок | [assets/apple-maniac.svg](AURA%20Themes/theme-pack/assets/apple-maniac.svg) |
 
-<details>
-<summary>Два скриншота: Яблочный Маньяк — desktop и mobile</summary>
+**Скриншоты: Яблочный Маньяк**
 
 | Desktop · 1440 × 1000 | Mobile · 390 × 844 |
 |---|---|
 | ![Яблочный Маньяк — desktop](AURA%20Themes/previews/themes/apple-maniac-desktop.png) | ![Яблочный Маньяк — mobile](AURA%20Themes/previews/themes/apple-maniac-mobile.png) |
-
-</details>
 
 **Подключение:** используйте ключ `theme-apple-maniac-v1` и редкость `red` из серверной экипировки. [Общая инструкция для тем](handoff/FRONTEND-HANDOFF.md#4-подключить-темы).
 
@@ -937,8 +862,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-default-<rarity>-v1` и `frame-aura-default-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Профессии»</summary>
+**Превью аватаров и рамок серии «Профессии»**
 
 #### Редкий · Чертёжник
 
@@ -968,7 +892,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Профессии: Город создателей, аватар, тёмный фон](AURA%20Profile/previews/default/legendary-avatar-dark.png) | ![Профессии: Город создателей, аватар, светлый фон](AURA%20Profile/previews/default/legendary-avatar-light.png) |
 | Рамка | ![Профессии: Город создателей, рамка, тёмный фон](AURA%20Profile/previews/default/legendary-frame-dark.png) | ![Профессии: Город создателей, рамка, светлый фон](AURA%20Profile/previews/default/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -988,8 +911,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-aurora-<rarity>-v1` и `frame-aura-aurora-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Космос и сияние»</summary>
+**Превью аватаров и рамок серии «Космос и сияние»**
 
 #### Редкий · Лунная обсерватория
 
@@ -1019,7 +941,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Космос и сияние: Гравитационная линза, аватар, тёмный фон](AURA%20Profile/previews/aurora/legendary-avatar-dark.png) | ![Космос и сияние: Гравитационная линза, аватар, светлый фон](AURA%20Profile/previews/aurora/legendary-avatar-light.png) |
 | Рамка | ![Космос и сияние: Гравитационная линза, рамка, тёмный фон](AURA%20Profile/previews/aurora/legendary-frame-dark.png) | ![Космос и сияние: Гравитационная линза, рамка, светлый фон](AURA%20Profile/previews/aurora/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1039,8 +960,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-cyberpunk-<rarity>-v1` и `frame-aura-cyberpunk-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Неоновый город»</summary>
+**Превью аватаров и рамок серии «Неоновый город»**
 
 #### Редкий · Ночной автомат
 
@@ -1070,7 +990,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Неоновый город: Вертикальный мегаполис, аватар, тёмный фон](AURA%20Profile/previews/cyberpunk/legendary-avatar-dark.png) | ![Неоновый город: Вертикальный мегаполис, аватар, светлый фон](AURA%20Profile/previews/cyberpunk/legendary-avatar-light.png) |
 | Рамка | ![Неоновый город: Вертикальный мегаполис, рамка, тёмный фон](AURA%20Profile/previews/cyberpunk/legendary-frame-dark.png) | ![Неоновый город: Вертикальный мегаполис, рамка, светлый фон](AURA%20Profile/previews/cyberpunk/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1090,8 +1009,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-ocean-<rarity>-v1` и `frame-aura-ocean-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Сокровища океана»</summary>
+**Превью аватаров и рамок серии «Сокровища океана»**
 
 #### Редкий · Приливный маяк
 
@@ -1121,7 +1039,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Сокровища океана: Механизм бездны, аватар, тёмный фон](AURA%20Profile/previews/ocean/legendary-avatar-dark.png) | ![Сокровища океана: Механизм бездны, аватар, светлый фон](AURA%20Profile/previews/ocean/legendary-avatar-light.png) |
 | Рамка | ![Сокровища океана: Механизм бездны, рамка, тёмный фон](AURA%20Profile/previews/ocean/legendary-frame-dark.png) | ![Сокровища океана: Механизм бездны, рамка, светлый фон](AURA%20Profile/previews/ocean/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1141,8 +1058,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-forest-<rarity>-v1` и `frame-aura-forest-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Зачарованный лес»</summary>
+**Превью аватаров и рамок серии «Зачарованный лес»**
 
 #### Редкий · Гербарий
 
@@ -1172,7 +1088,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Зачарованный лес: Сердце секвойи, аватар, тёмный фон](AURA%20Profile/previews/forest/legendary-avatar-dark.png) | ![Зачарованный лес: Сердце секвойи, аватар, светлый фон](AURA%20Profile/previews/forest/legendary-avatar-light.png) |
 | Рамка | ![Зачарованный лес: Сердце секвойи, рамка, тёмный фон](AURA%20Profile/previews/forest/legendary-frame-dark.png) | ![Зачарованный лес: Сердце секвойи, рамка, светлый фон](AURA%20Profile/previews/forest/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1192,8 +1107,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-formal-suits-<rarity>-v1` и `frame-aura-formal-suits-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Строгие костюмы»</summary>
+**Превью аватаров и рамок серии «Строгие костюмы»**
 
 #### Редкий · Чёрный галстук
 
@@ -1223,7 +1137,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Строгие костюмы: Архитектура лацканов, аватар, тёмный фон](AURA%20Profile/previews/formal-suits/legendary-avatar-dark.png) | ![Строгие костюмы: Архитектура лацканов, аватар, светлый фон](AURA%20Profile/previews/formal-suits/legendary-avatar-light.png) |
 | Рамка | ![Строгие костюмы: Архитектура лацканов, рамка, тёмный фон](AURA%20Profile/previews/formal-suits/legendary-frame-dark.png) | ![Строгие костюмы: Архитектура лацканов, рамка, светлый фон](AURA%20Profile/previews/formal-suits/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1243,8 +1156,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-ninja-<rarity>-v1` и `frame-aura-ninja-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Ниндзя»</summary>
+**Превью аватаров и рамок серии «Ниндзя»**
 
 #### Редкий · Складной кунай
 
@@ -1274,7 +1186,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Ниндзя: Сад тихих клинков, аватар, тёмный фон](AURA%20Profile/previews/ninja/legendary-avatar-dark.png) | ![Ниндзя: Сад тихих клинков, аватар, светлый фон](AURA%20Profile/previews/ninja/legendary-avatar-light.png) |
 | Рамка | ![Ниндзя: Сад тихих клинков, рамка, тёмный фон](AURA%20Profile/previews/ninja/legendary-frame-dark.png) | ![Ниндзя: Сад тихих клинков, рамка, светлый фон](AURA%20Profile/previews/ninja/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1294,8 +1205,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-hackers-<rarity>-v1` и `frame-aura-hackers-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Хакеры»</summary>
+**Превью аватаров и рамок серии «Хакеры»**
 
 #### Редкий · Терминал 01
 
@@ -1325,7 +1235,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Хакеры: Собор данных, аватар, тёмный фон](AURA%20Profile/previews/hackers/legendary-avatar-dark.png) | ![Хакеры: Собор данных, аватар, светлый фон](AURA%20Profile/previews/hackers/legendary-avatar-light.png) |
 | Рамка | ![Хакеры: Собор данных, рамка, тёмный фон](AURA%20Profile/previews/hackers/legendary-frame-dark.png) | ![Хакеры: Собор данных, рамка, светлый фон](AURA%20Profile/previews/hackers/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1345,8 +1254,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-electric-<rarity>-v1` и `frame-aura-electric-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Электрические»</summary>
+**Превью аватаров и рамок серии «Электрические»**
 
 #### Редкий · Небесный пробой
 
@@ -1376,7 +1284,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Электрические: Грозовой фронт, аватар, тёмный фон](AURA%20Profile/previews/electric/legendary-avatar-dark.png) | ![Электрические: Грозовой фронт, аватар, светлый фон](AURA%20Profile/previews/electric/legendary-avatar-light.png) |
 | Рамка | ![Электрические: Разрядная камера, рамка, тёмный фон](AURA%20Profile/previews/electric/legendary-frame-dark.png) | ![Электрические: Разрядная камера, рамка, светлый фон](AURA%20Profile/previews/electric/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1396,8 +1303,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-racing-<rarity>-v1` и `frame-aura-racing-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Гонки»</summary>
+**Превью аватаров и рамок серии «Гонки»**
 
 #### Редкий · Пит-лейн
 
@@ -1427,7 +1333,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Гонки: Кольцо Ле-Ман, аватар, тёмный фон](AURA%20Profile/previews/racing/legendary-avatar-dark.png) | ![Гонки: Кольцо Ле-Ман, аватар, светлый фон](AURA%20Profile/previews/racing/legendary-avatar-light.png) |
 | Рамка | ![Гонки: Кольцо Ле-Ман, рамка, тёмный фон](AURA%20Profile/previews/racing/legendary-frame-dark.png) | ![Гонки: Кольцо Ле-Ман, рамка, светлый фон](AURA%20Profile/previews/racing/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1447,8 +1352,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-bubbles-<rarity>-v1` и `frame-aura-bubbles-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Пузыри»</summary>
+**Превью аватаров и рамок серии «Пузыри»**
 
 #### Редкий · Капля и круги
 
@@ -1478,7 +1382,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Пузыри: Перламутровая арка, аватар, тёмный фон](AURA%20Profile/previews/bubbles/legendary-avatar-dark.png) | ![Пузыри: Перламутровая арка, аватар, светлый фон](AURA%20Profile/previews/bubbles/legendary-avatar-light.png) |
 | Рамка | ![Пузыри: Невесомый город, рамка, тёмный фон](AURA%20Profile/previews/bubbles/legendary-frame-dark.png) | ![Пузыри: Невесомый город, рамка, светлый фон](AURA%20Profile/previews/bubbles/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1498,8 +1401,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-crystals-<rarity>-v1` и `frame-aura-crystals-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Кристаллы»</summary>
+**Превью аватаров и рамок серии «Кристаллы»**
 
 #### Редкий · Срез кварца
 
@@ -1529,7 +1431,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Кристаллы: Кристаллический собор, аватар, тёмный фон](AURA%20Profile/previews/crystals/legendary-avatar-dark.png) | ![Кристаллы: Кристаллический собор, аватар, светлый фон](AURA%20Profile/previews/crystals/legendary-avatar-light.png) |
 | Рамка | ![Кристаллы: Кристаллический собор, рамка, тёмный фон](AURA%20Profile/previews/crystals/legendary-frame-dark.png) | ![Кристаллы: Кристаллический собор, рамка, светлый фон](AURA%20Profile/previews/crystals/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1549,8 +1450,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-elements-<rarity>-v1` и `frame-aura-elements-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Стихии»</summary>
+**Превью аватаров и рамок серии «Стихии»**
 
 #### Редкий · Невесомая вода
 
@@ -1580,7 +1480,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Стихии: Парящий сад, аватар, тёмный фон](AURA%20Profile/previews/elements/legendary-avatar-dark.png) | ![Стихии: Парящий сад, аватар, светлый фон](AURA%20Profile/previews/elements/legendary-avatar-light.png) |
 | Рамка | ![Стихии: Тектонический цветок, рамка, тёмный фон](AURA%20Profile/previews/elements/legendary-frame-dark.png) | ![Стихии: Тектонический цветок, рамка, светлый фон](AURA%20Profile/previews/elements/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1600,8 +1499,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-anime_animal_girls-<rarity>-v1` и `frame-aura-anime_animal_girls-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Аниме · без звериных мотивов»</summary>
+**Превью аватаров и рамок серии «Аниме · без звериных мотивов»**
 
 #### Редкий · Сакура на школьной крыше
 
@@ -1631,7 +1529,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Аниме · без звериных мотивов: Ночь летнего фестиваля, аватар, тёмный фон](AURA%20Profile/previews/anime_animal_girls/legendary-avatar-dark.png) | ![Аниме · без звериных мотивов: Ночь летнего фестиваля, аватар, светлый фон](AURA%20Profile/previews/anime_animal_girls/legendary-avatar-light.png) |
 | Рамка | ![Аниме · без звериных мотивов: Фестиваль фонарей, рамка, тёмный фон](AURA%20Profile/previews/anime_animal_girls/legendary-frame-dark.png) | ![Аниме · без звериных мотивов: Фестиваль фонарей, рамка, светлый фон](AURA%20Profile/previews/anime_animal_girls/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1651,8 +1548,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-military-<rarity>-v1` и `frame-aura-military-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Военная техника»</summary>
+**Превью аватаров и рамок серии «Военная техника»**
 
 #### Редкий · Мобильная радиолокационная станция
 
@@ -1682,7 +1578,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Военная техника: Патрульный вертолёт, аватар, тёмный фон](AURA%20Profile/previews/military/legendary-avatar-dark.png) | ![Военная техника: Патрульный вертолёт, аватар, светлый фон](AURA%20Profile/previews/military/legendary-avatar-light.png) |
 | Рамка | ![Военная техника: Мобильная цитадель, рамка, тёмный фон](AURA%20Profile/previews/military/legendary-frame-dark.png) | ![Военная техника: Мобильная цитадель, рамка, светлый фон](AURA%20Profile/previews/military/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1702,8 +1597,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-ww2-<rarity>-v1` и `frame-aura-ww2-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Историческая военная»</summary>
+**Превью аватаров и рамок серии «Историческая военная»**
 
 #### Редкий · Полевая радиостанция
 
@@ -1733,7 +1627,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Историческая военная: Мост между двумя берегами, аватар, тёмный фон](AURA%20Profile/previews/ww2/legendary-avatar-dark.png) | ![Историческая военная: Мост между двумя берегами, аватар, светлый фон](AURA%20Profile/previews/ww2/legendary-avatar-light.png) |
 | Рамка | ![Историческая военная: Мост памяти, рамка, тёмный фон](AURA%20Profile/previews/ww2/legendary-frame-dark.png) | ![Историческая военная: Мост памяти, рамка, светлый фон](AURA%20Profile/previews/ww2/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1753,8 +1646,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-space_operation-<rarity>-v1` и `frame-aura-space_operation-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Космические операции»</summary>
+**Превью аватаров и рамок серии «Космические операции»**
 
 #### Редкий · Орбитальный модуль
 
@@ -1784,7 +1676,6 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Космические операции: Станция на терминаторе, аватар, тёмный фон](AURA%20Profile/previews/space_operation/legendary-avatar-dark.png) | ![Космические операции: Станция на терминаторе, аватар, светлый фон](AURA%20Profile/previews/space_operation/legendary-avatar-light.png) |
 | Рамка | ![Космические операции: Станция на терминаторе, рамка, тёмный фон](AURA%20Profile/previews/space_operation/legendary-frame-dark.png) | ![Космические операции: Станция на терминаторе, рамка, светлый фон](AURA%20Profile/previews/space_operation/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
 
@@ -1804,8 +1695,7 @@ docs/                  архитектура, правила фронтенда
 
 **Ключи рендеринга:** `avatar-aura-storybook-<rarity>-v1` и `frame-aura-storybook-<rarity>-v1`, где `<rarity>` — `rare`, `epic`, `mythic` или `legendary`. Точные записи и SHA-256 перечислены в [каталоге](AURA%20Profile/catalog.json).
 
-<details>
-<summary>Превью каждого аватара и каждой рамки серии «Рисованная сказка»</summary>
+**Превью аватаров и рамок серии «Рисованная сказка»**
 
 #### Редкий · Бумажный корабль
 
@@ -1835,6 +1725,5 @@ docs/                  архитектура, правила фронтенда
 | Аватар | ![Рисованная сказка: Город в раскрытой книге, аватар, тёмный фон](AURA%20Profile/previews/storybook/legendary-avatar-dark.png) | ![Рисованная сказка: Город в раскрытой книге, аватар, светлый фон](AURA%20Profile/previews/storybook/legendary-avatar-light.png) |
 | Рамка | ![Рисованная сказка: Город в раскрытой книге, рамка, тёмный фон](AURA%20Profile/previews/storybook/legendary-frame-dark.png) | ![Рисованная сказка: Город в раскрытой книге, рамка, светлый фон](AURA%20Profile/previews/storybook/legendary-frame-light.png) |
 
-</details>
 
 [↑ К сериям рамок и аватаров](#profile-series)
