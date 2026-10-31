@@ -14,17 +14,20 @@ async function fundedShop(page: Page) {
   return { ...account, balance: initial.balance + 1000 }
 }
 async function buyFrame(page: Page) {
+  const alreadyOwned = await page.locator(`[data-item-id="${frameId}"] .shop-ownership`).count()
   await page
     .locator(`[data-item-id="${frameId}"]`)
-    .getByRole('button', { name: 'Купить', exact: true })
+    .getByRole('button', { name: /^Купить( ещё)?$/ })
     .click()
+  if (alreadyOwned)
+    await expect(page.locator('.shop-duplicate-note')).toContainText('Покупка добавит ещё один.')
   await page.getByRole('button', { name: 'Подтвердить покупку', exact: true }).click()
 }
 
 test('lost purchase replay creates one instance; duplicates and public equipment use inventory IDs', async ({
   page,
   request,
-}) => {
+}, info) => {
   const a = await fundedShop(page)
   let originalKey: string | undefined
   await page.route(
@@ -56,6 +59,10 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   ])
   const wallet = await page.request.get('/api/economy/wallet', { headers: a.headers }).then((r) => r.json())
   expect(wallet.balance).toBe(a.balance - bought.item.price)
+  const card = page.locator(`[data-item-id="${frameId}"]`)
+  await expect(card.locator('.shop-ownership')).toHaveText('В коллекции · 1 шт.')
+  await expect(page.getByRole('region', { name: 'Последняя покупка' })).toBeVisible()
+  expect((await inventory()).equipped).toHaveLength(0)
 
   const secondResponse = page.waitForResponse(
     (r) => r.url().endsWith(`/shop/items/${frameId}/buy`) && r.request().method() === 'POST',
@@ -65,9 +72,37 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   expect(second.inventoryId).not.toBe(bought.inventoryId)
   expect((await inventory()).items).toHaveLength(2)
   await expect(page.locator('.economy-status')).toHaveCount(0)
+  await expect(card.locator('.shop-ownership')).toHaveText('В коллекции · 2 шт.')
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.locator('.shop-purchase').scrollIntoViewIfNeeded()
+    await assertFits(page, '.shop-purchase')
+    await assertFits(page, '.shop-purchase__actions .btn--primary')
+    await page.screenshot({ path: `tests/system/.state/purchase-${info.project.name}-${width}.png` })
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Надеть покупку', exact: true }).click()
+  await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
+  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 2 шт.')
+  expect((await inventory()).equipped[0].inventoryId).toBe(second.inventoryId)
+  await expect(
+    page.locator('.shop-purchase').getByRole('button', { name: 'На мне', exact: true }),
+  ).toBeDisabled()
+  await page.getByRole('button', { name: 'Скрыть покупку', exact: true }).click()
   await page.getByRole('tab', { name: 'Инвентарь', exact: true }).click()
+  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Повторы', exact: true }).click()
+  await expect(page.locator('[data-inventory-id]')).toHaveCount(2)
+  await expect(page.locator('.shop-copy-count')).toHaveText(['Всего 2 шт.', 'Всего 2 шт.'])
+  await page.locator('.shop-inventory-filters').scrollIntoViewIfNeeded()
+  await assertFits(page, '.shop-inventory-filters')
+  await page.screenshot({ path: `tests/system/.state/collection-${info.project.name}.png` })
+  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'На мне', exact: true }).click()
+  await expect(page.locator('[data-inventory-id]')).toHaveCount(1)
+  await expect(page.locator(`[data-inventory-id="${second.inventoryId}"]`)).toBeVisible()
+  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Все', exact: true }).click()
   const instance = page.locator(`[data-inventory-id="${bought.inventoryId}"]`)
   await instance.getByRole('button', { name: 'Надеть', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Прежний предмет останется в коллекции.')
   await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
   await expect(instance.getByText('На мне', { exact: true })).toBeVisible()
   await expect(page.locator('.topbar .avatar__shop-frame[data-rarity="blue"]')).toBeVisible()
@@ -81,6 +116,14 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   await page.getByRole('button', { name: 'Подтвердить снятие', exact: true }).click()
   await expect(page.locator('.topbar .avatar__shop-frame')).toHaveCount(0)
   expect((await inventory()).items).toHaveLength(2)
+  await page.getByRole('tab', { name: 'Магазин', exact: true }).click()
+  await card.getByRole('button', { name: 'Надеть из коллекции', exact: true }).click()
+  await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
+  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 2 шт.')
+  for (const width of [320, 390, 768, 1600]) {
+    await page.setViewportSize({ width, height: 900 })
+    await assertFits(page, '.shop-main')
+  }
 })
 
 test('case recovery shows the saved server award; closing the reveal never opens again', async ({ page }) => {

@@ -50,6 +50,14 @@ export function useEconomyOperation() {
           item: result.item,
         })
       }
+      if (intent.action.kind === 'purchase' && result.item && result.inventoryId) {
+        useShopReveal.getState().showPurchase({
+          accountId: intent.accountId,
+          key: intent.key,
+          inventoryId: result.inventoryId,
+          item: result.item,
+        })
+      }
       if (['purchase', 'case', 'equip', 'preferences'].includes(intent.action.kind)) {
         void qc.invalidateQueries({ queryKey: shopKeys.inventory(intent.accountId) })
         void qc.invalidateQueries({ queryKey: shopKeys.appearance(intent.accountId, intent.accountId) })

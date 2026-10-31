@@ -1,9 +1,21 @@
 import type { ShopItem } from '@aura/contracts'
 import { create } from 'zustand'
 
+type Receipt = { accountId: string; key: string; inventoryId: string; item: ShopItem }
+
 /** A presentation of an already saved server award, never an authority for ownership. */
 export const useShopReveal = create<{
-  receipt: { accountId: string; key: string; inventoryId: string; item: ShopItem } | null
-  show: (receipt: { accountId: string; key: string; inventoryId: string; item: ShopItem }) => void
+  receipt: Receipt | null
+  purchase: Receipt | null
+  show: (receipt: Receipt) => void
+  showPurchase: (purchase: Receipt) => void
+  dismissPurchase: () => void
   dismiss: () => void
-}>((set) => ({ receipt: null, show: (receipt) => set({ receipt }), dismiss: () => set({ receipt: null }) }))
+}>((set) => ({
+  receipt: null,
+  purchase: null,
+  show: (receipt) => set({ receipt }),
+  showPurchase: (purchase) => set({ purchase }),
+  dismissPurchase: () => set({ purchase: null }),
+  dismiss: () => set({ receipt: null }),
+}))

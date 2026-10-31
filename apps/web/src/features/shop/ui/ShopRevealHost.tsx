@@ -10,10 +10,17 @@ export function ShopRevealHost() {
   const uid = useSession((s) => s.user?.id)
   const receipt = useShopReveal((s) => s.receipt)
   const dismiss = useShopReveal((s) => s.dismiss)
+  const dismissPurchase = useShopReveal((s) => s.dismissPurchase)
   useEffect(() => {
-    if (!uid) dismiss()
-    return () => dismiss()
-  }, [uid, dismiss])
+    if (!uid) {
+      dismiss()
+      dismissPurchase()
+    }
+    return () => {
+      dismiss()
+      dismissPurchase()
+    }
+  }, [uid, dismiss, dismissPurchase])
   if (!receipt || receipt.accountId !== uid) return null
   return (
     <ShopDialog key={receipt.key} title="Предмет уже в коллекции" onClose={dismiss}>

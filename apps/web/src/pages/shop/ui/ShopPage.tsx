@@ -16,12 +16,14 @@ import { useSession } from '@/entities/session'
 import {
   CaseArt,
   categoryNames,
+  collectionByItem,
   formatChance,
   ItemArt,
   knownRenderer,
   rarityNames,
   rarityOdds,
   shopQueries,
+  useShopReveal,
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
@@ -113,6 +115,9 @@ function ShopContent({ uid }: { uid: string }) {
   const [rarity, setRarity] = useState<ShopRarity | 'all'>('all')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<'default' | 'price-up' | 'price-down'>('default')
+  const [inventoryFilter, setInventoryFilter] = useState<'all' | 'worn' | 'duplicates'>('all')
+  const purchase = useShopReveal((s) => s.purchase)
+  const dismissPurchase = useShopReveal((s) => s.dismissPurchase)
   const locked = !!pending || operation.isPending || !!storageError
   const owned = inventory.data?.pages[0]
   const items = catalog.data?.items ?? []
@@ -121,6 +126,15 @@ function ShopContent({ uid }: { uid: string }) {
       inventory.data?.pages.flatMap((page) => page.items).map((item) => [item.inventoryId, item]),
     ).values(),
   ]
+  const collection = collectionByItem(allInventory, owned?.equipped ?? [])
+  const partialInventory = !!inventory.hasNextPage
+  const quantity = (count: number) => `${count}${partialInventory ? '+' : ''} шт.`
+  const bought = purchase?.accountId === uid ? purchase : null
+  const boughtIsWorn = owned?.equipped.some((item) => item.inventoryId === bought?.inventoryId)
+  const replaced =
+    confirm?.kind === 'equip'
+      ? owned?.equipped.find((item) => item.category === confirm.item.category)
+      : undefined
   const matches = (item: Pick<ShopItem, 'name' | 'category' | 'rarity'>) =>
     (category === 'all' || item.category === category) &&
     (rarity === 'all' || item.rarity === rarity) &&
@@ -135,7 +149,14 @@ function ShopContent({ uid }: { uid: string }) {
           : shopCategories.indexOf(a.category) - shopCategories.indexOf(b.category) ||
             shopRarities.indexOf(a.rarity) - shopRarities.indexOf(b.rarity),
     )
-  const visibleInventory = allInventory.filter(matches)
+  const visibleInventory = allInventory.filter(
+    (item) =>
+      matches(item) &&
+      (inventoryFilter === 'all' ||
+        (inventoryFilter === 'worn'
+          ? owned?.equipped.some((e) => e.inventoryId === item.inventoryId)
+          : (collection.get(item.itemId)?.count ?? 0) > 1)),
+  )
   const changeTab = (value: 'catalog' | 'cases' | 'inventory') => {
     void navigate({ to: '/shop', search: { tab: value }, replace: true })
   }
@@ -227,6 +248,33 @@ function ShopContent({ uid }: { uid: string }) {
             </p>
           )}
           <OperationStatus uid={uid} operation={operation} />
+          {bought && (
+            <section className="shop-purchase surface-soft" aria-label="Последняя покупка">
+              <ItemArt item={bought.item} compact />
+              <div className="shop-purchase__copy" role="status">
+                <span className="shop-eyebrow">УЖЕ В КОЛЛЕКЦИИ</span>
+                <h2>{bought.item.name}</h2>
+                <p>{boughtIsWorn ? 'Этот экземпляр сейчас на тебе.' : 'Покупка сохранена. Примерим?'}</p>
+              </div>
+              <div className="shop-purchase__actions">
+                <Button
+                  variant="primary"
+                  aria-label={boughtIsWorn ? 'На мне' : 'Надеть покупку'}
+                  disabled={locked || boughtIsWorn || inventory.isFetching}
+                  onClick={() =>
+                    setConfirm({
+                      kind: 'equip',
+                      remove: false,
+                      item: { ...bought.item, itemId: bought.item.id, inventoryId: bought.inventoryId },
+                    })
+                  }
+                >
+                  {boughtIsWorn ? 'На мне' : 'Надеть'}
+                </Button>
+                <Button variant="ghost" icon="close" onClick={dismissPurchase} aria-label="Скрыть покупку" />
+              </div>
+            </section>
+          )}
           {tab !== 'cases' && (
             <div className="shop-filters">
               <label className="shop-search">
@@ -277,6 +325,22 @@ function ShopContent({ uid }: { uid: string }) {
                 <h2>Найди свою грань</h2>
                 <span>{visibleItems.length} предметов</span>
               </div>
+              {inventory.isPending ? (
+                <p className="shop-note" role="status">
+                  Проверяем твою коллекцию…
+                </p>
+              ) : inventory.isError ? (
+                <p className="shop-note" role="alert">
+                  Не удалось обновить владение предметами.{' '}
+                  <button className="shop-text-button" type="button" onClick={() => void inventory.refetch()}>
+                    Проверить коллекцию
+                  </button>
+                </p>
+              ) : partialInventory ? (
+                <p className="shop-note">
+                  Отметки — по загруженной части коллекции. «+» означает, что экземпляров может быть больше.
+                </p>
+              ) : null}
               {catalog.isPending ? (
                 <p role="status" className="shop-empty">
                   Загружаем коллекцию…
@@ -286,29 +350,50 @@ function ShopContent({ uid }: { uid: string }) {
               ) : (
                 <>
                   <div className="shop-grid">
-                    {visibleItems.map((item) => (
-                      <article className="shop-card" key={item.id} data-item-id={item.id}>
-                        <ItemArt item={item} />
-                        <div className="shop-card__body">
-                          <Rarity rarity={item.rarity} />
-                          <h3>{item.name}</h3>
-                          <small>{categoryNames[item.category]}</small>
-                          <div className="shop-card__foot">
-                            <span className="shop-price">
-                              <Icon name="gem" size={14} />
-                              {item.price.toLocaleString('ru-RU')}
-                            </span>
-                            <Button
-                              size="sm"
-                              onClick={() => setConfirm({ kind: 'purchase', item })}
-                              disabled={locked || catalog.isFetching}
-                            >
-                              Купить
-                            </Button>
+                    {visibleItems.map((item) => {
+                      const ownership = collection.get(item.id)
+                      return (
+                        <article className="shop-card" key={item.id} data-item-id={item.id}>
+                          <ItemArt item={item} />
+                          <div className="shop-card__body">
+                            {ownership && (
+                              <span className="shop-ownership" data-worn={ownership.worn}>
+                                {ownership.worn ? 'На мне' : 'В коллекции'} · {quantity(ownership.count)}
+                              </span>
+                            )}
+                            <Rarity rarity={item.rarity} />
+                            <h3>{item.name}</h3>
+                            <small>{categoryNames[item.category]}</small>
+                            <div className="shop-card__foot">
+                              <span className="shop-price">
+                                <Icon name="gem" size={14} />
+                                {item.price.toLocaleString('ru-RU')}
+                              </span>
+                              <Button
+                                size="sm"
+                                onClick={() => setConfirm({ kind: 'purchase', item })}
+                                disabled={locked || catalog.isFetching}
+                              >
+                                {ownership ? 'Купить ещё' : 'Купить'}
+                              </Button>
+                            </div>
+                            {ownership && !ownership.worn && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="shop-card__equip"
+                                disabled={locked || inventory.isFetching || inventory.isError}
+                                onClick={() =>
+                                  setConfirm({ kind: 'equip', item: ownership.available, remove: false })
+                                }
+                              >
+                                Надеть из коллекции
+                              </Button>
+                            )}
                           </div>
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      )
+                    })}
                   </div>
                   {!visibleItems.length && <p className="shop-empty">По этим фильтрам ничего не нашлось.</p>}
                 </>
@@ -449,12 +534,30 @@ function ShopContent({ uid }: { uid: string }) {
                     <h2>Всё, что твоё</h2>
                     <span>Загружено {allInventory.length}</span>
                   </div>
+                  <div className="shop-inventory-filters">
+                    <Segmented
+                      label="Показать предметы"
+                      value={inventoryFilter}
+                      onChange={setInventoryFilter}
+                      options={[
+                        { value: 'all', label: 'Все' },
+                        { value: 'worn', label: 'На мне' },
+                        { value: 'duplicates', label: 'Повторы' },
+                      ]}
+                    />
+                    <p className="shop-note">
+                      {partialInventory
+                        ? 'Показана часть коллекции. Загрузи ещё, чтобы увидеть остальные предметы и повторы. «+» — минимальное известное количество.'
+                        : 'Повторы хранятся отдельно. Надеть можно один экземпляр из каждой категории.'}
+                    </p>
+                  </div>
                   <div className="shop-grid">
                     {visibleInventory.map((item: InventoryItem) => {
                       const equipped = owned?.equipped.some((e) => e.inventoryId === item.inventoryId)
                       return (
                         <article
                           className="shop-card"
+                          data-worn={equipped}
                           key={item.inventoryId}
                           data-inventory-id={item.inventoryId}
                         >
@@ -462,6 +565,9 @@ function ShopContent({ uid }: { uid: string }) {
                           <div className="shop-card__body">
                             <Rarity rarity={item.rarity} />
                             <h3>{item.name}</h3>
+                            <span className="shop-copy-count">
+                              Всего {quantity(collection.get(item.itemId)?.count ?? 1)}
+                            </span>
                             <small>
                               {new Date(item.acquiredAt).toLocaleDateString('ru-RU')} ·{' '}
                               {categoryNames[item.category]}
@@ -486,7 +592,7 @@ function ShopContent({ uid }: { uid: string }) {
                     <div className="shop-empty">
                       <Icon name="gem" size={30} />
                       <p>
-                        {allInventory.length
+                        {allInventory.length || partialInventory
                           ? 'По этим фильтрам ничего не нашлось.'
                           : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
                       </p>
@@ -566,16 +672,26 @@ function ShopContent({ uid }: { uid: string }) {
               <Rarity rarity={confirm.item.rarity} />
               <ItemNote item={confirm.item} />
               {confirm.kind === 'purchase' && (
-                <p>
-                  Это отдельный экземпляр в коллекции. Его можно надеть в инвентаре; повторная покупка добавит
-                  ещё один экземпляр.
-                </p>
+                <>
+                  <p>
+                    Это отдельный экземпляр в коллекции. Его можно надеть в инвентаре; повторная покупка
+                    добавит ещё один экземпляр.
+                  </p>
+                  {collection.has(confirm.item.id) && (
+                    <p className="shop-duplicate-note surface-soft">
+                      У тебя уже есть {quantity(collection.get(confirm.item.id)?.count ?? 0)} Покупка добавит
+                      ещё один.
+                    </p>
+                  )}
+                </>
               )}
               {confirm.kind === 'equip' && (
                 <p>
                   {confirm.remove
                     ? 'Предмет останется в инвентаре.'
-                    : `Заменит выбранный предмет в категории «${categoryNames[confirm.item.category]}».`}
+                    : replaced
+                      ? `Заменит «${replaced.name}». Прежний предмет останется в коллекции.`
+                      : `Займёт свободное место в категории «${categoryNames[confirm.item.category]}».`}
                 </p>
               )}
             </>
