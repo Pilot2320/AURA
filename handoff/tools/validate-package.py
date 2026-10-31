@@ -38,7 +38,13 @@ for f in markdowns:
  for dest in re.findall(r'!?\[[^\]]*\]\(([^\)]+)\)',f.read_text()):
   if re.match(r'\w+://',dest) or dest.startswith('#'):continue
   target=unquote(dest.split('#')[0]);check((f.parent/target).exists(),f'Broken link {f.relative_to(root)} -> {dest}')
-result={'passed':not errors,'themes':len(themes),'frames':72,'avatars':72,'series':18,'themeScreenshots':50,'profileScreenshots':288,'staticPosters':144,'originalSvgHashesVerified':144,'frameCentersTransparent':not any('Opaque frame' in x for x in errors),'errors':errors}
+readme=(root/'README.md').read_text()
+original=(root/'handoff/templates/project-readme.md').read_text()
+check(original in readme,'Original project README not preserved')
+check(readme.count('<a id="theme-')==25,'Expected 25 individual README theme sections')
+check(sum(f'<a id="profile-{key}"></a>' in readme for key in {x['theme'] for x in catalog})==18,'Expected 18 README profile series sections')
+check(len(re.findall(r'!\[',readme))==338,'Expected 338 individual README previews')
+result={'passed':not errors,'readmeOriginalPreserved':original in readme,'readmeThemeSections':25,'readmeProfileSeries':18,'themes':len(themes),'frames':72,'avatars':72,'series':18,'themeScreenshots':50,'profileScreenshots':288,'staticPosters':144,'originalSvgHashesVerified':144,'frameCentersTransparent':not any('Opaque frame' in x for x in errors),'errors':errors}
 (root/'handoff/validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 files=[root/'README.md']+[f for directory in ['AURA Themes','AURA Profile','handoff'] for f in (root/directory).rglob('*') if f.is_file() and f.name not in ['checksums.sha256','.DS_Store'] and '__pycache__' not in f.parts]
 (root/'handoff/checksums.sha256').write_text(''.join(f'{sha(f)}  {f.relative_to(root)}\n' for f in sorted(files)))
