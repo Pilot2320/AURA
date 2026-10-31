@@ -6,6 +6,65 @@ const uid = '00000000-0000-4000-8000-000000000001'
 const other = '00000000-0000-4000-8000-000000000002'
 afterEach(() => vi.unstubAllGlobals())
 describe('economic intentions', () => {
+  it('restores tournament reserves without changing the guild, amount, sponsor flag or start', () => {
+    const action = {
+      kind: 'tournament' as const,
+      guildId: other,
+      title: 'Кубок',
+      startsAt: '2026-11-10T18:00:00Z',
+      teamsMax: 8,
+      prize: 'Победителю',
+      auronPrize: 100,
+      prizeSponsored: false,
+    }
+    const intent = createIntent(uid, action, 'Резерв')
+    const restored = readIntents(JSON.stringify([intent]))[0]
+    expect(restored).toEqual(intent)
+    expect(intentRequest(intent)).toEqual({
+      path: `/guilds/${other}/tournaments`,
+      body: {
+        title: 'Кубок',
+        startsAt: action.startsAt,
+        teamsMax: 8,
+        prize: 'Победителю',
+        auronPrize: 100,
+        prizeSponsored: false,
+      },
+    })
+    expect(isIntent({ ...intent, action: { ...action, auronPrize: 1.5 } })).toBe(false)
+  })
+  it('preserves the complete admin pool and expected revision and rejects duplicate or zero weights', () => {
+    const input = {
+      name: 'Кейс',
+      expectedRevision: 3,
+      price: 50,
+      enabled: false,
+      pool: [{ item_id: 'pet-puppy-blue', weight: 100 }],
+    }
+    const intent = createIntent(uid, { kind: 'admin-case', id: 'puppies', input }, 'Кейс')
+    expect(readIntents(JSON.stringify([intent]))[0]).toEqual(intent)
+    expect(intentRequest(intent)).toEqual({ path: '/shop/admin/cases/puppies', method: 'PUT', body: input })
+    expect(
+      isIntent({
+        ...intent,
+        action: {
+          kind: 'admin-case',
+          id: 'puppies',
+          input: { ...input, pool: [...input.pool, ...input.pool] },
+        },
+      }),
+    ).toBe(false)
+    expect(
+      isIntent({
+        ...intent,
+        action: {
+          kind: 'admin-case',
+          id: 'puppies',
+          input: { ...input, pool: [{ item_id: 'pet-puppy-blue', weight: 0 }] },
+        },
+      }),
+    ).toBe(false)
+  })
   it('restores shop actions with the original revision, instance ID, method and key', () => {
     const purchase = createIntent(
       uid,

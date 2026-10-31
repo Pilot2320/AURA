@@ -185,7 +185,7 @@ export function VoiceSettings() {
               <Button
                 size="sm"
                 icon="volume"
-                onClick={() => void playSound('dm', { sinkId: prefs.outputId })}
+                onClick={() => void playSound('dm', { sinkId: prefs.outputId, diagnostic: true })}
               >
                 Проверить
               </Button>

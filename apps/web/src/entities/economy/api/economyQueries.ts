@@ -1,4 +1,11 @@
-import type { EconomyIntent, EconomyResult, LedgerEntry, Referrals, Wallet } from '@aura/contracts'
+import type {
+  EconomyIntent,
+  EconomyResult,
+  LedgerEntry,
+  Referrals,
+  Tournament,
+  Wallet,
+} from '@aura/contracts'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { validEquipped, validOdds, validShopItem } from '@/entities/shop'
 import { ApiError, http } from '@/shared/api'
@@ -94,6 +101,16 @@ export const economyQueries = {
 
 export function intentRequest(intent: EconomyIntent) {
   const action = intent.action
+  if (action.kind === 'tournament') {
+    const { kind: _kind, guildId, ...body } = action
+    return { path: `/guilds/${encodeURIComponent(guildId)}/tournaments`, body }
+  }
+  if (action.kind === 'admin-item' || action.kind === 'admin-case')
+    return {
+      path: `/shop/admin/${action.kind === 'admin-item' ? 'items' : 'cases'}/${encodeURIComponent(action.id)}`,
+      body: action.input,
+      method: 'PUT',
+    }
   if (action.kind === 'purchase')
     return {
       path: `/shop/items/${encodeURIComponent(action.itemId)}/buy`,
@@ -120,12 +137,29 @@ export function intentRequest(intent: EconomyIntent) {
 
 export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyResult> {
   const { path, body, method = 'POST' } = intentRequest(intent)
-  const result = await http<EconomyResult>(path, {
+  const response = await http<EconomyResult & Tournament & { id: string; revision: number }>(path, {
     method,
     headers: { 'Idempotency-Key': intent.key },
     body: JSON.stringify(body),
   })
   const action = intent.action
+  if (action.kind === 'tournament') {
+    if (
+      !response?.id ||
+      response.guildId !== action.guildId ||
+      response.title !== action.title ||
+      response.auronPrize !== action.auronPrize ||
+      response.prizeSponsored !== action.prizeSponsored
+    )
+      throw new Error('Ответ неполный. Проверьте результат тем же запросом.')
+    return { tournament: response }
+  }
+  if (action.kind === 'admin-item' || action.kind === 'admin-case') {
+    if (response?.id !== action.id || response.revision !== action.input.expectedRevision + 1)
+      throw new Error('Ответ неполный. Проверьте результат тем же запросом.')
+    return { catalogEntry: response }
+  }
+  const result = response
   if (
     !result ||
     (!['equip', 'preferences'].includes(action.kind) &&

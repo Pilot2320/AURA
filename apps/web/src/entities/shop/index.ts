@@ -1,6 +1,8 @@
 export * from './api/shopQueries'
+export { validAdminCase, validAdminItem } from './lib/admin'
 export * from './lib/catalog'
 export * from './lib/equippedLook'
+export { itemPack } from './lib/packs'
 export type { PetSpecies } from './lib/petShapes'
 export * from './model/reveal'
 export { ItemArt } from './ui/ItemArt'

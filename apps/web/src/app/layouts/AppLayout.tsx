@@ -16,6 +16,7 @@ import { DmList } from '@/widgets/dm-list'
 import { MobileTabs } from '@/widgets/mobile-tabs'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
+import { EquipmentEffectsSync } from '../providers/EquipmentEffectsSync'
 import { NotificationSync } from '../providers/NotificationSync'
 import { RealtimeSync } from '../providers/RealtimeSync'
 import { UnreadSync } from '../providers/UnreadSync'
@@ -51,6 +52,7 @@ export function AppLayout() {
       {/* Сокет, уведомления, непрочитанное, голос — только после входа (раньше жили в корне и ехали гостю) */}
       <RealtimeSync />
       <EconomyRecovery />
+      <EquipmentEffectsSync />
       <ShopRevealHost />
       <PetCompanion />
       <NotificationSync />

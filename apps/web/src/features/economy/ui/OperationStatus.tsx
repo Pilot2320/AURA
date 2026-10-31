@@ -36,8 +36,10 @@ export function OperationStatus({
       {operation.error && (
         <p>
           {operation.error instanceof ApiError && operation.error.code === 'catalog_changed'
-            ? 'Каталог обновился. Откройте предмет заново, проверьте цену и подтвердите покупку ещё раз.'
-            : operation.error.message}
+            ? 'Каталог обновился. Загрузите актуальную версию и заново подтвердите изменения или покупку.'
+            : operation.error instanceof ApiError && operation.error.code === 'item_in_active_case'
+              ? 'Предмет используется в активном кейсе. Сначала уберите его из состава этих кейсов или отключите их.'
+              : operation.error.message}
         </p>
       )}
       {pending && !operation.isPending && (

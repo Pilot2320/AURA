@@ -1,0 +1,43 @@
+.pack-preview {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+.pack-preview h4,
+.pack-preview p {
+  margin: 0;
+}
+.pack-preview p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-sub);
+}
+.pack-preview .segmented {
+  display: flex;
+  width: 100%;
+}
+.pack-preview .segmented__item {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.pack-preview > .btn {
+  justify-self: start;
+}
+.pack-reward-preview[data-playing] {
+  animation: var(--preview-animation) 550ms ease-out both;
+}
+html[data-motion="reduced"] .pack-reward-preview {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pack-reward-preview {
+    animation: none;
+  }
+}

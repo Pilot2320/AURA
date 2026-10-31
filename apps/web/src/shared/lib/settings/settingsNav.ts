@@ -5,6 +5,8 @@ import { useCallback } from 'react'
 export const userSettingsSections = [
   'profile',
   'wallet',
+  'steam',
+  'shop-admin',
   'look',
   'account',
   'appearance',

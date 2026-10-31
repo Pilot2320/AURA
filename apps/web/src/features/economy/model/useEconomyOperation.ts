@@ -9,6 +9,7 @@ import {
 } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import { shopKeys, useShopReveal } from '@/entities/shop'
+import { tournamentKeys } from '@/entities/tournament'
 import { userQueries } from '@/entities/user'
 import { ApiError } from '@/shared/api'
 import { toast } from '@/shared/ui'
@@ -24,6 +25,13 @@ export function useEconomyOperation() {
     },
     onSuccess: (result, intent) => {
       if (useSession.getState().user?.id !== intent.accountId) return
+      if (result.tournament)
+        void qc.invalidateQueries({ queryKey: tournamentKeys.upcoming(result.tournament.guildId) })
+      if (result.catalogEntry) {
+        void qc.invalidateQueries({ queryKey: shopKeys.catalog })
+        void qc.invalidateQueries({ queryKey: shopKeys.admin(intent.accountId) })
+        void qc.invalidateQueries({ queryKey: ['shop', intent.accountId, 'audit'] })
+      }
       if (result.user) {
         const user = result.user
         qc.setQueryData(userQueries.me().queryKey, user)
@@ -61,12 +69,16 @@ export function useEconomyOperation() {
     },
     onError: (error, intent) => {
       if (useSession.getState().user?.id !== intent.accountId) return
+      if (error instanceof ApiError && error.status === 403)
+        void qc.invalidateQueries({ queryKey: shopKeys.capabilities(intent.accountId) })
       if (['purchase', 'case', 'equip', 'preferences'].includes(intent.action.kind)) {
         void qc.invalidateQueries({ queryKey: shopKeys.inventory(intent.accountId) })
         void qc.invalidateQueries({ queryKey: shopKeys.appearance(intent.accountId, intent.accountId) })
       }
-      if (error instanceof ApiError && error.code === 'catalog_changed')
+      if (error instanceof ApiError && error.code === 'catalog_changed') {
         void qc.invalidateQueries({ queryKey: shopKeys.catalog })
+        void qc.invalidateQueries({ queryKey: shopKeys.admin(intent.accountId) })
+      }
       if (definitiveRejection(error)) {
         try {
           completeIntent(intent)

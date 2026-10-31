@@ -62,3 +62,29 @@ export interface ShopCatalog {
   items: ShopItem[]
   cases: ShopCase[]
 }
+
+export interface AdminItemInput {
+  expectedRevision: number
+  name: string
+  category: ShopCategory
+  rarity: ShopRarity
+  price: number
+  enabled: boolean
+  definition: ItemDefinition
+}
+export interface AdminCaseInput {
+  expectedRevision: number
+  name: string
+  price: number
+  enabled: boolean
+  pool: CaseOdds['entries']
+}
+export interface ShopAuditEntry {
+  id: string
+  actor_id: string
+  action: string
+  target: string
+  before: unknown
+  after: unknown
+  created_at: string
+}

@@ -1,6 +1,6 @@
 import { type EconomyAction, type EconomyIntent, shopCategories } from '@aura/contracts'
 import { useSyncExternalStore } from 'react'
-import { validShopId } from '@/entities/shop'
+import { validAdminCase, validAdminItem, validShopId } from '@/entities/shop'
 
 const STORAGE_KEY = 'aura-economy-intents-v1'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -22,6 +22,24 @@ export function isIntent(value: unknown): value is EconomyIntent {
     return false
   const a = v.action
   return (
+    (a.kind === 'admin-item' && validShopId(a.id) && validAdminItem(a.input)) ||
+    (a.kind === 'admin-case' && validShopId(a.id) && validAdminCase(a.input)) ||
+    (a.kind === 'tournament' &&
+      UUID.test(a.guildId) &&
+      typeof a.title === 'string' &&
+      a.title.trim().length >= 3 &&
+      a.title.length <= 60 &&
+      Number.isFinite(Date.parse(a.startsAt)) &&
+      Number.isSafeInteger(a.teamsMax) &&
+      a.teamsMax >= 2 &&
+      a.teamsMax <= 64 &&
+      typeof a.prize === 'string' &&
+      a.prize.trim().length > 0 &&
+      a.prize.length <= 60 &&
+      Number.isSafeInteger(a.auronPrize) &&
+      a.auronPrize >= 1 &&
+      a.auronPrize <= 1_000_000 &&
+      typeof a.prizeSponsored === 'boolean') ||
     (a.kind === 'purchase' && validShopId(a.itemId) && Number.isSafeInteger(a.revision) && a.revision > 0) ||
     (a.kind === 'case' && validShopId(a.caseId) && Number.isSafeInteger(a.revision) && a.revision > 0) ||
     (a.kind === 'equip' &&

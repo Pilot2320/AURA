@@ -1,0 +1,95 @@
+.steam-settings,
+.steam-settings__form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.steam-settings__form > .btn {
+  justify-self: start;
+}
+.steam-settings .btn {
+  white-space: normal;
+  min-height: 44px;
+  max-width: 100%;
+}
+.steam-settings > *,
+.steam-settings__form > * {
+  min-width: 0;
+}
+.steam-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: rgb(var(--accent-rgb) / 0.045);
+  overflow-wrap: anywhere;
+}
+.steam-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.steam-card h2,
+.steam-card h3,
+.steam-card p {
+  margin: 0;
+}
+.steam-card p,
+.steam-card small,
+.steam-card__stats span {
+  color: var(--text-sub);
+}
+.steam-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.steam-card__stats div {
+  display: grid;
+  gap: 6px;
+}
+.steam-card__stats b {
+  font-size: clamp(22px, 4vw, 32px);
+}
+.steam-card__link {
+  color: var(--accent-hi);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.steam-card__games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  max-height: 390px;
+  overflow: auto;
+}
+.steam-card__games li {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid var(--divider);
+}
+.steam-card__games li div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.steam-card__games li > span {
+  flex-shrink: 0;
+}
+.profile__body > .steam-card {
+  grid-column: 1 / -1;
+}
+@media (max-width: 480px) {
+  .steam-card {
+    padding: 16px;
+  }
+}

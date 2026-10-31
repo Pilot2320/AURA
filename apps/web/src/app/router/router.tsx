@@ -54,6 +54,7 @@ const NewTournamentPage = lazyRouteComponent(() => import('@/pages/tournament'),
 const VoicePage = lazyRouteComponent(() => import('@/pages/voice-channel'), 'VoicePage')
 const ProfilePage = lazyRouteComponent(() => import('@/pages/profile'), 'ProfilePage')
 const ShopPage = lazyRouteComponent(() => import('@/pages/shop'), 'ShopPage')
+const ShopAdminPage = lazyRouteComponent(() => import('@/pages/shop-admin'), 'ShopAdminPage')
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -240,6 +241,12 @@ const newTournamentRoute = createRoute({
   component: NewTournamentPage,
 })
 
+const shopAdminRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/manage',
+  component: ShopAdminPage,
+})
+
 const routeTree = rootRoute.addChildren([
   kitRoute,
   inviteRoute,
@@ -251,6 +258,7 @@ const routeTree = rootRoute.addChildren([
     newGuildRoute,
     profileRoute,
     shopRoute,
+    shopAdminRoute,
     liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,

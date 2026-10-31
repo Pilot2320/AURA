@@ -1,5 +1,5 @@
-import type { User } from './domain'
-import type { CaseOdds, EquippedItem, ShopCategory, ShopItem } from './shop'
+import type { Tournament, User } from './domain'
+import type { AdminCaseInput, AdminItemInput, CaseOdds, EquippedItem, ShopCategory, ShopItem } from './shop'
 
 export interface DailyTask {
   id: string
@@ -42,6 +42,18 @@ export type EconomyAction =
   | { kind: 'case'; caseId: string; revision: number }
   | { kind: 'equip'; category: ShopCategory; inventoryId: string | null }
   | { kind: 'preferences'; petsEnabled: boolean }
+  | {
+      kind: 'tournament'
+      guildId: string
+      title: string
+      startsAt: string
+      teamsMax: number
+      prize: string
+      auronPrize: number
+      prizeSponsored: boolean
+    }
+  | { kind: 'admin-item'; id: string; input: AdminItemInput }
+  | { kind: 'admin-case'; id: string; input: AdminCaseInput }
 export interface EconomyIntent {
   accountId: string
   key: string
@@ -50,6 +62,8 @@ export interface EconomyIntent {
   action: EconomyAction
 }
 export interface EconomyResult {
+  tournament?: Tournament
+  catalogEntry?: { id: string; revision: number }
   balance?: number
   user?: User
   recipientId?: string

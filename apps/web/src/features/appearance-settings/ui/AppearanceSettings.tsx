@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { ScenePicker } from '@/entities/guild'
 import { MessageItem } from '@/entities/message'
 import { useSession } from '@/entities/session'
-import { knownRenderer, shopQueries } from '@/entities/shop'
+import { itemPack, knownRenderer, shopQueries } from '@/entities/shop'
 import { Button, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
@@ -56,6 +56,7 @@ export function AppearanceSettings() {
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
   const shopTheme = data?.equipped.find((item) => item.category === 'theme' && knownRenderer(item))
+  const animationItem = data?.equipped.find((item) => item.category === 'animation_pack' && itemPack(item))
   return (
     <>
       <SettingsGroup title="Тема">
@@ -73,7 +74,7 @@ export function AppearanceSettings() {
         >
           <AccentPicker value={a.accent} onChange={(accent) => a.set({ accent })} />
           {shopTheme && (
-            <Link to="/shop" search={{ tab: 'inventory' }}>
+            <Link className="equipment-pack-link" to="/shop" search={{ tab: 'inventory' }}>
               Управлять темой в инвентаре
             </Link>
           )}
@@ -107,6 +108,16 @@ export function AppearanceSettings() {
       </SettingsGroup>
 
       <SettingsGroup title="Движение">
+        {animationItem && (
+          <SettingsRow
+            label="Набор эффектов"
+            description={`${animationItem.name}. Режим «Меньше» отключает эффекты.`}
+          >
+            <Link to="/shop" search={{ tab: 'inventory' }}>
+              Сменить или снять в инвентаре
+            </Link>
+          </SettingsRow>
+        )}
         <SettingsRow
           label="Анимации"
           description="«Меньше» убирает перемещения: панели и сообщения появляются без сдвига."

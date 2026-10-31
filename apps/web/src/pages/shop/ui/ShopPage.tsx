@@ -24,7 +24,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { ShopDialog } from '@/features/shop'
+import { PackPreview, ShopDialog } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -40,7 +40,6 @@ const tabs = [
   { value: 'cases', label: 'Кейсы' },
   { value: 'inventory', label: 'Инвентарь' },
 ] as const
-const futureCategories: ShopCategory[] = ['sound_pack', 'animation_pack']
 function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> }) {
   if (item.category === 'pet' && knownRenderer(item)?.species)
     return (
@@ -55,11 +54,17 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
         Предпросмотр этого предмета пока недоступен. Название и владение сохранятся в коллекции.
       </p>
     )
-  if (futureCategories.includes(item.category))
+  if (item.category === 'sound_pack')
     return (
       <p className="shop-note">
-        Пока доступен как предмет коллекции и в витрине профиля. Интерактивные реакции, звуки и эффекты
-        появятся позже.
+        Меняет сигналы сообщений, личек и упоминаний в вашем интерфейсе. Применяется после надевания;
+        переключатель звука в уведомлениях отключает воспроизведение.
+      </p>
+    )
+  if (item.category === 'animation_pack')
+    return (
+      <p className="shop-note">
+        Меняет отклик кнопок и появление награды кейса. Режим уменьшения движения отключает эффекты.
       </p>
     )
   if (item.category === 'theme')
@@ -316,7 +321,7 @@ function ShopContent({ uid }: { uid: string }) {
               </div>
               <p className="shop-note">
                 Каждое открытие — один случайный предмет. Возможны повторы: каждый экземпляр остаётся у вас.
-                Наборы звуков и анимаций пока доступны как предметы коллекции и в витрине профиля.
+                Звуки и эффекты применяются после надевания предмета в инвентаре.
               </p>
               {catalog.isPending ? (
                 <p role="status" className="shop-empty">
@@ -529,9 +534,7 @@ function ShopContent({ uid }: { uid: string }) {
                 Один случайный предмет сразу попадёт в инвентарь. Повторы сохраняются отдельными экземплярами.
                 Закрытие окна не отменяет открытие.
               </p>
-              <p className="shop-note">
-                Наборы звуков и анимаций пока доступны как предметы коллекции и в витрине профиля.
-              </p>
+              <p className="shop-note">Звуки и эффекты применяются после надевания предмета в инвентаре.</p>
               <h3>Состав и точные шансы</h3>
               <div className="shop-odds-list">
                 {confirm.item.odds.entries.map((entry) => {
@@ -555,6 +558,8 @@ function ShopContent({ uid }: { uid: string }) {
             <>
               {confirm.item.category === 'pet' && knownRenderer(confirm.item)?.species ? (
                 <PetPlayground item={confirm.item} />
+              ) : confirm.item.category === 'sound_pack' || confirm.item.category === 'animation_pack' ? (
+                <PackPreview item={confirm.item} />
               ) : (
                 <ItemArt item={confirm.item} />
               )}
