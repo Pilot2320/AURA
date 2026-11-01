@@ -4,6 +4,12 @@
     "includes": [
       "**",
       "!AURA Collection",
+      "!AURA Themes",
+      "!AURA Profile",
+      "!handoff",
+      "!apps/web/src/shared/themes/aura",
+      "!apps/web/src/shared/ui/aura-profile/catalog.ts",
+      "!apps/web/public/assets/aura-profile",
       "!apps/web/public/assets/aura",
       "!apps/web/src/entities/shop/lib/collectionManifest.ts",
       "!**/dist",

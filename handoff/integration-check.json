@@ -1,0 +1,10 @@
+{
+  "frontendCommit": "af048b8bc435d988fae36762c76a84b67c791030",
+  "frontendVersion": "2.23.0",
+  "frontendPackage": "@aura/web",
+  "themePatchApplyCheck": true,
+  "existingFrameShopCategory": "avatar_frame",
+  "dedicatedAvatarShopCategoryExists": false,
+  "profileExampleStrictTypecheck": true,
+  "productionBuildRun": false
+}

@@ -1,7 +1,9 @@
 import type { EquippedItem, ProfileLook } from '@aura/contracts'
 import { knownRenderer, rarityColors } from './catalog'
 
-export type ResolvedLook = ProfileLook & { equippedFrame?: { rarity: string; animated: boolean } }
+export type ResolvedLook = ProfileLook & {
+  equippedFrame?: { rarity: string; animated: boolean; rendererKey: string }
+}
 export function equippedLook(
   base: ProfileLook | undefined,
   equipped: EquippedItem[],
@@ -11,7 +13,14 @@ export function equippedLook(
     const renderer = knownRenderer(item)
     if (!renderer) continue
     if (item.category === 'avatar_frame')
-      look = { ...look, equippedFrame: { rarity: renderer.rarity, animated: renderer.animated } }
+      look = {
+        ...look,
+        equippedFrame: {
+          rarity: renderer.rarity,
+          animated: renderer.animated,
+          rendererKey: item.definition.renderer_key,
+        },
+      }
     if (item.category === 'nickname_style')
       look = {
         ...look,

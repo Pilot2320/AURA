@@ -1,0 +1,1442 @@
+[
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Чертёжник",
+    "kind": "avatar",
+    "file": "default/rare/avatar.svg",
+    "sha256": "46b398490a5e2a5d7289181e505e67884bf1ba97d1c6ea9b432ce051066b0a9a"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Чертёжник",
+    "kind": "frame",
+    "file": "default/rare/frame.svg",
+    "sha256": "ef52521f947f616c933bc430609b6bde8c52369ed9b777a809fedaab573e4768"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Оптика мастера",
+    "kind": "avatar",
+    "file": "default/epic/avatar.svg",
+    "sha256": "dcb0ed93bcb84a4147223f715cf7c36521755206d4aa878c94b3d646d3268491"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Оптика мастера",
+    "kind": "frame",
+    "file": "default/epic/frame.svg",
+    "sha256": "297728182c4a86b2f300dea7263bf81849ef2a1630eebc90157ee60e95b1360f"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Конструктор времени",
+    "kind": "avatar",
+    "file": "default/mythic/avatar.svg",
+    "sha256": "7bf669d02c726da516565fb0186e0bfad51c2c469d72b26e33a19ef24cbd0a89"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Конструктор времени",
+    "kind": "frame",
+    "file": "default/mythic/frame.svg",
+    "sha256": "ac84c98e63c1f5e43dc3457ecc880be1a02a8f4a144fc0cdb3a24a72ab3fd20e"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Город создателей",
+    "kind": "avatar",
+    "file": "default/legendary/avatar.svg",
+    "sha256": "2552edfc38aadf5d17ac092da218cfbd6c63222a4783ec53e9e555607073d3fa"
+  },
+  {
+    "theme": "default",
+    "themeLabel": "Профессии",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Город создателей",
+    "kind": "frame",
+    "file": "default/legendary/frame.svg",
+    "sha256": "6cac4757ca5790299c08e25a617afa2c886cd04326e64713d81cb908ade78a51"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Лунная обсерватория",
+    "kind": "avatar",
+    "file": "aurora/rare/avatar.svg",
+    "sha256": "f8a8b2cd2e94a53b2ca467fc24e4b57055fafd6d981210385ac2ac3cd8e73d65"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Лунная обсерватория",
+    "kind": "frame",
+    "file": "aurora/rare/frame.svg",
+    "sha256": "c8005898452b8cce48f387460156808f710a7bfc028f96e573ca99ba85c5cb80"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Полярная лента",
+    "kind": "avatar",
+    "file": "aurora/epic/avatar.svg",
+    "sha256": "35128615947965e373c51dd6849346116e9cc0a7e137adaef739015325919ced"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Полярная лента",
+    "kind": "frame",
+    "file": "aurora/epic/frame.svg",
+    "sha256": "16e088efbc195f955c00069dbe821253ac0299e341bbdc37189a2bc2e5ba7a4e"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Солнечный парус",
+    "kind": "avatar",
+    "file": "aurora/mythic/avatar.svg",
+    "sha256": "c1d36cf629dbce0206b7833fa333414d2fd0286f1af78c8094fed4246c29c1ff"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Солнечный парус",
+    "kind": "frame",
+    "file": "aurora/mythic/frame.svg",
+    "sha256": "35495166e0e2c99c3fc3d5ab63be1fdbf724e70f60a39247a003a4e8f8d203c1"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Гравитационная линза",
+    "kind": "avatar",
+    "file": "aurora/legendary/avatar.svg",
+    "sha256": "58aa10861293e87a1679d87b398cf713fe4a6de0d3ada58a81c02e0acb323b3b"
+  },
+  {
+    "theme": "aurora",
+    "themeLabel": "Космос и сияние",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Гравитационная линза",
+    "kind": "frame",
+    "file": "aurora/legendary/frame.svg",
+    "sha256": "e165d3e19c6294b36da9fb7299c3fe050d9edc1e544f9bd1b34f8cf5e05d6d84"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Ночной автомат",
+    "kind": "avatar",
+    "file": "cyberpunk/rare/avatar.svg",
+    "sha256": "40cd9e3e637eb628d1b9944e86ba5caac51e210595d26ca3a09e05a863a31a35"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Ночной автомат",
+    "kind": "frame",
+    "file": "cyberpunk/rare/frame.svg",
+    "sha256": "9fcec94ebaaf8ee7ff296d3a05ac8a1414a7c66018d0d30a23cfcfbd9c1e3378"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Маглев",
+    "kind": "avatar",
+    "file": "cyberpunk/epic/avatar.svg",
+    "sha256": "fde66b02e610b9fc9878bf587f564e39fb73179f4706e944364826c99ca86f41"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Маглев",
+    "kind": "frame",
+    "file": "cyberpunk/epic/frame.svg",
+    "sha256": "9aacf27f93a5325e3c1ed60a5835e255fb752d1e2b02241721d4c3e5d73dbf39"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Кассетный горизонт",
+    "kind": "avatar",
+    "file": "cyberpunk/mythic/avatar.svg",
+    "sha256": "c965742b26aa8d2c8c14dc5b22a9a7425c52ee824d6313c56cce1d8e9e05f3a8"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Кассетный горизонт",
+    "kind": "frame",
+    "file": "cyberpunk/mythic/frame.svg",
+    "sha256": "5a2ebcbea21c59f2174c58d9366caa2552e8a380ca06a11aee4050bd3274a72d"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Вертикальный мегаполис",
+    "kind": "avatar",
+    "file": "cyberpunk/legendary/avatar.svg",
+    "sha256": "7a8c2a0eaefa23e3fe37667f0594f0040289b03f939c00828872b8197345c951"
+  },
+  {
+    "theme": "cyberpunk",
+    "themeLabel": "Неоновый город",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Вертикальный мегаполис",
+    "kind": "frame",
+    "file": "cyberpunk/legendary/frame.svg",
+    "sha256": "cbbc7354767c1c9b439ade374bd3cf9aae8f950c711b32f7d0d82a8f7c2060c1"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Приливный маяк",
+    "kind": "avatar",
+    "file": "ocean/rare/avatar.svg",
+    "sha256": "ba06507cd1bce11d506963dc69c50ffc07d8a8e20c9f32430b9a4f2fd1dcb676"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Приливный маяк",
+    "kind": "frame",
+    "file": "ocean/rare/frame.svg",
+    "sha256": "4f8ec1f1c321dfa7ade3c3f39e06039c1a095c844d93a150d198d789ae3ffaf6"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Батисфера",
+    "kind": "avatar",
+    "file": "ocean/epic/avatar.svg",
+    "sha256": "ac492417ebe0b7a109c7d1a4c4186199476fc9e4874b6bc4871caa09facbf8f4"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Батисфера",
+    "kind": "frame",
+    "file": "ocean/epic/frame.svg",
+    "sha256": "47e73589845de5171b4dd073ae42b446832faff5b217b275183e4bf39a883379"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Затонувшая арка",
+    "kind": "avatar",
+    "file": "ocean/mythic/avatar.svg",
+    "sha256": "4cbcb7c3af7eee2e384b3eb4a13f10140b78e1e211ff9bd6d7633bcf165adde4"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Затонувшая арка",
+    "kind": "frame",
+    "file": "ocean/mythic/frame.svg",
+    "sha256": "cc0536bdb9c24b345535c18da8c277901721a2315b9e4da027c053edcb295dbe"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Механизм бездны",
+    "kind": "avatar",
+    "file": "ocean/legendary/avatar.svg",
+    "sha256": "4eff0c1238678329bdd5ed3de34004a64a697ff5891321caa4836c0e7a98ed37"
+  },
+  {
+    "theme": "ocean",
+    "themeLabel": "Сокровища океана",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Механизм бездны",
+    "kind": "frame",
+    "file": "ocean/legendary/frame.svg",
+    "sha256": "f825d1b343d3c4cec19912403e2275e7f49df1f2489b06162a997027831639f4"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Гербарий",
+    "kind": "avatar",
+    "file": "forest/rare/avatar.svg",
+    "sha256": "59d21caf1427794c0660c59f3c0de7c7bc363980b30bdefdaa2b0c2b3dd1cf9c"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Гербарий",
+    "kind": "frame",
+    "file": "forest/rare/frame.svg",
+    "sha256": "41e5326047e617abbb81d6f284ef6cf998957d7f040a5855d13ea666f8649ed3"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Грибная станция",
+    "kind": "avatar",
+    "file": "forest/epic/avatar.svg",
+    "sha256": "37eeb6948dcc91083856f253c823f143e848b87dd5bc5967b9996199c61383bc"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Грибная станция",
+    "kind": "frame",
+    "file": "forest/epic/frame.svg",
+    "sha256": "dcce66107344a786b6b435a6ebfe23d1ae3b0afe32d5317e594a3f5a4f8c055a"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Лесной витраж",
+    "kind": "avatar",
+    "file": "forest/mythic/avatar.svg",
+    "sha256": "8016af7c58ab7fc3c37bbce1efc0fbea847dc162bb4f088849c969cfce89b63d"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Лесной витраж",
+    "kind": "frame",
+    "file": "forest/mythic/frame.svg",
+    "sha256": "03ab67ffaec03a55705bef3687b455881344081d9ba7c513450e1e51d00ee523"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Сердце секвойи",
+    "kind": "avatar",
+    "file": "forest/legendary/avatar.svg",
+    "sha256": "1e5e41dc55ed4605bf678ec9d4d66bc1ca57972b1ab9e770b6363108f0386371"
+  },
+  {
+    "theme": "forest",
+    "themeLabel": "Зачарованный лес",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Сердце секвойи",
+    "kind": "frame",
+    "file": "forest/legendary/frame.svg",
+    "sha256": "8b5ab57361e76530b6fef3f5bd90d3869077c7afddc6a16db8b43641b7e3d86c"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Чёрный галстук",
+    "kind": "avatar",
+    "file": "formal-suits/rare/avatar.svg",
+    "sha256": "a43732399f2c184112e134b8d442e40570fa89961bcb7c43bbe7643afe37b5ca"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Чёрный галстук",
+    "kind": "frame",
+    "file": "formal-suits/rare/frame.svg",
+    "sha256": "f36ef368455f01b9e1017c6826330bf0bbc534accd8bdab3234ec7018999989f"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Полночный смокинг",
+    "kind": "avatar",
+    "file": "formal-suits/epic/avatar.svg",
+    "sha256": "3ac7db7d7f57bfe01e6d2fea64730e772f28af649ca6c0d14e86d151be75573a"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Полночный смокинг",
+    "kind": "frame",
+    "file": "formal-suits/epic/frame.svg",
+    "sha256": "e5721a97ee3dd05ab15b9697d1e04b7ae7589d0f501f9a16f06d1c88e99894ff"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Часы ателье",
+    "kind": "avatar",
+    "file": "formal-suits/mythic/avatar.svg",
+    "sha256": "b683dc73d2d991ef3759e6af6bfb94a4360d6e56e9ad0a13f9093aeb2c0a9d13"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Часы ателье",
+    "kind": "frame",
+    "file": "formal-suits/mythic/frame.svg",
+    "sha256": "c5b37b1c8bc1c8f77795f6a46817b86b314cb11ec7b6d1d2377883bc1571e0ab"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Архитектура лацканов",
+    "kind": "avatar",
+    "file": "formal-suits/legendary/avatar.svg",
+    "sha256": "c32333bec4008fa8defc928a00b89565a6320bd1bf5f78f42e1c3e3c338189eb"
+  },
+  {
+    "theme": "formal-suits",
+    "themeLabel": "Строгие костюмы",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Архитектура лацканов",
+    "kind": "frame",
+    "file": "formal-suits/legendary/frame.svg",
+    "sha256": "113e01d24b8117b9751153205ea2eddd2f7622a5df34bf75b0543e9b9164fcc6"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Складной кунай",
+    "kind": "avatar",
+    "file": "ninja/rare/avatar.svg",
+    "sha256": "2da1f6647c25c71afad4f261f187dc2fdbcdad38739ad80d8a60582356c28b17"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Складной кунай",
+    "kind": "frame",
+    "file": "ninja/rare/frame.svg",
+    "sha256": "f30d0ccffdb337c3dd984720e33962d85b7f0d201e9de6cc5469a40451129c67"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Дождь над крышами",
+    "kind": "avatar",
+    "file": "ninja/epic/avatar.svg",
+    "sha256": "3ca9163646de124ebf8c1fb4d022b91e518859801c4fffbb8803bf5d90e4ea53"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Дождь над крышами",
+    "kind": "frame",
+    "file": "ninja/epic/frame.svg",
+    "sha256": "2066962dbf4102445ee58c0eb04fa929873b4b67fa0a9375fb4a997471e881ef"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Лента разведчика",
+    "kind": "avatar",
+    "file": "ninja/mythic/avatar.svg",
+    "sha256": "36d015aebfac6427ef82e557fde69fca6ac47cfbbed0ebc6a00b4fd4200e34f8"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Лента разведчика",
+    "kind": "frame",
+    "file": "ninja/mythic/frame.svg",
+    "sha256": "b26b6101057bd69464dca1bdb0368f6921404bad8e8c2461cee4c98263b2619e"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Сад тихих клинков",
+    "kind": "avatar",
+    "file": "ninja/legendary/avatar.svg",
+    "sha256": "15edb969a5e84be91e07a4d1ec833481a4ce2ad57cd26e5c04a50ce757129657"
+  },
+  {
+    "theme": "ninja",
+    "themeLabel": "Ниндзя",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Сад тихих клинков",
+    "kind": "frame",
+    "file": "ninja/legendary/frame.svg",
+    "sha256": "b9b89ef5491c2c20dcf69ed454a3a13a393b6b19b694af7dc6c05cea339113fe"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Терминал 01",
+    "kind": "avatar",
+    "file": "hackers/rare/avatar.svg",
+    "sha256": "71887cac7b967be3053dd3c77e4a648f73f272c7af5fe560e796cb608012ae6d"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Терминал 01",
+    "kind": "frame",
+    "file": "hackers/rare/frame.svg",
+    "sha256": "fcfbb641ff1eb7455069b98db66449660c1feac98a2d74be13b7e3228bff25c0"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Пакетный маршрут",
+    "kind": "avatar",
+    "file": "hackers/epic/avatar.svg",
+    "sha256": "b52c275c487d44bb4f61320961823eac202b57c48c4370cbef278222c31526d6"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Пакетный маршрут",
+    "kind": "frame",
+    "file": "hackers/epic/frame.svg",
+    "sha256": "4c07fb9c89c86d0f74f934efc55dc6fa7bb7df2577052bce60d61b155670e4a8"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Ключ шифрования",
+    "kind": "avatar",
+    "file": "hackers/mythic/avatar.svg",
+    "sha256": "2fbdae792d4a7622ee7890e6f3533d2a1358acbbe829acaad09a854a5ec2ed4a"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Ключ шифрования",
+    "kind": "frame",
+    "file": "hackers/mythic/frame.svg",
+    "sha256": "bd9ad9906e3c7628a796b00cc69cf0c3fbcc6e3f21694b8baad019280e482e4a"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Собор данных",
+    "kind": "avatar",
+    "file": "hackers/legendary/avatar.svg",
+    "sha256": "1179513733ba820375171380cd01fe877ca86d70a94b74951636cfcd7b1ebc21"
+  },
+  {
+    "theme": "hackers",
+    "themeLabel": "Хакеры",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Собор данных",
+    "kind": "frame",
+    "file": "hackers/legendary/frame.svg",
+    "sha256": "216bec7dc6f951a3506fda6b87e4e4e4767a2510a49e6159d11f45c6a616b488"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Небесный пробой",
+    "kind": "avatar",
+    "file": "electric/rare/avatar.svg",
+    "sha256": "12e7ed9085db53cc6a55cdb43ae9e37b9d372d3cd2739832490cb287b7c72e5f"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Импульс катушки",
+    "kind": "frame",
+    "file": "electric/rare/frame.svg",
+    "sha256": "11741cc41396b73fa3bb484a3e4732d649c486ee4f177ebe338eded45359d007"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Встречный разряд",
+    "kind": "avatar",
+    "file": "electric/epic/avatar.svg",
+    "sha256": "2199975e03686f87aae3db98ea353e6108155a51341adbfd50e2e89a39c7bf23"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Дуговой мост",
+    "kind": "frame",
+    "file": "electric/epic/frame.svg",
+    "sha256": "d4dcd21e8a1b4448bb6b657511476fb91fa47320d5e79e33aaf13353dd013a79"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Плазменное ядро",
+    "kind": "avatar",
+    "file": "electric/mythic/avatar.svg",
+    "sha256": "1ca2ae9d04fe17f92767443e7cdb09b99924f967311c0624bc04364125edffa4"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Резонатор Теслы",
+    "kind": "frame",
+    "file": "electric/mythic/frame.svg",
+    "sha256": "0b0ab8f4666cb4e656a6e12011493c7c048f700d7110db4f3daa2de6c2fd8b5d"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Грозовой фронт",
+    "kind": "avatar",
+    "file": "electric/legendary/avatar.svg",
+    "sha256": "ca48d1f9c17fe9df3cf4a2317a7e9270ec2064bd2d115beb8383d6a791b126b3"
+  },
+  {
+    "theme": "electric",
+    "themeLabel": "Электрические",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Разрядная камера",
+    "kind": "frame",
+    "file": "electric/legendary/frame.svg",
+    "sha256": "5e27e78412aca6b5623a8c2d0938e2e4a3da27fab2290d1bb23915071a0bdc9d"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Пит-лейн",
+    "kind": "avatar",
+    "file": "racing/rare/avatar.svg",
+    "sha256": "a73a58b15792d645d3d6487a6e355b5ae41196d03a7aee253874f39f0c4a59b0"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Пит-лейн",
+    "kind": "frame",
+    "file": "racing/rare/frame.svg",
+    "sha256": "fb7abb72029e80e8812943697d5968405f2e667b1dbec2e793fcc54c4e605d8f"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Апекс",
+    "kind": "avatar",
+    "file": "racing/epic/avatar.svg",
+    "sha256": "2c41c5cbf49d5093aedfaed925eeb5315f99b2706ac15afe2d6db0b5cf9dbc17"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Апекс",
+    "kind": "frame",
+    "file": "racing/epic/frame.svg",
+    "sha256": "9c9670634192c479660f9e1794693c2a0ef0d4819fc77648d32b81611fb049c3"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Турбина",
+    "kind": "avatar",
+    "file": "racing/mythic/avatar.svg",
+    "sha256": "f5a723a877ecb05a5a96dae4198959ace5fd306898131f0c7309a09bfae3e301"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Турбина",
+    "kind": "frame",
+    "file": "racing/mythic/frame.svg",
+    "sha256": "5cd701a2ab1ae535cb14902a9344889ad1c39f2078a135ae6703dd3ba2805bcb"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Кольцо Ле-Ман",
+    "kind": "avatar",
+    "file": "racing/legendary/avatar.svg",
+    "sha256": "3d16a148a21dcfe2fbdbf201c4b9b567118a2811d9e7cbdac0ec8f28da9d626a"
+  },
+  {
+    "theme": "racing",
+    "themeLabel": "Гонки",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Кольцо Ле-Ман",
+    "kind": "frame",
+    "file": "racing/legendary/frame.svg",
+    "sha256": "963503c0e2cbbd9698be98c8278d4733dd569fdf80e32c316d94e2198ec7aa55"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Капля и круги",
+    "kind": "avatar",
+    "file": "bubbles/rare/avatar.svg",
+    "sha256": "cf25e7173eae58c4f7583d67791ff90848b92d95277706a92a7e33505279efbc"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Плавающая капля",
+    "kind": "frame",
+    "file": "bubbles/rare/frame.svg",
+    "sha256": "036f855cbb37d9187b7dfa947a52062f0351060e1debcb0c8619df2e00065808"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Мыльная мембрана",
+    "kind": "avatar",
+    "file": "bubbles/epic/avatar.svg",
+    "sha256": "4b05f42f9261590edfa7dfa8ed94b3f8a1565b702d542d717be8567fc6ec1963"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Радужная линза",
+    "kind": "frame",
+    "file": "bubbles/epic/frame.svg",
+    "sha256": "1edf686883676c07fd27552d737687be9b2cc7f1abbf45eab5172220acde1e62"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Спираль невесомости",
+    "kind": "avatar",
+    "file": "bubbles/mythic/avatar.svg",
+    "sha256": "628acc6df7b7f1b48758a5b43baf743701112d42a024e213b574fc8c3cd32aa6"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Пенная спираль",
+    "kind": "frame",
+    "file": "bubbles/mythic/frame.svg",
+    "sha256": "0d5e75386a475f63b26c56d5bc82a7520c1df17fa0bcbf7a90438e4c4d6889f5"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Перламутровая арка",
+    "kind": "avatar",
+    "file": "bubbles/legendary/avatar.svg",
+    "sha256": "4df3e49bad5bfdb2f204f9579e8869a82c18294c98b8fdde864b10f0d3e74536"
+  },
+  {
+    "theme": "bubbles",
+    "themeLabel": "Пузыри",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Невесомый город",
+    "kind": "frame",
+    "file": "bubbles/legendary/frame.svg",
+    "sha256": "4e116f8880db420dd50bea7fcc75ff1010cdfe1e03777891331c43ab915ed1f3"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Срез кварца",
+    "kind": "avatar",
+    "file": "crystals/rare/avatar.svg",
+    "sha256": "db2abf17c2123bafb7a44705730781d5ae4b502566b6afd94d3b6e09a47ac924"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Срез кварца",
+    "kind": "frame",
+    "file": "crystals/rare/frame.svg",
+    "sha256": "f439ad9e500c3f100cbd465c01a98a0fff127f77737c4f627f0b79d66b1c6c0c"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Геода",
+    "kind": "avatar",
+    "file": "crystals/epic/avatar.svg",
+    "sha256": "39bb19ff7d02cba4de45a2b9b3b87d33c748fdbc639e8ba01d49fd96c3cef013"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Геода",
+    "kind": "frame",
+    "file": "crystals/epic/frame.svg",
+    "sha256": "f6cd76c26cc26e7bd71e2eac19d7dfbfe5c6bbaf1f010c31fc86adbe226b265c"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Призматический веер",
+    "kind": "avatar",
+    "file": "crystals/mythic/avatar.svg",
+    "sha256": "1dc6b9371ff8e0e0be2036e75f22a098db1a63a46c824a91512a8505bb4488a5"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Призматический веер",
+    "kind": "frame",
+    "file": "crystals/mythic/frame.svg",
+    "sha256": "8210e79358ea8ab92d79c6ae206af5975f12dd27d8a8a1b9907ef83dd3fc05f3"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Кристаллический собор",
+    "kind": "avatar",
+    "file": "crystals/legendary/avatar.svg",
+    "sha256": "5ea2fa8369f3bc31d117e072a1eb43da1421b0fb3999dedc1a257d4ec8f298b4"
+  },
+  {
+    "theme": "crystals",
+    "themeLabel": "Кристаллы",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Кристаллический собор",
+    "kind": "frame",
+    "file": "crystals/legendary/frame.svg",
+    "sha256": "7a5f3a51b2ab8a114cf4b53d5b06437b52eceffe6a2f090db7e2db5b65f5e202"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Невесомая вода",
+    "kind": "avatar",
+    "file": "elements/rare/avatar.svg",
+    "sha256": "b5f651b5565cc06651ecd539c3d4ffc8ad37617092d48265cb121b9f9b69a362"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Водяной челнок",
+    "kind": "frame",
+    "file": "elements/rare/frame.svg",
+    "sha256": "b3958bfb809a411ee25bfee890c1546ec4356ede73ec535e85451147ebc85543"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Живое пламя",
+    "kind": "avatar",
+    "file": "elements/epic/avatar.svg",
+    "sha256": "c909309d138e9b230b63a30a577c505612c6806f0ee5d309b0100e85a2d2bdf9"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Кузница жара",
+    "kind": "frame",
+    "file": "elements/epic/frame.svg",
+    "sha256": "d3dc20805021c431ac4fbe1ee33e0eafe2bf53b3b4314b49f575eadead5fe340"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Плетение ветра",
+    "kind": "avatar",
+    "file": "elements/mythic/avatar.svg",
+    "sha256": "57da07bc65eaacbb6c34f3f18afaedcce70e7a907f37522308506798ead5fb8e"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Архипелаг ветра",
+    "kind": "frame",
+    "file": "elements/mythic/frame.svg",
+    "sha256": "3fefe9e383b880aa891d40778e1e6155898b04054158714955ad46bc5ae338fd"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Парящий сад",
+    "kind": "avatar",
+    "file": "elements/legendary/avatar.svg",
+    "sha256": "3ede3d519aa057f9bed1529305664ff63e64bfc43bd54281e0cc750ea5a614d3"
+  },
+  {
+    "theme": "elements",
+    "themeLabel": "Стихии",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Тектонический цветок",
+    "kind": "frame",
+    "file": "elements/legendary/frame.svg",
+    "sha256": "0ab7a0ad6fbca3ddf4c8005340770dd66de701d7d878aed16b6b6c434619fc95"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Сакура на школьной крыше",
+    "kind": "avatar",
+    "file": "anime_animal_girls/rare/avatar.svg",
+    "sha256": "c217be69d70a292e0921e5efeb2239c8a95966a0fd2fe82326450b39ec3e5e32"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Крыша после уроков",
+    "kind": "frame",
+    "file": "anime_animal_girls/rare/frame.svg",
+    "sha256": "d4e803dea3655d7900e28b75263d512078cdc8430218a261a9e29bec695b13da"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Переезд на закате",
+    "kind": "avatar",
+    "file": "anime_animal_girls/epic/avatar.svg",
+    "sha256": "da353977832e68b208203a1d3e24996c912d0466ce47eddf3a480efd68e5736f"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Плеер и сакура",
+    "kind": "frame",
+    "file": "anime_animal_girls/epic/frame.svg",
+    "sha256": "960b4a2bbedcdc0d593b4fdb4127c2963bb85290b1306920a923e2b6748d669a"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Класс под звёздами",
+    "kind": "avatar",
+    "file": "anime_animal_girls/mythic/avatar.svg",
+    "sha256": "b638273ca789b333581e9b684b9d1afdd1b389e406364ef88e56875c50be7579"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Ночной экспресс",
+    "kind": "frame",
+    "file": "anime_animal_girls/mythic/frame.svg",
+    "sha256": "a75a2dfd0d4a35685830d3121c4cdb1a64dbeef8554539f401863d885d0fbce1"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Ночь летнего фестиваля",
+    "kind": "avatar",
+    "file": "anime_animal_girls/legendary/avatar.svg",
+    "sha256": "321d24bf70809e99f70d3e71886b6b9f558d23d62564e304df14a3ea22fd49d7"
+  },
+  {
+    "theme": "anime_animal_girls",
+    "themeLabel": "Аниме · без звериных мотивов",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Фестиваль фонарей",
+    "kind": "frame",
+    "file": "anime_animal_girls/legendary/frame.svg",
+    "sha256": "c6d4523ae94b7ba15dd7d688b71c8831f8b9ddaaff8145950ac981e217453497"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Мобильная радиолокационная станция",
+    "kind": "avatar",
+    "file": "military/rare/avatar.svg",
+    "sha256": "81ff6d3dd5fdb53c974030644ff8d7b30329b1e7689b4ff43186e1fcdd23d21f"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Полевой радар",
+    "kind": "frame",
+    "file": "military/rare/frame.svg",
+    "sha256": "1f4baf192b7a2fa90f0ad3cd62dd0dd1d610416405dd1d624fb2261a65fdfefe"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Колёсный бронетранспортёр",
+    "kind": "avatar",
+    "file": "military/epic/avatar.svg",
+    "sha256": "327d8d32df7ebc22108e6d9e9d653bf9d16b33d2e1666a30742e72bea5f4fa88"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Бронемодуль",
+    "kind": "frame",
+    "file": "military/epic/frame.svg",
+    "sha256": "0c4cd9553448756bcaed759f4d9c320c7c3ea80296286dc03b1a8f2d50aa8f02"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Основной боевой танк",
+    "kind": "avatar",
+    "file": "military/mythic/avatar.svg",
+    "sha256": "f1dbd970b59ce0f183222d7946f91e7384b8311469be5fcaf34287be1a1cd83b"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Командный горизонт",
+    "kind": "frame",
+    "file": "military/mythic/frame.svg",
+    "sha256": "d051782541a1262f0db4161d0496a1a35a1014f893088e6412c5a94dd9585a64"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Патрульный вертолёт",
+    "kind": "avatar",
+    "file": "military/legendary/avatar.svg",
+    "sha256": "a7e462e8a75714d37c2fbf45321800f0c9bd971232c5a33243d9a402f7cf799a"
+  },
+  {
+    "theme": "military",
+    "themeLabel": "Военная техника",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Мобильная цитадель",
+    "kind": "frame",
+    "file": "military/legendary/frame.svg",
+    "sha256": "ab98a47aeba8dce37f337566840e47f06779e41bdc72f7a4e33c6354075857dc"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Полевая радиостанция",
+    "kind": "avatar",
+    "file": "ww2/rare/avatar.svg",
+    "sha256": "c2c7589bf2df104bf46b877306ac8ad8090f2cc1874e0fa560a61ffb970a74ea"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Полевая радиостанция",
+    "kind": "frame",
+    "file": "ww2/rare/frame.svg",
+    "sha256": "591898365463f87131f42778623529b04bfc3c3bf8de7621d37713114c45fba6"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Карта маршрута",
+    "kind": "avatar",
+    "file": "ww2/epic/avatar.svg",
+    "sha256": "6604bbc551ae7f1879545a535ba2e58a97a08964f3e3bd3d2920a93511ece26c"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Карта маршрута",
+    "kind": "frame",
+    "file": "ww2/epic/frame.svg",
+    "sha256": "7016fe38a70b4b2ef041ee2ae0840999104ad55d603b2bf49498d75e70da1e5f"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Аэродром на рассвете",
+    "kind": "avatar",
+    "file": "ww2/mythic/avatar.svg",
+    "sha256": "34f9e2721fd57efa88155c26068b6355941009b0ef471f95712db9615b346f71"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Аэродром на рассвете",
+    "kind": "frame",
+    "file": "ww2/mythic/frame.svg",
+    "sha256": "dc95c697c30e10a9e6865b70ef21538a6e4abd5f2b05bd1415f78d63d2c6163a"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Мост между двумя берегами",
+    "kind": "avatar",
+    "file": "ww2/legendary/avatar.svg",
+    "sha256": "810ccdc6878d2ffcfab113a2c3741969f4ef9e41e5e5e4322283ea05df6dbca9"
+  },
+  {
+    "theme": "ww2",
+    "themeLabel": "Историческая военная",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Мост памяти",
+    "kind": "frame",
+    "file": "ww2/legendary/frame.svg",
+    "sha256": "a00f5d021ebf64b715ff3bb7b689eb84c2e35806f3a6972ff4341446ff40192a"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Орбитальный модуль",
+    "kind": "avatar",
+    "file": "space_operation/rare/avatar.svg",
+    "sha256": "87defd37a72c7e796c86cd13b6c5a2921ba1a2cb6411077dab4b4093d25cbc9d"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Орбитальный модуль",
+    "kind": "frame",
+    "file": "space_operation/rare/frame.svg",
+    "sha256": "dea409db5439d40f72176102cc0018464870174ee5c874aa03e3cdca6902178b"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Стыковочный узел",
+    "kind": "avatar",
+    "file": "space_operation/epic/avatar.svg",
+    "sha256": "ffc9365585c2f95ae090e75b2dabb18ec2d7114474f4388946186424b94037ed"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Стыковочный узел",
+    "kind": "frame",
+    "file": "space_operation/epic/frame.svg",
+    "sha256": "dfa0be6fd763f81694985ddf8626f0fc57288f22fbeaa35ffd31b2ae06d90236"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Выход за борт",
+    "kind": "avatar",
+    "file": "space_operation/mythic/avatar.svg",
+    "sha256": "6ab4146490905af8e7e428a02b2ee8343dcfc322e2883187b919abaa8657b6d6"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Выход за борт",
+    "kind": "frame",
+    "file": "space_operation/mythic/frame.svg",
+    "sha256": "30c1d0ddd403a362fc5caf0ea31b9d2d46a7777144f5bd2c97925e27a4caf08d"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Станция на терминаторе",
+    "kind": "avatar",
+    "file": "space_operation/legendary/avatar.svg",
+    "sha256": "433cead37f083282b047e407fcd73a1b00da4358bb81a876e880918f3809ee06"
+  },
+  {
+    "theme": "space_operation",
+    "themeLabel": "Космические операции",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Станция на терминаторе",
+    "kind": "frame",
+    "file": "space_operation/legendary/frame.svg",
+    "sha256": "995105025bebb82797dfeb1cc97ddc24f6faed2c8f9be0acdb59eb5ebd9770e5"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Бумажный корабль",
+    "kind": "avatar",
+    "file": "storybook/rare/avatar.svg",
+    "sha256": "b78db26b2ff0c346f34a594152f7d893571c29078090d21699aef3ea4989bf4a"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "rare",
+    "rarityLabel": "Редкий",
+    "name": "Бумажный корабль",
+    "kind": "frame",
+    "file": "storybook/rare/frame.svg",
+    "sha256": "2219b377157656794d8e6f5dd05ba0470504053795fbad4ddd8e51e393e630f7"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Пекарня облаков",
+    "kind": "avatar",
+    "file": "storybook/epic/avatar.svg",
+    "sha256": "6007f69331d4824b5141c202a7d5aea0db3a62b4581e07c941704da789c6b3f0"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "epic",
+    "rarityLabel": "Эпический",
+    "name": "Пекарня облаков",
+    "kind": "frame",
+    "file": "storybook/epic/frame.svg",
+    "sha256": "fb503153710d5397dd41074531ffce8a1d9e7fc4fa0c7be626af713c289a715f"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Театр теней",
+    "kind": "avatar",
+    "file": "storybook/mythic/avatar.svg",
+    "sha256": "48c6df929006997c8861886ad3bdaccb67641455c43b3f48e8f367a611d10b73"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "mythic",
+    "rarityLabel": "Мифический",
+    "name": "Театр теней",
+    "kind": "frame",
+    "file": "storybook/mythic/frame.svg",
+    "sha256": "4974a8e32b64079bc6dcc4342eb6a7e13457d5c11c654f1a1de3094d4376d9c1"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Город в раскрытой книге",
+    "kind": "avatar",
+    "file": "storybook/legendary/avatar.svg",
+    "sha256": "266a37a0d335bb7815a5e75333df7b37993931bd33e4c67f2c3e3a634064758d"
+  },
+  {
+    "theme": "storybook",
+    "themeLabel": "Рисованная сказка",
+    "rarity": "legendary",
+    "rarityLabel": "Легендарный",
+    "name": "Город в раскрытой книге",
+    "kind": "frame",
+    "file": "storybook/legendary/frame.svg",
+    "sha256": "a9f106a0e5dec8a30553ee0a7f91f2956e3c47def8b89a3dbffd8f6bc6e01776"
+  }
+]

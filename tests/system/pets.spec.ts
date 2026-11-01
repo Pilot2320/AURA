@@ -87,7 +87,7 @@ async function assertFreePet(page: Page) {
   }).toPass({ timeout: 5000 })
 }
 
-test('floating pet supports gestures, collapse, drag and safe mobile placement without server writes', async ({
+test('floating pet supports gestures, drag and safe mobile placement without floating controls or server writes', async ({
   page,
 }, info) => {
   const a = await ownedPet(page)
@@ -125,12 +125,9 @@ test('floating pet supports gestures, collapse, drag and safe mobile placement w
   await page.mouse.up()
   await assertFreePet(page)
   await expect(animal).toHaveAttribute('data-mood', 'idle')
-  await page.getByRole('button', { name: 'Управление питомцем', exact: true }).click()
-  await page.getByRole('button', { name: 'Свернуть питомца', exact: true }).click()
-  await expect(page.locator('[data-pet-companion]')).toHaveAttribute('data-collapsed', 'true')
-  await expect(page.locator('[data-pet-companion] [data-animate]')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Развернуть питомца', exact: true }).click()
-  await expect(page.locator('[data-pet-companion]')).toHaveAttribute('data-collapsed', 'false')
+  await expect(page.locator('[data-pet-companion] button')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Управление питомцем', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 844 })
   await assertFreePet(page)
   await page.screenshot({ path: `tests/system/.state/pet-floating-${info.project.name}.png` })
@@ -171,7 +168,8 @@ test('pet pauses for overlays, keyboard and reduced motion; visibility never une
   await expect(page.locator('[data-pet-companion]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Профиль и настройки', exact: true }).click()
   await expect(page.locator('[data-pet-companion]')).toBeVisible()
-  await page.getByRole('button', { name: 'Управление питомцем', exact: true }).click()
+  await page.goto(`/u/${a.user.id}`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: /Посмотреть питомца:/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('[data-pet-companion]')).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -217,17 +215,18 @@ test('pet pauses for overlays, keyboard and reduced motion; visibility never une
 
 test.describe('desktop ambient pet reactions', () => {
   test.use({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 900 } })
-  test('pet reacts to pointer and scrolling; only plus opens management and reduced motion stops reactions', async ({
+  test('pet reacts to pointer and scrolling, has no menu and reduced motion stops reactions', async ({
     page,
   }, info) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await ownedPet(page)
+    await expect(page.locator('[data-pet-companion]')).toHaveAttribute('data-size', 'large')
+    expect((await page.locator('.pet-companion__animal').boundingBox())?.width).toBe(176)
     await page.goto('/shop', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('.shop-card').first()).toBeVisible()
     const animal = page.locator('.pet-companion__animal')
     await expect(animal).toBeVisible()
     const attention = page.locator('.pet-companion__attention')
-    const plus = page.getByRole('button', { name: 'Управление питомцем', exact: true })
     const starts = await page.evaluate(() => (window as unknown as ProbeWindow).__petAudio.starts)
     const scroll = (delta: number) => page.mouse.wheel(0, delta)
     await page.mouse.move(4, 4)
@@ -244,16 +243,11 @@ test.describe('desktop ambient pet reactions', () => {
     await animal.click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Свернуть питомца', exact: true })).toHaveCount(0)
-    await page.keyboard.press('Tab')
     await animal.focus()
-    await page.keyboard.press('Tab')
-    await expect(plus).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Свернуть питомца', exact: true })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(plus).toBeFocused()
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Управление питомцем', exact: true })).toHaveCount(0)
+    await expect(page.locator('[data-pet-companion] button')).toHaveCount(1)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(attention).not.toHaveAttribute('data-looking')
     await page.mouse.move(10, 20)
@@ -261,7 +255,6 @@ test.describe('desktop ambient pet reactions', () => {
     await expect(attention).not.toHaveAttribute('data-scroll-direction')
     expect(await page.evaluate(() => (window as unknown as ProbeWindow).__petAudio.starts)).toBe(starts)
     await animal.blur()
-    await plus.blur()
     await page.mouse.move(0, 0)
     await page.screenshot({ path: `tests/system/.state/pet-quiet-${info.project.name}.png` })
   })

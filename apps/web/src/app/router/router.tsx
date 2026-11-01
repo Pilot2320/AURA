@@ -57,6 +57,10 @@ const ShopPage = lazyRouteComponent(() => import('@/pages/shop'), 'ShopPage')
 const ShopAdminPage = lazyRouteComponent(() => import('@/pages/shop-admin'), 'ShopAdminPage')
 const PetEditorPage = lazyRouteComponent(() => import('@/pages/pet-editor'), 'PetEditorPage')
 const PetCollectionPage = lazyRouteComponent(() => import('@/pages/pet-collection'), 'PetCollectionPage')
+const DesignCollectionPage = lazyRouteComponent(
+  () => import('@/pages/design-collection'),
+  'DesignCollectionPage',
+)
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -261,6 +265,11 @@ const petCollectionRoute = createRoute({
   path: '/shop/collection',
   component: PetCollectionPage,
 })
+const designCollectionRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/appearance',
+  component: DesignCollectionPage,
+})
 
 const routeTree = rootRoute.addChildren([
   kitRoute,
@@ -276,6 +285,7 @@ const routeTree = rootRoute.addChildren([
     shopAdminRoute,
     petEditorRoute,
     petCollectionRoute,
+    designCollectionRoute,
     liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,

@@ -17,7 +17,6 @@ import {
   CaseArt,
   categoryNames,
   collectionByItem,
-  formatChance,
   ItemArt,
   knownRenderer,
   rarityNames,
@@ -244,6 +243,9 @@ function ShopContent({ uid }: { uid: string }) {
             <Segmented label="Раздел коллекции" options={tabs} value={tab} onChange={changeTab} />
           </div>
           <div className="shop-actions">
+            <Link to="/shop/appearance" className="btn btn--secondary btn--md">
+              Темы, рамки и аватары
+            </Link>
             <Link to="/shop/collection" className="btn btn--secondary btn--md">
               Все паки персонажей · 640 образов
             </Link>
@@ -445,7 +447,6 @@ function ShopContent({ uid }: { uid: string }) {
                                   .map((o) => (
                                     <div key={o.rarity}>
                                       <Rarity rarity={o.rarity} />
-                                      <b>{formatChance(o.percent)}</b>
                                     </div>
                                   ))}
                               </div>
@@ -651,7 +652,7 @@ function ShopContent({ uid }: { uid: string }) {
                 Закрытие окна не отменяет открытие.
               </p>
               <p className="shop-note">Звуки и эффекты применяются после надевания предмета в инвентаре.</p>
-              <h3>Состав и точные шансы</h3>
+              <h3>Возможные награды</h3>
               <div className="shop-odds-list">
                 {confirm.item.odds.entries.map((entry) => {
                   const item = items.find((i) => i.id === entry.item_id)
@@ -662,9 +663,6 @@ function ShopContent({ uid }: { uid: string }) {
                         {item?.name ?? entry.item_id}
                         {item && <Rarity rarity={item.rarity} />}
                       </span>
-                      <b title={`${entry.weight} / ${confirm.item.odds.denominator}`}>
-                        {formatChance((entry.weight / confirm.item.odds.denominator) * 100)}
-                      </b>
                     </div>
                   )
                 })}

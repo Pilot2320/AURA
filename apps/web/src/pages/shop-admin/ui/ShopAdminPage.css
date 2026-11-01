@@ -99,7 +99,7 @@
 }
 .manage-pool {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 90px 60px 44px;
+  grid-template-columns: minmax(0, 1fr) 120px 44px;
   align-items: end;
   gap: 10px;
 }
@@ -139,7 +139,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .manage-pool {
-    grid-template-columns: minmax(0, 1fr) 70px 44px;
+    grid-template-columns: minmax(0, 1fr) 44px;
   }
   .manage-pool > .select {
     grid-column: 1 / -1;

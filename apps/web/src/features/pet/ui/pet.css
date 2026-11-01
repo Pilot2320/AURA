@@ -5,20 +5,25 @@
   --pet-safe-left: env(safe-area-inset-left, 0px);
 }
 .pet-companion {
+  --pet-size: 176px;
   position: fixed;
-  width: 88px;
-  height: 136px;
+  width: var(--pet-size);
+  height: var(--pet-size);
   z-index: 24;
   isolation: isolate;
 }
+.pet-companion[data-size="small"] {
+  --pet-size: 88px;
+}
 .pet-companion[data-collapsed="true"] {
+  --pet-size: 48px;
   width: 48px;
   height: 48px;
 }
 .pet-companion__animal {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: var(--pet-size);
+  height: var(--pet-size);
   border: 0;
   padding: 0;
   background: none;
@@ -29,38 +34,11 @@
   cursor: grabbing;
 }
 .pet-companion__animal .pet-art {
-  height: 88px;
-}
-.pet-companion__menu-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: auto;
-  border-radius: 12px;
-  color: var(--text-sub);
-}
-.pet-companion__menu-toggle svg {
-  box-sizing: content-box;
-  padding: 4px;
-  border-radius: 50%;
-  border: 1px solid var(--surface-soft-border);
-  background: var(--bg);
-  transition:
-    background 140ms ease,
-    color 140ms ease;
-}
-.pet-companion__menu-toggle:hover svg {
-  color: var(--text);
-  background: rgb(var(--accent-rgb) / 0.15);
-}
-.pet-companion__menu-toggle:active svg {
-  color: var(--accent-text);
-  background: rgb(var(--accent-rgb) / 0.24);
+  height: var(--pet-size);
 }
 .pet-companion__attention {
-  width: 88px;
-  height: 88px;
+  width: var(--pet-size);
+  height: var(--pet-size);
 }
 .pet-companion__attention[data-scroll-direction] .pet-art__body {
   animation: pet-scroll-ack 450ms steps(2, end);
@@ -72,18 +50,6 @@
   50% {
     transform: translateY(var(--pet-scroll-shift, 2px));
   }
-}
-.pet-companion__restore:hover {
-  background: rgb(var(--accent-rgb) / 0.12);
-}
-.pet-companion__restore:active {
-  translate: 0 1px;
-}
-.pet-companion__restore {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  padding: 3px;
 }
 .pet-playground {
   padding: 16px;

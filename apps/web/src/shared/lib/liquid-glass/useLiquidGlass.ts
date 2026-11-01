@@ -64,7 +64,10 @@ export function useLiquidGlass<T extends HTMLElement>(
     let last = ''
     let timer = 0
     const render = () => {
-      if (document.documentElement.dataset.solid === 'true') {
+      if (
+        document.documentElement.dataset.solid === 'true' ||
+        document.documentElement.dataset.auraGlass === 'off'
+      ) {
         el.style.backdropFilter = ''
         last = ''
         return
@@ -74,7 +77,7 @@ export function useLiquidGlass<T extends HTMLElement>(
       const h = Math.round(height)
       if (!w || !h) return
       const radius = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
-      const key = `${w}x${h}r${radius}t${document.documentElement.dataset.theme}`
+      const key = `${w}x${h}r${radius}t${document.documentElement.dataset.theme}c${document.documentElement.dataset.auraTheme}g${document.documentElement.dataset.auraGlass}`
       if (key === last) return
       last = key
       filter.setAttribute('x', '0')
@@ -94,7 +97,10 @@ export function useLiquidGlass<T extends HTMLElement>(
     const ro = new ResizeObserver(later)
     ro.observe(el)
     const mo = new MutationObserver(render)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-solid', 'data-theme'] })
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-solid', 'data-theme', 'data-aura-glass', 'data-aura-theme'],
+    })
     return () => {
       window.clearTimeout(timer)
       ro.disconnect()

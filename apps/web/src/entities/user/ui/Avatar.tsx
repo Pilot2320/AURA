@@ -1,6 +1,8 @@
 import type { PresenceStatus, User } from '@aura/contracts'
 import { useState } from 'react'
 import { cn, safeColor } from '@/shared/lib'
+import { ProfileArt } from '@/shared/ui/aura-profile/ProfileArt'
+import { resolveProfileArt } from '@/shared/ui/aura-profile/resolve'
 import { presenceColor, presenceLabel } from '../lib/presence'
 import { useLook } from '../model/lookDraft'
 import './Look.css'
@@ -32,6 +34,7 @@ export function Avatar({
   const look = useLook(user)
   const frame = look?.frame
   const paidFrame = look?.equippedFrame
+  const artFrame = size >= 24 && resolveProfileArt('frame', paidFrame)
   return (
     <span
       className={cn(
@@ -43,12 +46,21 @@ export function Avatar({
       title={user.nickname}
       data-card-user={card && user.id ? user.id : undefined}
     >
-      {src ? (
+      {artFrame ? (
+        <ProfileArt
+          frame={paidFrame}
+          fallbackUrl={src}
+          initials={user.initials}
+          label={user.nickname}
+          size={(size * 256) / 162}
+        />
+      ) : src ? (
         <img className="avatar__img" src={src} alt="" draggable={false} onError={() => setBroken(src)} />
       ) : (
         user.initials
       )}
       {size >= 24 &&
+        !artFrame &&
         (paidFrame ? (
           <i
             className="avatar__shop-frame"

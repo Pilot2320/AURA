@@ -1,0 +1,68 @@
+.aura-profile-art {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  isolation: isolate;
+  vertical-align: middle;
+  max-width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.aura-profile-art__fallback,
+.aura-profile-art__photo {
+  position: absolute;
+  left: 18.359375%;
+  top: 18.359375%;
+  width: 63.28125%;
+  height: 63.28125%;
+  border-radius: 50%;
+}
+.aura-profile-art__fallback {
+  display: grid;
+  place-items: center;
+  background: #33445e;
+  color: white;
+  font-size: inherit;
+  overflow: hidden;
+}
+.aura-profile-art__photo {
+  object-fit: cover;
+}
+.aura-profile-art__avatar,
+.aura-profile-art__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.aura-profile-art__frame {
+  z-index: 2;
+}
+.avatar > .aura-profile-art {
+  position: absolute;
+  left: -29.0123457%;
+  top: -29.0123457%;
+  max-width: none;
+}
+.avatar:has(> .aura-profile-art) {
+  overflow: visible;
+}
+.avatar:has(> .aura-profile-art) > .avatar__presence {
+  z-index: 3;
+}
+.avatar--ring-speaking:has(> .aura-profile-art)::after,
+.avatar--ring-accent:has(> .aura-profile-art)::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  z-index: 4;
+  pointer-events: none;
+}
+.avatar--ring-speaking:has(> .aura-profile-art)::after {
+  border-color: var(--success);
+  box-shadow: 0 0 10px var(--success);
+}

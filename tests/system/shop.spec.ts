@@ -131,7 +131,7 @@ test('case recovery shows the saved server award; closing the reveal never opens
   await page.getByRole('tab', { name: 'Кейсы', exact: true }).click()
   const box = page.locator('.shop-case').first()
   await box.getByRole('button', { name: 'Состав и открытие', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Состав и точные шансы', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Возможные награды', exact: true })).toBeVisible()
   let key: string | undefined
   let award: { inventoryId: string; item: { name: string }; balance: number } | undefined
   let requests = 0

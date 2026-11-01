@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { clampPoint, findPetPosition, type Point } from './placement'
 
-const FULL = { width: 88, height: 136 }
+const FULL = { width: 176, height: 176 }
+const SMALL = { width: 88, height: 88 }
 const FOLDED = { width: 48, height: 48 }
 
 function viewportBounds() {
@@ -43,28 +44,28 @@ function geometry() {
     })
   return { bounds, obstacles }
 }
-export function usePetPlacement(collapsed: boolean, enabled: boolean) {
-  const size = collapsed ? FOLDED : FULL
+export function usePetPlacement(enabled: boolean) {
+  const [small, setSmall] = useState(false)
   const preferred = useRef<Point | null>(null)
   const dragging = useRef(false)
   const [point, setPoint] = useState<Point | null>(null)
   const [compact, setCompact] = useState(false)
-  const settle = useCallback(
-    (target?: Point) => {
-      const { bounds, obstacles } = geometry()
-      const desired = target ??
-        preferred.current ?? {
-          x: bounds.x + bounds.width - size.width,
-          y: bounds.y + bounds.height - size.height - 100,
-        }
-      const full = findPetPosition(desired, size, bounds, obstacles)
-      const next = full ?? findPetPosition(desired, FOLDED, bounds, obstacles)
-      setCompact(!collapsed && !full)
-      preferred.current = next
-      setPoint((old) => (old?.x === next?.x && old?.y === next?.y ? old : next))
-    },
-    [size, collapsed],
-  )
+  const size = compact ? FOLDED : small ? SMALL : FULL
+  const settle = useCallback((target?: Point) => {
+    const { bounds, obstacles } = geometry()
+    const desired = target ??
+      preferred.current ?? {
+        x: bounds.x + bounds.width - FULL.width,
+        y: bounds.y + bounds.height - FULL.height - 100,
+      }
+    const full = findPetPosition(desired, FULL, bounds, obstacles)
+    const medium = !full ? findPetPosition(desired, SMALL, bounds, obstacles) : null
+    const next = full ?? medium ?? findPetPosition(desired, FOLDED, bounds, obstacles)
+    setSmall(!!medium)
+    setCompact(!full && !medium)
+    preferred.current = next
+    setPoint((old) => (old?.x === next?.x && old?.y === next?.y ? old : next))
+  }, [])
   useEffect(() => {
     if (!enabled) return
     let frame = 0
@@ -97,5 +98,5 @@ export function usePetPlacement(collapsed: boolean, enabled: boolean) {
     preferred.current = next
     setPoint(next)
   }
-  return { point, compact, move, settle, dragging }
+  return { point, compact, small, move, settle, dragging }
 }

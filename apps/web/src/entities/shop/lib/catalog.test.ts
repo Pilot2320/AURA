@@ -63,7 +63,11 @@ describe('shop boundaries and presentation', () => {
     const base = { frame: 'ice' as const }
     expect(knownRenderer(frame)?.animated).toBe(true)
     expect(knownRenderer({ ...frame, definition: { renderer_key: 'new-renderer' } })).toBeNull()
-    expect(equippedLook(base, [equipped])?.equippedFrame).toEqual({ rarity: 'blue', animated: true })
+    expect(equippedLook(base, [equipped])?.equippedFrame).toEqual({
+      rarity: 'blue',
+      animated: true,
+      rendererKey: equipped.definition.renderer_key,
+    })
     expect(equippedLook(base, [])).toBe(base)
     expect(equippedLook(base, [{ ...equipped, definition: { renderer_key: 'new-renderer' } }])).toBe(base)
     for (const species of ['kitten', 'puppy', 'hamster', 'fox', 'piglet', 'bunny', 'hippo', 'dragon']) {

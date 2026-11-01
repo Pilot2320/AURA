@@ -5,6 +5,7 @@ import { ScenePicker } from '@/entities/guild'
 import { MessageItem } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { itemPack, knownRenderer, shopQueries } from '@/entities/shop'
+import { resolveTheme } from '@/shared/themes/aura/engine.js'
 import { Button, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
@@ -18,6 +19,11 @@ import { AccentPicker } from './AccentPicker'
 const themes: ReadonlyArray<{ value: Theme; label: string }> = [
   { value: 'dark', label: 'Тёмная' },
   { value: 'light', label: 'Светлая' },
+]
+const glassOptions: ReadonlyArray<{ value: 'auto' | 'on' | 'off'; label: string }> = [
+  { value: 'auto', label: 'По теме' },
+  { value: 'on', label: 'Включено' },
+  { value: 'off', label: 'Выключено' },
 ]
 const motions: ReadonlyArray<{ value: MotionLevel; label: string }> = [
   { value: 'system', label: 'Как в системе' },
@@ -56,6 +62,7 @@ export function AppearanceSettings() {
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
   const shopTheme = data?.equipped.find((item) => item.category === 'theme' && knownRenderer(item))
+  const collectible = resolveTheme(shopTheme)
   const animationItem = data?.equipped.find((item) => item.category === 'animation_pack' && itemPack(item))
   return (
     <>
@@ -93,6 +100,20 @@ export function AppearanceSettings() {
             )}
           </div>
         </SettingsRow>
+        {collectible && (
+          <SettingsRow
+            label="Жидкое стекло"
+            description={`По теме: ${collectible.defaultGlass === 'on' ? 'включено' : 'выключено'}. Ваш выбор действует поверх рекомендации темы.`}
+            stack
+          >
+            <Segmented
+              label="Жидкое стекло"
+              options={glassOptions}
+              value={a.collectibleGlass ?? 'auto'}
+              onChange={(collectibleGlass) => a.set({ collectibleGlass })}
+            />
+          </SettingsRow>
+        )}
         <SettingsRow
           label="Уменьшить прозрачность"
           description="Плотные панели вместо стекла: текст читается лучше, видеокарте легче."

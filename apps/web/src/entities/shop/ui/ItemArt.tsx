@@ -1,6 +1,10 @@
 import type { EquippedItem, ShopItem } from '@aura/contracts'
 import type { CSSProperties } from 'react'
+import { themeArtwork } from '@/shared/themes/aura/artwork'
+import { resolveTheme } from '@/shared/themes/aura/engine.js'
 import { Icon } from '@/shared/ui'
+import { ProfileArt } from '@/shared/ui/aura-profile/ProfileArt'
+import { resolveProfileArt } from '@/shared/ui/aura-profile/resolve'
 import { knownRenderer, rarityColors } from '../lib/catalog'
 import { CosmeticArt } from './CosmeticArt'
 import { PetVisual } from './PetVisual'
@@ -14,6 +18,10 @@ export function ItemArt({
   compact?: boolean
 }) {
   const renderer = knownRenderer(item)
+  const collectible = resolveTheme(item)
+  const frame =
+    item.category === 'avatar_frame' &&
+    resolveProfileArt('frame', { rendererKey: item.definition.renderer_key, rarity: item.rarity })
   const colors = rarityColors[item.rarity]
   return (
     <div
@@ -27,7 +35,17 @@ export function ItemArt({
       role="img"
     >
       <i className="item-art__facet" aria-hidden="true" />
-      {!renderer ? (
+      {frame ? (
+        <ProfileArt
+          frame={{ rendererKey: frame.rendererKey, rarity: item.rarity }}
+          initials="A"
+          label={item.name}
+          size={compact ? 48 : 128}
+          animated={false}
+        />
+      ) : collectible ? (
+        <img className="aura-theme-item-art" src={themeArtwork[collectible.id]} alt="" />
+      ) : !renderer ? (
         <Icon name="gem" size={compact ? 24 : 46} />
       ) : renderer.species ? (
         <div className="item-art__pet">

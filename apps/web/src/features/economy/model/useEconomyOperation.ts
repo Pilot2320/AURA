@@ -48,6 +48,7 @@ export function useEconomyOperation() {
           key: intent.key,
           inventoryId: result.inventoryId,
           item: result.item,
+          caseId: intent.action.caseId,
         })
       }
       if (intent.action.kind === 'purchase' && result.item && result.inventoryId) {

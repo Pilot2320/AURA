@@ -1,0 +1,31 @@
+import { themes, themeById } from '../theme-pack/catalog.js?v=16';
+const $=s=>document.querySelector(s);let current='edo',screen='chat',filter='all',query='',sceneOnly=false,paused=false,solid=false,phone=false,compare=false,glass='auto',comparison='edo';
+const allowed=new Set(themes.map(t=>t.id));
+try{const cached=localStorage.getItem('aura-theme-lab-selection');if(allowed.has(cached))current=cached;}catch{}
+const colors={rare:'var(--rare)',epic:'var(--epic)',mythic:'var(--mythic)',legendary:'var(--legendary)'};
+const frame=$('#preview'),compareFrame=$('#compare-frame');
+function send(){for(const target of [frame,compareFrame])if(target.contentWindow)target.contentWindow.postMessage({type:'aura-lab',theme:target===compareFrame?comparison:current,screen,sceneOnly,paused,solid,glass},location.origin);}
+frame.addEventListener('load',send);compareFrame.addEventListener('load',send);
+function select(id){current=id;const t=themeById.get(id);$('#detail').style.setProperty('--rc',colors[t.rarity]);$('#detail').innerHTML=`<p class="rarity-badge"><i></i>${t.rarityLabel}</p><div class="theme-number">МИР ${t.number} / ${themes.length}</div><h2>${t.name}</h2><p class="english">${t.english}</p><p class="detail-copy">${t.description}</p><div class="feature-list">${t.features.map(f=>`<span>${f}</span>`).join('')}</div><div class="swatches">${['--bg','--accent','--theme-secondary','--text'].map(k=>`<span style="--sw:${t.tokens[k]}" title="${t.tokens[k]}"></span>`).join('')}</div><p class="detail-foot">${t.animated?'Живая сцена · автоматическая пауза в окнах':(t.rarity==='rare'?'Статичная палитра · без анимаций':'Статичные градиенты · без анимаций')}<br>${t.defaultGlass==='on'?'Стекло по умолчанию':'Матовые панели по умолчанию'}<br>Оформление всех экранов и окон</p><div class="next-prev"><button id="prev-theme" aria-label="Предыдущая тема">←</button><span>${t.number} / ${themes.length}</span><button id="next-theme" aria-label="Следующая тема">→</button></div>`;
+ $('#prev-theme').onclick=()=>select(themes[(themes.findIndex(t=>t.id===current)+themes.length-1)%themes.length].id);$('#next-theme').onclick=()=>select(themes[(themes.findIndex(t=>t.id===current)+1)%themes.length].id);try{localStorage.setItem('aura-theme-lab-selection',id);}catch{} render();send();}
+function render(){const list=themes.filter(t=>(filter==='all'||t.rarity===filter)&&`${t.name} ${t.english} ${t.description} ${t.features}`.toLocaleLowerCase('ru').includes(query));$('#empty').hidden=!!list.length;$('#cards').innerHTML=list.map(t=>`<button class="theme-card ${current===t.id?'selected':''}" data-id="${t.id}" aria-pressed="${current===t.id}" style="--rc:${colors[t.rarity]};--accent:${t.tokens['--accent']};--bg:${t.tokens['--bg']};--panel:${t.tokens['--glass-fill']}"><div class="card-art"><img loading="lazy" src="./theme-pack/assets/${t.id}.svg" alt="">${t.id==='ink-dragon'?'<img class="card-dragon" src="./theme-pack/assets/ink-dragon-minimal.png" alt="">':''}<div class="mini-ui" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>${t.animated?'<span class="motion-chip">✦ ЖИВАЯ СЦЕНА</span>':''}${current===t.id?'<span class="selected-mark">✓</span>':''}</div><div class="card-info"><div class="card-meta"><span>${t.rarityLabel}</span><span>${t.number}</span></div><h3>${t.name}</h3><p>${t.english}</p></div></button>`).join('');}
+$('#cards').onclick=e=>{const card=e.target.closest('[data-id]');if(card){select(card.dataset.id);if(innerWidth<850)document.querySelector('.studio').scrollIntoView({behavior:'smooth',block:'start'});}};
+function syncSceneMode(){const control=$('#scene-only');control.setAttribute('aria-pressed',String(sceneOnly));control.textContent=sceneOnly?'▣ Показать интерфейс':'◉ Только сцена';$('#scene-hint').hidden=!sceneOnly;}
+$('#scene-hint').onclick=()=>{sceneOnly=false;syncSceneMode();send();};
+$('#screens').onclick=e=>{const btn=e.target.closest('[data-screen]');if(btn){sceneOnly=false;syncSceneMode();screen=btn.dataset.screen;document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b===btn));send();}};
+$('#filters').onclick=e=>{const b=e.target.closest('[data-rarity]');if(b){filter=b.dataset.rarity;document.querySelectorAll('[data-rarity]').forEach(n=>n.classList.toggle('active',b===n));render();}};
+$('#search').oninput=e=>{query=e.target.value.toLocaleLowerCase('ru').trim();render();};
+$('#scene-only').onclick=()=>{sceneOnly=!sceneOnly;syncSceneMode();send();};
+$('#pause').onclick=()=>{paused=!paused;$('#pause').setAttribute('aria-pressed',String(paused));$('#pause').textContent=paused?'▷ Продолжить':'Ⅱ Пауза';send();};
+$('#solid').onclick=()=>{solid=!solid;$('#solid').setAttribute('aria-pressed',String(solid));send();};
+$('#mobile').onclick=()=>{phone=!phone;$('#mobile').setAttribute('aria-pressed',String(phone));$('#frame-wrap').classList.toggle('phone',phone);};
+$('#compare-select').innerHTML=themes.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+$('#compare-select').onchange=e=>{comparison=e.target.value;send();};
+$('#compare').onclick=()=>{compare=!compare;$('#compare-choice').hidden=!compare;if(compare&&comparison===current){comparison=themes[(themes.findIndex(t=>t.id===current)+1)%themes.length].id;$('#compare-select').value=comparison;}$('#compare').setAttribute('aria-pressed',String(compare));compareFrame.hidden=!compare;$('#frame-wrap').classList.toggle('compare',compare);if(compare&&!compareFrame.src)compareFrame.src='./gallery/preview.html?theme='+encodeURIComponent(comparison);send();};
+$('#full').onclick=()=>{$('.studio').classList.toggle('expanded');$('#full').textContent=$('.studio').classList.contains('expanded')?'⤡ Свернуть':'⤢ Развернуть';};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('.studio').classList.remove('expanded');$('#full').textContent='⤢ Развернуть';}});
+select(current);
+
+$('#glass').onclick=()=>{glass=glass==='auto'?'on':glass==='on'?'off':'auto';$('#glass').textContent='◈ Стекло: '+({auto:'по теме',on:'вкл',off:'выкл'}[glass]);send();};
+
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='aura-lab-prefs')return;if(['auto','on','off'].includes(e.data.glass)){glass=e.data.glass;$('#glass').textContent='◈ Стекло: '+({auto:'по теме',on:'вкл',off:'выкл'}[glass]);}});

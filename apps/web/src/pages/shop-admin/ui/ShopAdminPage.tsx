@@ -16,7 +16,6 @@ import { useSession } from '@/entities/session'
 import {
   CaseArt,
   categoryNames,
-  formatChance,
   ItemArt,
   rarityNames,
   shopQueries,
@@ -28,6 +27,7 @@ import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { ShopDialog } from '@/features/shop'
 import { Button, Field, GlassPanel, Segmented, Select, SettingsRow, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
+import { percentagePool, poolPercentages } from '../lib/percentPool'
 import '../../shop/ui/ShopPage.css'
 import './ShopAdminPage.css'
 
@@ -211,7 +211,7 @@ function ItemEditor({ item, save, busy }: { item?: ShopItem; save: Save; busy: b
   )
 }
 
-function CaseEditor({
+export function CaseEditor({
   item,
   items,
   save,
@@ -226,31 +226,42 @@ function CaseEditor({
   const [name, setName] = useState(item?.name ?? '')
   const [price, setPrice] = useState(String(item?.price ?? 50))
   const [enabled, setEnabled] = useState(item?.enabled ?? false)
-  const [rows, setRows] = useState(() =>
-    (item?.pool ?? []).map((e) => ({ key: crypto.randomUUID(), id: e.item_id, weight: String(e.weight) })),
-  )
+  const [rows, setRows] = useState(() => {
+    const pool = item?.pool ?? []
+    const percentages = poolPercentages(pool)
+    return pool.map((e, i) => ({
+      key: crypto.randomUUID(),
+      id: e.item_id,
+      percent: percentages[i] ?? '',
+    }))
+  })
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState(false)
-  const total = rows.reduce((n, r) => n + Number(r.weight), 0)
+  const total = rows.reduce((n, r) => n + Number(r.percent.replace(',', '.')), 0)
   const available = items.filter((i) => i.enabled)
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    let pool: AdminCaseInput['pool']
+    try {
+      pool = percentagePool(rows, item?.pool)
+    } catch (e) {
+      return setError(e instanceof Error ? e.message : 'Проверьте шансы.')
+    }
     const input: AdminCaseInput = {
       expectedRevision: item?.revision ?? 0,
       name: name.trim(),
       price: Number(price),
       enabled,
-      pool: rows.map((r) => ({ item_id: r.id, weight: Number(r.weight) })),
+      pool,
     }
     if (
       !validShopId(id) ||
       !/^\d+$/.test(price) ||
-      rows.some((r) => !/^\d+$/.test(r.weight)) ||
       !validAdminCase(input) ||
       input.pool.some((r) => !available.some((i) => i.id === r.item_id))
     )
       return setError(
-        'Нужны название, цена 1–1 000 000 и от 1 до 500 разных активных предметов с целыми весами 1–1 000 000 000.',
+        'Нужны название, цена 1–1 000 000 и от 1 до 500 разных активных предметов. Сумма шансов — 100%.',
       )
     setError('')
     if (!confirm) return setConfirm(true)
@@ -286,7 +297,10 @@ function CaseEditor({
           )}
         </SettingsRow>
         <h3>Состав и шансы</h3>
-        <p>Шансы рассчитываются из весов. Чтобы убрать приз, удалите его строку.</p>
+        <p>Укажи шанс каждого приза в процентах. Сумма должна быть 100%. Чтобы убрать приз, удали строку.</p>
+        <p role="status">
+          Сумма: {Number.isFinite(total) ? total.toLocaleString('ru-RU', { maximumFractionDigits: 6 }) : '—'}%
+        </p>
         {rows.map((r, index) => (
           <div className="manage-pool" key={r.key}>
             <Select
@@ -302,18 +316,15 @@ function CaseEditor({
               disabled={busy || confirm}
             />
             <Field
-              label={`Вес ${index + 1}`}
-              inputMode="numeric"
-              value={r.weight}
+              label={`Шанс ${index + 1}, %`}
+              inputMode="decimal"
+              value={r.percent}
               onChange={(e) =>
                 setRows((rs) =>
-                  rs.map((row) => (row.key === r.key ? { ...row, weight: e.target.value } : row)),
+                  rs.map((row) => (row.key === r.key ? { ...row, percent: e.target.value } : row)),
                 )
               }
             />
-            <span>
-              {total > 0 && Number(r.weight) > 0 ? formatChance((Number(r.weight) / total) * 100) : '—'}
-            </span>
             <Button
               aria-label={`Убрать приз ${index + 1}`}
               icon="close"
@@ -324,9 +335,21 @@ function CaseEditor({
         ))}
         <Button
           disabled={rows.length >= 500 || !available.length || busy || confirm}
-          onClick={() => setRows((rs) => [...rs, { key: crypto.randomUUID(), id: '', weight: '100' }])}
+          onClick={() =>
+            setRows((rs) => [...rs, { key: crypto.randomUUID(), id: '', percent: rs.length ? '' : '100' }])
+          }
         >
           Добавить приз
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={!rows.length || busy || confirm}
+          onClick={() => {
+            const values = poolPercentages(rows.map((r) => ({ item_id: r.id, weight: 1 })))
+            setRows((v) => v.map((r, i) => ({ ...r, percent: values[i] ?? '' })))
+          }}
+        >
+          Распределить поровну
         </Button>
         {!available.length && <p>Сначала создайте и включите хотя бы один предмет.</p>}
       </fieldset>
@@ -546,8 +569,8 @@ export function ShopAdminPage() {
           ← В магазин
         </Link>
         <b>Управление каталогом</b>
-        <Link to="/shop/pets/editor" className="shop-mod-pets-btn">
-          🐾 Мод. петов
+        <Link to="/shop/pets/editor" className="btn btn--secondary btn--sm">
+          Мастерская
         </Link>
       </GlassPanel>
       <GlassPanel variant="dense" className="shop-panel">

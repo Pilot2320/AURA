@@ -1,10 +1,12 @@
 # AURA
 
-Фронтенд 2.23.0: коллекция команды подключена к магазину и постоянному питомцу.
-Открыть в приложении: `/shop/collection`; мастерская администратора: `/shop/pets/editor`.
+Фронтенд 2.24.0: персонажи, темы и рамки команды подключены к интерфейсу и настоящему магазину.
+Открыть в приложении: `/shop/appearance`, `/shop/collection`; мастерская администратора: `/shop/pets/editor`.
 Покупки и экипировка работают через настоящий API. Проекты собственных рисунков пока сохраняются
 локально и файлом; серверная публикация — задача [#63](https://github.com/Pilot2320/AURA/issues/63).
 Архитектура ресурсов, ограничения и проверки: [docs/frontend-collection.md](docs/frontend-collection.md).
+Темы, профиль и доработка кейсов: [docs/frontend-design.md](docs/frontend-design.md).
+Поставка художников и превью: [handoff/FRONTEND-HANDOFF.md](handoff/FRONTEND-HANDOFF.md).
 Локальный запуск для проверки: [docs/system-testing.md](docs/system-testing.md).
 
 Ниже сохранён авторский каталог художественной команды.

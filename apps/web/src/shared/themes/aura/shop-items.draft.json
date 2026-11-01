@@ -1,0 +1,427 @@
+[
+  {
+    "id": "aura-theme-graphite-still",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Графитовый штиль",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-graphite-still-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/graphite-still.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-polar-porcelain",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Полярный фарфор",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-polar-porcelain-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/polar-porcelain.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-tea-leaf",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Чайный лист",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-tea-leaf-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/tea-leaf.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-warm-sand",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Тёплый песок",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-warm-sand-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/warm-sand.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-lavender-hour",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Лавандовый час",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-lavender-hour-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/lavender-hour.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-sea-salt",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Морская соль",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-sea-salt-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/sea-salt.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-blueberry-evening",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Черничный вечер",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-blueberry-evening-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/blueberry-evening.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-terracotta-light",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Терракотовый свет",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-terracotta-light-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/terracotta-light.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-pistachio-cream",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Фисташковый крем",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-pistachio-cream-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/pistachio-cream.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-cherry-velvet",
+    "category": "theme",
+    "rarity": "blue",
+    "name": "Вишнёвый бархат",
+    "price": 500,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-cherry-velvet-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/cherry-velvet.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-copper-sunset",
+    "category": "theme",
+    "rarity": "pink",
+    "name": "Медный закат",
+    "price": 1200,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-copper-sunset-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/copper-sunset.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-tropical-silk",
+    "category": "theme",
+    "rarity": "pink",
+    "name": "Тропический шёлк",
+    "price": 1200,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-tropical-silk-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/tropical-silk.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-northern-opal",
+    "category": "theme",
+    "rarity": "pink",
+    "name": "Северный опал",
+    "price": 1200,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-northern-opal-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/northern-opal.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-plum-nectar",
+    "category": "theme",
+    "rarity": "pink",
+    "name": "Сливовый нектар",
+    "price": 1200,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-plum-nectar-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/plum-nectar.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-petrol-pearl",
+    "category": "theme",
+    "rarity": "pink",
+    "name": "Бензиновый перламутр",
+    "price": 1200,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-petrol-pearl-v1",
+      "animated": false,
+      "assets": {
+        "preview": "/themes/assets/petrol-pearl.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-polar-aurora",
+    "category": "theme",
+    "rarity": "gold",
+    "name": "Полярное сияние",
+    "price": 3000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-polar-aurora-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/polar-aurora.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-moon-lagoon",
+    "category": "theme",
+    "rarity": "gold",
+    "name": "Лунная лагуна",
+    "price": 3000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-moon-lagoon-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/moon-lagoon.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-firefly-grove",
+    "category": "theme",
+    "rarity": "gold",
+    "name": "Лес светлячков",
+    "price": 3000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-firefly-grove-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/firefly-grove.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-amethyst-dream",
+    "category": "theme",
+    "rarity": "gold",
+    "name": "Аметистовый сон",
+    "price": 3000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-amethyst-dream-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/amethyst-dream.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-stardust",
+    "category": "theme",
+    "rarity": "gold",
+    "name": "Звёздная пыль",
+    "price": 3000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-stardust-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/stardust.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-edo",
+    "category": "theme",
+    "rarity": "red",
+    "name": "Сны Эдо",
+    "price": 7000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-edo-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/edo.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-ink-dragon",
+    "category": "theme",
+    "rarity": "red",
+    "name": "Тушь и пепел",
+    "price": 7000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-ink-dragon-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/ink-dragon-cover.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-neon-cyberpunk",
+    "category": "theme",
+    "rarity": "red",
+    "name": "Неоновый Киберпанк",
+    "price": 7000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-neon-cyberpunk-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/neon-cyberpunk.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-pink-tenderness",
+    "category": "theme",
+    "rarity": "red",
+    "name": "Розовая Нежность",
+    "price": 7000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-pink-tenderness-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/pink-tenderness.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  },
+  {
+    "id": "aura-theme-apple-maniac",
+    "category": "theme",
+    "rarity": "red",
+    "name": "Яблочный Маньяк",
+    "price": 7000,
+    "enabled": false,
+    "revision": 1,
+    "definition": {
+      "renderer_key": "theme-apple-maniac-v1",
+      "animated": true,
+      "assets": {
+        "preview": "/themes/assets/apple-maniac.svg"
+      }
+    },
+    "updated_at": "2026-10-31T00:00:00Z"
+  }
+]

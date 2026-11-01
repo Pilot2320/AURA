@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useOverlay } from '@/shared/lib/overlay'
 import { Button } from '@/shared/ui'
 import './shop.css'
 
@@ -13,6 +14,7 @@ export function ShopDialog({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  useOverlay()
   const heading = useId()
   useEffect(() => {
     const dialog = ref.current
