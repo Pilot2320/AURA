@@ -73,6 +73,8 @@ defmodule CoreWeb.Router do
     patch "/shop/preferences", ShopController, :settings
     get "/shop/capabilities", ShopController, :capabilities
     get "/shop/admin", ShopController, :admin
+    post "/shop/admin/batch", ShopController, :batch
+    post "/shop/admin/items/:id/grant", ShopController, :grant
     put "/shop/admin/items/:id", ShopController, :save_item
     put "/shop/admin/cases/:id", ShopController, :save_case
     get "/shop/admin/audit", ShopController, :audit

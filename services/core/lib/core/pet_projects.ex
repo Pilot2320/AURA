@@ -97,6 +97,24 @@ defmodule Core.PetProjects do
           "item" => item
         }
 
+        result =
+          if attrs["add_to_inventory"] == true do
+            owned =
+              one("SELECT id::text FROM shop_inventory WHERE user_id=$1 AND item_id=$2 LIMIT 1", [
+                uuid(actor),
+                item_id
+              ])
+
+            inventory =
+              if owned,
+                do: owned["id"],
+                else: Core.Shop.grant!(actor, item_id, "pet_create:" <> key)
+
+            Map.put(result, "inventoryId", inventory)
+          else
+            result
+          end
+
         audit!(actor, "pet_publish", id, nil, result)
         result
       end)

@@ -14,10 +14,13 @@ import { useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
+  activeShopCategories,
   CaseArt,
   categoryNames,
   collectionByItem,
+  collectionOptions,
   ItemArt,
+  itemCollection,
   knownRenderer,
   rarityNames,
   rarityOdds,
@@ -114,6 +117,7 @@ function ShopContent({ uid }: { uid: string }) {
   const [category, setCategory] = useState<ShopCategory | 'all'>('all')
   const [rarity, setRarity] = useState<ShopRarity | 'all'>('all')
   const [search, setSearch] = useState(q)
+  const [collectionFilter, setCollectionFilter] = useState('all')
   const [sort, setSort] = useState<'default' | 'price-up' | 'price-down'>('default')
   const [inventoryFilter, setInventoryFilter] = useState<'all' | 'worn' | 'duplicates'>('all')
   const purchase = useShopReveal((s) => s.purchase)
@@ -135,9 +139,10 @@ function ShopContent({ uid }: { uid: string }) {
     confirm?.kind === 'equip'
       ? owned?.equipped.find((item) => item.category === confirm.item.category)
       : undefined
-  const matches = (item: Pick<ShopItem, 'name' | 'category' | 'rarity'>) =>
+  const matches = (item: Pick<ShopItem, 'name' | 'category' | 'rarity' | 'definition'>) =>
     (category === 'all' || item.category === category) &&
     (rarity === 'all' || item.rarity === rarity) &&
+    (collectionFilter === 'all' || itemCollection(item).value === collectionFilter) &&
     item.name.toLocaleLowerCase('ru-RU').includes(search.trim().toLocaleLowerCase('ru-RU'))
   const visibleItems = items
     .filter((item) => item.enabled && matches(item))
@@ -304,7 +309,7 @@ function ShopContent({ uid }: { uid: string }) {
                 onChange={setCategory}
                 options={[
                   { value: 'all', label: 'Все категории' },
-                  ...shopCategories.map((value) => ({ value, label: categoryNames[value] })),
+                  ...activeShopCategories.map((value) => ({ value, label: categoryNames[value] })),
                 ]}
               />
               <Select
@@ -314,6 +319,15 @@ function ShopContent({ uid }: { uid: string }) {
                 options={[
                   { value: 'all', label: 'Любая редкость' },
                   ...shopRarities.map((value) => ({ value, label: rarityNames[value] })),
+                ]}
+              />
+              <Select
+                aria-label="Коллекция"
+                value={collectionFilter}
+                onChange={setCollectionFilter}
+                options={[
+                  { value: 'all', label: 'Все коллекции' },
+                  ...collectionOptions(tab === 'inventory' ? allInventory : items),
                 ]}
               />
               {tab === 'catalog' && (
@@ -383,9 +397,15 @@ function ShopContent({ uid }: { uid: string }) {
                               <Button
                                 size="sm"
                                 onClick={() => setConfirm({ kind: 'purchase', item })}
-                                disabled={locked || catalog.isFetching}
+                                disabled={
+                                  locked ||
+                                  catalog.isFetching ||
+                                  !!ownership ||
+                                  inventory.isPending ||
+                                  inventory.isError
+                                }
                               >
-                                {ownership ? 'Купить ещё' : 'Купить'}
+                                {ownership ? 'В коллекции' : 'Купить'}
                               </Button>
                             </div>
                             {ownership && !ownership.worn && (
@@ -417,8 +437,8 @@ function ShopContent({ uid }: { uid: string }) {
                 <h2>Что будет в твоей коллекции?</h2>
               </div>
               <p className="shop-note">
-                Каждое открытие — один случайный предмет. Возможны повторы: каждый экземпляр остаётся у вас.
-                Звуки и эффекты применяются после надевания предмета в инвентаре.
+                Каждое открытие — один случайный предмет. Если он уже есть в инвентаре, вернётся половина
+                стоимости кейса. Второй экземпляр не добавляется.
               </p>
               {catalog.isPending ? (
                 <p role="status" className="shop-empty">
@@ -461,7 +481,7 @@ function ShopContent({ uid }: { uid: string }) {
                                 disabled={locked || !odds || catalog.isFetching}
                                 onClick={() => setConfirm({ kind: 'case', item: c })}
                               >
-                                Состав и открытие
+                                Открыть кейс
                               </Button>
                             </div>
                           </div>
@@ -494,7 +514,7 @@ function ShopContent({ uid }: { uid: string }) {
               ) : (
                 <>
                   <div className="shop-slots">
-                    {shopCategories.map((slot) => {
+                    {activeShopCategories.map((slot) => {
                       const item = owned?.equipped.find((e) => e.category === slot)
                       return (
                         <div className="shop-slot surface-soft" key={slot}>
@@ -646,24 +666,16 @@ function ShopContent({ uid }: { uid: string }) {
             <>
               <CaseArt id={confirm.item.id} name={confirm.item.name} />
               <p>
-                Один случайный предмет сразу попадёт в инвентарь. Повторы сохраняются отдельными экземплярами.
-                Закрытие окна не отменяет открытие.
+                Один случайный предмет сразу попадёт в инвентарь. За повторку возвращается половина стоимости
+                кейса. Закрытие окна не отменяет открытие.
               </p>
-              <p className="shop-note">Звуки и эффекты применяются после надевания предмета в инвентаре.</p>
-              <h3>Возможные награды</h3>
-              <div className="shop-odds-list">
-                {confirm.item.odds.entries.map((entry) => {
-                  const item = items.find((i) => i.id === entry.item_id)
-                  return (
-                    <div key={entry.item_id}>
-                      {item && <ItemArt item={item} compact />}
-                      <span>
-                        {item?.name ?? entry.item_id}
-                        {item && <Rarity rarity={item.rarity} />}
-                      </span>
-                    </div>
-                  )
-                })}
+              <h3>Редкости наград</h3>
+              <div className="shop-odds-summary">
+                {rarityOdds(confirm.item.odds, items)
+                  ?.filter((o) => o.weight > 0)
+                  .map((o) => (
+                    <Rarity key={o.rarity} rarity={o.rarity} />
+                  ))}
               </div>
             </>
           ) : (
@@ -679,18 +691,7 @@ function ShopContent({ uid }: { uid: string }) {
               <Rarity rarity={confirm.item.rarity} />
               <ItemNote item={confirm.item} />
               {confirm.kind === 'purchase' && (
-                <>
-                  <p>
-                    Это отдельный экземпляр в коллекции. Его можно надеть в инвентаре; повторная покупка
-                    добавит ещё один экземпляр.
-                  </p>
-                  {collection.has(confirm.item.id) && (
-                    <p className="shop-duplicate-note surface-soft">
-                      У тебя уже есть {quantity(collection.get(confirm.item.id)?.count ?? 0)} Покупка добавит
-                      ещё один.
-                    </p>
-                  )}
-                </>
+                <p>Предмет добавится в инвентарь. Повторная покупка уже имеющегося предмета недоступна.</p>
               )}
               {confirm.kind === 'equip' && (
                 <p>

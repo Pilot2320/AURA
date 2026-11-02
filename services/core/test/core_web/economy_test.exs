@@ -162,14 +162,15 @@ defmodule CoreWeb.EconomyTest do
     assert Shop.equipped(user) == []
   end
 
-  test "three cases have exact rarity odds and separated pet pools" do
+  test "three cases have exact rarity odds and the released artwork pools" do
     catalog = Shop.catalog()
     items = Map.new(catalog["items"], &{&1["id"], &1})
-    assert length(Enum.filter(catalog["items"], &(&1["category"] == "pet"))) == 32
+    assert length(Enum.filter(catalog["items"], &(&1["category"] == "pet"))) == 640
 
     assert Enum.any?(
              catalog["items"],
-             &(&1["category"] == "avatar_frame" and &1["definition"]["animated"] == false)
+             &(&1["category"] == "avatar_frame" and
+                 is_binary(get_in(&1, ["definition", "assets", "art"])))
            )
 
     for box <- catalog["cases"] do
@@ -214,13 +215,13 @@ defmodule CoreWeb.EconomyTest do
     assert balance(user) == 3000 and Shop.inventory(user) == []
   end
 
-  test "direct purchases retain duplicates and cannot inject a price", %{user: user} do
-    id = "theme-classic-blue"
+  test "direct purchases reject duplicates while replaying the original operation", %{user: user} do
+    id = "theme-aura-graphite-still"
     op = key()
     assert {:ok, result} = Shop.purchase(user, id, op, 1)
     assert {:ok, ^result} = Shop.purchase(user, id, op, 1)
-    assert {:ok, _} = Shop.purchase(user, id, key(), 1)
-    assert balance(user) == 2920 and length(Shop.inventory(user)) == 2
+    assert {:error, :already_owned} = Shop.purchase(user, id, key(), 1)
+    assert balance(user) == 2960 and length(Shop.inventory(user)) == 1
     assert {:error, :catalog_changed} = Shop.purchase(user, id, key(), 2)
   end
 
@@ -235,7 +236,7 @@ defmodule CoreWeb.EconomyTest do
       "name" => "Invalid",
       "price" => 10,
       "expected_revision" => 0,
-      "pool" => [%{"item_id" => "theme-classic-blue", "weight" => 0}]
+      "pool" => [%{"item_id" => "theme-aura-graphite-still", "weight" => 0}]
     }
 
     assert {:error, :invalid_case_pool} = Shop.save(user, "case", "bad-case", params, key())
@@ -244,7 +245,7 @@ defmodule CoreWeb.EconomyTest do
              Shop.save(
                user,
                "item",
-               "theme-classic-blue",
+               "theme-aura-graphite-still",
                %{"expected_revision" => 1, "enabled" => false},
                key()
              )
@@ -269,7 +270,7 @@ defmodule CoreWeb.EconomyTest do
                  "name" => "Custom",
                  "price" => 50,
                  "expected_revision" => 0,
-                 "pool" => [%{"itemId" => "theme-classic-blue", "weight" => 1}]
+                 "pool" => [%{"itemId" => "theme-aura-graphite-still", "weight" => 1}]
                }
                |> AuraCommon.Params.snake(),
                key()
@@ -522,7 +523,7 @@ defmodule CoreWeb.EconomyTest do
   test "duplicate draw refunds half once and retains the owned inventory ID", %{user: user} do
     query(
       "INSERT INTO shop_cases(id,name,price,pool) VALUES('duplicate-test','Duplicate',50,$1)",
-      [[%{"item_id" => "theme-classic-blue", "weight" => 1}]]
+      [[%{"item_id" => "theme-aura-graphite-still", "weight" => 1}]]
     )
 
     {:ok, first} = Shop.open(user, "duplicate-test", key(), 1)
@@ -572,7 +573,7 @@ defmodule CoreWeb.EconomyTest do
     op = key()
     assert {:ok, avatar} = Shop.purchase(user, "avatar-test", op, 1)
     assert {:ok, ^avatar} = Shop.purchase(user, "avatar-test", op, 1)
-    assert {:ok, frame} = Shop.purchase(user, "avatar_frame-classic-gold", key(), 1)
+    assert {:ok, frame} = Shop.purchase(user, "aura-frame-default-mythic", key(), 1)
     assert {:ok, _} = Shop.equip(user, "avatar", avatar["inventoryId"], key())
     assert {:ok, _} = Shop.equip(user, "avatar_frame", frame["inventoryId"], key())
 
@@ -760,5 +761,262 @@ defmodule CoreWeb.EconomyTest do
            )
 
     assert json_response(get(build_conn(), "/shop/admin/pet-projects/private"), 401)
+  end
+
+  test "all released artwork is published and every collection pet is reachable" do
+    catalog = Shop.catalog()
+    by_category = Enum.frequencies_by(catalog["items"], & &1["category"])
+
+    assert by_category == %{
+             "pet" => 640,
+             "theme" => 25,
+             "avatar" => 72,
+             "avatar_frame" => 72
+           }
+
+    stock = Map.new(catalog["items"], &{&1["id"], &1})
+    cases = Map.new(catalog["cases"], &{&1["id"], &1})
+    assert length(cases["pets"]["pool"]) == 480
+    assert length(cases["premium"]["pool"]) == 320
+    assert length(cases["basic"]["pool"]) == 169
+
+    reached =
+      (cases["pets"]["pool"] ++ cases["premium"]["pool"])
+      |> Enum.map(& &1["item_id"])
+      |> MapSet.new()
+
+    pets =
+      catalog["items"]
+      |> Enum.filter(&(&1["category"] == "pet"))
+      |> Enum.map(& &1["id"])
+      |> MapSet.new()
+
+    assert reached == pets
+
+    for id <- pets do
+      assert stock[id]["definition"]["renderer_key"] == "pet-collection-v1"
+      assert stock[id]["definition"]["assets"]["art"] =~ "/render.json"
+    end
+
+    assert Enum.sort(
+             Enum.uniq(Enum.map(cases["basic"]["pool"], &stock[&1["item_id"]]["category"]))
+           ) ==
+             ~w(avatar avatar_frame theme)
+  end
+
+  test "cleanup retires unsupported rewards, repairs custom cases and preserves paid inventory",
+       %{user: user} do
+    query(
+      "INSERT INTO shop_items(id,category,rarity,name,price,definition) VALUES('theme-classic-blue','theme','blue','Old placeholder',40,$1)",
+      [%{"renderer_key" => "theme-classic-blue"}]
+    )
+
+    query(
+      "INSERT INTO shop_items(id,category,rarity,name,price,definition) VALUES('missing-art','pet','blue','Unimplemented',40,$1)",
+      [%{"renderer_key" => "not-developed", "species" => "kitten"}]
+    )
+
+    {:ok, old} = Shop.purchase(user, "theme-classic-blue", key(), 1)
+    {:ok, _} = Shop.equip(user, "theme", old["inventoryId"], key())
+
+    for {id, pool} <- [
+          {"dead-case", [%{"item_id" => "missing-art", "weight" => 1}]},
+          {"mixed-case",
+           [
+             %{"item_id" => "missing-art", "weight" => 1},
+             %{"item_id" => "theme-aura-graphite-still", "weight" => 3}
+           ]}
+        ] do
+      query("INSERT INTO shop_cases(id,name,price,pool) VALUES($1,'Custom',50,$2)", [id, pool])
+    end
+
+    query(
+      "UPDATE shop_items SET price=99,name='Admin price' WHERE id='theme-aura-graphite-still'"
+    )
+
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    assert one("SELECT enabled FROM shop_items WHERE id='theme-classic-blue'")["enabled"] == false
+    assert one("SELECT enabled FROM shop_items WHERE id='missing-art'")["enabled"] == false
+    assert one("SELECT enabled FROM shop_cases WHERE id='dead-case'")["enabled"] == false
+
+    assert one("SELECT pool FROM shop_cases WHERE id='mixed-case'")["pool"] == [
+             %{"item_id" => "theme-aura-graphite-still", "weight" => 3}
+           ]
+
+    assert balance(user) == 2960
+    assert [%{"inventoryId" => inventory_id}] = Shop.inventory(user)
+    assert inventory_id == old["inventoryId"]
+    assert [%{"inventoryId" => ^inventory_id}] = Shop.equipped(user)
+    assert {:error, :not_found} = Shop.purchase(user, "theme-classic-blue", key(), 1)
+    assert one("SELECT price FROM shop_items WHERE id='theme-aura-graphite-still'")["price"] == 99
+    snapshot = rows("SELECT id,revision,pool FROM shop_cases ORDER BY id")
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    assert snapshot == rows("SELECT id,revision,pool FROM shop_cases ORDER BY id")
+  end
+
+  test "collection reward and duplicate refund use real stable artwork", %{user: user} do
+    item = Enum.find(Core.ReleaseCatalog.items(), &(&1["category"] == "pet"))
+
+    query(
+      "INSERT INTO shop_cases(id,name,price,pool) VALUES('collection-draw','Collection',50,$1)",
+      [[%{"item_id" => item["id"], "weight" => 1}]]
+    )
+
+    {:ok, first} = Shop.open(user, "collection-draw", key(), 1)
+    op = key()
+    assert {:ok, duplicate} = Shop.open(user, "collection-draw", op, 1)
+    assert {:ok, ^duplicate} = Shop.open(user, "collection-draw", op, 1)
+    assert first["item"]["definition"] == item["definition"]
+    assert duplicate["inventoryId"] == first["inventoryId"]
+    assert duplicate["duplicate"] and duplicate["refund"] == 25
+    assert balance(user) == 2925
+    assert length(Shop.inventory(user)) == 1
+  end
+
+  defp allow_shop_admin(user) do
+    upstream()
+    Application.put_env(:core, :team_json, Jason.encode!(%{user => ["lead"]}))
+    Application.put_env(:core, :shop_admin_ids_json, Jason.encode!([user]))
+  end
+
+  test "admin deletion prunes cases, preserves paid equipment and cannot be resurrected", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+    id = "theme-aura-graphite-still"
+    {:ok, bought} = Shop.purchase(user, id, key(), 1)
+    {:ok, _} = Shop.equip(user, "theme", bought["inventoryId"], key())
+    attrs = %{"items" => [%{"id" => id, "expected_revision" => 1}], "action" => "delete"}
+    assert {:error, :forbidden} = Core.ShopManagement.batch(other, attrs, key())
+    assert json_response(post(request(other), "/shop/admin/batch", attrs), 403)
+    op = key()
+    assert {:ok, result} = Core.ShopManagement.batch(user, attrs, op)
+    assert {:ok, ^result} = Core.ShopManagement.batch(user, attrs, op)
+    assert one("SELECT deleted FROM shop_items WHERE id=$1", [id])["deleted"]
+
+    assert Enum.all?(Shop.catalog()["cases"], fn c ->
+             Enum.all?(c["pool"], &(&1["item_id"] != id))
+           end)
+
+    assert {:ok, admin} = Shop.admin_catalog(user)
+    refute Enum.any?(admin["items"], &(&1["id"] == id))
+    assert [%{"inventoryId" => inventory}] = Shop.equipped(user)
+    assert inventory == bought["inventoryId"]
+    assert balance(user) == 2960
+
+    assert {:error, :not_found} =
+             Shop.save(user, "item", id, %{"expected_revision" => 2, "enabled" => true}, key())
+
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    refute Enum.any?(Shop.catalog()["items"], &(&1["id"] == id))
+  end
+
+  test "bulk updates are atomic, revision checked and empty cases are disabled", %{user: user} do
+    allow_shop_admin(user)
+    ids = ["theme-aura-graphite-still", "theme-aura-obsidian-still"]
+    # Pick a second real theme without depending on artwork naming.
+    second =
+      Enum.find(Shop.catalog()["items"], &(&1["category"] == "theme" and &1["id"] != hd(ids)))[
+        "id"
+      ]
+
+    ids = [hd(ids), second]
+
+    attrs = %{
+      "items" => Enum.map(ids, &%{"id" => &1, "expected_revision" => 1}),
+      "action" => "update",
+      "changes" => %{"price" => 77}
+    }
+
+    stale =
+      put_in(attrs, ["items"], [
+        %{"id" => hd(ids), "expected_revision" => 1},
+        %{"id" => second, "expected_revision" => 99}
+      ])
+
+    assert {:error, :catalog_changed} = Core.ShopManagement.batch(user, stale, key())
+    assert one("SELECT price FROM shop_items WHERE id=$1", [hd(ids)])["price"] == 40
+    assert {:ok, _} = Core.ShopManagement.batch(user, attrs, key())
+
+    assert Enum.all?(
+             rows("SELECT price,revision FROM shop_items WHERE id=ANY($1)", [ids]),
+             &(&1["price"] == 77 and &1["revision"] == 2)
+           )
+
+    query("INSERT INTO shop_cases(id,name,price,pool) VALUES('single-delete','Single',50,$1)", [
+      [%{"item_id" => hd(ids), "weight" => 1}]
+    ])
+
+    assert {:ok, _} =
+             Core.ShopManagement.batch(
+               user,
+               %{"items" => [%{"id" => hd(ids), "expected_revision" => 2}], "action" => "delete"},
+               key()
+             )
+
+    refute one("SELECT enabled FROM shop_cases WHERE id='single-delete'")["enabled"]
+    assert {:error, :not_found} = Shop.open(user, "single-delete", key(), 2)
+  end
+
+  test "grant by exact nickname is privileged, audited and never duplicates ownership", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+    nickname = Repo.get!(Core.Accounts.Profile, other).nickname
+    id = "theme-aura-graphite-still"
+
+    assert {:error, :forbidden} =
+             Core.ShopManagement.grant(other, id, %{"nickname" => nickname}, key())
+
+    assert {:error, :not_found} =
+             Core.ShopManagement.grant(user, id, %{"nickname" => "unknown-nickname"}, key())
+
+    op = key()
+    assert {:ok, first} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, op)
+    assert {:ok, ^first} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, op)
+    assert first["recipientId"] == other
+    refute first["alreadyOwned"]
+    assert {:ok, second} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, key())
+    assert second["alreadyOwned"] and second["inventoryId"] == first["inventoryId"]
+    assert length(Shop.inventory(other)) == 1
+    assert balance(user) == 3000 and balance(other) == 0
+    assert one("SELECT count(*)::int AS n FROM shop_audit WHERE action='item_grant'")["n"] == 2
+  end
+
+  test "privileged creator can keep an animated custom pet in own inventory without sale", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+
+    assert {:ok, _} =
+             Core.PetProjects.save(
+               user,
+               "private-pet",
+               %{"project" => pet_project(), "expected_revision" => 0},
+               key()
+             )
+
+    attrs = %{
+      "expected_project_revision" => 1,
+      "expected_revision" => 0,
+      "enabled" => false,
+      "add_to_inventory" => true
+    }
+
+    assert {:error, :forbidden} = Core.PetProjects.publish(other, "private-pet", attrs, key())
+    op = key()
+    assert {:ok, created} = Core.PetProjects.publish(user, "private-pet", attrs, op)
+    assert {:ok, ^created} = Core.PetProjects.publish(user, "private-pet", attrs, op)
+    assert created["inventoryId"]
+    refute created["item"]["enabled"]
+    assert length(Shop.inventory(user)) == 1
+    assert {:ok, _} = Shop.equip(user, "pet", created["inventoryId"], key())
+    assert balance(user) == 3000
+    assert {:ok, _} = Core.PetProjects.resource(created["publicationId"], "project")
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    assert length(Shop.inventory(user)) == 1
   end
 end
