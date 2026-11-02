@@ -162,14 +162,15 @@ defmodule CoreWeb.EconomyTest do
     assert Shop.equipped(user) == []
   end
 
-  test "three cases have exact rarity odds and separated pet pools" do
+  test "three cases have exact rarity odds and the released artwork pools" do
     catalog = Shop.catalog()
     items = Map.new(catalog["items"], &{&1["id"], &1})
-    assert length(Enum.filter(catalog["items"], &(&1["category"] == "pet"))) == 32
+    assert length(Enum.filter(catalog["items"], &(&1["category"] == "pet"))) == 640
 
     assert Enum.any?(
              catalog["items"],
-             &(&1["category"] == "avatar_frame" and &1["definition"]["animated"] == false)
+             &(&1["category"] == "avatar_frame" and
+                 is_binary(get_in(&1, ["definition", "assets", "art"])))
            )
 
     for box <- catalog["cases"] do
@@ -215,7 +216,7 @@ defmodule CoreWeb.EconomyTest do
   end
 
   test "direct purchases retain duplicates and cannot inject a price", %{user: user} do
-    id = "theme-classic-blue"
+    id = "theme-aura-graphite-still"
     op = key()
     assert {:ok, result} = Shop.purchase(user, id, op, 1)
     assert {:ok, ^result} = Shop.purchase(user, id, op, 1)
@@ -235,7 +236,7 @@ defmodule CoreWeb.EconomyTest do
       "name" => "Invalid",
       "price" => 10,
       "expected_revision" => 0,
-      "pool" => [%{"item_id" => "theme-classic-blue", "weight" => 0}]
+      "pool" => [%{"item_id" => "theme-aura-graphite-still", "weight" => 0}]
     }
 
     assert {:error, :invalid_case_pool} = Shop.save(user, "case", "bad-case", params, key())
@@ -244,7 +245,7 @@ defmodule CoreWeb.EconomyTest do
              Shop.save(
                user,
                "item",
-               "theme-classic-blue",
+               "theme-aura-graphite-still",
                %{"expected_revision" => 1, "enabled" => false},
                key()
              )
@@ -269,7 +270,7 @@ defmodule CoreWeb.EconomyTest do
                  "name" => "Custom",
                  "price" => 50,
                  "expected_revision" => 0,
-                 "pool" => [%{"itemId" => "theme-classic-blue", "weight" => 1}]
+                 "pool" => [%{"itemId" => "theme-aura-graphite-still", "weight" => 1}]
                }
                |> AuraCommon.Params.snake(),
                key()
@@ -522,7 +523,7 @@ defmodule CoreWeb.EconomyTest do
   test "duplicate draw refunds half once and retains the owned inventory ID", %{user: user} do
     query(
       "INSERT INTO shop_cases(id,name,price,pool) VALUES('duplicate-test','Duplicate',50,$1)",
-      [[%{"item_id" => "theme-classic-blue", "weight" => 1}]]
+      [[%{"item_id" => "theme-aura-graphite-still", "weight" => 1}]]
     )
 
     {:ok, first} = Shop.open(user, "duplicate-test", key(), 1)
@@ -572,7 +573,7 @@ defmodule CoreWeb.EconomyTest do
     op = key()
     assert {:ok, avatar} = Shop.purchase(user, "avatar-test", op, 1)
     assert {:ok, ^avatar} = Shop.purchase(user, "avatar-test", op, 1)
-    assert {:ok, frame} = Shop.purchase(user, "avatar_frame-classic-gold", key(), 1)
+    assert {:ok, frame} = Shop.purchase(user, "aura-frame-default-mythic", key(), 1)
     assert {:ok, _} = Shop.equip(user, "avatar", avatar["inventoryId"], key())
     assert {:ok, _} = Shop.equip(user, "avatar_frame", frame["inventoryId"], key())
 
@@ -760,5 +761,118 @@ defmodule CoreWeb.EconomyTest do
            )
 
     assert json_response(get(build_conn(), "/shop/admin/pet-projects/private"), 401)
+  end
+
+  test "all released artwork is published and every collection pet is reachable" do
+    catalog = Shop.catalog()
+    by_category = Enum.frequencies_by(catalog["items"], & &1["category"])
+
+    assert by_category == %{
+             "pet" => 640,
+             "theme" => 25,
+             "avatar" => 72,
+             "avatar_frame" => 72,
+             "sound_pack" => 4,
+             "animation_pack" => 4,
+             "nickname_style" => 4
+           }
+
+    stock = Map.new(catalog["items"], &{&1["id"], &1})
+    cases = Map.new(catalog["cases"], &{&1["id"], &1})
+    assert length(cases["pets"]["pool"]) == 480
+    assert length(cases["premium"]["pool"]) == 320
+    assert length(cases["basic"]["pool"]) == 181
+
+    reached =
+      (cases["pets"]["pool"] ++ cases["premium"]["pool"])
+      |> Enum.map(& &1["item_id"])
+      |> MapSet.new()
+
+    pets =
+      catalog["items"]
+      |> Enum.filter(&(&1["category"] == "pet"))
+      |> Enum.map(& &1["id"])
+      |> MapSet.new()
+
+    assert reached == pets
+
+    for id <- pets do
+      assert stock[id]["definition"]["renderer_key"] == "pet-collection-v1"
+      assert stock[id]["definition"]["assets"]["art"] =~ "/render.json"
+    end
+
+    assert Enum.sort(
+             Enum.uniq(Enum.map(cases["basic"]["pool"], &stock[&1["item_id"]]["category"]))
+           ) ==
+             ~w(animation_pack avatar avatar_frame nickname_style sound_pack theme)
+  end
+
+  test "cleanup retires unsupported rewards, repairs custom cases and preserves paid inventory",
+       %{user: user} do
+    query(
+      "INSERT INTO shop_items(id,category,rarity,name,price,definition) VALUES('theme-classic-blue','theme','blue','Old placeholder',40,$1)",
+      [%{"renderer_key" => "theme-classic-blue"}]
+    )
+
+    query(
+      "INSERT INTO shop_items(id,category,rarity,name,price,definition) VALUES('missing-art','pet','blue','Unimplemented',40,$1)",
+      [%{"renderer_key" => "not-developed", "species" => "kitten"}]
+    )
+
+    {:ok, old} = Shop.purchase(user, "theme-classic-blue", key(), 1)
+    {:ok, _} = Shop.equip(user, "theme", old["inventoryId"], key())
+
+    for {id, pool} <- [
+          {"dead-case", [%{"item_id" => "missing-art", "weight" => 1}]},
+          {"mixed-case",
+           [
+             %{"item_id" => "missing-art", "weight" => 1},
+             %{"item_id" => "theme-aura-graphite-still", "weight" => 3}
+           ]}
+        ] do
+      query("INSERT INTO shop_cases(id,name,price,pool) VALUES($1,'Custom',50,$2)", [id, pool])
+    end
+
+    query(
+      "UPDATE shop_items SET price=99,name='Admin price' WHERE id='theme-aura-graphite-still'"
+    )
+
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    assert one("SELECT enabled FROM shop_items WHERE id='theme-classic-blue'")["enabled"] == false
+    assert one("SELECT enabled FROM shop_items WHERE id='missing-art'")["enabled"] == false
+    assert one("SELECT enabled FROM shop_cases WHERE id='dead-case'")["enabled"] == false
+
+    assert one("SELECT pool FROM shop_cases WHERE id='mixed-case'")["pool"] == [
+             %{"item_id" => "theme-aura-graphite-still", "weight" => 3}
+           ]
+
+    assert balance(user) == 2960
+    assert [%{"inventoryId" => inventory_id}] = Shop.inventory(user)
+    assert inventory_id == old["inventoryId"]
+    assert [%{"inventoryId" => ^inventory_id}] = Shop.equipped(user)
+    assert {:error, :not_found} = Shop.purchase(user, "theme-classic-blue", key(), 1)
+    assert one("SELECT price FROM shop_items WHERE id='theme-aura-graphite-still'")["price"] == 99
+    snapshot = rows("SELECT id,revision,pool FROM shop_cases ORDER BY id")
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    assert snapshot == rows("SELECT id,revision,pool FROM shop_cases ORDER BY id")
+  end
+
+  test "collection reward and duplicate refund use real stable artwork", %{user: user} do
+    item = Enum.find(Core.ReleaseCatalog.items(), &(&1["category"] == "pet"))
+
+    query(
+      "INSERT INTO shop_cases(id,name,price,pool) VALUES('collection-draw','Collection',50,$1)",
+      [[%{"item_id" => item["id"], "weight" => 1}]]
+    )
+
+    {:ok, first} = Shop.open(user, "collection-draw", key(), 1)
+    op = key()
+    assert {:ok, duplicate} = Shop.open(user, "collection-draw", op, 1)
+    assert {:ok, ^duplicate} = Shop.open(user, "collection-draw", op, 1)
+    assert first["item"]["definition"] == item["definition"]
+    assert duplicate["inventoryId"] == first["inventoryId"]
+    assert duplicate["duplicate"] and duplicate["refund"] == 25
+    assert balance(user) == 2925
+    assert length(Shop.inventory(user)) == 1
   end
 end
