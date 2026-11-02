@@ -19,6 +19,7 @@
 | bunny.mp3 | [lucyve — bunny left ear, 205574](https://freesound.org/people/lucyve/sounds/205574/) | Тихая реакция кролика при поглаживании, 0.537 s |
 | hippo.mp3 | [cmp1 — Hippopotamus Sounds, 759858](https://freesound.org/people/cmp1/sounds/759858/) | Короткий гортанный звук, 1.300 s |
 | dragon.mp3 | Производная AURA от hippo и fox выше | Замедление/смешивание, 1.500 s; не запись реального животного |
+| whale.wav | Синтезированный голос китёнка Моби Дока | Кавайный чирик + водяной бульк, 0.750 s |
 
 Редкость предмета не меняет высоту записи. Воспроизведение через общий AudioContext, gain 0.22,
 без петли и autoplay, один голос одновременно, cooldown и остановка по Abort. Собственного

@@ -30,6 +30,7 @@ export interface PetMetadata {
   description: string
   rarity: ShopRarity
   price: number
+  sound_key?: string
 }
 
 export const MAX_FRAMES = 24

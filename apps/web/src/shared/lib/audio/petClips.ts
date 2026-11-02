@@ -6,8 +6,9 @@ import hippo from './assets/pets/hippo.mp3?url&no-inline'
 import kitten from './assets/pets/kitten.mp3?url&no-inline'
 import piglet from './assets/pets/piglet.mp3?url&no-inline'
 import puppy from './assets/pets/puppy.mp3?url&no-inline'
+import whale from './assets/pets/whale.wav?url&no-inline'
 
-export const petClips = { kitten, puppy, hamster, fox, piglet, bunny, hippo, dragon } as const
+export const petClips = { kitten, puppy, hamster, fox, piglet, bunny, hippo, dragon, whale } as const
 export type PetVoice = keyof typeof petClips
 const buffers = new Map<string, Promise<AudioBuffer>>()
 
