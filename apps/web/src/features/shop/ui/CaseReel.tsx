@@ -13,13 +13,17 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
   const [done, setDone] = useState(!animate)
   useEffect(() => {
     if (done || !animate) {
+      if (!animate) setDone(true)
       onDone()
       return
     }
-    let second = 0
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setStarted(true))
-    })
+    if (!started) {
+      let second = 0
+      const first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(() => setStarted(true))
+      })
+      return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
+    }
     const finish = () => {
       setDone(true)
       onDone()
@@ -30,12 +34,10 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
     const timer = setTimeout(finish, 3400)
     document.addEventListener('visibilitychange', hidden)
     return () => {
-      cancelAnimationFrame(first)
-      cancelAnimationFrame(second)
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', hidden)
     }
-  }, [done, animate, onDone])
+  }, [done, animate, started, onDone])
   const choices = pool.length ? pool : [award]
   // Decorative travel only. The stop is always the award already committed by the API.
   const cards = Array.from({ length: 25 }, (_, i) => ({
@@ -50,6 +52,12 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
           className="case-reel__track"
           data-started={started || done || !animate}
           data-instant={done || !animate}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && event.propertyName === 'transform') {
+              setDone(true)
+              onDone()
+            }
+          }}
         >
           {cards.map(({ item, slot }) => (
             <div className="case-reel__card" key={slot}>
@@ -72,8 +80,8 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
       )}
       <p role="status">
         {done || !animate
-          ? 'Награда определена и сохранена сервером.'
-          : 'Открываем кейс… Награда уже сохранена.'}
+          ? 'Твоя награда'
+          : 'Открываем кейс…'}
       </p>
     </div>
   )

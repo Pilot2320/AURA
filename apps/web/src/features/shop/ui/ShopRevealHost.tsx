@@ -48,16 +48,16 @@ function ReceiptView({
     storageError = useIntentStorageError()
   const locked = operation.isPending || !!pending || !!storageError || catalog.isFetching || catalog.isError
   return (
-    <ShopDialog key={receipt.key} title="Предмет уже в коллекции" onClose={dismiss}>
+    <ShopDialog key={receipt.key} title={finished ? 'Предмет уже в коллекции' : 'Открываем кейс'} onClose={dismiss}>
       <CaseReel award={receipt.item} pool={pool} onDone={onDone} />
-      <div className="shop-reveal" data-award-id={receipt.item.id}>
+      {finished && <div className="shop-reveal" data-award-id={receipt.item.id}>
         <ItemArt item={receipt.item} />
         <span className="shop-rarity" data-rarity={receipt.item.rarity}>
           {rarityNames[receipt.item.rarity]}
         </span>
         <h3>{receipt.item.name}</h3>
         <p>Награда сохранена в инвентаре. Закрыть это окно можно в любой момент.</p>
-      </div>
+      </div>}
       <OperationStatus uid={uid} operation={operation} />
       {storageError && <p role="alert">{storageError}</p>}
       {finished &&
@@ -103,10 +103,10 @@ function ReceiptView({
           </Button>
         ))}
       <div className="shop-actions">
-        <Button onClick={dismiss}>Продолжить</Button>
-        <Link to="/shop" search={{ tab: 'inventory' }} onClick={dismiss} className="btn btn--primary btn--md">
+        <Button onClick={dismiss}>{finished ? 'Продолжить' : 'Закрыть'}</Button>
+        {finished && <Link to="/shop" search={{ tab: 'inventory' }} onClick={dismiss} className="btn btn--primary btn--md">
           <span className="btn__label">В инвентарь</span>
-        </Link>
+        </Link>}
       </div>
     </ShopDialog>
   )
