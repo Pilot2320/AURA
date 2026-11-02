@@ -1,6 +1,14 @@
 import type { Attachment } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import {
+  type ClipboardEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { messageQueries, type NoteKind, plainText, useComposer } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { mentionAt, useUserMap } from '@/entities/user'
@@ -36,8 +44,8 @@ function named(file: File, i: number) {
 function fitHeight(el: HTMLTextAreaElement | null) {
   if (!el) return
   el.style.height = 'auto'
-  el.style.height = `${el.scrollHeight}px`
-  el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'
+  const height = el.scrollHeight
+  el.style.height = `${height}px`
 }
 
 /** Не чаще раза в 3 секунды, как ждёт сервер. */
@@ -49,6 +57,8 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   // Идёт запись голосового или кружка — она стоит вместо строки ввода
   const [note, setNote] = useState<NoteKind | null>(null)
   const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  const uploaded = useRef(new Map<File, Attachment>())
   const fileRef = useRef<HTMLInputElement>(null)
   /** Фокус всегда возвращается в поле: иначе Enter нажимал бы «+» (выбор файла) или «Отправить» */
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -67,8 +77,10 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       })
     }
     if (ok.length) setFiles((cur) => [...cur, ...ok.map(named)])
-    textRef.current?.focus()
+    if (!touch) textRef.current?.focus({ preventScroll: true })
   }
+  const addFilesRef = useRef(addFiles)
+  addFilesRef.current = addFiles
 
   // Картинка из буфера (скриншот, «Копировать изображение») — прямо в сообщение по Ctrl+V
   const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -95,7 +107,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       if (!hasFiles(e)) return
       e.preventDefault()
       setDropping(false)
-      addFiles([...(e.dataTransfer?.files ?? [])])
+      addFilesRef.current([...(e.dataTransfer?.files ?? [])])
     }
     zone.addEventListener('dragover', over)
     zone.addEventListener('dragleave', leave)
@@ -105,7 +117,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       zone.removeEventListener('dragleave', leave)
       zone.removeEventListener('drop', drop)
     }
-  })
+  }, [])
 
   useEffect(() => {
     formRef.current?.closest('.chat')?.toggleAttribute('data-dropping', dropping)
@@ -115,7 +127,8 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const { data: messages = [] } = useQuery(messageQueries.byChannel(channelId))
   const users = useUserMap()
   const replyToId = useComposer((s) => s.replyTo[channelId])
-  const { cancelReply, startEdit } = useComposer()
+  const cancelReply = useComposer((s) => s.cancelReply)
+  const startEdit = useComposer((s) => s.startEdit)
   const replyTarget = replyToId ? messages.find((m) => m.id === replyToId) : undefined
 
   // Нажали «Ответить» — сразу печатаем ответ
@@ -128,7 +141,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
 
   // Поле растёт вместе с текстом и сжимается обратно после отправки
   // biome-ignore lint/correctness/useExhaustiveDependencies: высоту пересчитываем при каждой смене текста
-  useEffect(() => fitHeight(textRef.current), [text])
+  useLayoutEffect(() => fitHeight(textRef.current), [text])
 
   // Подсказка @ника: что набирают перед курсором, кого предложить; Esc прячет её до следующего «@»
   const [caret, setCaret] = useState(0)
@@ -193,20 +206,33 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
     }
   }
 
+  const upload = async (file: File) => {
+    const saved = uploaded.current.get(file)
+    if (saved) return saved
+    const attachment = await uploadMedia(file)
+    uploaded.current.set(file, attachment)
+    return attachment
+  }
+
   const sendNote = async (file: File) => {
+    if (sending.current) return
+    sending.current = true
     setNote(null)
     setBusy(true)
     try {
-      const attachment = await uploadMedia(file)
-      send.mutate({ text: '', attachments: [attachment], replyToId })
+      const attachment = await upload(file)
+      await send.mutateAsync({ text: '', attachments: [attachment], replyToId })
       if (replyToId) cancelReply(channelId)
+      uploaded.current.clear()
     } catch (err) {
+      setFiles((list) => [...list, file])
       toast({
         tone: 'error',
         title: file.name.includes('voice') ? 'Голосовое не отправилось' : 'Кружок не отправился',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
+        description: `${err instanceof ApiError ? err.message : 'Попробуйте ещё раз.'} Запись сохранена во вложениях.`,
       })
     } finally {
+      sending.current = false
       setBusy(false)
     }
   }
@@ -215,31 +241,40 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const value = text.trim()
-    if ((!value && files.length === 0) || busy) return
+    if ((!value && files.length === 0) || sending.current) return
+    sending.current = true
     setBusy(true)
     try {
       const attachments: Attachment[] = []
       for (const file of files) {
-        attachments.push(await uploadMedia(file))
+        attachments.push(await upload(file))
       }
-      send.mutate({ text: value, attachments, replyToId })
+      await send.mutateAsync({ text: value, attachments, replyToId })
       if (replyToId) cancelReply(channelId)
-      setText('')
-      setFiles([])
-      textRef.current?.focus()
+      setText((current) => (current.trim() === value ? '' : current))
+      setFiles((current) => current.filter((file) => !files.includes(file)))
+      uploaded.current.clear()
+      if (!touch) textRef.current?.focus({ preventScroll: true })
     } catch (err) {
       toast({
         tone: 'error',
-        title: 'Не удалось прикрепить файл',
+        title: 'Сообщение не отправилось',
         description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
       })
     } finally {
+      sending.current = false
       setBusy(false)
     }
   }
 
   return (
-    <form ref={formRef} className="composer surface-soft" onSubmit={submit} autoComplete="off">
+    <form
+      ref={formRef}
+      className="composer surface-soft"
+      onSubmit={submit}
+      autoComplete="off"
+      aria-busy={busy}
+    >
       {replyToId && (
         <div className="composer__reply">
           <Icon name="reply" size={14} />
@@ -260,7 +295,11 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
             <AttachmentChip
               key={`${file.name}-${file.size}-${file.lastModified}`}
               file={file}
-              onRemove={() => setFiles((list) => list.filter((item) => item !== file))}
+              onRemove={() => {
+                if (busy) return
+                uploaded.current.delete(file)
+                setFiles((list) => list.filter((item) => item !== file))
+              }}
             />
           ))}
         </div>
@@ -282,6 +321,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
               type="button"
               className="icon-btn"
               aria-label="Прикрепить фото или видео"
+              disabled={busy}
               onClick={() => fileRef.current?.click()}
             >
               <Icon name="plus" size={18} />
@@ -331,7 +371,10 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
                   className="icon-btn"
                   aria-label="Записать голосовое"
                   title="Голосовое"
-                  onClick={() => setNote('voice')}
+                  onClick={() => {
+                    textRef.current?.blur()
+                    setNote('voice')
+                  }}
                 >
                   <Icon name="mic" size={18} />
                 </button>
@@ -340,7 +383,10 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
                   className="icon-btn"
                   aria-label="Записать кружок"
                   title="Кружок"
-                  onClick={() => setNote('circle')}
+                  onClick={() => {
+                    textRef.current?.blur()
+                    setNote('circle')
+                  }}
                 >
                   <Icon name="camera" size={18} />
                 </button>
@@ -352,6 +398,9 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
                 size="sm"
                 icon="send"
                 aria-label="Отправить"
+                onPointerDown={(e) => {
+                  if (touch) e.preventDefault()
+                }}
                 loading={busy}
                 disabled={busy}
               />

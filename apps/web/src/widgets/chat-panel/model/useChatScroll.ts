@@ -78,6 +78,8 @@ export function useChatScroll(channelId: string, messages: Message[], meId: stri
       setLoadingOlder(false)
     }
   }
+  const loadOlderRef = useRef(loadOlder)
+  loadOlderRef.current = loadOlder
 
   // Ранние сообщения вставлены сверху — возвращаем то же сообщение на то же место. Не по разнице высот:
   // разделитель дня переезжает наверх, а бывшее первое сообщение может склеиться в группу и потерять шапку
@@ -102,7 +104,7 @@ export function useChatScroll(channelId: string, messages: Message[], meId: stri
         setAtBottom(bottom)
         setSeenId(bottom ? undefined : state.current.lastId)
       }
-      if (el.scrollTop < TOP_GAP) void loadOlder()
+      if (el.scrollTop < TOP_GAP) void loadOlderRef.current()
     }
     // Картинки и видео догружаются после прокрутки и вытягивают ленту — если были внизу, остаёмся внизу
     const onLoad = (e: Event) => {
@@ -113,12 +115,17 @@ export function useChatScroll(channelId: string, messages: Message[], meId: stri
     el.addEventListener('scroll', onScroll, { passive: true })
     el.addEventListener('load', onLoad, true)
     el.addEventListener('loadedmetadata', onLoad, true)
+    const resize = new ResizeObserver(() => {
+      if (state.current.atBottom) el.scrollTop = el.scrollHeight
+    })
+    resize.observe(el)
     return () => {
+      resize.disconnect()
       el.removeEventListener('scroll', onScroll)
       el.removeEventListener('load', onLoad, true)
       el.removeEventListener('loadedmetadata', onLoad, true)
     }
-  })
+  }, [channelId])
 
   // Новое сообщение внизу: своё — всегда к нему; чужое — только если читатель внизу
   // biome-ignore lint/correctness/useExhaustiveDependencies: реагируем только на появление нового последнего

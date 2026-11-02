@@ -2,6 +2,7 @@ import type { AuthResult, CodeChallenge, OAuthProvider } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { authApi, useSession } from '@/entities/session'
+import { clearRegistrationReferral } from '../lib/referral'
 
 /** Куда вернуться после входа: только внутренние пути, чтобы ?redirect= нельзя было увести на чужой сайт */
 export function safeRedirect(target: unknown): string {
@@ -42,6 +43,7 @@ function useHandleResult({ beforeRedirect, onChallenge }: SignInOptions) {
       return
     }
     signIn(result)
+    clearRegistrationReferral()
     // core заводит профиль при первом обращении — дёргаем /users/me до перехода в приложение
     await authApi.me().catch(() => undefined)
     await beforeRedirect?.()

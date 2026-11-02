@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { usePopoverPosition } from '@/shared/lib/popover'
 import './ColorPicker.css'
 
 /** Палитра: насыщенные и светлые тона — светлые подходят для ника, тёмные для шапки карточки */
@@ -46,24 +48,37 @@ export function ColorPicker({
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(value)
   const ref = useRef<HTMLSpanElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const popup = useRef<HTMLSpanElement>(null)
+  const place = usePopoverPosition(open, button, 232, 232)
   const inputId = useId()
 
   useEffect(() => setText(value), [value])
   useEffect(() => {
     if (!open) return
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', esc)
+    const close = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node) && !popup.current?.contains(e.target as Node))
+        setOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+      button.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc, true)
     return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', esc)
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', esc, true)
     }
   }, [open])
 
   return (
     <span className="cpick" ref={ref}>
       <button
+        ref={button}
         type="button"
         className="cpick__swatch"
         style={{ background: value }}
@@ -71,41 +86,45 @@ export function ColorPicker({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       />
-      {open && (
-        <span className="cpick__pop" role="dialog" aria-label={label}>
-          <span className="cpick__grid">
-            {PRESETS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="cpick__cell"
-                style={{ background: c }}
-                aria-label={c}
-                aria-pressed={c.toLowerCase() === value.toLowerCase()}
-                onClick={() => {
-                  onChange(c)
-                  setOpen(false)
+      {open &&
+        place &&
+        createPortal(
+          <span ref={popup} className="cpick__pop" role="dialog" aria-label={label} style={place}>
+            <span className="cpick__grid">
+              {PRESETS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className="cpick__cell"
+                  style={{ background: c }}
+                  aria-label={c}
+                  aria-pressed={c.toLowerCase() === value.toLowerCase()}
+                  onClick={() => {
+                    onChange(c)
+                    setOpen(false)
+                    button.current?.focus({ preventScroll: true })
+                  }}
+                />
+              ))}
+            </span>
+            <label className="cpick__hex" htmlFor={inputId}>
+              <span>Свой</span>
+              <input
+                id={inputId}
+                className="input"
+                value={text}
+                maxLength={7}
+                spellCheck={false}
+                onChange={(e) => {
+                  const v = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`
+                  setText(v)
+                  if (HEX.test(v)) onChange(v.toLowerCase())
                 }}
               />
-            ))}
-          </span>
-          <label className="cpick__hex" htmlFor={inputId}>
-            <span>Свой</span>
-            <input
-              id={inputId}
-              className="input"
-              value={text}
-              maxLength={7}
-              spellCheck={false}
-              onChange={(e) => {
-                const v = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`
-                setText(v)
-                if (HEX.test(v)) onChange(v.toLowerCase())
-              }}
-            />
-          </label>
-        </span>
-      )}
+            </label>
+          </span>,
+          document.body,
+        )}
     </span>
   )
 }

@@ -53,6 +53,14 @@ const NewGuildPage = lazyRouteComponent(() => import('@/pages/new-guild'), 'NewG
 const NewTournamentPage = lazyRouteComponent(() => import('@/pages/tournament'), 'NewTournamentPage')
 const VoicePage = lazyRouteComponent(() => import('@/pages/voice-channel'), 'VoicePage')
 const ProfilePage = lazyRouteComponent(() => import('@/pages/profile'), 'ProfilePage')
+const ShopPage = lazyRouteComponent(() => import('@/pages/shop'), 'ShopPage')
+const ShopAdminPage = lazyRouteComponent(() => import('@/pages/shop-admin'), 'ShopAdminPage')
+const PetEditorPage = lazyRouteComponent(() => import('@/pages/pet-editor'), 'PetEditorPage')
+const PetCollectionPage = lazyRouteComponent(() => import('@/pages/pet-collection'), 'PetCollectionPage')
+const DesignCollectionPage = lazyRouteComponent(
+  () => import('@/pages/design-collection'),
+  'DesignCollectionPage',
+)
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -225,10 +233,42 @@ const profileRoute = createRoute({
   component: ProfilePage,
 })
 
+const shopRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop',
+  validateSearch: (s: Record<string, unknown>): { tab?: 'catalog' | 'cases' | 'inventory'; q?: string } => ({
+    ...(s.tab === 'cases' || s.tab === 'inventory' ? { tab: s.tab } : {}),
+    ...(typeof s.q === 'string' && s.q.length <= 100 ? { q: s.q } : {}),
+  }),
+  component: ShopPage,
+})
+
 const newTournamentRoute = createRoute({
   getParentRoute: () => guildRoute,
   path: '/t/new',
   component: NewTournamentPage,
+})
+
+const shopAdminRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/manage',
+  component: ShopAdminPage,
+})
+
+const petEditorRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/pets/editor',
+  component: PetEditorPage,
+})
+const petCollectionRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/collection',
+  component: PetCollectionPage,
+})
+const designCollectionRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/shop/appearance',
+  component: DesignCollectionPage,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -241,6 +281,11 @@ const routeTree = rootRoute.addChildren([
     homeRoute.addChildren([friendsRoute, dmRoute]),
     newGuildRoute,
     profileRoute,
+    shopRoute,
+    shopAdminRoute,
+    petEditorRoute,
+    petCollectionRoute,
+    designCollectionRoute,
     liveRoute.addChildren([liveBrowseRoute, liveNewRoute, liveWatchRoute, liveChannelRoute]),
     guildRoute.addChildren([
       guildIndexRoute,

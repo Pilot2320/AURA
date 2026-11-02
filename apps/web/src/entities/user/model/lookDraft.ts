@@ -1,6 +1,9 @@
 import type { ProfileLook, User } from '@aura/contracts'
+import { useQuery } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useSession } from '@/entities/session'
+import { equippedLook, type ResolvedLook, shopQueries } from '@/entities/shop'
 import { cleanLook, LOOK_SERVER_READY } from '../lib/look'
 
 interface LookDraftState {
@@ -24,8 +27,13 @@ export const useLookDraft = create<LookDraftState>()(
 )
 
 /** Оформление игрока: с сервера, а для себя — из черновика, пока сервер его не хранит */
-export function useLook(user: Partial<Pick<User, 'id' | 'look'>> | undefined): ProfileLook | undefined {
+export function useBaseLook(user: Partial<Pick<User, 'id' | 'look'>> | undefined): ProfileLook | undefined {
   const draft = useLookDraft((s) => (s.ownerId && s.ownerId === user?.id ? s.look : undefined))
   const server = cleanLook(user?.look)
   return LOOK_SERVER_READY ? server : (server ?? draft)
+}
+export function useLook(user: Partial<Pick<User, 'id' | 'look'>> | undefined): ResolvedLook | undefined {
+  const viewer = useSession((s) => s.user?.id ?? '')
+  const { data } = useQuery(shopQueries.appearance(viewer, user?.id ?? ''))
+  return equippedLook(useBaseLook(user), data?.equipped ?? [])
 }

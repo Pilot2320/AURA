@@ -1,0 +1,11 @@
+# Финальное направление дракона
+
+Минимализм, азиатский wingless dragon, плавное извивание, монохром. Фон — тёмный, две мягкие линии рельефа и приглушённый круг луны. Жидкое стекло включено по умолчанию; в настройках его можно выключить.
+
+Итоговый рисунок создан встроенным Imagegen и сохранён в `theme-pack/assets/ink-dragon-minimal.png`. Ранние детализированные варианты вынесены за пределы интеграционного пакета. Изображение применяется как локальная текстура, без сетевых сервисов во время работы сайта. Во время отображения используется grayscale.
+
+## Финальный промпт
+
+Create a MINIMALIST FLAT VECTOR-STYLE EAST ASIAN DRAGON icon illustration as a transparent PNG asset for an understated monochrome website background. Essential: extremely clean smooth elegant curved shapes, only TWO solid fills (medium gray silhouette with a few light gray negative-space accents), absolutely NO texture, NO painting, NO brushwork, NO grain, NO metallic shading, NO realistic rendering, NO tiny scales, NO individual hairs, NO 3D, NO mountains or scenery. Think refined Japanese luxury branding and contemporary vector emblem art. One full-length wingless Japanese ryu / Chinese long dragon flying horizontally left, body a thick sinuous elongated double S with elegant taper ONLY near the tip. Strong recognizable dragon head with short angular long snout, two curved branched antlers, two thin long whiskers, a small flowing mane of ONLY 4 large clean curved tufts. FOUR clearly readable clawed legs, each drawn with only a few clean elegant curves. Eye is one small clean cutout. A few large restrained dorsal fins. Not a worm, not sperm, not a western dragon, not cute. Head approximately 15% of total length; body stays substantial through 70% of its length, no giant head on thin tail. Balanced logo-like sophisticated linework, graceful Asian identity with negative space. Entire creature visible, no cutoffs. Very wide 2:1 composition. Actual transparent background. No text, no badge, no frame, no checkerboard.
+
+Движение: медленный пролёт справа налево за 60 секунд, затем 35 секунд до следующего пролёта. Первый визит начинается чуть позже входа дракона в кадр. При скрытой вкладке или открытом окне время сцены приостанавливается.

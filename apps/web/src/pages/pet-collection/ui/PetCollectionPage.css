@@ -1,0 +1,101 @@
+.collection-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+.collection-filters > .select {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.collection-filters .shop-search {
+  flex: 2 1 240px;
+}
+.collection-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 16px;
+}
+.collection-pack,
+.collection-character {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+  padding: 16px;
+  gap: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--surface-soft-border);
+  color: var(--text);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.collection-pack:hover,
+.collection-character:hover {
+  border-color: var(--accent-text);
+}
+.collection-pack__art {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 120px;
+}
+.collection-pack__art img {
+  width: 33.333%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.collection-pack strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.collection-pack span,
+.collection-character small {
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+}
+.collection-character img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.collection-character strong {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.collection-pack__link {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--accent-text);
+  font-size: 12px;
+}
+.collection-page-count {
+  align-self: center;
+  color: var(--text-sub);
+}
+@media (max-width: 600px) {
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .collection-character {
+    padding: 10px;
+    gap: 8px;
+  }
+  .collection-character .shop-rarity {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}

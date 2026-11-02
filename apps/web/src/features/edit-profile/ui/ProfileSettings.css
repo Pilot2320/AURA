@@ -21,11 +21,13 @@
 }
 .profile-set__nick {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
 }
 .profile-set__field {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
 }
 .profile-set__nick .btn {
   flex: none;
@@ -90,9 +92,19 @@
 }
 .profile-set__save {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 4px;
+}
+@container settings-body (max-width: 560px) {
+  .profile-set {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-set__preview {
+    position: static;
+    order: -1;
+  }
 }
 .profile-set__colors label {
   cursor: pointer;

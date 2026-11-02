@@ -2,6 +2,9 @@
 node_modules
 dist
 .turbo
+test-results/
+playwright-report/
+tests/system/.state/
 .env
 .env.local
 *.log

@@ -12,6 +12,8 @@ export type ChatTextSize = 'sm' | 'md' | 'lg'
 export interface AppearancePrefs {
   theme: Theme
   reduceTransparency: boolean
+  /** По теме, принудительно включить или выключить стекло коллекционного оформления. */
+  collectibleGlass: 'auto' | 'on' | 'off'
   motion: MotionLevel
   /** Фигуры фона плывут; выключено — замирают на месте */
   sceneMotion: boolean
@@ -35,6 +37,7 @@ export const useAppearance = create<AppearanceState>()(
     (set) => ({
       theme: 'dark',
       reduceTransparency: false,
+      collectibleGlass: 'auto',
       motion: 'system',
       sceneMotion: true,
       density: 'cozy',

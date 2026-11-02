@@ -11,13 +11,17 @@ export function JoinTournamentButton({ tournament }: { tournament: Tournament })
   const toggle = useMutation({
     mutationFn: () => setTournamentJoined(tournament.id, !tournament.joined),
     onSuccess: (t) => qc.setQueryData(tournamentKeys.upcoming(tournament.guildId), t),
-    onError: (err) =>
+    onError: (err) => {
+      void qc.invalidateQueries({ queryKey: tournamentKeys.upcoming(tournament.guildId) })
       toast({
         tone: 'error',
         title: tournament.joined ? 'Запись не отменена' : 'Не удалось записаться',
         description:
-          err instanceof ApiError && err.status === 409 ? 'Мест больше нет.' : 'Попробуйте ещё раз.',
-      }),
+          err instanceof ApiError && err.status === 409
+            ? 'Запись на турнир уже закрыта или мест больше нет.'
+            : 'Попробуйте ещё раз.',
+      })
+    },
   })
   if (tournament.joined) {
     return (

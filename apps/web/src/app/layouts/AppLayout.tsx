@@ -3,6 +3,9 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
+import { EconomyRecovery } from '@/features/economy'
+import { PetCompanion } from '@/features/pet'
+import { ShopRevealHost } from '@/features/shop'
 import { AfkWarning, IncomingCallCard } from '@/features/voice-session'
 import { useMicConstraints } from '@/features/voice-settings'
 import { useDrawers } from '@/shared/lib/drawer'
@@ -13,6 +16,7 @@ import { DmList } from '@/widgets/dm-list'
 import { MobileTabs } from '@/widgets/mobile-tabs'
 import { PlayerCardHost } from '@/widgets/player-card'
 import { SettingsHost } from '@/widgets/settings-sheet'
+import { EquipmentEffectsSync } from '../providers/EquipmentEffectsSync'
 import { NotificationSync } from '../providers/NotificationSync'
 import { RealtimeSync } from '../providers/RealtimeSync'
 import { UnreadSync } from '../providers/UnreadSync'
@@ -47,6 +51,10 @@ export function AppLayout() {
     <>
       {/* Сокет, уведомления, непрочитанное, голос — только после входа (раньше жили в корне и ехали гостю) */}
       <RealtimeSync />
+      <EconomyRecovery />
+      <EquipmentEffectsSync />
+      <ShopRevealHost />
+      <PetCompanion />
       <NotificationSync />
       <UnreadSync />
       <VoiceSync />

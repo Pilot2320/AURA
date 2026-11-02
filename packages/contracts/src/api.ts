@@ -25,6 +25,7 @@ export interface RegisterRequest {
   email: string
   password: string
   nickname: string
+  referralCode?: string
 }
 
 /** Успешный вход и подтверждение кода. Refresh-токен приходит httpOnly-cookie и в теле не передаётся. */

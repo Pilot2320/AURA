@@ -1,0 +1,143 @@
+name: aura-qa
+
+x-app: &app
+  env_file: [.state/.env]
+  environment: &environment
+    MIX_ENV: prod
+    PHX_SERVER: 'true'
+    PHX_HOST: localhost
+    NATS_HOST: nats
+    AUTH_URL: http://auth:4000
+    AUTH_JWKS_URL: http://auth:4000/auth/.well-known/jwks.json
+    CORE_URL: http://core:4000
+    MESSAGING_URL: http://messaging:4000
+    MEDIA_URL: http://media:4000
+    POOL_SIZE: '5'
+    ERL_FLAGS: '+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none'
+  depends_on:
+    postgres: { condition: service_healthy }
+    nats: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: aura
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ../../infra/postgres-init.sql:/docker-entrypoint-initdb.d/aura.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U aura]
+      interval: 3s
+      retries: 20
+
+  nats:
+    image: nats:2
+    command: [-js, -sd, /data]
+    volumes: [events:/data]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ['127.0.0.1:18025:8025']
+    environment:
+      MP_SMTP_TLS_CERT: /certs/mailpit.crt
+      MP_SMTP_TLS_KEY: /certs/mailpit.key
+      MP_SMTP_REQUIRE_STARTTLS: 'true'
+      MP_SMTP_AUTH_ACCEPT_ANY: 'true'
+      MP_SMTP_DISABLE_RDNS: 'true'
+    volumes:
+      - ./.state/secrets/mailpit.crt:/certs/mailpit.crt:ro
+      - ./.state/secrets/mailpit.key:/certs/mailpit.key:ro
+
+  auth:
+    <<: *app
+    image: aura-qa-auth:local
+    build: { context: ../.., dockerfile: infra/service.Dockerfile, args: { APP: auth } }
+    environment:
+      <<: *environment
+      DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/auth
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt.pem
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_USER: qa@aura.test
+      SMTP_APP_PASSWORD: local-qa-only
+      SMTP_FROM: qa@aura.test
+    volumes:
+      - ./.state/secrets/jwt.pem:/run/secrets/jwt.pem:ro
+      - ./.state/secrets/mail-ca.crt:/usr/local/share/ca-certificates/aura-qa.crt:ro
+    command: [sh, -c, 'update-ca-certificates >/dev/null && mix ecto.migrate && mix phx.server']
+
+  core:
+    <<: *app
+    image: aura-qa-core:local
+    build: { context: ../.., dockerfile: infra/service.Dockerfile, args: { APP: core } }
+    environment:
+      <<: *environment
+      DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/core
+    depends_on:
+      postgres: { condition: service_healthy }
+      nats: { condition: service_started }
+      auth: { condition: service_healthy }
+
+  messaging:
+    <<: *app
+    image: aura-qa-messaging:local
+    build: { context: ../.., dockerfile: infra/service.Dockerfile, args: { APP: messaging } }
+    environment:
+      <<: *environment
+      DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/messaging
+    depends_on:
+      postgres: { condition: service_healthy }
+      nats: { condition: service_started }
+      auth: { condition: service_healthy }
+
+  media:
+    <<: *app
+    image: aura-qa-media:local
+    build: { context: ../.., dockerfile: infra/service.Dockerfile, args: { APP: media } }
+    environment:
+      <<: *environment
+      DATABASE_URL: ecto://aura:${POSTGRES_PASSWORD}@postgres/media
+      UPLOAD_DIR: /aura/services/media/priv/uploads
+      LIVEKIT_URL: ws://livekit:7880
+      LIVEKIT_PUBLIC_URL: wss://localhost:18444
+    volumes: [uploads:/aura/services/media/priv/uploads]
+    depends_on:
+      postgres: { condition: service_healthy }
+      nats: { condition: service_started }
+      auth: { condition: service_healthy }
+
+  livekit:
+    image: livekit/livekit-server:latest
+    command: [--config, /etc/livekit.yaml, --bind, 0.0.0.0, --node-ip, 127.0.0.1]
+    ports: ['127.0.0.1:17881:17881', '127.0.0.1:17882:17882/udp']
+    environment:
+      LIVEKIT_KEYS: '${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}'
+    volumes: [./livekit.yaml:/etc/livekit.yaml:ro]
+
+  gateway:
+    image: aura-qa-gateway:local
+    build: { context: ../.., dockerfile: infra/gateway.Dockerfile }
+    ports: ['127.0.0.1:18443:443', '127.0.0.1:18444:444']
+    environment:
+      AUTH_UPSTREAM: auth:4000
+      CORE_UPSTREAM: core:4000
+      MESSAGING_UPSTREAM: messaging:4000
+      MEDIA_UPSTREAM: media:4000
+      LIVEKIT_UPSTREAM: livekit:7880
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [auth, core, messaging, media]
+    healthcheck:
+      test: [CMD, wget, --spider, --quiet, --no-check-certificate, https://localhost/]
+      interval: 5s
+      retries: 20
+
+volumes:
+  database:
+  events:
+  uploads:
+  certificates:

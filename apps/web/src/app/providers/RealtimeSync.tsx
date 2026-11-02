@@ -167,6 +167,9 @@ export function RealtimeSync() {
         qc.setQueryData<Tournament | null>(tournamentKeys.upcoming(t.guildId), (cur) =>
           applyTournamentChange(cur, t),
         )
+        if (t.status === 'finished' || t.status === 'cancelled') {
+          void qc.invalidateQueries({ queryKey: tournamentKeys.upcoming(t.guildId) })
+        }
       }),
       // События задачи #43 (каналы, участники, удаление клана, профиль, лички, друзья) — structureEvents.ts
       ...Object.entries(structureEvents).map(([type, apply]) =>

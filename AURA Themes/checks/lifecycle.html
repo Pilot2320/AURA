@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru" data-theme="dark"><meta charset="UTF-8"><title>AURA · Проверка модуля тем</title><link rel="stylesheet" href="../vendor/frontend.css"><link rel="stylesheet" href="../theme-pack/themes.css"><style>body{overflow:auto}main{position:relative;z-index:2;max-width:800px;margin:40px auto;padding:30px;background:var(--glass-dense);border:1px solid var(--divider);border-radius:20px;font:14px/1.8 system-ui}button{padding:10px;background:#666;color:#fff}pre{white-space:pre-wrap;font-size:12px}</style><main><h1>Проверка модуля тем</h1><p>Смена, снятие, приоритет стекла, порталы и пауза анимации.</p><button id="run">Запустить проверки</button><pre id="results">Ожидание</pre><div class="glass" id="sample">Панель проверки</div></main><script type="module">
+import {themes,applyTheme,resolveTheme} from '../theme-pack/engine.js?v=16';
+const r=document.documentElement,out=document.querySelector('#results'),sleep=ms=>new Promise(res=>setTimeout(res,ms));let report=[];
+const check=(name,ok)=>{report.push({name,passed:!!ok});out.textContent=report.map(t=>`${t.passed?'PASS':'FAIL'} · ${t.name}`).join('\n');};
+const fingerprint=()=>{const c=document.querySelector('canvas');if(!c)return'';return c.toDataURL();};
+document.querySelector('#run').onclick=async()=>{report=[];try{
+ r.style.setProperty('--accent','#123456');const base='#123456';
+ check('25 тем: 10 редких, 5 эпических, 5 мифических, 5 легендарных',themes.length===25&&['rare','epic','mythic','legendary'].every((r,i)=>themes.filter(t=>t.rarity===r).length===[10,5,5,5][i]));
+ check('Правильные редкости магазина',themes.every(t=>t.shopRarity===({rare:'blue',epic:'pink',mythic:'gold',legendary:'red'}[t.rarity])));
+ check('Локальный ключ распознаётся',resolveTheme({category:'theme',rarity:'red',definition:{renderer_key:'theme-edo-v1'}})?.id==='edo');
+ check('Неверная редкость отклоняется',resolveTheme({category:'theme',rarity:'gold',definition:{renderer_key:'theme-edo-v1'}})===null);
+ check('Чужая категория отклоняется',resolveTheme({category:'pet',rarity:'red',definition:{renderer_key:'theme-edo-v1'}})===null);
+ check('Неизвестный ключ отклоняется',resolveTheme({category:'theme',rarity:'red',definition:{renderer_key:'unknown'}})===null);
+ let h=applyTheme('edo');check('Эдо: стекло по умолчанию',r.dataset.auraGlass==='on');
+ check('Тема перекрывает базовый inline акцент',getComputedStyle(r).getPropertyValue('--accent').trim()==='#e8ad95');
+ let valid=false;try{applyTheme('unknown');}catch{valid=true;}check('Неизвестная тема не снимает текущую',valid&&r.dataset.auraTheme==='edo');
+ for(let i=0;i<20;i++)h=applyTheme(i%2?'edo':'ink-dragon');
+ check('После 20 смен одна сцена и один canvas',document.querySelectorAll('.aura-theme-scene').length===1&&document.querySelectorAll('canvas').length===1);
+ h=applyTheme('ink-dragon');check('Дракон: стекло по умолчанию',r.dataset.auraGlass==='on');
+ h=applyTheme('ink-dragon',{glass:'on'});check('Пользователь включает стекло у дракона',r.dataset.auraGlass==='on');
+ h=applyTheme('edo',{glass:'off'});check('Пользователь выключает стекло у Эдо',r.dataset.auraGlass==='off');
+ check('Матовая панель не использует backdrop-filter',getComputedStyle(document.querySelector('#sample')).backdropFilter==='none');
+ h=applyTheme('edo',{glass:'on'});r.dataset.solid='true';check('Плотные панели приоритетнее стекла',getComputedStyle(r).getPropertyValue('--glass-fill').trim()===getComputedStyle(r).getPropertyValue('--theme-surface').trim());delete r.dataset.solid;
+ r.dataset.motion='reduced';await sleep(100);let still=fingerprint();await sleep(150);check('Уменьшение движения останавливает canvas',still===fingerprint());
+ r.dataset.motion='full';await sleep(160);r.dataset.overlay='';await sleep(60);still=fingerprint();await sleep(150);check('Открытое окно останавливает фон',still===fingerprint());delete r.dataset.overlay;
+ await sleep(180);check('После закрытия окна фон продолжает движение',still!==fingerprint());
+ r.dataset.sceneMotion='off';await sleep(70);still=fingerprint();await sleep(120);check('Настройка движения сцены останавливает фон',still===fingerprint());delete r.dataset.sceneMotion;delete r.dataset.motion;
+ const stale=h;const latest=applyTheme('ink-dragon');stale.dispose();check('Старая очистка не снимает новую тему',r.dataset.auraTheme==='ink-dragon');latest.dispose();
+ check('Снятие удаляет сцену и атрибуты',!document.querySelector('.aura-theme-scene')&&!r.hasAttribute('data-aura-theme')&&!r.hasAttribute('data-aura-glass'));
+ check('Базовый inline акцент восстановлен',r.style.getPropertyValue('--accent')===base&&getComputedStyle(r).getPropertyValue('--accent').trim()===base);
+ for(const theme of themes){
+   const instance=applyTheme(theme.id);
+   check(theme.name+': стекло по умолчанию',r.dataset.auraGlass==='on');
+   check(theme.name+': вся палитра применена',getComputedStyle(r).getPropertyValue('--text').trim()===theme.tokens['--text']&&getComputedStyle(r).colorScheme===theme.mode);
+   const pop=document.createElement('dialog');pop.className='shop-dialog';pop.textContent='Портал';document.body.append(pop);pop.showModal();
+   check(theme.name+': окно наследует цвет текста',getComputedStyle(pop).color===getComputedStyle(document.body).color);pop.close();pop.remove();
+   const layer=document.querySelector('.aura-theme-scene');check(theme.name+': фон не блокирует клики',getComputedStyle(layer).pointerEvents==='none'&&layer.hasAttribute('inert'));
+   if(!theme.animated){check(theme.name+': статичная тема без canvas и анимаций',!layer.querySelector('canvas')&&layer.getAnimations({subtree:true}).length===0);}
+   if(theme.rarity==='mythic'||['neon-cyberpunk','pink-tenderness','apple-maniac'].includes(theme.id)){
+     await sleep(120);let frame=fingerprint();await sleep(140);check(theme.name+': фон движется',frame!==fingerprint());
+     r.dataset.overlay='';await sleep(60);frame=fingerprint();await sleep(130);check(theme.name+': окно ставит анимацию на паузу',frame===fingerprint());delete r.dataset.overlay;
+     r.dataset.motion='reduced';await sleep(70);frame=fingerprint();await sleep(130);check(theme.name+': reduced motion неподвижен',frame===fingerprint());delete r.dataset.motion;
+   }
+   instance.dispose();
+ }
+ check('Все 25 тем очищаются без остатка',!r.hasAttribute('data-aura-theme')&&!document.querySelector('canvas'));
+ out.dataset.passed=String(report.every(t=>t.passed));out.textContent+='\n\n'+report.filter(t=>t.passed).length+' / '+report.length+' passed';
+ }catch(e){out.textContent+='\nERROR: '+e.message;out.dataset.passed='false';}};
+</script></html>

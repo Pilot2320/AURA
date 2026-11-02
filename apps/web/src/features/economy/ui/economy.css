@@ -1,0 +1,65 @@
+.economy,
+.economy-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.economy-balance,
+.economy-status {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+.economy-balance > strong {
+  font-size: clamp(28px, 7vw, 44px);
+  color: var(--accent-text);
+}
+.economy .sgroup__body {
+  padding: 14px;
+}
+.economy-muted,
+.economy-balance p {
+  color: var(--text-sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.economy-inline,
+.economy-task,
+.economy-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.economy-inline > .field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.economy-task,
+.economy-entry {
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.economy-task > div,
+.economy-entry > div {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.economy-entry [data-positive] {
+  color: var(--success);
+}
+.economy-status {
+  border-color: var(--accent);
+}
+.economy .btn {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 44px;
+}

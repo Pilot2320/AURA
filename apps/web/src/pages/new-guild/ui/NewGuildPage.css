@@ -2,7 +2,7 @@
   position: relative;
   z-index: 1;
   /* Внизу на телефоне — панель разделов (widgets/mobile-tabs), раскладка над ней */
-  height: calc(100dvh - var(--mobile-tabs, 0px));
+  height: calc(var(--app-height, 100dvh) - var(--mobile-tabs, 0px));
   overflow-y: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(400px, 540px);

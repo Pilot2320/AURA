@@ -1,0 +1,24 @@
+.case-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 70%, #6675cc25, transparent 68%);
+}
+.case-art[data-kind="premium"] {
+  background: radial-gradient(ellipse at 50% 70%, #cf9b4228, transparent 68%);
+}
+.case-art[data-kind="pets"] {
+  background: radial-gradient(ellipse at 50% 70%, #50bb9525, transparent 68%);
+}
+.case-art > svg {
+  width: min(100%, 260px);
+  height: 100%;
+}
+.case-art[data-compact] {
+  width: 76px;
+  height: 64px;
+  flex: none;
+  border-radius: var(--radius-small);
+}

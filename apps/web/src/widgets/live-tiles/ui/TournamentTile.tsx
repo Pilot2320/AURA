@@ -31,7 +31,8 @@ export function TournamentTile({ guildId }: { guildId: string }) {
       </GlassPanel>
     )
   }
-  const live = left <= 0 || tournamentStatus(t) === 'live'
+  const status = tournamentStatus(t)
+  const live = status === 'live' || (status === 'scheduled' && left <= 0)
   const when = new Date(t.startsAt).toLocaleString('ru-RU', {
     weekday: 'long',
     hour: '2-digit',
@@ -44,7 +45,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
         <span className="tile__muted">
           <b>{t.teamsRegistered}</b>/{t.teamsMax} команд
         </span>
-        {manager && <TournamentManage tournament={t} />}
+        {manager && <TournamentManage tournament={t} live={live} />}
       </div>
       {live ? (
         <div className="tour__count tour__live">
@@ -57,6 +58,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
       <div className="tour__foot">
         <span className="tile__muted">
           Приз: <b>{t.prize}</b>
+          {(t.auronPrize ?? 0) > 0 && <span> · {t.auronPrize?.toLocaleString('ru-RU')} Ауронов</span>}
         </span>
         {!live && <JoinTournamentButton tournament={t} />}
       </div>
