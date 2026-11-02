@@ -13,7 +13,7 @@ export function SavePetDialog({
 }: {
   previewGrid: Grid
   initialMetadata: PetMetadata
-  onSave: (meta: PetMetadata) => void
+  onSave: (meta: PetMetadata, download?: boolean) => void
   onClose: () => void
 }) {
   const [name, setName] = useState(initialMetadata.name),
@@ -66,8 +66,8 @@ export function SavePetDialog({
           устройстве.
         </p>
         <p className="shop-note">
-          Публикация новых рисунков в магазин появится после подключения серверного сохранения проектов.
-          Готовые образы можно публиковать из коллекции.
+          Для публикации вернитесь в мастерскую: сохраните серверный проект и отдельно подтвердите добавление
+          в магазин.
         </p>
         <div className="shop-actions">
           <Button
@@ -79,6 +79,17 @@ export function SavePetDialog({
           </Button>
           <Button variant="ghost" onClick={onClose}>
             Отмена
+          </Button>
+          <Button
+            disabled={!name.trim() || !/^\d+$/.test(price) || Number(price) < 1 || Number(price) > 1_000_000}
+            onClick={() =>
+              onSave(
+                { name: name.trim(), description: description.trim(), rarity, price: Number(price) },
+                false,
+              )
+            }
+          >
+            Сохранить параметры
           </Button>
         </div>
       </form>

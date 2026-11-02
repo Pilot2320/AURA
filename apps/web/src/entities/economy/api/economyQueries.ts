@@ -9,6 +9,7 @@ import type {
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { validEquipped, validOdds, validShopItem } from '@/entities/shop'
 import { ApiError, http } from '@/shared/api'
+import { canonicalProject } from '@/shared/lib/petProject'
 
 export const economyKeys = {
   all: (uid: string) => ['economy', uid] as const,
@@ -101,6 +102,22 @@ export const economyQueries = {
 
 export function intentRequest(intent: EconomyIntent) {
   const action = intent.action
+  if (action.kind === 'pet-project')
+    return {
+      path: `/shop/admin/pet-projects/${encodeURIComponent(action.id)}`,
+      method: 'PUT',
+      body: { expectedRevision: action.expectedRevision, project: action.project },
+    }
+  if (action.kind === 'pet-publish')
+    return {
+      path: `/shop/admin/pet-projects/${encodeURIComponent(action.id)}/publish`,
+      body: {
+        expectedProjectRevision: action.expectedProjectRevision,
+        expectedRevision: action.expectedRevision,
+        itemId: action.itemId,
+        enabled: action.enabled,
+      },
+    }
   if (action.kind === 'tournament') {
     const { kind: _kind, guildId, ...body } = action
     return { path: `/guilds/${encodeURIComponent(guildId)}/tournaments`, body }
@@ -143,6 +160,33 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
     body: JSON.stringify(body),
   })
   const action = intent.action
+  if (action.kind === 'pet-project') {
+    const draft = response as unknown as { id: string; revision: number; project: unknown }
+    if (
+      draft?.id !== action.id ||
+      draft.revision !== action.expectedRevision + 1 ||
+      JSON.stringify(canonicalProject(draft.project)) !== JSON.stringify(canonicalProject(action.project))
+    )
+      throw new Error('Ответ неполный. Проверьте сохранение тем же запросом.')
+    return { petProject: draft }
+  }
+  if (action.kind === 'pet-publish') {
+    const published = response as unknown as {
+      publicationId: string
+      projectRevision: number
+      item: import('@aura/contracts').ShopItem
+    }
+    if (
+      !published ||
+      !/^[0-9a-f-]{36}$/i.test(published.publicationId) ||
+      published.projectRevision !== action.expectedProjectRevision ||
+      !validShopItem(published.item) ||
+      published.item.id !== action.itemId ||
+      published.item.revision !== action.expectedRevision + 1
+    )
+      throw new Error('Ответ неполный. Проверьте публикацию тем же запросом.')
+    return { petPublication: published, catalogEntry: published.item }
+  }
   if (action.kind === 'tournament') {
     if (
       !response?.id ||
@@ -170,6 +214,8 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
     (action.kind === 'case' &&
       (result.caseId !== action.caseId ||
         result.caseRevision !== action.revision ||
+        (result.duplicate !== undefined && typeof result.duplicate !== 'boolean') ||
+        (result.refund !== undefined && (!Number.isSafeInteger(result.refund) || result.refund < 0)) ||
         !validOdds(result.odds) ||
         !result.odds.entries.some((entry) => entry.item_id === result.item?.id))) ||
     (action.kind === 'equip' &&

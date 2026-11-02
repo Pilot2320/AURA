@@ -1672,6 +1672,9 @@ textarea.input {
   line-height: 1.45;
   color: var(--text-muted);
 }
+.srow--stack > .srow__text {
+  flex: none;
+}
 .srow__control {
   flex: none;
   display: flex;
@@ -1680,8 +1683,9 @@ textarea.input {
   min-width: 0;
 }
 .srow--stack > .srow__control {
-  flex: auto;
+  flex: none;
   display: grid;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
 }
 /* Управлению не хватает места рядом с подписью (узкое окно настроек, телефон, широкий выбор) — оно уходит второй

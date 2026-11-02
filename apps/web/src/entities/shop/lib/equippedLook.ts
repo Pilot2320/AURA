@@ -3,6 +3,7 @@ import { knownRenderer, rarityColors } from './catalog'
 
 export type ResolvedLook = ProfileLook & {
   equippedFrame?: { rarity: string; animated: boolean; rendererKey: string }
+  equippedAvatar?: { rarity: string; rendererKey: string }
 }
 export function equippedLook(
   base: ProfileLook | undefined,
@@ -12,6 +13,11 @@ export function equippedLook(
   for (const item of equipped) {
     const renderer = knownRenderer(item)
     if (!renderer) continue
+    if (item.category === 'avatar')
+      look = {
+        ...look,
+        equippedAvatar: { rarity: renderer.rarity, rendererKey: item.definition.renderer_key },
+      }
     if (item.category === 'avatar_frame')
       look = {
         ...look,

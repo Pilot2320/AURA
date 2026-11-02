@@ -23,6 +23,9 @@ export function ItemArt({
     item.category === 'avatar_frame' &&
     resolveProfileArt('frame', { rendererKey: item.definition.renderer_key, rarity: item.rarity })
   const colors = rarityColors[item.rarity]
+  const avatar =
+    item.category === 'avatar' &&
+    resolveProfileArt('avatar', { rendererKey: item.definition.renderer_key, rarity: item.rarity })
   return (
     <div
       className="item-art"
@@ -35,9 +38,10 @@ export function ItemArt({
       role="img"
     >
       <i className="item-art__facet" aria-hidden="true" />
-      {frame ? (
+      {frame || avatar ? (
         <ProfileArt
-          frame={{ rendererKey: frame.rendererKey, rarity: item.rarity }}
+          frame={frame ? { rendererKey: frame.rendererKey, rarity: item.rarity } : undefined}
+          avatar={avatar ? { rendererKey: avatar.rendererKey, rarity: item.rarity } : undefined}
           initials="A"
           label={item.name}
           size={compact ? 48 : 160}

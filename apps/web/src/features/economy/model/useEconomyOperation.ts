@@ -32,6 +32,10 @@ export function useEconomyOperation() {
         void qc.invalidateQueries({ queryKey: shopKeys.admin(intent.accountId) })
         void qc.invalidateQueries({ queryKey: ['shop', intent.accountId, 'audit'] })
       }
+      if (result.petPublication) {
+        void qc.invalidateQueries({ queryKey: ['shop', 'appearance'] })
+        void qc.invalidateQueries({ queryKey: shopKeys.inventory(intent.accountId) })
+      }
       if (result.user) {
         const user = result.user
         qc.setQueryData(userQueries.me().queryKey, user)
@@ -49,6 +53,8 @@ export function useEconomyOperation() {
           inventoryId: result.inventoryId,
           item: result.item,
           caseId: intent.action.caseId,
+          duplicate: result.duplicate,
+          refund: result.refund,
         })
       }
       if (intent.action.kind === 'purchase' && result.item && result.inventoryId) {

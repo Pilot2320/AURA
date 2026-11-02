@@ -44,11 +44,13 @@ export const designItems: DesignItem[] = [
       series: p.theme,
       seriesLabel: p.themeLabel,
       rendererKey: p.rendererKey,
-      category: p.kind === 'frame' ? 'avatar_frame' : undefined,
+      category: p.kind === 'frame' ? 'avatar_frame' : 'avatar',
       definition: {
         renderer_key: p.rendererKey,
         animated: true,
-        assets: { art: p.assetUrl, preview: `/assets/aura-profile/v1/posters/${p.id}.png` },
+        ...(p.kind === 'frame'
+          ? { assets: { art: p.assetUrl, preview: `/assets/aura-profile/v1/posters/${p.id}.png` } }
+          : {}),
       },
       preview: `/assets/aura-profile/v1/posters/${p.id}.png`,
     }),

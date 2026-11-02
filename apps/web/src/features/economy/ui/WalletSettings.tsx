@@ -19,6 +19,7 @@ const reasons: Record<string, string> = {
   gift_received: 'Получен подарок',
   purchase: 'Покупка',
   case_open: 'Открытие кейса',
+  case_duplicate_refund: 'Возврат за повторный приз',
   nickname: 'Смена ника',
   tournament_reserve: 'Резерв приза',
   tournament_refund: 'Возврат приза',

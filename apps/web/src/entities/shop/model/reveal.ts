@@ -1,7 +1,15 @@
 import type { ShopItem } from '@aura/contracts'
 import { create } from 'zustand'
 
-type Receipt = { accountId: string; key: string; inventoryId: string; item: ShopItem; caseId?: string }
+type Receipt = {
+  accountId: string
+  key: string
+  inventoryId: string
+  item: ShopItem
+  caseId?: string
+  duplicate?: boolean
+  refund?: number
+}
 
 /** A presentation of an already saved server award, never an authority for ownership. */
 export const useShopReveal = create<{

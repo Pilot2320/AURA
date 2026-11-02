@@ -86,9 +86,7 @@ function DesignContent({ uid }: { uid: string }) {
           <div className="shop-hero">
             <div>
               <span className="shop-eyebrow">КОЛЛЕКЦИЯ КОМАНДЫ</span>
-              <h1>
-                Твой стиль
-              </h1>
+              <h1>Твой стиль</h1>
               <p>
                 25 тем интерфейса · 72 рамки · 72 аватара. Рисунки, которые можно рассмотреть и примерить.
               </p>
@@ -155,9 +153,7 @@ function DesignContent({ uid }: { uid: string }) {
             )}
           </div>
           <p className="shop-note">
-            {kind === 'avatar'
-              ? 'Аватары доступны для просмотра. Покупка и отдельный слот экипировки появятся после подключения сервером.'
-              : 'Примерка не меняет покупки и экипировку. Надеть можно предметы из настоящего магазина.'}
+            Примерка не меняет покупки и экипировку. Надеть можно предметы из настоящего магазина.
           </p>
           <div className="design-grid">
             {listed.slice(page * 24, page * 24 + 24).map((item) => (
@@ -274,11 +270,6 @@ function DesignContent({ uid }: { uid: string }) {
             </>
           ) : (
             <>
-              {selected.kind === 'avatar' && (
-                <p className="shop-note">
-                  Просмотр аватара. Сервер пока не поддерживает его отдельную экипировку.
-                </p>
-              )}
               {selected.category && (
                 <p className="shop-note">
                   {published

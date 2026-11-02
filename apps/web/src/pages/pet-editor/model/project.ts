@@ -1,61 +1,8 @@
-import { shopRarities } from '@aura/contracts'
-import { ANIMATION_STATES, type PetAnimationData, type PetAnimationState, type PetMetadata } from './types'
-export const MAX_FRAMES = 24
-export interface PetProject {
-  format: 'aura-pet-pixel-v1'
-  fps: number
-  animations: PetAnimationData
-  metadata: PetMetadata
-}
-export interface PetDraft extends PetProject {
-  activeState: PetAnimationState
-  activeFrameIndex: number
-}
-export function validateProject(value: unknown): PetProject {
-  const v = value as PetProject
-  if (
-    v?.format !== 'aura-pet-pixel-v1' ||
-    !Number.isInteger(v.fps) ||
-    v.fps < 1 ||
-    v.fps > 12 ||
-    !v.metadata ||
-    typeof v.metadata.name !== 'string' ||
-    v.metadata.name.length > 100 ||
-    typeof v.metadata.description !== 'string' ||
-    v.metadata.description.length > 500 ||
-    !shopRarities.includes(v.metadata.rarity) ||
-    !Number.isSafeInteger(v.metadata.price) ||
-    v.metadata.price < 1 ||
-    v.metadata.price > 1_000_000 ||
-    !v.animations
-  )
-    throw new Error('Файл не похож на проект питомца AURA.')
-  for (const state of ANIMATION_STATES) {
-    const frames = v.animations[state]
-    if (
-      !Array.isArray(frames) ||
-      !frames.length ||
-      frames.length > MAX_FRAMES ||
-      new Set(frames.map((f) => f?.id)).size !== frames.length ||
-      frames.some(
-        (f) =>
-          !f ||
-          typeof f.id !== 'string' ||
-          f.id.length > 100 ||
-          !Array.isArray(f.grid) ||
-          f.grid.length !== 36 ||
-          f.grid.some(
-            (row) =>
-              !Array.isArray(row) ||
-              row.length !== 32 ||
-              row.some((c) => c !== null && (typeof c !== 'string' || !/^#[a-f\d]{6}$/i.test(c))),
-          ),
-      )
-    )
-      throw new Error(`Некорректные кадры «${state}». Нужна сетка 32 × 36 и до ${MAX_FRAMES} кадров.`)
-  }
-  return v
-}
+import { ANIMATION_STATES, type PetDraft, type PetProject, validateProject } from '@/shared/lib/petProject'
+
+export type { PetDraft, PetProject } from '@/shared/lib/petProject'
+export { MAX_FRAMES, validateProject } from '@/shared/lib/petProject'
+
 const key = (uid: string) => `aura-pet-editor-v2:${uid}`
 export function readDraft(uid: string): { data: PetDraft | null; error: string } {
   try {

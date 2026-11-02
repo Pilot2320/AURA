@@ -22,6 +22,7 @@ import { DrawingPalette } from './DrawingPalette'
 import { PetSelectorDialog } from './PetSelectorDialog'
 import { PixelCanvas } from './PixelCanvas'
 import { SavePetDialog } from './SavePetDialog'
+import { ServerPetProject } from './ServerPetProject'
 import './PetEditorPage.css'
 
 export function PetEditorPage() {
@@ -65,7 +66,7 @@ export function PetEditorPage() {
     </div>
   )
 }
-/** Offline drawing workspace. Publishing authority always remains in the server-backed catalogue. */
+/** Local autosave plus explicit revisioned server save and publication. */
 export function PetEditorWorkspace({ uid }: { uid: string }) {
   const [initial] = useState(() => readDraft(uid))
   const [animations, setAnimations] = useState(
@@ -279,6 +280,11 @@ export function PetEditorWorkspace({ uid }: { uid: string }) {
           onTogglePlay={() => setPlaying((v) => !v)}
         />
       </div>
+      <ServerPetProject
+        uid={uid}
+        project={{ format: 'aura-pet-pixel-v1', fps, animations, metadata }}
+        onLoad={applyProject}
+      />
       <footer className="pet-bottom-bar surface-soft">
         <div className="pet-bottom-left">
           <Button variant="ghost" onClick={() => setSelector(true)}>
@@ -325,13 +331,17 @@ export function PetEditorWorkspace({ uid }: { uid: string }) {
           previewGrid={animations.idle[0]?.grid ?? current}
           initialMetadata={metadata}
           onClose={() => setSaving(false)}
-          onSave={(meta) => {
+          onSave={(meta, download = true) => {
             const project: PetProject = { format: 'aura-pet-pixel-v1', fps, animations, metadata: meta }
             try {
-              downloadProject(project)
+              if (download) downloadProject(project)
               setMetadata(meta)
               setSaving(false)
-              setNotice('Проект скачан. В файле сохранены все четыре состояния анимации.')
+              setNotice(
+                download
+                  ? 'Проект скачан. В файле сохранены все четыре состояния анимации.'
+                  : 'Параметры сохранены в черновике. Теперь можно сохранить проект на сервере.',
+              )
             } catch (error) {
               setNotice(error instanceof Error ? error.message : 'Не удалось сохранить файл.')
             }

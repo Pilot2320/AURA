@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { economyKeys } from '@/entities/economy'
 import { useSession } from '@/entities/session'
@@ -138,8 +138,8 @@ export function SteamCard({
 export function SteamSettings() {
   const uid = useSession((s) => s.user?.id ?? '')
   const qc = useQueryClient()
-  const profileQuery = useInfiniteQuery(steamQueries.profile(uid, uid))
-  const profile = profileQuery.data?.pages[0]
+  const profileQuery = useQuery(steamQueries.link(uid))
+  const profile = profileQuery.data
   const [draft, setDraft] = useState<Partial<SteamDraft> | null>(null)
   const [saved, setSaved] = useState<{ steamId: string; shared: boolean } | null | undefined>(undefined)
   const [savedAt, setSavedAt] = useState(0)
@@ -259,6 +259,9 @@ export function SteamSettings() {
             )}
           </div>
         </form>
+        {profileQuery.isError && (
+          <Button onClick={() => void profileQuery.refetch()}>Повторить загрузку ссылки</Button>
+        )}
         {operation.isSuccess && saved && (
           <p role="status">
             Сохранён Steam {saved.steamId}. {saved.shared ? 'Открыт другим игрокам.' : 'Виден только вам.'}

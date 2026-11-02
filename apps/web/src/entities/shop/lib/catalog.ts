@@ -12,10 +12,12 @@ import { resolveTheme } from '@/shared/themes/aura/engine.js'
 import { resolveProfileArt } from '@/shared/ui/aura-profile/resolve'
 import { collectionFromDefinition } from './collectionAssets'
 import type { PetSpecies } from './petPixels'
+import { pixelResources } from './pixelResources'
 
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,79}$/
 export const validShopId = (value: unknown): value is string => typeof value === 'string' && SLUG.test(value)
 export const categoryNames = {
+  avatar: 'Аватары',
   avatar_frame: 'Рамки',
   theme: 'Темы',
   sound_pack: 'Звуки',
@@ -129,17 +131,27 @@ export function validInventory(value: ShopInventory) {
 /** Known local renderers only. No remote code or styles are evaluated. */
 export function knownRenderer(
   item: Pick<EquippedItem, 'category' | 'definition'> & Partial<Pick<EquippedItem, 'rarity'>>,
-): { rarity: ShopRarity; species: PetSpecies | null; animated: boolean; collection?: string } | null {
+): {
+  rarity: ShopRarity
+  species: PetSpecies | 'custom' | null
+  animated: boolean
+  collection?: string
+} | null {
   const collectible = resolveTheme(item)
   if (collectible) return { rarity: collectible.shopRarity, species: null, animated: collectible.animated }
   if (
-    item.category === 'avatar_frame' &&
+    (item.category === 'avatar_frame' || item.category === 'avatar') &&
     item.rarity &&
-    resolveProfileArt('frame', { rendererKey: item.definition.renderer_key, rarity: item.rarity })
+    resolveProfileArt(item.category === 'avatar' ? 'avatar' : 'frame', {
+      rendererKey: item.definition.renderer_key,
+      rarity: item.rarity,
+    })
   )
     return { rarity: item.rarity, species: null, animated: true }
   const key = item.definition.renderer_key
   if (item.category === 'pet') {
+    if (pixelResources(item.definition))
+      return { rarity: item.rarity ?? 'blue', species: 'custom', animated: true }
     const skin = collectionFromDefinition(item.definition)
     if (skin)
       return {

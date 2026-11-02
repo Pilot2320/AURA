@@ -31,6 +31,7 @@ export function usePetInteraction(item: PetItem, active = true) {
   const audio = useRef<AbortController | null>(null)
   const supportedVoice =
     renderer?.species &&
+    renderer.species !== 'custom' &&
     (renderer.collection || item.definition.sound_key === `pet-${renderer.species}-${renderer.rarity}-voice`)
   const blocked =
     typeof AudioContext === 'undefined'
@@ -82,7 +83,7 @@ export function usePetInteraction(item: PetItem, active = true) {
       setNotice('Во время записи сообщения питомец остаётся без звука.')
       return
     }
-    if (blocked || !renderer?.species) {
+    if (blocked || !renderer?.species || renderer.species === 'custom') {
       setNotice(blocked)
       return
     }

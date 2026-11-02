@@ -46,6 +46,10 @@
   align-items: flex-end;
   gap: 18px;
   min-width: 0;
+  flex-wrap: wrap;
+}
+.profile__id > .avatar:has(> .aura-profile-art) {
+  margin: 35px;
 }
 .profile__names {
   display: grid;

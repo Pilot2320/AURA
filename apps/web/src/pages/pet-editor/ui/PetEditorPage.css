@@ -494,3 +494,12 @@
     display: none;
   }
 }
+.pet-server-project {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.pet-server-project p {
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 export const shopCategories = [
+  'avatar',
   'avatar_frame',
   'theme',
   'sound_pack',

@@ -6,12 +6,17 @@
   padding: 0;
   min-width: 0;
   display: grid;
+  align-content: start;
+  align-self: start;
+  height: max-content;
   /* Колонки не уже 82px: в узком окне настроек «Фиолетовая» не влезала — лишние сцены уходят во второй ряд */
   grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
   gap: 8px;
 }
 
 .scene-picker__item {
+  position: relative;
+  align-content: start;
   cursor: pointer;
   display: grid;
   justify-items: center;

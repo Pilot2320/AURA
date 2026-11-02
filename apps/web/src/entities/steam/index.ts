@@ -1,4 +1,4 @@
-import { infiniteQueryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { ApiError, http } from '@/shared/api'
 
 export interface SteamProfile {
@@ -51,6 +51,31 @@ export function validSteam(v: SteamProfile, offset = 0) {
   return v
 }
 export const steamQueries = {
+  link: (uid: string) =>
+    queryOptions({
+      queryKey: ['steam', uid, 'link'],
+      enabled: !!uid,
+      retry: false,
+      staleTime: 0,
+      queryFn: async () => {
+        try {
+          const value = await http<{ steamId: string; shared: boolean; ownershipVerified: false }>(
+            '/users/me/steam/link',
+          )
+          if (
+            !value ||
+            !/^\d{17}$/.test(value.steamId) ||
+            typeof value.shared !== 'boolean' ||
+            value.ownershipVerified !== false
+          )
+            throw new Error('Не удалось прочитать сохранённую ссылку Steam.')
+          return value
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 404) return null
+          throw error
+        }
+      },
+    }),
   profile: (viewer: string, user: string) =>
     infiniteQueryOptions({
       queryKey: steamKeys.profile(viewer, user),

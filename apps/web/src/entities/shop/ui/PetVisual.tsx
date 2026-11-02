@@ -4,6 +4,7 @@ import { collectionFromDefinition, collectionUrl } from '../lib/collectionAssets
 import type { PetSpecies } from '../lib/petPixels'
 import { CollectionPetArt } from './CollectionPetArt'
 import { PetArt, type PetMood } from './PetArt'
+import { PixelPetArt } from './PixelPetArt'
 
 export function PetVisual({
   definition,
@@ -15,13 +16,15 @@ export function PetVisual({
   eyesRef,
 }: {
   definition: ItemDefinition
-  species: PetSpecies
+  species: PetSpecies | 'custom'
   rarity: ShopRarity
   animate?: boolean
   mood?: PetMood
   reaction?: number
   eyesRef?: Ref<SVGGElement>
 }) {
+  if (definition.renderer_key === 'pet-pixel-v1')
+    return <PixelPetArt definition={definition} animate={animate} mood={mood} />
   const skin = collectionFromDefinition(definition)
   if (skin)
     return animate ? (
@@ -38,5 +41,7 @@ export function PetVisual({
         data-pixel-art="true"
       />
     )
-  return <PetArt species={species} rarity={rarity} animate={animate} mood={mood} eyesRef={eyesRef} />
+  return species === 'custom' ? null : (
+    <PetArt species={species} rarity={rarity} animate={animate} mood={mood} eyesRef={eyesRef} />
+  )
 }

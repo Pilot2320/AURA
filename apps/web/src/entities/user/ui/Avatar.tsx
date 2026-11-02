@@ -35,6 +35,8 @@ export function Avatar({
   const frame = look?.frame
   const paidFrame = look?.equippedFrame
   const artFrame = size >= 24 && resolveProfileArt('frame', paidFrame)
+  const paidAvatar = look?.equippedAvatar
+  const artAvatar = resolveProfileArt('avatar', paidAvatar)
   return (
     <span
       className={cn(
@@ -46,9 +48,10 @@ export function Avatar({
       title={user.nickname}
       data-card-user={card && user.id ? user.id : undefined}
     >
-      {artFrame ? (
+      {artFrame || artAvatar ? (
         <ProfileArt
-          frame={paidFrame}
+          avatar={paidAvatar}
+          frame={size >= 24 ? paidFrame : undefined}
           fallbackUrl={src}
           initials={user.initials}
           label={user.nickname}

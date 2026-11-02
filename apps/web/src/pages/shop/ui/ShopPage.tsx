@@ -207,9 +207,7 @@ function ShopContent({ uid }: { uid: string }) {
           <div className="shop-hero">
             <div>
               <span className="shop-eyebrow">ТВОЯ ИГРА. ТВОЙ ОБРАЗ.</span>
-              <h1>
-                Больше, чем профиль
-              </h1>
+              <h1>Больше, чем профиль</h1>
               <p>Собирай коллекцию, меняй образ и оставайся собой.</p>
             </div>
             <button
@@ -710,6 +708,12 @@ function ShopContent({ uid }: { uid: string }) {
               <span>Стоимость</span>
               <b>{confirm.item.price.toLocaleString('ru-RU')} Ауронов</b>
             </div>
+          )}
+          {confirm.kind === 'case' && (
+            <p className="shop-note">
+              Если выпадет уже имеющийся предмет, сервер вернёт половину цены кейса. Новая копия не
+              добавляется.
+            </p>
           )}
           {insufficient && (
             <p role="alert" className="shop-note">

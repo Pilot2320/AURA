@@ -1,6 +1,17 @@
 import { type EconomyAction, type EconomyIntent, shopCategories } from '@aura/contracts'
 import { useSyncExternalStore } from 'react'
 import { validAdminCase, validAdminItem, validShopId } from '@/entities/shop'
+import { canonicalProject } from '@/shared/lib/petProject'
+
+const revision = (v: number) => Number.isSafeInteger(v) && v >= 0
+function validProject(value: unknown) {
+  try {
+    canonicalProject(value)
+    return true
+  } catch {
+    return false
+  }
+}
 
 const STORAGE_KEY = 'aura-economy-intents-v1'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -22,6 +33,17 @@ export function isIntent(value: unknown): value is EconomyIntent {
     return false
   const a = v.action
   return (
+    (a.kind === 'pet-project' &&
+      validShopId(a.id) &&
+      revision(a.expectedRevision) &&
+      validProject(a.project)) ||
+    (a.kind === 'pet-publish' &&
+      validShopId(a.id) &&
+      validShopId(a.itemId) &&
+      revision(a.expectedRevision) &&
+      revision(a.expectedProjectRevision) &&
+      a.expectedProjectRevision > 0 &&
+      typeof a.enabled === 'boolean') ||
     (a.kind === 'admin-item' && validShopId(a.id) && validAdminItem(a.input)) ||
     (a.kind === 'admin-case' && validShopId(a.id) && validAdminCase(a.input)) ||
     (a.kind === 'tournament' &&

@@ -22,7 +22,10 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
       const first = requestAnimationFrame(() => {
         second = requestAnimationFrame(() => setStarted(true))
       })
-      return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
+      return () => {
+        cancelAnimationFrame(first)
+        cancelAnimationFrame(second)
+      }
     }
     const finish = () => {
       setDone(true)
@@ -78,11 +81,7 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
           Показать награду
         </Button>
       )}
-      <p role="status">
-        {done || !animate
-          ? 'Твоя награда'
-          : 'Открываем кейс…'}
-      </p>
+      <p role="status">{done || !animate ? 'Твоя награда' : 'Открываем кейс…'}</p>
     </div>
   )
 }

@@ -26,6 +26,9 @@ fs.writeFileSync(
   `export const themes = ${JSON.stringify(themes)};\nexport const themeById = new Map(themes.map(t => [t.id,t]));\n`,
 )
 const profiles = JSON.parse(fs.readFileSync(path.join(root, 'AURA Profile/catalog.json'), 'utf8'))
+const serverAvatars = JSON.parse(
+  fs.readFileSync(path.join(root, 'services/core/priv/avatar_renderers.json'), 'utf8'),
+)
 const publicBase = path.join(root, 'apps/web/public/assets/aura-profile/v1')
 fs.mkdirSync(publicBase, { recursive: true })
 for (const p of profiles) {
@@ -33,7 +36,11 @@ for (const p of profiles) {
   fs.mkdirSync(path.dirname(to), { recursive: true })
   fs.copyFileSync(path.join(root, 'AURA Profile', p.file), to)
   p.assetUrl = `/assets/aura-profile/v1/${p.file}`
-  p.shopRarity = rarity[p.rarity]
+  p.shopRarity =
+    p.kind === 'avatar'
+      ? serverAvatars.find((a) => a.renderer_key === p.rendererKey)?.rarity
+      : rarity[p.rarity]
+  if (!p.shopRarity) throw new Error(`Missing canonical rarity: ${p.rendererKey}`)
 }
 fs.cpSync(path.join(root, 'AURA Profile/posters'), path.join(publicBase, 'posters'), { recursive: true })
 fs.mkdirSync(path.join(root, 'apps/web/src/shared/ui/aura-profile'), { recursive: true })
