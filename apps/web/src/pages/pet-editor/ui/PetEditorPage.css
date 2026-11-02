@@ -413,6 +413,89 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.pet-presets-section {
+  margin-bottom: 24px;
+}
+.pet-species-section {
+  margin-top: 8px;
+}
+.pet-selector-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim, rgba(255, 255, 255, 0.6));
+  margin: 0 0 12px;
+}
+.pet-preset-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.pet-preset-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: 12px;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.15s;
+  cursor: pointer;
+  width: 100%;
+}
+.pet-preset-card:hover {
+  border-color: #0db7ed;
+  background: rgba(13, 183, 237, 0.08);
+  transform: translateY(-1px);
+}
+.pet-preset-preview {
+  flex-shrink: 0;
+  width: 64px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pet-preset-preview .pet-grid-preview {
+  width: 64px;
+  height: 72px;
+}
+.pet-preset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pet-preset-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pet-preset-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+.pet-preset-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(13, 183, 237, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(13, 183, 237, 0.4);
+}
+.pet-preset-desc {
+  font-size: 12px;
+  color: var(--text-dim, rgba(255, 255, 255, 0.6));
+  margin: 0;
+  line-height: 1.4;
+}
 .pet-base-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
