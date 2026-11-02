@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, PointerEvent, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
+import type { InterfacePack } from '@/shared/lib/interfacePacks'
 import { spawnBurst } from '@/shared/lib/motion'
 import { Icon, type IconName } from './Icon'
 
@@ -15,6 +16,8 @@ type ButtonProps = ComponentPropsWithoutRef<'button'> & {
   gem?: boolean
   /** Идёт запрос: кнопка заблокирована, вместо ромба крутится ромб-спиннер */
   loading?: boolean
+  /** Local preview; undefined uses the owner's equipped animation pack. */
+  burst?: InterfacePack | null
 }
 
 /**
@@ -28,6 +31,7 @@ export function Button({
   leading,
   gem,
   loading = false,
+  burst,
   disabled,
   className,
   type = 'button',
@@ -39,7 +43,7 @@ export function Button({
   const showGem = gem ?? (!icon && !leading && !!children)
 
   const press = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!disabled && !loading) spawnBurst(e)
+    if (!disabled && !loading) spawnBurst(e, burst)
     onPointerDown?.(e)
   }
 
@@ -58,7 +62,7 @@ export function Button({
         ) : leading ? (
           leading
         ) : icon ? (
-          <Icon name={icon} size={size === 'sm' ? 15 : 17} />
+          <Icon name={icon} size={size === 'sm' ? 16 : size === 'lg' ? 20 : 18} />
         ) : (
           showGem && <i className="btn__gem" aria-hidden="true" />
         )}

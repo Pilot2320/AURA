@@ -1,4 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useSession } from '@/entities/session'
+import { itemPack, shopQueries } from '@/entities/shop'
 import { playSound } from '@/shared/lib/audio'
 import { Button, SettingsGroup, SettingsRow, Switch, toast } from '@/shared/ui'
 import { useNotifyPrefs } from '../model/notifyPrefsStore'
@@ -8,6 +12,9 @@ const permissionNow = () => (supported ? Notification.permission : 'denied')
 
 /** Раздел «Уведомления»: рабочий стол, звук, личные сообщения. sinkId — динамики из «Звук и голос». */
 export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
+  const uid = useSession((s) => s.user?.id ?? '')
+  const { data } = useQuery(shopQueries.appearance(uid, uid))
+  const soundItem = data?.equipped.find((item) => item.category === 'sound_pack' && itemPack(item))
   const prefs = useNotifyPrefs()
   const [permission, setPermission] = useState(permissionNow)
 
@@ -63,7 +70,14 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
             />
           )}
         </SettingsRow>
-        <SettingsRow label="Звук" description="Короткий сигнал в выбранные динамики.">
+        <SettingsRow
+          label="Звук"
+          description={
+            soundItem
+              ? `Сигналы из набора «${soundItem.name}» в выбранные динамики.`
+              : 'Короткий сигнал в выбранные динамики.'
+          }
+        >
           {(labelId) => (
             <Switch labelledBy={labelId} checked={prefs.sound} onChange={(v) => prefs.set({ sound: v })} />
           )}
@@ -73,6 +87,13 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
             Проверить
           </Button>
         </SettingsRow>
+        {soundItem && (
+          <SettingsRow label="Набор сигналов" description={soundItem.name}>
+            <Link className="equipment-pack-link" to="/shop" search={{ tab: 'inventory' }}>
+              Сменить или снять в инвентаре
+            </Link>
+          </SettingsRow>
+        )}
       </SettingsGroup>
 
       <SettingsGroup

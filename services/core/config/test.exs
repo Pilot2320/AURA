@@ -1,5 +1,6 @@
 import Config
 config :core, verify_sessions: false
+config :core, start_economy_worker: false
 
 # Configure your database
 #

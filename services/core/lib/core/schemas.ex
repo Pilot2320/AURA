@@ -135,6 +135,10 @@ defmodule Core.Tournaments.Tournament do
     field :starts_at, :utc_datetime_usec
     field :teams_max, :integer
     field :prize, :string
+    field :creator_id, :binary_id
+    field :auron_prize, :integer, default: 0
+    field :prize_sponsored, :boolean, default: false
+    field :winner_user_id, :binary_id
     timestamps(type: :utc_datetime_usec)
   end
 

@@ -120,7 +120,12 @@ defmodule Core.Guilds do
   def delete(guild_id, user_id) do
     with :ok <- captain?(guild_id, user_id),
          %Guild{} = guild <- Repo.get(Guild, guild_id) do
-      Repo.delete!(guild)
+      {:ok, _} =
+        Core.EconomyDB.transaction(fn ->
+          Core.TournamentPrizes.cancel_guild!(guild_id)
+          Repo.delete!(guild)
+        end)
+
       Core.Events.publish("guild.deleted", %{guildId: guild_id})
       :ok
     else
@@ -373,7 +378,9 @@ defmodule Core.Guilds do
         Ecto.Changeset.add_error(changeset, field, "Файл не найден")
 
       {:error, :unavailable} ->
-        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен")
+        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен",
+          validation: :service_unavailable
+        )
 
       {:error, _} ->
         Ecto.Changeset.add_error(changeset, field, "Некорректный файл")

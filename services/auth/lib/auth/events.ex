@@ -1,5 +1,8 @@
 defmodule Auth.Events do
   @moduledoc false
+  def publish_login(user),
+    do: publish("economy.login", %{userId: user.id, at: DateTime.utc_now()})
+
   def publish_session_revoked(user_id, id),
     do: publish("session.revoked", %{userId: user_id, sessionId: id})
 
@@ -7,6 +10,9 @@ defmodule Auth.Events do
     publish("user.registered", %{
       userId: user.id,
       email: user.email,
+      registeredAt: user.inserted_at,
+      verified: not is_nil(user.email_verified_at),
+      referralCode: user.referral_code,
       nickname: user.nickname
     })
   end

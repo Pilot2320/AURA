@@ -45,4 +45,21 @@ describe('tournamentStatus', () => {
     expect(tournamentStatus(t({}), now)).toBe('scheduled')
     expect(tournamentStatus(t({ startsAt: '2026-10-20T11:00:00Z' }), now)).toBe('live')
   })
+
+  it('переводит сохранённый scheduled в live ровно в момент старта без нового ответа сервера', () => {
+    const scheduled = t({ status: 'scheduled' })
+    const start = Date.parse(scheduled.startsAt)
+    expect(tournamentStatus(scheduled, start - 1)).toBe('scheduled')
+    expect(tournamentStatus(scheduled, start)).toBe('live')
+    expect(tournamentStatus(scheduled, start + 60_000)).toBe('live')
+  })
+
+  it('сохраняет завершение, отмену и серверный live независимо от часов клиента', () => {
+    const beforeStart = Date.parse('2026-10-20T11:00:00Z')
+    const afterStart = Date.parse('2026-10-21T11:00:00Z')
+    for (const status of ['finished', 'cancelled', 'live'] as const) {
+      expect(tournamentStatus(t({ status }), beforeStart)).toBe(status)
+      expect(tournamentStatus(t({ status }), afterStart)).toBe(status)
+    }
+  })
 })

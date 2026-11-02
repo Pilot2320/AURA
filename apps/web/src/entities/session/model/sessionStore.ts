@@ -52,7 +52,11 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshing
 }
 
-configureAuth({ getAccessToken: () => useSession.getState().accessToken, refreshAccessToken })
+configureAuth({
+  getAccessToken: () => useSession.getState().accessToken,
+  getAccountId: () => useSession.getState().user?.id ?? null,
+  refreshAccessToken,
+})
 configureRealtimeToken(() => useSession.getState().accessToken)
 
 let refreshTimer: ReturnType<typeof setTimeout> | undefined

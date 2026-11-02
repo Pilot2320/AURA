@@ -1,0 +1,14 @@
+{
+  "otherThemesUnchanged": 24,
+  "otherArtworkUnchanged": true,
+  "otherLegendaryRenderersUnchanged": true,
+  "referenceFilesUnchanged": 917,
+  "glassDefault": "on",
+  "contrast": {
+    "--text": 18.67,
+    "--text-sub": 12.98,
+    "--text-muted": 9.17,
+    "--accent-text": 17.92,
+    "button": 10.06
+  }
+}

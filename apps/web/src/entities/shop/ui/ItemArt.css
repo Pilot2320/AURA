@@ -1,0 +1,101 @@
+.item-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 164px;
+  border-radius: var(--radius-control);
+  color: var(--item-a);
+  background:
+    radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--item-b) 23%, transparent), transparent 72%),
+    var(--surface-soft);
+}
+.item-art__facet {
+  position: absolute;
+  inset: 18% -30%;
+  z-index: -1;
+  rotate: -27deg;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--item-b) 11%, transparent),
+    transparent
+  );
+}
+.item-art__pet {
+  width: 112px;
+  height: 126px;
+}
+.item-art__illustration {
+  display: block;
+  width: 152px;
+  height: 128px;
+}
+.item-art__signature {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 112px;
+}
+.item-art__signature > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.item-art__nick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 30px;
+  color: var(--item-a);
+  font-style: normal;
+  letter-spacing: -0.04em;
+}
+.item-art[data-rarity="pink"] .item-art__nick,
+.item-art[data-rarity="gold"] .item-art__nick {
+  background: linear-gradient(100deg, var(--item-a), var(--item-b));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.item-art[data-rarity="red"] .item-art__nick {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--item-b) 75%, transparent);
+}
+.item-art[data-rarity="gold"] .item-art__nick {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.item-art__nick > span {
+  margin-left: 6px;
+  display: inline-flex;
+}
+.item-art[data-compact] {
+  min-height: 64px;
+  height: 64px;
+  width: 64px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: none;
+}
+.item-art[data-compact] .item-art__pet {
+  width: 52px;
+  height: 59px;
+}
+.item-art[data-compact] .item-art__illustration {
+  width: 62px;
+  height: 54px;
+}
+.item-art[data-compact] .item-art__signature {
+  width: 64px;
+  height: 56px;
+}
+.item-art[data-compact] .item-art__nick {
+  font-size: 13px;
+}
+.item-art[data-compact] .item-art__nick svg {
+  width: 10px;
+  height: 10px;
+}

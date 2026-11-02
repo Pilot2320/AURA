@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/Pilot2320/AURA",
+  "branch": "frontend",
+  "commit": "8294603efe07e65dc957d4bea5af56b19456f863",
+  "files": [
+    "packages/design-tokens/tokens.css",
+    "apps/web/src/app/styles/base.css",
+    "apps/web/src/app/styles/glass.css",
+    "apps/web/src/app/styles/components.css",
+    "apps/web/src/pages/guild/ui/GuildLayout.css",
+    "apps/web/src/widgets/top-bar/ui/TopBar.css",
+    "apps/web/src/widgets/server-rail/ui/ServerRail.css",
+    "apps/web/src/widgets/chat-panel/ui/ChatPanel.css",
+    "apps/web/src/widgets/live-tiles/ui/LiveTiles.css",
+    "apps/web/src/widgets/voice-hud/ui/VoiceHud.css",
+    "apps/web/src/widgets/voice-stage/ui/VoiceStage.css",
+    "apps/web/src/widgets/settings-sheet/ui/SettingsSheet.css",
+    "apps/web/src/pages/shop/ui/ShopPage.css",
+    "apps/web/src/features/shop/ui/shop.css",
+    "apps/web/src/pages/profile/ui/ProfilePage.css",
+    "apps/web/src/pages/auth/ui/AuthPage.css"
+  ]
+}

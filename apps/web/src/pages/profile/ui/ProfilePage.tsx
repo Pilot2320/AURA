@@ -13,6 +13,8 @@ import {
   userQueries,
   useUserMap,
 } from '@/entities/user'
+import { PublicEquipment } from '@/features/shop'
+import { SteamCard } from '@/features/steam'
 import { safeColor } from '@/shared/lib'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
@@ -117,6 +119,8 @@ export function ProfilePage() {
         </header>
 
         <div className="profile__body">
+          <PublicEquipment key={user.id} userId={user.id} />
+          <SteamCard key={`steam-${user.id}`} userId={user.id} self={self} />
           <section className="profile__block">
             <h2 className="caps">О себе</h2>
             <p>

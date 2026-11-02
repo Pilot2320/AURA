@@ -1,0 +1,14 @@
+{
+  "baseCommit": "af048b8bc435d988fae36762c76a84b67c791030",
+  "patchApplyCheck": true,
+  "files": [
+    "apps/web/src/app/providers/AppearanceSync.tsx",
+    "apps/web/src/entities/shop/lib/catalog.ts",
+    "apps/web/src/entities/shop/ui/ItemArt.tsx",
+    "apps/web/src/features/appearance-settings/model/appearanceStore.ts",
+    "apps/web/src/features/appearance-settings/ui/AppearanceSettings.tsx",
+    "apps/web/src/shared/lib/liquid-glass/useLiquidGlass.ts"
+  ],
+  "protectedReferenceModified": false,
+  "productionBuildRun": false
+}

@@ -1,8 +1,9 @@
 import { AnimatePresence, m as motion } from 'motion/react'
-import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/shared/lib'
 import { dur, ease } from '@/shared/lib/motion'
+import { usePopoverPosition } from '@/shared/lib/popover'
 
 export interface SelectOption<V extends string = string> {
   value: V
@@ -19,9 +20,7 @@ interface SelectProps<V extends string> {
   'aria-labelledby'?: string
 }
 
-/** Отступ списка от кнопки и от краёв окна, px */
-const GAP = 6
-const EDGE = 8
+/** Максимальная высота списка; фактическая ограничена видимой областью. */
 const MAX_HEIGHT = 280
 
 /**
@@ -39,9 +38,9 @@ export function Select<V extends string>({
 }: SelectProps<V>) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const [place, setPlace] = useState<{ left: number; width: number; top?: number; bottom?: number }>()
   const button = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  const place = usePopoverPosition(open, button, Math.min(MAX_HEIGHT, options.length * 40 + 12))
   const listId = useId()
   const selectedIndex = Math.max(
     0,
@@ -49,37 +48,16 @@ export function Select<V extends string>({
   )
   const current = options[selectedIndex]
 
-  // Где показать список: под кнопкой, а если внизу тесно — над ней
-  useLayoutEffect(() => {
-    if (!open || !button.current) return
-    const r = button.current.getBoundingClientRect()
-    const below = window.innerHeight - r.bottom - EDGE
-    const up = below < Math.min(MAX_HEIGHT, options.length * 40 + 12) && r.top > below
-    setPlace({
-      left: r.left,
-      width: r.width,
-      ...(up ? { bottom: window.innerHeight - r.top + GAP } : { top: r.bottom + GAP }),
-    })
-  }, [open, options.length])
-
-  // Закрываем при клике мимо, прокрутке и изменении размера окна (список привязан к месту кнопки)
+  // Позиция следует за кнопкой и видимой областью; закрываем только при нажатии мимо.
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node
       if (!button.current?.contains(t) && !list.current?.contains(t)) setOpen(false)
     }
-    const close = (e: Event) => {
-      if (e.type === 'scroll' && list.current?.contains(e.target as Node)) return
-      setOpen(false)
-    }
     document.addEventListener('pointerdown', onDown)
-    window.addEventListener('scroll', close, true)
-    window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('scroll', close, true)
-      window.removeEventListener('resize', close)
     }
   }, [open])
 
@@ -90,6 +68,7 @@ export function Select<V extends string>({
 
   const show = () => {
     if (disabled) return
+    button.current?.focus({ preventScroll: true })
     setActive(selectedIndex)
     setOpen(true)
   }
@@ -116,6 +95,7 @@ export function Select<V extends string>({
     const action = keys[e.key]
     if (action) {
       if (e.key !== 'Tab' && (e.key !== 'Escape' || open)) e.preventDefault()
+      if (e.key === 'Escape' && open) e.stopPropagation()
       action()
       return
     }
@@ -162,8 +142,8 @@ export function Select<V extends string>({
               aria-label={aria['aria-label']}
               aria-labelledby={aria['aria-labelledby']}
               className="select__list"
-              style={{ left: place.left, width: place.width, top: place.top, bottom: place.bottom }}
-              initial={{ opacity: 0, y: place.top !== undefined ? -6 : 6 }}
+              style={place}
+              initial={{ opacity: 0, y: 'top' in place ? -6 : 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: dur.fast } }}
               transition={{ duration: dur.base, ease: ease.out }}

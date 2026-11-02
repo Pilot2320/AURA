@@ -1,7 +1,7 @@
 .oauth-cb {
   position: relative;
   z-index: 1;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   display: grid;
   place-items: center;
   padding: 16px;

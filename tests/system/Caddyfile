@@ -1,0 +1,29 @@
+{
+  auto_https disable_redirects
+}
+
+https://localhost:443 {
+  tls internal
+  encode gzip
+  import gateway.caddy
+  handle {
+    root * /srv/web
+    try_files {path} /index.html
+    file_server
+  }
+}
+
+https://localhost:444 {
+  tls internal
+  handle /rtc* {
+    forward_auth media:4000 {
+      uri /internal/livekit/access?{query}
+      header_up X-Internal-Token {$INTERNAL_TOKEN}
+      header_up X-Forwarded-Proto https
+    }
+    reverse_proxy livekit:7880
+  }
+  handle {
+    respond 404
+  }
+}

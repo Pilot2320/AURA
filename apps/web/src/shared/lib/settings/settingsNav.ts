@@ -4,6 +4,9 @@ import { useCallback } from 'react'
 /** Разделы настроек профиля: ?settings=profile */
 export const userSettingsSections = [
   'profile',
+  'wallet',
+  'steam',
+  'shop-admin',
   'look',
   'account',
   'appearance',

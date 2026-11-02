@@ -157,21 +157,40 @@ defmodule Media.Channels do
 
   defp remote_body(url) do
     token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
-    headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
 
-    case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
-      {:ok, 200, _headers, body} ->
-        {:ok, Jason.decode!(body)}
+    case Req.get(url,
+           headers: [{"x-internal-token", token}, {"x-forwarded-proto", "https"}],
+           retry: false,
+           redirect: false,
+           receive_timeout: 3000,
+           connect_options: [timeout: 2000]
+         ) do
+      {:ok, %{status: 200, body: body}} ->
+        decoded =
+          if is_map(body),
+            do: {:ok, body},
+            else: if(is_binary(body), do: Jason.decode(body), else: :error)
 
-      {:ok, 401, _headers, body} ->
-        Logger.error(
-          "Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}"
-        )
+        case decoded do
+          {:ok, value} when is_map(value) ->
+            {:ok, value}
 
-        {:error, :unavailable}
+          _ ->
+            Logger.error("Media.Channels: malformed JSON from #{url}")
+            {:error, :unavailable}
+        end
 
-      {:ok, status, _headers, body} ->
-        Logger.error("Media.Channels: HTTP #{status} from #{url}: #{inspect(body)}")
+      {:ok, %{status: 204}} ->
+        {:ok, %{}}
+
+      {:ok, %{status: 403}} ->
+        {:error, :forbidden}
+
+      {:ok, %{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %{status: status}} ->
+        Logger.error("Media.Channels: HTTP #{status} from #{url}; check INTERNAL_TOKEN for 401")
         {:error, :unavailable}
 
       {:error, reason} ->
@@ -181,37 +200,9 @@ defmodule Media.Channels do
   end
 
   defp remote(url) do
-    token = Application.fetch_env!(:media, :internal_token) |> String.trim() |> String.trim("\"")
-    headers = [{"x-internal-token", token}, {"x-forwarded-proto", "https"}]
-
-    case :hackney.request(:get, url, headers, "", [:with_body, recv_timeout: 3_000]) do
-      {:ok, 200, _headers, body} ->
-        data = Jason.decode!(body)
-        {:ok, %{guild_id: data["guildId"], kind: data["kind"]}}
-
-      {:ok, 204, _headers, _body} ->
-        {:ok, %{}}
-
-      {:ok, 401, _headers, body} ->
-        Logger.error(
-          "Media.Channels: 401 Unauthorized from #{url} — mismatching INTERNAL_TOKEN: #{inspect(body)}"
-        )
-
-        {:error, :unavailable}
-
-      {:ok, 403, _, _} ->
-        {:error, :forbidden}
-
-      {:ok, 404, _, _} ->
-        {:error, :not_found}
-
-      {:ok, status, _headers, body} ->
-        Logger.error("Media.Channels: HTTP #{status} from #{url}: #{inspect(body)}")
-        {:error, :unavailable}
-
-      {:error, reason} ->
-        Logger.error("Media.Channels: failed request to #{url}: #{inspect(reason)}")
-        {:error, :unavailable}
+    case remote_body(url) do
+      {:ok, data} -> {:ok, %{guild_id: data["guildId"], kind: data["kind"]}}
+      error -> error
     end
   end
 

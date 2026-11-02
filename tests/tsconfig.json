@@ -1,0 +1,15 @@
+{
+  "extends": "../apps/web/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "typeRoots": ["../apps/web/node_modules/@types"],
+    "paths": {}
+  },
+  "include": [
+    "mobile",
+    "system",
+    "../apps/web/tests/mobile/browser.d.ts",
+    "../playwright.mobile.config.ts",
+    "../playwright.system.config.ts"
+  ]
+}

@@ -1,27 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { clock, type NoteKind, noteFileName } from '@/entities/message'
+import { clock, type NoteKind } from '@/entities/message'
 import { Button, toast } from '@/shared/ui'
+import { pickRecordingFormat, preparePreview, recordingFile } from '../model/recording'
 import './NoteRecorder.css'
 
-/** Голосовое — до 5 минут, кружок — до минуты (как в Telegram); на пределе отправляется само */
 const LIMIT_SEC: Record<NoteKind, number> = { voice: 300, circle: 60 }
-
-const FORMATS: Record<NoteKind, string[]> = {
-  voice: ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'],
-  circle: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'],
+const stopAll = (stream: MediaStream | null) => {
+  for (const track of stream?.getTracks() ?? []) track.stop()
 }
 
-const pickFormat = (kind: NoteKind) =>
-  FORMATS[kind].find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) ?? ''
-
-const stopAll = (s: MediaStream | null) => {
-  for (const t of s?.getTracks() ?? []) t.stop()
-}
-
-/**
- * Запись голосового или кружка вместо строки ввода: идёт сразу, «Отправить» — готово, корзина — передумали.
- * Голосовые загружаются как audio/*, кружки — как video/*.
- */
+/** Запись отправляется только после финального чанка и только один раз. */
 export function NoteRecorder({
   kind,
   onSend,
@@ -32,126 +20,165 @@ export function NoteRecorder({
   onCancel: () => void
 }) {
   const preview = useRef<HTMLVideoElement>(null)
-  const recorder = useRef<MediaRecorder | null>(null)
-  const sendOnStop = useRef(false)
+  const stop = useRef<(send: boolean) => void>(() => undefined)
   const [sec, setSec] = useState(0)
-  const [ready, setReady] = useState(false)
-  // Колбэки — через ref: перерисовка композера не должна перезапускать запись
+  const [phase, setPhase] = useState<'starting' | 'recording' | 'stopping'>('starting')
   const done = useRef({ onSend, onCancel })
   done.current = { onSend, onCancel }
 
   useEffect(() => {
     let stream: MediaStream | null = null
+    let recorder: MediaRecorder | null = null
     let alive = true
+    let stopping = false
+    let sendRequested = false
+    let delivered = false
     let timer = 0
+    const abort = new AbortController()
     const chunks: Blob[] = []
-    const audio = { echoCancellation: true, noiseSuppression: true }
-    const video =
-      kind === 'circle'
-        ? { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 }, aspectRatio: 1 }
-        : false
-
-    // Камеру просим на следующем тике: эффект, отменённый сразу (двойной запуск в dev, быстрое «Отмена»), её не
-    // трогает — иначе остановка первого потока гасит общий источник камеры и второй пишет пустоту
-    const begin = window.setTimeout(() =>
-      navigator.mediaDevices
-        ?.getUserMedia({ audio, video })
-        .then((s) => {
-          if (!alive) return stopAll(s)
-          stream = s
-          if (preview.current) preview.current.srcObject = s
-          const mimeType = pickFormat(kind)
-          const rec = new MediaRecorder(s, {
-            mimeType: mimeType || undefined,
-            audioBitsPerSecond: 64_000,
-            videoBitsPerSecond: kind === 'circle' ? 1_000_000 : undefined,
-          })
-          rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
-          rec.onstop = () => {
-            stopAll(stream)
-            if (!sendOnStop.current) return
-            // Камеру или микрофон отобрали посреди записи (отключили, заняла другая программа) — данных нет
-            if (chunks.length === 0) {
-              toast({
-                tone: 'error',
-                title: 'Запись не получилась',
-                description: 'Попробуйте записать ещё раз.',
-              })
-              return done.current.onCancel()
-            }
-            const ext = (rec.mimeType || mimeType).includes('mp4') ? 'mp4' : 'webm'
-            done.current.onSend(
-              new File(chunks, noteFileName(kind, ext), {
-                type: `${kind === 'voice' ? 'audio' : 'video'}/${ext}`,
-              }),
-            )
-          }
-          recorder.current = rec
-          rec.start(1000)
-          setReady(true)
-          const started = Date.now()
-          timer = window.setInterval(() => {
-            const s = (Date.now() - started) / 1000
-            setSec(s)
-            if (s >= LIMIT_SEC[kind]) {
-              sendOnStop.current = true
-              rec.state !== 'inactive' && rec.stop()
-            }
-          }, 250)
+    const clearTimer = () => window.clearInterval(timer)
+    const fail = (description: string) => {
+      if (!alive || delivered) return
+      delivered = true
+      sendRequested = false
+      clearTimer()
+      if (recorder && recorder.state !== 'inactive') recorder.stop()
+      stopAll(stream)
+      toast({ tone: 'error', title: 'Запись не получилась', description })
+      done.current.onCancel()
+    }
+    stop.current = (send) => {
+      if (!alive || stopping || delivered) return
+      if (send && recorder?.state !== 'recording') return
+      stopping = true
+      sendRequested = send
+      clearTimer()
+      if (send) setPhase('stopping')
+      if (recorder && recorder.state !== 'inactive') recorder.stop()
+      if (!send) done.current.onCancel()
+    }
+    const interrupted = () => fail('Камера или микрофон отключились. Запишите сообщение ещё раз.')
+    const onHidden = () => {
+      if (document.hidden && recorder?.state === 'recording') {
+        fail('Запись прервана при сворачивании приложения. Запишите сообщение ещё раз.')
+      }
+    }
+    const begin = window.setTimeout(async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          throw new Error('Запись недоступна в этом браузере. Откройте AURA в Safari или Chrome.')
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true },
+          video:
+            kind === 'circle'
+              ? {
+                  facingMode: 'user',
+                  width: { ideal: 480 },
+                  height: { ideal: 480 },
+                  aspectRatio: { ideal: 1 },
+                  frameRate: { ideal: 24, max: 30 },
+                }
+              : false,
         })
-        .catch((err: unknown) => {
-          const name = err instanceof DOMException ? err.name : ''
-          toast({
-            tone: 'error',
-            title: kind === 'voice' ? 'Нет доступа к микрофону' : 'Нет доступа к камере',
-            description:
-              name === 'NotReadableError'
-                ? 'Устройство занято другой программой.'
-                : 'Разрешите его для сайта в настройках браузера.',
-          })
-          done.current.onCancel()
-        }),
-    )
-
+        if (!alive) return stopAll(stream)
+        if (kind === 'circle') {
+          const video = preview.current
+          if (!video || !stream.getVideoTracks().some((track) => track.readyState === 'live')) {
+            throw new Error('Камера не передаёт изображение. Попробуйте ещё раз.')
+          }
+          await preparePreview(video, stream, abort.signal)
+        }
+        if (!alive) return stopAll(stream)
+        const mimeType = pickRecordingFormat(kind, (type) => MediaRecorder.isTypeSupported(type))
+        const rec = new MediaRecorder(stream, {
+          ...(mimeType ? { mimeType } : {}),
+          audioBitsPerSecond: 64_000,
+          ...(kind === 'circle' ? { videoBitsPerSecond: 1_000_000 } : {}),
+        })
+        recorder = rec
+        rec.ondataavailable = (event) => {
+          if (event.data.size) chunks.push(event.data)
+        }
+        rec.onerror = () => fail('Браузер прервал запись. Попробуйте записать ещё раз.')
+        rec.onstop = () => {
+          clearTimer()
+          stopAll(stream)
+          if (!alive || !sendRequested || delivered) return
+          try {
+            const file = recordingFile(kind, chunks, rec.mimeType || mimeType || '')
+            delivered = true
+            done.current.onSend(file)
+          } catch (error) {
+            fail(error instanceof Error ? error.message : 'Попробуйте записать ещё раз.')
+          }
+        }
+        for (const track of stream.getTracks()) track.addEventListener('ended', interrupted)
+        document.addEventListener('visibilitychange', onHidden)
+        rec.start(1000)
+        setPhase('recording')
+        const started = Date.now()
+        timer = window.setInterval(() => {
+          const seconds = (Date.now() - started) / 1000
+          setSec(seconds)
+          if (seconds >= LIMIT_SEC[kind]) stop.current(true)
+        }, 250)
+      } catch (error) {
+        if (!alive) return
+        const permission = error instanceof DOMException && error.name === 'NotAllowedError'
+        const occupied = error instanceof DOMException && error.name === 'NotReadableError'
+        fail(
+          permission
+            ? 'Разрешите доступ к камере и микрофону в настройках браузера.'
+            : occupied
+              ? 'Камера или микрофон заняты другим приложением. Закройте его и попробуйте ещё раз.'
+              : error instanceof Error
+                ? error.message
+                : 'Не удалось подключить камеру или микрофон.',
+        )
+      }
+    })
     return () => {
       alive = false
+      sendRequested = false
+      abort.abort()
       window.clearTimeout(begin)
-      window.clearInterval(timer)
-      const rec = recorder.current
-      if (rec && rec.state !== 'inactive') rec.stop()
-      else stopAll(stream)
+      clearTimer()
+      document.removeEventListener('visibilitychange', onHidden)
+      for (const track of stream?.getTracks() ?? []) track.removeEventListener('ended', interrupted)
+      if (recorder && recorder.state !== 'inactive') recorder.stop()
+      stopAll(stream)
     }
   }, [kind])
 
-  const finish = (send: boolean) => {
-    sendOnStop.current = send
-    const rec = recorder.current
-    if (rec && rec.state !== 'inactive') rec.stop()
-    if (!send) onCancel()
-  }
-
   return (
-    <div className="noterec" data-kind={kind}>
+    <div className="noterec" data-kind={kind} aria-busy={phase !== 'recording'}>
       {kind === 'circle' && <video ref={preview} className="noterec__preview" autoPlay muted playsInline />}
       <Button
         size="sm"
         variant="ghost"
         icon="trash"
         aria-label="Отменить запись"
-        onClick={() => finish(false)}
+        disabled={phase === 'stopping'}
+        onClick={() => stop.current(false)}
       />
-      <span className="noterec__status" aria-live="polite">
-        <i className="noterec__dot" aria-hidden="true" />
-        {kind === 'voice' ? 'Голосовое' : 'Кружок'} · {clock(sec)}
+      <span className="noterec__status" role="status">
+        {phase === 'recording' && <i className="noterec__dot" aria-hidden="true" />}
+        <span className="noterec__label">
+          {phase === 'starting' ? 'Подключаем…' : kind === 'voice' ? 'Голосовое' : 'Кружок'}
+        </span>
+        <span>{clock(sec)}</span>
         <small> / {clock(LIMIT_SEC[kind])}</small>
       </span>
       <Button
         size="sm"
         variant="primary"
         icon="send"
-        aria-label="Отправить"
-        disabled={!ready}
-        onClick={() => finish(true)}
+        aria-label="Отправить запись"
+        disabled={phase !== 'recording' || sec < 1}
+        title={sec < 1 ? 'Запишите хотя бы секунду' : undefined}
+        loading={phase === 'stopping'}
+        onClick={() => stop.current(true)}
       />
     </div>
   )

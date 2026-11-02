@@ -3,21 +3,39 @@ defmodule Core.Tournaments do
   alias Core.Repo
   alias Core.Tournaments.{Entry, Tournament}
 
-  def create(guild_id, user_id, attrs) do
-    with :ok <- Core.Guilds.manage?(guild_id, user_id) do
+  def create(guild_id, user_id, attrs, key \\ nil) do
+    with :ok <- Core.Guilds.manage?(guild_id, user_id),
+         {:ok, _} <- Core.TournamentPrizes.prepare(user_id, attrs) do
+      if Map.get(attrs, "auron_prize", 0) > 0 do
+        Core.Economy.operation(user_id, key, {"tournament", guild_id, attrs}, fn ->
+          case insert(guild_id, user_id, attrs) do
+            {:ok, payload} -> payload
+            {:error, reason} -> Repo.rollback(reason)
+          end
+        end)
+      else
+        insert(guild_id, user_id, attrs)
+      end
+    end
+  end
+
+  defp insert(guild_id, user_id, attrs) do
+    Core.EconomyDB.transaction(fn ->
       %Tournament{guild_id: guild_id}
       |> Tournament.changeset(attrs)
       |> Repo.insert()
       |> case do
         {:ok, tournament} ->
+          tournament = Core.TournamentPrizes.reserve!(tournament, user_id, attrs)
           payload = present(tournament, user_id)
           broadcast(tournament, payload)
-          {:ok, payload}
+          payload
 
         error ->
-          error
+          {:error, reason} = error
+          Repo.rollback(reason)
       end
-    end
+    end)
   end
 
   def upcoming(guild_id, user_id) do
@@ -62,6 +80,7 @@ defmodule Core.Tournaments do
       |> case do
         {:ok, payload} ->
           if payload.joined, do: broadcast(tournament, %{payload | joined: false})
+          Core.Economy.activity(user_id, "tournament", tournament.id)
           {:ok, payload}
 
         {:error, reason} ->
@@ -106,13 +125,16 @@ defmodule Core.Tournaments do
 
   defp transition(id, user_id, target, attrs) do
     with %Tournament{} = tournament <- Repo.get(Tournament, id),
-         :ok <- Core.Guilds.manage?(tournament.guild_id, user_id) do
-      Repo.transaction(fn ->
+         :ok <- Core.Guilds.manage?(tournament.guild_id, user_id),
+         {:ok, _} <- ensure_winner(tournament, target, attrs) do
+      Core.EconomyDB.transaction(fn ->
         locked = Repo.one!(from t in Tournament, where: t.id == ^id, lock: "FOR UPDATE")
         current = status(locked)
 
         if current in ["finished", "cancelled"] or (target == "finished" and current != "live"),
           do: Repo.rollback(:conflict)
+
+        winner_id = Core.TournamentPrizes.settle!(locked, target, attrs)
 
         changeset =
           locked
@@ -122,6 +144,7 @@ defmodule Core.Tournaments do
           end)
           |> Ecto.Changeset.validate_length(:winner, max: 60)
           |> Ecto.Changeset.put_change(:status, target)
+          |> Ecto.Changeset.put_change(:winner_user_id, winner_id)
 
         case Repo.update(changeset) do
           {:ok, saved} -> present(saved, user_id)
@@ -142,6 +165,18 @@ defmodule Core.Tournaments do
     end
   end
 
+  defp ensure_winner(%{auron_prize: amount}, "finished", attrs) when amount > 0 do
+    with true <- match?({:ok, _}, Ecto.UUID.cast(attrs["winner_user_id"])),
+         {:ok, _} <- Core.Accounts.get_user(attrs["winner_user_id"]) do
+      Core.Economy.ensure(attrs["winner_user_id"])
+    else
+      false -> {:error, :winner_required}
+      error -> error
+    end
+  end
+
+  defp ensure_winner(_, _, _), do: {:ok, :none}
+
   defp status(%{status: "scheduled", starts_at: starts}) do
     if DateTime.compare(starts, DateTime.utc_now()) == :gt, do: "scheduled", else: "live"
   end
@@ -157,6 +192,10 @@ defmodule Core.Tournaments do
       teamsRegistered: count(tournament.id),
       teamsMax: tournament.teams_max,
       prize: tournament.prize,
+      creatorId: tournament.creator_id,
+      auronPrize: tournament.auron_prize,
+      prizeSponsored: tournament.prize_sponsored,
+      winnerUserId: tournament.winner_user_id,
       status: status(tournament),
       winner: tournament.winner,
       joined: entered?(tournament.id, user_id)

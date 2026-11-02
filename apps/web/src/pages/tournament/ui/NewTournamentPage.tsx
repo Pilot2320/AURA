@@ -8,13 +8,18 @@ export function NewTournamentPage() {
   const { guildId } = useParams({ from: '/_app/g/$guildId/t/new' })
   const navigate = useNavigate()
   return (
-    <GlassPanel as="main" variant="dense" className="tour-new">
-      <h1>Новый турнир</h1>
-      <p>Участники клана увидят плитку с отсчётом до старта и смогут записаться.</p>
-      <CreateTournamentForm
-        guildId={guildId}
-        onCreated={() => void navigate({ to: '/g/$guildId', params: { guildId } })}
-      />
+    <GlassPanel as="main" variant="dense" className="tour-new-panel">
+      <div className="tour-new">
+        <header className="tour-new__intro">
+          <span className="caps">Событие клана</span>
+          <h1>Новый турнир</h1>
+          <p>Участники клана увидят плитку с отсчётом до старта и смогут записаться.</p>
+        </header>
+        <CreateTournamentForm
+          guildId={guildId}
+          onCreated={() => void navigate({ to: '/g/$guildId', params: { guildId } })}
+        />
+      </div>
     </GlassPanel>
   )
 }

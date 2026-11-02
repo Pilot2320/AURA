@@ -155,6 +155,11 @@ export interface Tournament {
   teamsRegistered: number
   teamsMax: number
   prize: string
+  /** Backend 0.2.0: monetary prize is distinct from its descriptive label. */
+  auronPrize?: number
+  prizeSponsored?: boolean
+  creatorId?: Id | null
+  winnerUserId?: Id | null
   joined: boolean
   /** Нет у бэкенда до 0.1.9 — тогда статус выводим из startsAt */
   status?: TournamentStatus

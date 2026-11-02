@@ -13,20 +13,39 @@ defmodule Auth.Accounts do
     |> Repo.insert()
   end
 
-  def authenticate(email, password) do
-    user = Repo.get_by(User, email: email || "")
+  def authenticate(email, password)
+      when is_binary(email) and byte_size(email) <= 254 and
+             is_binary(password) and byte_size(password) <= 1024 do
+    Auth.RateLimit.password_work(fn ->
+      user = Repo.get_by(User, email: email)
 
-    cond do
-      user && Argon2.verify_pass(password || "", user.password_hash) ->
-        {:ok, user}
+      cond do
+        user && Argon2.verify_pass(password, user.password_hash) ->
+          {:ok, user}
 
-      user ->
-        {:error, :invalid_credentials}
+        user ->
+          {:error, :invalid_credentials}
 
-      true ->
-        Argon2.no_user_verify()
-        {:error, :invalid_credentials}
-    end
+        true ->
+          Argon2.no_user_verify()
+          {:error, :invalid_credentials}
+      end
+    end)
+  end
+
+  def authenticate(_, _), do: {:error, :invalid_credentials}
+
+  def open_session(user) do
+    Repo.transaction(fn ->
+      current = Auth.Security.lock!(user.id)
+
+      if current.security_version != user.security_version or banned?(current),
+        do: Repo.rollback(:unauthorized)
+
+      raw = issue_refresh(current)
+      {:ok, access} = Auth.Token.issue(current, Auth.Sessions.id_for(raw))
+      %{raw: raw, access: access, user: current}
+    end)
   end
 
   def get_user!(id), do: Repo.get!(User, id)
@@ -67,8 +86,10 @@ defmodule Auth.Accounts do
     now = DateTime.utc_now()
 
     Repo.transaction(fn ->
-      sid = Auth.Sessions.id_for(raw)
-      if is_nil(sid), do: Repo.rollback(:invalid)
+      hint = Repo.get_by(RefreshToken, token_hash: hash(raw))
+      if is_nil(hint), do: Repo.rollback(:invalid)
+      Auth.Security.lock!(hint.user_id)
+      sid = hint.session_id
 
       Ecto.Adapters.SQL.query!(Repo, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
         sid
@@ -92,6 +113,7 @@ defmodule Auth.Accounts do
     |> case do
       {:ok, result} -> {:ok, result}
       {:error, :invalid} -> {:error, :unauthorized}
+      {:error, :unauthorized} -> {:error, :unauthorized}
     end
   end
 
@@ -100,22 +122,33 @@ defmodule Auth.Accounts do
   def revoke_refresh(raw), do: Auth.Sessions.revoke_raw(raw)
 
   def change_password(user_id, current, new_password, except_raw) do
-    user = get_user!(user_id)
+    if is_binary(current) and byte_size(current) <= 1024 and is_binary(new_password) and
+         byte_size(new_password) <= 1024 and String.length(new_password) >= 8 do
+      Auth.RateLimit.password_work(fn ->
+        Repo.transaction(fn ->
+          user = Auth.Security.lock!(user_id)
 
-    cond do
-      not is_binary(new_password) or String.length(new_password) < 8 ->
-        {:error, password_changeset()}
+          if match?({:session, _}, except_raw) and
+               not Auth.Sessions.active?(user_id, elem(except_raw, 1)),
+             do: Repo.rollback(:unauthorized)
 
-      not Argon2.verify_pass(current || "", user.password_hash) ->
-        {:error, :invalid_credentials}
+          if not Argon2.verify_pass(current, user.password_hash),
+            do: Repo.rollback(:invalid_credentials)
 
-      true ->
-        user
-        |> Ecto.Changeset.change(%{password_hash: Argon2.hash_pwd_salt(new_password)})
-        |> Repo.update!()
+          user
+          |> Ecto.Changeset.change(%{password_hash: Argon2.hash_pwd_salt(new_password)})
+          |> Repo.update!()
 
-        revoke_others(user_id, except_raw)
-        :ok
+          revoke_others(user_id, except_raw)
+          :ok
+        end)
+        |> case do
+          {:ok, :ok} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
+      end)
+    else
+      {:error, password_changeset()}
     end
   end
 

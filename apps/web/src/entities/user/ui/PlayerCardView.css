@@ -34,6 +34,12 @@
   gap: 8px;
   padding: 40px 18px 18px;
 }
+.pcard:has(.aura-profile-art) .pcard__avatar {
+  left: 30px;
+}
+.pcard:has(.aura-profile-art) .pcard__body {
+  padding-top: 58px;
+}
 .pcard__nick {
   font-size: 19px;
   font-weight: 800;

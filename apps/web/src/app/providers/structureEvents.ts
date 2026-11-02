@@ -71,7 +71,12 @@ export const structureEvents = {
   },
 
   // Ник, аватар, цвет: справочник игроков (и «я») и списки участников кланов
-  'user:updated': (qc: QueryClient) => {
+  'user:updated': (qc: QueryClient, { userId }: EventPayload<'user:updated'>) => {
+    void qc.invalidateQueries({
+      queryKey: ['shop', 'appearance'],
+      predicate: (q) => q.queryKey[3] === userId,
+    })
+    void qc.invalidateQueries({ queryKey: ['shop', userId, 'inventory'] })
     void qc.invalidateQueries({ queryKey: ['users'] })
     void qc.invalidateQueries({ queryKey: ['guilds'], predicate: (q) => q.queryKey[2] === 'members' })
   },

@@ -1,0 +1,13 @@
+[
+  {
+    "fill": "#000000",
+    "glass": "on",
+    "panel": "rgb(0, 0, 0)"
+  },
+  {
+    "fill": "#000000",
+    "filter": "none",
+    "glass": "off",
+    "panel": "rgb(0, 0, 0)"
+  }
+]

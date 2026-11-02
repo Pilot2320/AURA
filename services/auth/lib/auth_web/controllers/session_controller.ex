@@ -10,8 +10,10 @@ defmodule AuthWeb.SessionController do
     end
   end
 
-  def login(conn, %{"email" => email, "password" => password}) do
-    key = login_key(conn, email)
+  def login(conn, %{"email" => email, "password" => password})
+      when is_binary(email) and byte_size(email) <= 254 and is_binary(password) and
+             byte_size(password) <= 1024 do
+    key = "login:" <> String.downcase(String.slice(to_string(email), 0, 254))
 
     if Auth.RateLimit.allow?(key, 10, 60_000) do
       case Auth.Accounts.authenticate(email, password) do
@@ -130,15 +132,16 @@ defmodule AuthWeb.SessionController do
   end
 
   defp open_session(conn, user) do
-    raw = Auth.Accounts.issue_refresh(user)
-    {:ok, access} = Auth.Token.issue(user, Auth.Sessions.id_for(raw))
+    with {:ok, %{raw: raw, access: access, user: current}} <- Auth.Accounts.open_session(user) do
+      Auth.Events.publish_login(current)
 
-    conn
-    |> put_refresh(raw)
-    |> json(%{
-      accessToken: access,
-      user: AuraCommon.Identity.user(user.id, user.nickname, %{presence: "online"})
-    })
+      conn
+      |> put_refresh(raw)
+      |> json(%{
+        accessToken: access,
+        user: AuraCommon.Identity.user(current.id, current.nickname, %{presence: "online"})
+      })
+    end
   end
 
   defp put_refresh(conn, raw) do
@@ -149,10 +152,5 @@ defmodule AuthWeb.SessionController do
       max_age: 30 * 24 * 3600,
       secure: Application.get_env(:auth, :secure_cookies, false)
     )
-  end
-
-  defp login_key(conn, email) do
-    ip = conn.remote_ip |> :inet.ntoa() |> to_string()
-    ip <> ":" <> String.downcase(to_string(email))
   end
 end

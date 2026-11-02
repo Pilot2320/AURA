@@ -1,0 +1,8 @@
+port: 7880
+rtc:
+  tcp_port: 17881
+  udp_port: 17882
+  use_external_ip: false
+webhook:
+  api_key: aura-qa
+  urls: [http://media:4000/voice/webhook]

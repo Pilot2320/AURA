@@ -12,6 +12,11 @@
   padding: 14px;
   border-radius: var(--radius-control);
   background: var(--surface-soft);
+  min-width: 0;
+}
+.look-preview__chat > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .look-preview__chat small {
   margin-left: 8px;
@@ -104,12 +109,19 @@
 }
 .look-status .input:not(.look-status__emoji) {
   flex: 1;
+  min-width: 0;
 }
 .look-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
+}
+@container settings-body (max-width: 560px) {
+  .look-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .look-option__nick {
   font-weight: 700;

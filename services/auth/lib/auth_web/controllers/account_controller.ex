@@ -25,7 +25,8 @@ defmodule AuthWeb.AccountController do
   def email(conn, %{"email" => email, "password" => password}) do
     user = Auth.Accounts.get_user!(conn.assigns.user_id)
 
-    with {:ok, challenge, code} <- Auth.Codes.start_email_change(user, email, password),
+    with {:ok, challenge, code} <-
+           Auth.Codes.start_email_change(user, email, password, conn.assigns.session_id),
          :ok <- Auth.Mail.code(challenge.email, :email_change, code, user.nickname) do
       conn
       |> put_status(202)
@@ -49,19 +50,28 @@ end
 defmodule AuthWeb.InternalController do
   use AuthWeb, :controller
 
-  def password(conn, %{"id" => id, "password" => password}) do
-    user = Auth.Repo.get(Auth.Accounts.User, id)
+  def password(conn, %{"id" => id, "password" => password})
+      when is_binary(password) and byte_size(password) <= 1024 do
+    result =
+      Auth.RateLimit.password_work(fn ->
+        user = Auth.Repo.get(Auth.Accounts.User, id)
 
-    cond do
-      user && Argon2.verify_pass(password || "", user.password_hash) ->
-        send_resp(conn, 204, "")
+        cond do
+          user && Argon2.verify_pass(password, user.password_hash) ->
+            send_resp(conn, 204, "")
 
-      user ->
-        AuraCommon.Error.send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
+          user ->
+            AuraCommon.Error.send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
 
-      true ->
-        Argon2.no_user_verify()
-        AuraCommon.Error.send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
+          true ->
+            Argon2.no_user_verify()
+            AuraCommon.Error.send(conn, 401, "invalid_credentials", "Неверная почта или пароль")
+        end
+      end)
+
+    case result do
+      {:error, :rate_limited} -> AuraCommon.Error.fallback(conn, {:error, :rate_limited})
+      response -> response
     end
   end
 

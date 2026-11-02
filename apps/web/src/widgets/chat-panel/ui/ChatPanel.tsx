@@ -275,7 +275,7 @@ export function ChatPanel({
           )}
         </AnimatePresence>
       </div>
-      <MessageComposer channelId={channelId} placeholder={placeholder} />
+      <MessageComposer key={channelId} channelId={channelId} placeholder={placeholder} />
       <MediaViewer items={media} openId={viewing} onOpen={setViewing} onClose={() => setViewing(undefined)} />
       <MessageActionSheet
         message={active}

@@ -9,12 +9,11 @@ defmodule Auth.Codes do
   @max_attempts 5
 
   def start_register(attrs) do
-    changeset = User.registration_changeset(%User{}, attrs)
+    changeset = User.registration_changeset(%User{}, attrs, hash_password: false)
 
     if changeset.valid? do
       email = Ecto.Changeset.get_change(changeset, :email)
       nickname = Ecto.Changeset.get_change(changeset, :nickname)
-      password_hash = Ecto.Changeset.get_change(changeset, :password_hash)
 
       cond do
         Repo.get_by(User, email: email) ->
@@ -27,21 +26,41 @@ defmodule Auth.Codes do
           {:error, :rate_limited}
 
         true ->
-          issue("register", email, nickname: nickname, password_hash: password_hash)
+          Auth.RateLimit.password_work(fn ->
+            hashed = User.hash_password(changeset)
+
+            issue("register", email,
+              nickname: nickname,
+              password_hash: Ecto.Changeset.get_change(hashed, :password_hash),
+              referral_code: Ecto.Changeset.get_change(changeset, :referral_code)
+            )
+          end)
       end
     else
       {:error, changeset}
     end
   end
 
-  def start_email_change(%User{} = user, email, password) do
+  def start_email_change(user, email, password, sid \\ nil) do
+    Auth.RateLimit.password_work(fn ->
+      user_transaction(user, fn current ->
+        if sid && not Auth.Sessions.active?(current.id, sid), do: Repo.rollback(:unauthorized)
+        do_start_email_change(current, email, password)
+      end)
+    end)
+  end
+
+  defp do_start_email_change(%User{} = user, email, password) do
     changeset = email_changeset(email)
 
     cond do
       not changeset.valid? ->
         {:error, changeset}
 
-      not Argon2.verify_pass(password || "", user.password_hash) ->
+      not is_binary(password) or byte_size(password) > 1024 ->
+        {:error, :invalid_credentials}
+
+      not Argon2.verify_pass(password, user.password_hash) ->
         {:error, :invalid_credentials}
 
       String.downcase(to_string(user.email)) ==
@@ -61,59 +80,60 @@ defmodule Auth.Codes do
       true ->
         issue("email_change", Ecto.Changeset.get_change(changeset, :email),
           user_id: user.id,
+          security_version: user.security_version,
           nickname: user.nickname
         )
     end
   end
 
   def start_login(%User{} = user) do
+    user_transaction(user, &do_start_login/1)
+  end
+
+  defp do_start_login(user) do
     if Auth.RateLimit.allow?("mail:" <> String.downcase(user.email), 5, 600_000) do
-      issue("login", user.email, user_id: user.id)
+      issue("login", user.email, user_id: user.id, security_version: user.security_version)
     else
       {:error, :rate_limited}
     end
   end
 
   def resend(id) do
-    case Repo.get(EmailChallenge, id) do
-      nil ->
-        {:error, :not_found}
+    challenge_transaction(id, fn challenge ->
+      case challenge do
+        nil ->
+          {:error, :not_found}
 
-      %EmailChallenge{consumed_at: consumed, purpose: "register"} when not is_nil(consumed) ->
-        {:error, :already_registered}
+        %EmailChallenge{consumed_at: consumed, purpose: "register"} when not is_nil(consumed) ->
+          {:error, :already_registered}
 
-      %EmailChallenge{consumed_at: consumed} when not is_nil(consumed) ->
-        {:error, :not_found}
+        %EmailChallenge{consumed_at: consumed} when not is_nil(consumed) ->
+          {:error, :not_found}
 
-      %EmailChallenge{} = challenge ->
-        if Auth.RateLimit.allow?("mail:" <> String.downcase(challenge.email), 5, 600_000) do
-          code = random_code()
-          now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+        %EmailChallenge{} = challenge ->
+          if Auth.RateLimit.allow?("mail:" <> String.downcase(challenge.email), 5, 600_000) do
+            code = random_code()
+            now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-          challenge =
-            challenge
-            |> Ecto.Changeset.change(%{
-              code_hash: hash(code),
-              attempts: 0,
-              expires_at: DateTime.add(now, @ttl_minutes, :minute)
-            })
-            |> Repo.update!()
+            challenge =
+              challenge
+              |> Ecto.Changeset.change(%{
+                code_hash: hash(code),
+                attempts: 0,
+                expires_at: DateTime.add(now, @ttl_minutes, :minute)
+              })
+              |> Repo.update!()
 
-          {:ok, challenge, code}
-        else
-          {:error, :rate_limited}
-        end
-    end
+            {:ok, challenge, code}
+          else
+            {:error, :rate_limited}
+          end
+      end
+    end)
   end
 
-  def verify(id, code) do
-    Repo.transaction(fn ->
-      challenge =
-        EmailChallenge
-        |> where([c], c.id == ^id)
-        |> lock("FOR UPDATE")
-        |> Repo.one()
-
+  def verify(id, code) when is_binary(code) and byte_size(code) == 6 do
+    challenge_transaction(id, fn challenge ->
       now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
       cond do
@@ -155,12 +175,9 @@ defmodule Auth.Codes do
           {:error, :not_found}
       end
     end)
-    |> case do
-      {:ok, {:ok, user, kind}} -> {:ok, user, kind}
-      {:ok, {:error, reason}} -> {:error, reason}
-      {:error, reason} -> {:error, reason}
-    end
   end
+
+  def verify(_, _), do: {:error, :invalid_code}
 
   defp issue(purpose, email, extra) do
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
@@ -196,6 +213,7 @@ defmodule Auth.Codes do
       %User{}
       |> Ecto.Changeset.change(%{
         email: challenge.email,
+        referral_code: challenge.referral_code,
         nickname: challenge.nickname,
         password_hash: challenge.password_hash,
         email_verified_at: now,
@@ -212,7 +230,7 @@ defmodule Auth.Codes do
   end
 
   defp change_email(challenge) do
-    user = Repo.get!(User, challenge.user_id)
+    user = Auth.Security.lock!(challenge.user_id)
 
     user
     |> Ecto.Changeset.change(%{
@@ -222,15 +240,53 @@ defmodule Auth.Codes do
     |> Ecto.Changeset.unique_constraint(:email, message: "Эта почта уже занята")
     |> Repo.update()
     |> case do
-      {:ok, user} -> {:ok, user, :email_changed}
-      {:error, changeset} -> Repo.rollback(changeset)
+      {:ok, user} ->
+        Auth.Security.invalidate!(user.id)
+        {:ok, Repo.get!(User, user.id), :email_changed}
+
+      {:error, changeset} ->
+        Repo.rollback(changeset)
     end
   end
+
+  defp user_transaction(user, fun) do
+    Repo.transaction(fn ->
+      current = Auth.Security.lock!(user.id)
+
+      if current.security_version != user.security_version or Auth.Accounts.banned?(current),
+        do: Repo.rollback(:unauthorized)
+
+      fun.(current)
+    end)
+    |> unwrap()
+  end
+
+  defp challenge_transaction(id, fun) do
+    if is_binary(id) and match?({:ok, _}, Ecto.UUID.cast(id)) do
+      Repo.transaction(fn ->
+        hint = Repo.get(EmailChallenge, id)
+        user = if hint && hint.user_id, do: Auth.Security.lock!(hint.user_id)
+        challenge = Repo.one(from c in EmailChallenge, where: c.id == ^id, lock: "FOR UPDATE")
+
+        if user && (is_nil(challenge) or not Auth.Security.current?(challenge, user)),
+          do: Repo.rollback(:not_found)
+
+        fun.(challenge)
+      end)
+      |> unwrap()
+    else
+      {:error, :not_found}
+    end
+  end
+
+  defp unwrap({:ok, value}), do: value
+  defp unwrap({:error, reason}), do: {:error, reason}
 
   defp email_changeset(email) do
     {%{}, %{email: :string}}
     |> Ecto.Changeset.cast(%{"email" => email}, [:email])
     |> Ecto.Changeset.validate_required([:email], message: "Обязательное поле")
+    |> Ecto.Changeset.validate_length(:email, max: 254, count: :bytes)
     |> Ecto.Changeset.update_change(:email, &String.trim/1)
     |> Ecto.Changeset.validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/u,
       message: "Похоже, это не почта"

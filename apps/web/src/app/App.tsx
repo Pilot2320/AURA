@@ -4,6 +4,7 @@ import { useAppearance } from '@/features/appearance-settings/model'
 import { Toaster } from '@/shared/ui'
 import { AppearanceSync } from './providers/AppearanceSync'
 import { QueryProvider } from './providers/QueryProvider'
+import { ViewportSync } from './providers/ViewportSync'
 import { router } from './router/router'
 import './styles/index.css'
 
@@ -21,6 +22,7 @@ export function App() {
       <MotionConfig reducedMotion={reducedMotion[motion]}>
         <LazyMotion features={motionFeatures} strict>
           <AppearanceSync />
+          <ViewportSync />
           <RouterProvider router={router} />
           <Toaster />
         </LazyMotion>
