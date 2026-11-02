@@ -47,7 +47,7 @@ defmodule Core.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"},
+      {:bandit, "~> 1.14.1"},
       {:aura_common, path: "../aura_common"},
       {:joken, "~> 2.6"},
       {:joken_jwks, "~> 1.7"},

@@ -37,6 +37,9 @@ defmodule Auth.Sessions do
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
     Repo.transaction(fn ->
+      Auth.Security.lock!(user_id)
+      Auth.Security.invalidate!(user_id)
+
       for id <- Enum.sort(ids),
           do:
             Ecto.Adapters.SQL.query!(
@@ -67,25 +70,31 @@ defmodule Auth.Sessions do
   def revoke_raw(_), do: :ok
 
   def revoke_others(user_id, raw) do
-    candidate =
-      case raw do
-        {:session, sid} -> sid
-        _ -> id_for(raw)
-      end
+    Repo.transaction(fn ->
+      Auth.Security.lock!(user_id)
 
-    except =
-      case candidate do
-        nil -> nil
-        id -> if active?(user_id, id), do: id, else: nil
-      end
+      candidate =
+        case raw do
+          {:session, sid} -> sid
+          _ -> id_for(raw)
+        end
 
-    ids =
-      Repo.all(
-        from t in RefreshToken,
-          where: t.user_id == ^user_id and is_nil(t.revoked_at),
-          select: t.session_id
-      )
+      except =
+        case candidate do
+          nil -> nil
+          id -> if active?(user_id, id), do: id, else: nil
+        end
 
-    revoke(user_id, Enum.reject(ids, &(&1 == except)))
+      ids =
+        Repo.all(
+          from t in RefreshToken,
+            where: t.user_id == ^user_id and is_nil(t.revoked_at),
+            select: t.session_id
+        )
+
+      revoke(user_id, Enum.reject(ids, &(&1 == except)))
+    end)
+
+    :ok
   end
 end

@@ -10,6 +10,7 @@ defmodule Auth.Accounts.EmailChallenge do
     field :nickname, :string
     field :password_hash, :string
     field :user_id, :binary_id
+    field :security_version, :integer
     field :expires_at, :utc_datetime_usec
     field :attempts, :integer, default: 0
     field :consumed_at, :utc_datetime_usec

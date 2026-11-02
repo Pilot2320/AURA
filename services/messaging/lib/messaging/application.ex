@@ -7,12 +7,11 @@ defmodule Messaging.Application do
 
   @impl true
   def start(_type, _args) do
-    Messaging.RateLimit.setup()
-
     children =
       [
         MessagingWeb.Telemetry,
         Messaging.Repo,
+        Messaging.RateLimit,
         {DNSCluster, query: Application.get_env(:messaging, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Messaging.PubSub},
         MessagingWeb.Presence

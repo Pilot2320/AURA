@@ -8,12 +8,12 @@ defmodule Auth.Application do
   @impl true
   def start(_type, _args) do
     Auth.Keys.load!()
-    Auth.RateLimit.setup()
 
     children =
       [
         AuthWeb.Telemetry,
         Auth.Repo,
+        Auth.RateLimit,
         {DNSCluster, query: Application.get_env(:auth, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Auth.PubSub},
         AuthWeb.Endpoint
