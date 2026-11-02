@@ -1,0 +1,578 @@
+[
+  {
+    "renderer_key": "avatar-aura-default-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/default/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-default-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-default-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/default/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-default-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-default-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/default/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-default-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-default-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/default/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-default-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-aurora-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/aurora/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-aurora-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-aurora-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/aurora/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-aurora-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-aurora-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/aurora/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-aurora-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-aurora-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/aurora/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-aurora-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-cyberpunk-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/cyberpunk/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-cyberpunk-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-cyberpunk-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/cyberpunk/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-cyberpunk-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-cyberpunk-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/cyberpunk/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-cyberpunk-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-cyberpunk-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/cyberpunk/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-cyberpunk-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ocean-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ocean/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ocean-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ocean-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ocean/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ocean-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ocean-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ocean/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ocean-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ocean-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ocean/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ocean-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-forest-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/forest/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-forest-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-forest-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/forest/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-forest-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-forest-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/forest/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-forest-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-forest-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/forest/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-forest-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-formal-suits-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/formal-suits/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-formal-suits-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-formal-suits-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/formal-suits/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-formal-suits-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-formal-suits-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/formal-suits/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-formal-suits-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-formal-suits-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/formal-suits/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-formal-suits-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ninja-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ninja/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ninja-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ninja-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ninja/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ninja-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ninja-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ninja/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ninja-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ninja-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ninja/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ninja-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-hackers-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/hackers/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-hackers-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-hackers-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/hackers/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-hackers-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-hackers-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/hackers/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-hackers-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-hackers-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/hackers/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-hackers-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-electric-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/electric/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-electric-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-electric-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/electric/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-electric-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-electric-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/electric/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-electric-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-electric-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/electric/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-electric-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-racing-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/racing/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-racing-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-racing-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/racing/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-racing-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-racing-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/racing/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-racing-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-racing-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/racing/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-racing-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-bubbles-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/bubbles/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-bubbles-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-bubbles-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/bubbles/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-bubbles-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-bubbles-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/bubbles/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-bubbles-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-bubbles-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/bubbles/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-bubbles-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-crystals-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/crystals/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-crystals-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-crystals-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/crystals/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-crystals-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-crystals-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/crystals/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-crystals-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-crystals-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/crystals/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-crystals-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-elements-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/elements/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-elements-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-elements-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/elements/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-elements-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-elements-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/elements/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-elements-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-elements-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/elements/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-elements-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-anime_animal_girls-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/anime_animal_girls/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-anime_animal_girls-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-anime_animal_girls-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/anime_animal_girls/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-anime_animal_girls-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-anime_animal_girls-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/anime_animal_girls/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-anime_animal_girls-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-anime_animal_girls-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/anime_animal_girls/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-anime_animal_girls-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-military-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/military/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-military-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-military-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/military/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-military-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-military-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/military/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-military-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-military-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/military/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-military-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ww2-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ww2/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ww2-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ww2-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ww2/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ww2-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ww2-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ww2/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ww2-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-ww2-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/ww2/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-ww2-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-space_operation-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/space_operation/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-space_operation-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-space_operation-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/space_operation/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-space_operation-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-space_operation-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/space_operation/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-space_operation-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-space_operation-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/space_operation/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-space_operation-legendary.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-storybook-rare-v1",
+    "rarity": "blue",
+    "assets": {
+      "image": "/assets/aura-profile/v1/storybook/rare/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-storybook-rare.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-storybook-epic-v1",
+    "rarity": "pink",
+    "assets": {
+      "image": "/assets/aura-profile/v1/storybook/epic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-storybook-epic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-storybook-mythic-v1",
+    "rarity": "gold",
+    "assets": {
+      "image": "/assets/aura-profile/v1/storybook/mythic/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-storybook-mythic.png"
+    }
+  },
+  {
+    "renderer_key": "avatar-aura-storybook-legendary-v1",
+    "rarity": "red",
+    "assets": {
+      "image": "/assets/aura-profile/v1/storybook/legendary/avatar.svg",
+      "poster": "/assets/aura-profile/v1/posters/aura-avatar-storybook-legendary.png"
+    }
+  }
+]

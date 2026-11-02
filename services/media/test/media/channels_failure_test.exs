@@ -52,4 +52,20 @@ defmodule Media.ChannelsFailureTest do
     assert {:error, :forbidden} =
              Media.Channels.check_member(Ecto.UUID.generate(), Ecto.UUID.generate())
   end
+
+  test "malformed successful upstream response is unavailable with diagnostics" do
+    server =
+      start_supervised!(
+        {Bandit, plug: {Media.UpstreamStub, status: 200, body: "not json"}, port: 0}
+      )
+
+    {:ok, {_, port}} = ThousandIsland.listener_info(server)
+    Application.put_env(:media, :messaging_url, "http://127.0.0.1:#{port}")
+    Application.put_env(:media, :core_url, nil)
+
+    assert capture_log(fn ->
+             assert {:error, :unavailable} =
+                      Media.Channels.check_member(Ecto.UUID.generate(), Ecto.UUID.generate())
+           end) =~ "malformed JSON"
+  end
 end

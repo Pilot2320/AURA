@@ -338,7 +338,9 @@ defmodule Core.Accounts do
         Ecto.Changeset.add_error(changeset, field, "Файл не найден")
 
       {:error, :unavailable} ->
-        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен")
+        Ecto.Changeset.add_error(changeset, field, "Сервис медиа временно недоступен",
+          validation: :service_unavailable
+        )
 
       {:error, _} ->
         Ecto.Changeset.add_error(changeset, field, "Некорректный файл")

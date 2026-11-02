@@ -13,8 +13,16 @@ defmodule Core.ProfileLook do
   def put(changeset, attrs) do
     if Map.has_key?(attrs, "look") do
       case clean(attrs["look"], changeset.data.id) do
-        {:ok, look} -> put_change(changeset, :look, look)
-        _ -> add_error(changeset, :look, "Проверьте оформление профиля (до 2 КБ)")
+        {:ok, look} ->
+          put_change(changeset, :look, look)
+
+        {:error, :unavailable} ->
+          add_error(changeset, :look, "Сервис медиа временно недоступен",
+            validation: :service_unavailable
+          )
+
+        _ ->
+          add_error(changeset, :look, "Проверьте оформление профиля (до 2 КБ)")
       end
     else
       changeset
@@ -28,6 +36,7 @@ defmodule Core.ProfileLook do
          {:ok, result} <- object(Map.take(raw, ~w(nick frame card status page)), user_id) do
       {:ok, result}
     else
+      {:error, :unavailable} = error -> error
       _ -> {:error, :invalid}
     end
   end
@@ -39,6 +48,7 @@ defmodule Core.ProfileLook do
       case field(key, value, user) do
         :skip -> {:cont, {:ok, acc}}
         {:ok, result} -> {:cont, {:ok, Map.put(acc, key, result)}}
+        {:error, :unavailable} = error -> {:halt, error}
         _ -> {:halt, {:error, :invalid}}
       end
     end)
@@ -80,6 +90,7 @@ defmodule Core.ProfileLook do
 
       case result do
         {:ok, id} -> {:cont, {:ok, acc ++ [%{"fileId" => id}]}}
+        {:error, :unavailable} = error -> {:halt, error}
         _ -> {:halt, :error}
       end
     end)

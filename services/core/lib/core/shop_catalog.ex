@@ -1,6 +1,6 @@
 defmodule Core.ShopCatalog do
   import Core.EconomyDB
-  @categories ~w(avatar_frame theme sound_pack animation_pack nickname_style pet)
+  @categories ~w(avatar avatar_frame theme sound_pack animation_pack nickname_style pet)
   @rarities ~w(blue pink red gold)
   def categories, do: @categories
   def rarities, do: @rarities
@@ -8,7 +8,7 @@ defmodule Core.ShopCatalog do
   def seed! do
     # Insert-only, so a later deploy cannot overwrite administrative configuration.
     for {rarity, rank} <- Enum.with_index(@rarities),
-        category <- @categories,
+        category <- @categories -- ["avatar"],
         variant <-
           if(category == "pet",
             do: ~w(kitten puppy hamster fox piglet bunny hippo dragon),
@@ -66,28 +66,35 @@ defmodule Core.ShopCatalog do
       )
 
     for {id, price, weights, pet_percent} <- [
-          {"basic", 10, %{"blue" => 9000, "pink" => 900, "red" => 99, "gold" => 1}, 1},
-          {"premium", 50, %{"pink" => 8500, "red" => 1400, "gold" => 100}, 10},
-          {"pets", 75, %{"blue" => 6000, "pink" => 3000, "red" => 700, "gold" => 300}, 100}
+          {"basic", 50, %{"blue" => 40, "pink" => 30, "red" => 20, "gold" => 10}, 0},
+          {"premium", 500, %{"red" => 70, "gold" => 30}, 100},
+          {"pets", 50, %{"blue" => 65, "pink" => 25, "red" => 10}, 100}
         ] do
-      pool =
-        for item <- items,
-            Map.get(weights, item["rarity"], 0) > 0,
-            pet_percent != 100 or item["category"] == "pet" do
-          factor =
-            if pet_percent == 100,
-              do: 1,
-              else:
-                if(item["category"] == "pet", do: pet_percent * 6, else: (100 - pet_percent) * 8)
+      eligible =
+        Enum.filter(items, fn item ->
+          Map.get(weights, item["rarity"], 0) > 0 and
+            pet_percent == 100 == (item["category"] == "pet")
+        end)
 
-          %{"item_id" => item["id"], "weight" => weights[item["rarity"]] * factor}
+      counts = Enum.frequencies_by(eligible, & &1["rarity"])
+      check!(Enum.all?(Map.keys(weights), &Map.has_key?(counts, &1)), :invalid_case_pool)
+
+      scale =
+        Enum.reduce(Map.values(counts), 1, fn n, acc -> div(acc * n, Integer.gcd(acc, n)) end)
+
+      pool =
+        for item <- eligible do
+          %{
+            "item_id" => item["id"],
+            "weight" => weights[item["rarity"]] * div(scale, counts[item["rarity"]])
+          }
         end
 
       query(
         "INSERT INTO shop_cases(id,name,price,pool) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
         [
           id,
-          %{"basic" => "Обычный кейс", "premium" => "Премиальный кейс", "pets" => "Кейс питомцев"}[
+          %{"basic" => "Мэйк ап", "premium" => "Легендарный спутник", "pets" => "Первый друг"}[
             id
           ],
           price,
@@ -134,12 +141,25 @@ defmodule Core.ShopCatalog do
       do: check!(is_boolean(definition["animated"]), :invalid_economy_request)
 
     if category == "pet", do: valid_slug!(definition["species"])
+
+    if category == "avatar" do
+      renderer =
+        Enum.find(avatar_renderers(), &(&1["renderer_key"] == definition["renderer_key"]))
+
+      check!(renderer != nil and renderer["rarity"] == rarity, :invalid_asset)
+
+      check!(
+        Map.get(definition, "assets", renderer["assets"]) == renderer["assets"],
+        :invalid_asset
+      )
+    end
+
     assets = Map.get(definition, "assets", %{})
     check!(is_map(assets) and map_size(assets) <= 30, :invalid_economy_request)
 
     for {key, url} <- assets do
       valid_slug!(key)
-      check!(safe_asset?(url), :invalid_asset)
+      check!(safe_asset?(url) or pixel_asset?(definition, category, url), :invalid_asset)
     end
 
     %{
@@ -149,7 +169,18 @@ defmodule Core.ShopCatalog do
       "name" => name,
       "price" => price,
       "enabled" => enabled,
-      "definition" => definition
+      "definition" =>
+        if(category == "avatar",
+          do:
+            Map.put(
+              definition,
+              "assets",
+              Enum.find(avatar_renderers(), &(&1["renderer_key"] == definition["renderer_key"]))[
+                "assets"
+              ]
+            ),
+          else: definition
+        )
     }
   end
 
@@ -195,6 +226,21 @@ defmodule Core.ShopCatalog do
       "pool" => Enum.map(pool, &Map.take(&1, ["item_id", "weight"]))
     }
   end
+
+  def avatar_renderers do
+    :core
+    |> :code.priv_dir()
+    |> Path.join("avatar_renderers.json")
+    |> File.read!()
+    |> Jason.decode!()
+  end
+
+  defp pixel_asset?(definition, "pet", url) when is_binary(url) do
+    definition["renderer_key"] == "pet-pixel-v1" and
+      Regex.match?(~r"^/api/shop/pet-resources/[0-9a-f-]{36}/(project|portrait)$", url)
+  end
+
+  defp pixel_asset?(_, _, _), do: false
 
   def valid_slug!(value),
     do:

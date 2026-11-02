@@ -2,6 +2,11 @@ defmodule CoreWeb.SteamController do
   use CoreWeb, :controller
   action_fallback CoreWeb.FallbackController
 
+  def link(conn, _) do
+    with {:ok, value} <- Core.Steam.saved_link(conn.assigns.current_user_id),
+         do: json(conn, value)
+  end
+
   def update(conn, params) do
     with {:ok, value} <-
            Core.Steam.link(

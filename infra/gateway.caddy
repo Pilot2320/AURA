@@ -36,7 +36,11 @@ handle /api/* {
 	request_body @upload {
 		max_size 101MB
 	}
-	@ordinary not path /api/media/uploads
+	@pet_project path /api/shop/admin/pet-projects/*
+	request_body @pet_project {
+		max_size 2MB
+	}
+	@ordinary not path /api/media/uploads /api/shop/admin/pet-projects/*
 	request_body @ordinary {
 		max_size 1MB
 	}
