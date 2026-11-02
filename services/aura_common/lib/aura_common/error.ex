@@ -15,7 +15,11 @@ defmodule AuraCommon.Error do
   end
 
   def fallback(conn, {:error, %Ecto.Changeset{} = changeset}) do
-    send(conn, 422, "validation_failed", "Проверьте поля", changeset_fields(changeset))
+    if Enum.any?(changeset.errors, fn {_, {_, opts}} -> opts[:validation] == :service_unavailable end) do
+      fallback(conn, {:error, :unavailable})
+    else
+      send(conn, 422, "validation_failed", "Проверьте поля", changeset_fields(changeset))
+    end
   end
 
   def fallback(conn, {:error, :not_found}), do: send(conn, 404, "not_found", "Не найдено")
@@ -113,6 +117,9 @@ defmodule AuraCommon.Error do
 
   def fallback(conn, {:error, :mail_failed}),
     do: send(conn, 503, "mail_failed", "Не удалось отправить письмо. Попробуйте ещё раз")
+
+  def fallback(conn, {:error, :invalid_pet_project}),
+    do: send(conn, 422, "invalid_pet_project", "Проверьте формат проекта, кадры и метаданные питомца")
 
   def fallback(conn, {:error, :unavailable}),
     do: send(conn, 503, "service_unavailable", "Сервис временно недоступен, попробуйте позже")

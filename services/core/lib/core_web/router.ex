@@ -26,6 +26,7 @@ defmodule CoreWeb.Router do
   scope "/", CoreWeb do
     pipe_through :api
     get "/health", HealthController, :show
+    get "/shop/pet-resources/:id/:kind", PetProjectController, :resource
   end
 
   # Превью приглашения видит и гость. Если токен валидный — alreadyMember как у участника.
@@ -75,7 +76,11 @@ defmodule CoreWeb.Router do
     put "/shop/admin/items/:id", ShopController, :save_item
     put "/shop/admin/cases/:id", ShopController, :save_case
     get "/shop/admin/audit", ShopController, :audit
+    get "/shop/admin/pet-projects/:id", PetProjectController, :show
+    put "/shop/admin/pet-projects/:id", PetProjectController, :save
+    post "/shop/admin/pet-projects/:id/publish", PetProjectController, :publish
     get "/users/:id/appearance", ShopController, :appearance
+    get "/users/me/steam/link", SteamController, :link
     get "/users/:id/steam", SteamController, :show
     put "/users/me/steam", SteamController, :update
     delete "/users/me/steam", SteamController, :delete

@@ -63,7 +63,7 @@ defmodule Core.Economy do
       transaction(fn ->
         Map.merge(account!(user), %{
           "currency" => "AURON",
-          "dailyLogin" => 25,
+          "dailyLogin" => 100,
           "nicknamePrice" => 350,
           "day" => day(),
           "resetsAt" => next_midnight(),
@@ -207,7 +207,7 @@ defmodule Core.Economy do
               [uuid(user), today, action, source]
             )
 
-        if action == "login", do: change!(user, 25, "daily_login", Date.to_iso8601(today))
+        if action == "login", do: change!(user, 100, "daily_login", Date.to_iso8601(today))
 
         if action == "login" do
           query(

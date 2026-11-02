@@ -82,9 +82,27 @@ defmodule Core.Shop do
         balance = Economy.change!(user, -box["price"], "case_open", key)
         item_id = Core.ShopRandom.pick(box["pool"])
 
+        owned =
+          one(
+            "SELECT id::text FROM shop_inventory WHERE user_id=$1 AND item_id=$2 ORDER BY acquired_at,id LIMIT 1",
+            [uuid(user), item_id]
+          )
+
+        refund = if owned, do: div(box["price"], 2), else: 0
+
+        balance =
+          if refund > 0,
+            do: Economy.change!(user, refund, "case_duplicate_refund", key),
+            else: balance
+
+        inventory_id =
+          if owned, do: owned["id"], else: grant!(user, item_id, "case:" <> case_id <> ":" <> key)
+
         %{
           "balance" => balance,
-          "inventoryId" => grant!(user, item_id, "case:" <> case_id <> ":" <> key),
+          "inventoryId" => inventory_id,
+          "duplicate" => owned != nil,
+          "refund" => refund,
           "caseId" => case_id,
           "caseRevision" => revision,
           "item" => one("SELECT * FROM shop_items WHERE id=$1", [item_id]),
@@ -95,31 +113,37 @@ defmodule Core.Shop do
   end
 
   def equip(user, category, inventory_id, key) do
-    Economy.operation(user, key, {"equip", category, inventory_id}, fn ->
-      check!(category in Core.ShopCatalog.categories(), :invalid_economy_request)
+    result =
+      Economy.operation(user, key, {"equip", category, inventory_id}, fn ->
+        check!(category in Core.ShopCatalog.categories(), :invalid_economy_request)
 
-      if is_nil(inventory_id) do
-        query("DELETE FROM shop_equipment WHERE user_id=$1 AND category=$2", [
-          uuid(user),
-          category
-        ])
-      else
-        owned =
-          one(
-            "SELECT i.id FROM shop_inventory i JOIN shop_items s ON s.id=i.item_id WHERE i.id=$1 AND i.user_id=$2 AND s.category=$3",
-            [uuid(inventory_id), uuid(user), category]
+        if is_nil(inventory_id) do
+          query("DELETE FROM shop_equipment WHERE user_id=$1 AND category=$2", [
+            uuid(user),
+            category
+          ])
+        else
+          owned =
+            one(
+              "SELECT i.id FROM shop_inventory i JOIN shop_items s ON s.id=i.item_id WHERE i.id=$1 AND i.user_id=$2 AND s.category=$3",
+              [uuid(inventory_id), uuid(user), category]
+            )
+
+          check!(owned != nil, :forbidden)
+
+          query(
+            "INSERT INTO shop_equipment(user_id,category,inventory_id) VALUES($1,$2,$3) ON CONFLICT(user_id,category) DO UPDATE SET inventory_id=EXCLUDED.inventory_id",
+            [uuid(user), category, uuid(inventory_id)]
           )
+        end
 
-        check!(owned != nil, :forbidden)
+        %{"equipped" => equipped(user)}
+      end)
 
-        query(
-          "INSERT INTO shop_equipment(user_id,category,inventory_id) VALUES($1,$2,$3) ON CONFLICT(user_id,category) DO UPDATE SET inventory_id=EXCLUDED.inventory_id",
-          [uuid(user), category, uuid(inventory_id)]
-        )
-      end
+    if match?({:ok, _}, result),
+      do: Core.Events.publish("user.updated", %{userId: user, appearanceChanged: true})
 
-      %{"equipped" => equipped(user)}
-    end)
+    result
   end
 
   def settings(user, enabled, key) when is_boolean(enabled) do
@@ -140,54 +164,59 @@ defmodule Core.Shop do
       bootstrap()
 
       Economy.operation(actor, key, {"admin", kind, id, attrs}, fn ->
-        table = if kind == "item", do: "shop_items", else: "shop_cases"
-        old = one("SELECT * FROM #{table} WHERE id=$1", [id])
-
-        check!(
-          attrs["expected_revision"] == if(old, do: old["revision"], else: 0),
-          :catalog_changed
-        )
-
-        value =
-          if kind == "item",
-            do: Core.ShopCatalog.validate_item!(id, attrs, old),
-            else: Core.ShopCatalog.validate_case!(id, attrs, old)
-
-        if kind == "item" do
-          if value["enabled"] == false do
-            referenced =
-              one("SELECT id FROM shop_cases WHERE enabled=true AND pool @> $1::jsonb LIMIT 1", [
-                [%{"item_id" => id}]
-              ])
-
-            check!(is_nil(referenced), :item_in_active_case)
-          end
-
-          query(
-            "INSERT INTO shop_items(id,category,rarity,name,price,enabled,definition) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,price=EXCLUDED.price,enabled=EXCLUDED.enabled,definition=EXCLUDED.definition,revision=shop_items.revision+1,updated_at=now()",
-            Enum.map(~w(id category rarity name price enabled definition), &value[&1])
-          )
-        else
-          query(
-            "INSERT INTO shop_cases(id,name,price,enabled,pool) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,price=EXCLUDED.price,enabled=EXCLUDED.enabled,pool=EXCLUDED.pool,revision=shop_cases.revision+1,updated_at=now()",
-            Enum.map(~w(id name price enabled pool), &value[&1])
-          )
-        end
-
-        saved = one("SELECT * FROM #{table} WHERE id=$1", [id])
-        old_json = if old, do: old |> Jason.encode!() |> Jason.decode!(), else: nil
-        saved_json = saved |> Jason.encode!() |> Jason.decode!()
-
-        query(
-          "INSERT INTO shop_audit(actor_id,action,target,before,after) VALUES($1,$2,$3,$4,$5)",
-          [uuid(actor), kind, id, old_json, saved_json]
-        )
-
-        saved
+        save_catalog!(actor, kind, id, attrs)
       end)
     else
       {:error, :forbidden}
     end
+  end
+
+  @doc false
+  def save_catalog!(actor, kind, id, attrs) do
+    table = if kind == "item", do: "shop_items", else: "shop_cases"
+    old = one("SELECT * FROM #{table} WHERE id=$1", [id])
+
+    check!(
+      attrs["expected_revision"] == if(old, do: old["revision"], else: 0),
+      :catalog_changed
+    )
+
+    value =
+      if kind == "item",
+        do: Core.ShopCatalog.validate_item!(id, attrs, old),
+        else: Core.ShopCatalog.validate_case!(id, attrs, old)
+
+    if kind == "item" do
+      if value["enabled"] == false do
+        referenced =
+          one("SELECT id FROM shop_cases WHERE enabled=true AND pool @> $1::jsonb LIMIT 1", [
+            [%{"item_id" => id}]
+          ])
+
+        check!(is_nil(referenced), :item_in_active_case)
+      end
+
+      query(
+        "INSERT INTO shop_items(id,category,rarity,name,price,enabled,definition) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,price=EXCLUDED.price,enabled=EXCLUDED.enabled,definition=EXCLUDED.definition,revision=shop_items.revision+1,updated_at=now()",
+        Enum.map(~w(id category rarity name price enabled definition), &value[&1])
+      )
+    else
+      query(
+        "INSERT INTO shop_cases(id,name,price,enabled,pool) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,price=EXCLUDED.price,enabled=EXCLUDED.enabled,pool=EXCLUDED.pool,revision=shop_cases.revision+1,updated_at=now()",
+        Enum.map(~w(id name price enabled pool), &value[&1])
+      )
+    end
+
+    saved = one("SELECT * FROM #{table} WHERE id=$1", [id])
+    old_json = if old, do: old |> Jason.encode!() |> Jason.decode!(), else: nil
+    saved_json = saved |> Jason.encode!() |> Jason.decode!()
+
+    query(
+      "INSERT INTO shop_audit(actor_id,action,target,before,after) VALUES($1,$2,$3,$4,$5)",
+      [uuid(actor), kind, id, old_json, saved_json]
+    )
+
+    saved
   end
 
   def admin_catalog(actor) do

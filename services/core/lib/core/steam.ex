@@ -18,6 +18,21 @@ defmodule Core.Steam do
 
   def link(_, _, _), do: {:error, :invalid_economy_request}
 
+  def saved_link(user) do
+    case one("SELECT steam_id,shared FROM steam_links WHERE user_id=$1", [uuid(user)]) do
+      nil ->
+        {:error, :not_found}
+
+      link ->
+        {:ok,
+         %{
+           "steamId" => link["steam_id"],
+           "shared" => link["shared"],
+           "ownershipVerified" => false
+         }}
+    end
+  end
+
   def unlink(user) do
     query("DELETE FROM steam_links WHERE user_id=$1", [uuid(user)])
     {:ok, %{"linked" => false}}

@@ -6,6 +6,9 @@ defmodule Core.EconomyUpstream do
     state = Agent.get(opts[:agent], & &1)
 
     cond do
+      String.starts_with?(conn.request_path, "/internal/files/") ->
+        send_resp(conn, 503, "")
+
       state[:fail] == true and not String.starts_with?(conn.request_path, "/internal/") ->
         send_resp(conn, 503, "")
 

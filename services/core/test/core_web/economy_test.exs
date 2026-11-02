@@ -55,9 +55,9 @@ defmodule CoreWeb.EconomyTest do
     now = ~U[2026-10-30 20:59:59Z]
     assert {:ok, _} = Economy.activity(user, "login", "a", now)
     assert {:ok, _} = Economy.activity(user, "login", "b", now)
-    assert balance(user) == 3025
+    assert balance(user) == 3100
     assert {:ok, _} = Economy.activity(user, "login", "c", DateTime.add(now, 1))
-    assert balance(user) == 3050
+    assert balance(user) == 3200
     assert length(Core.DailyTasks.for_day(Economy.day(now))) == 5
     assert Core.DailyTasks.for_day(~D[2026-10-30]) != Core.DailyTasks.for_day(~D[2026-10-31])
   end
@@ -67,7 +67,7 @@ defmodule CoreWeb.EconomyTest do
     assert :ok = Core.Projections.apply("economy.login", event)
     assert :ok = Core.Projections.apply("economy.login", event)
     assert {:ok, _} = Economy.wallet(user)
-    assert balance(user) == 3025
+    assert balance(user) == 3100
   end
 
   test "deletion freeze prevents spending and receiving until a failed deletion is reopened", %{
@@ -150,9 +150,9 @@ defmodule CoreWeb.EconomyTest do
     assert {:ok, result} = Shop.open(user, "pets", op, 1)
     assert {:ok, ^result} = Shop.open(user, "pets", op, 1)
     assert result["item"]["category"] == "pet"
-    assert balance(user) == 2925 and length(Shop.inventory(user)) == 1
+    assert balance(user) == 2950 and length(Shop.inventory(user)) == 1
     assert {:error, :catalog_changed} = Shop.open(user, "pets", key(), 0)
-    assert balance(user) == 2925
+    assert balance(user) == 2950
     assert {:error, :forbidden} = Shop.equip(other, "pet", result["inventoryId"], key())
     assert {:error, :forbidden} = Shop.equip(user, "theme", result["inventoryId"], key())
     assert {:ok, _} = Shop.equip(user, "pet", result["inventoryId"], key())
@@ -162,7 +162,7 @@ defmodule CoreWeb.EconomyTest do
     assert Shop.equipped(user) == []
   end
 
-  test "exact configured rarity odds, premium excludes blue, pet species and static frames" do
+  test "three cases have exact rarity odds and separated pet pools" do
     catalog = Shop.catalog()
     items = Map.new(catalog["items"], &{&1["id"], &1})
     assert length(Enum.filter(catalog["items"], &(&1["category"] == "pet"))) == 32
@@ -178,9 +178,9 @@ defmodule CoreWeb.EconomyTest do
 
       expected =
         case box["id"] do
-          "pets" -> %{"blue" => 6000, "pink" => 3000, "red" => 700, "gold" => 300}
-          "premium" -> %{"pink" => 8500, "red" => 1400, "gold" => 100}
-          "basic" -> %{"blue" => 9000, "pink" => 900, "red" => 99, "gold" => 1}
+          "pets" -> %{"blue" => 6500, "pink" => 2500, "red" => 1000}
+          "premium" -> %{"red" => 7000, "gold" => 3000}
+          "basic" -> %{"blue" => 4000, "pink" => 3000, "red" => 2000, "gold" => 1000}
         end
 
       for {rarity, percentage} <- expected do
@@ -197,8 +197,8 @@ defmodule CoreWeb.EconomyTest do
                total *
                  case(box["id"],
                    do: (
-                     "basic" -> 1
-                     "premium" -> 10
+                     "basic" -> 0
+                     "premium" -> 100
                      "pets" -> 100
                    )
                  )
@@ -490,5 +490,275 @@ defmodule CoreWeb.EconomyTest do
     assert {:error, :active_tournament_prize} = Core.TournamentPrizes.deletable?(user)
     assert :ok = Core.Guilds.delete(guild_id, user)
     assert balance(user) == 2900
+  end
+
+  test "Steam saved link is private, independent of Valve and reflects updates and removal", %{
+    user: user,
+    other: other
+  } do
+    Application.put_env(:core, :steam_api_key, "")
+    assert json_response(get(request(user), "/users/me/steam/link"), 404)
+
+    for shared <- [false, true, false] do
+      assert {:ok, _} = Core.Steam.link(user, "76561198000000000", shared)
+      data = json_response(get(request(user), "/users/me/steam/link"), 200)
+
+      assert data == %{
+               "steamId" => "76561198000000000",
+               "shared" => shared,
+               "ownershipVerified" => false
+             }
+
+      assert {:error, reason} = Core.Steam.show(user, user)
+      assert reason in [:steam_not_configured, :unavailable]
+      assert json_response(get(request(other), "/users/me/steam/link"), 404)
+    end
+
+    assert json_response(get(build_conn(), "/users/me/steam/link"), 401)
+    {:ok, _} = Core.Steam.unlink(user)
+    assert json_response(get(request(user), "/users/me/steam/link"), 404)
+  end
+
+  test "duplicate draw refunds half once and retains the owned inventory ID", %{user: user} do
+    query(
+      "INSERT INTO shop_cases(id,name,price,pool) VALUES('duplicate-test','Duplicate',50,$1)",
+      [[%{"item_id" => "theme-classic-blue", "weight" => 1}]]
+    )
+
+    {:ok, first} = Shop.open(user, "duplicate-test", key(), 1)
+    op = key()
+    assert {:ok, second} = Shop.open(user, "duplicate-test", op, 1)
+    assert {:ok, ^second} = Shop.open(user, "duplicate-test", op, 1)
+    assert second["duplicate"] and second["refund"] == 25
+    assert second["inventoryId"] == first["inventoryId"]
+    assert balance(user) == 2925 and length(Shop.inventory(user)) == 1
+
+    assert one(
+             "SELECT count(*)::integer AS n FROM auron_ledger WHERE user_id=$1 AND reason='case_duplicate_refund'",
+             [uuid(user)]
+           )["n"] == 1
+  end
+
+  test "avatar is independent from frame and accepts only canonical renderer keys", %{
+    user: user,
+    other: other
+  } do
+    upstream()
+    Application.put_env(:core, :team_json, Jason.encode!(%{user => ["lead"]}))
+    Application.put_env(:core, :shop_admin_ids_json, Jason.encode!([user]))
+    renderer = hd(Core.ShopCatalog.avatar_renderers())
+
+    attrs = %{
+      "expected_revision" => 0,
+      "name" => "Avatar",
+      "price" => 50,
+      "category" => "avatar",
+      "rarity" => renderer["rarity"],
+      "definition" => Map.take(renderer, ["renderer_key", "assets"])
+    }
+
+    assert {:error, :forbidden} = Shop.save(other, "item", "avatar-test", attrs, key())
+
+    assert {:error, :invalid_asset} =
+             Shop.save(
+               user,
+               "item",
+               "avatar-test",
+               put_in(attrs, ["definition", "renderer_key"], "evil"),
+               key()
+             )
+
+    assert {:ok, _} = Shop.save(user, "item", "avatar-test", attrs, key())
+    op = key()
+    assert {:ok, avatar} = Shop.purchase(user, "avatar-test", op, 1)
+    assert {:ok, ^avatar} = Shop.purchase(user, "avatar-test", op, 1)
+    assert {:ok, frame} = Shop.purchase(user, "avatar_frame-classic-gold", key(), 1)
+    assert {:ok, _} = Shop.equip(user, "avatar", avatar["inventoryId"], key())
+    assert {:ok, _} = Shop.equip(user, "avatar_frame", frame["inventoryId"], key())
+
+    assert length(
+             json_response(get(request(other), "/users/#{user}/appearance"), 200)["equipped"]
+           ) == 2
+
+    assert {:error, :forbidden} = Shop.equip(other, "avatar", avatar["inventoryId"], key())
+    assert {:ok, _} = Core.Accounts.update_me(user, %{"avatar_file_id" => Ecto.UUID.generate()})
+    assert length(Shop.equipped(user)) == 2
+    assert {:ok, _} = Shop.equip(user, "avatar", nil, key())
+    assert [%{"category" => "avatar_frame"}] = Shop.equipped(user)
+    assert length(Shop.inventory(user)) == 2
+  end
+
+  defp pet_project do
+    grid = List.duplicate(List.duplicate(nil, 32), 36)
+    grid = List.replace_at(grid, 0, List.replace_at(hd(grid), 0, "#FF0000"))
+
+    %{
+      "format" => "aura-pet-pixel-v1",
+      "fps" => 6,
+      "metadata" => %{
+        "name" => "Drawn pet",
+        "description" => "two states",
+        "rarity" => "blue",
+        "price" => 50
+      },
+      "animations" => Map.new(~w(idle walk voice sleep), &{&1, [%{"id" => &1, "grid" => grid}]})
+    }
+  end
+
+  test "pet drafts publish atomically with immutable pixels, replay and stable inventory", %{
+    user: user,
+    other: other
+  } do
+    upstream()
+    Application.put_env(:core, :team_json, Jason.encode!(%{user => ["lead"]}))
+    Application.put_env(:core, :shop_admin_ids_json, Jason.encode!([user]))
+    project = pet_project()
+    attrs = %{"expected_revision" => 0, "project" => project}
+    assert {:error, :forbidden} = Core.PetProjects.save(other, "drawn-pet", attrs, key())
+
+    assert {:error, :invalid_pet_project} =
+             Core.PetProjects.save(
+               user,
+               "drawn-pet",
+               Map.put(attrs, "project", Map.put(project, "fps", 13)),
+               key()
+             )
+
+    op = key()
+    assert {:ok, draft} = Core.PetProjects.save(user, "drawn-pet", attrs, op)
+    assert {:ok, ^draft} = Core.PetProjects.save(user, "drawn-pet", attrs, op)
+    assert {:error, :forbidden} = Core.PetProjects.read(other, "drawn-pet")
+    op = key()
+    publish = %{"expected_project_revision" => 1, "expected_revision" => 0}
+    assert {:ok, result} = Core.PetProjects.publish(user, "drawn-pet", publish, op)
+    assert {:ok, ^result} = Core.PetProjects.publish(user, "drawn-pet", publish, op)
+
+    assert {:error, :catalog_changed} =
+             Core.PetProjects.publish(user, "drawn-pet", publish, key())
+
+    assert {:ok, ^project} = Core.PetProjects.resource(result["publicationId"], "project")
+
+    assert {:ok, <<137, 80, 78, 71, 13, 10, 26, 10, _::binary>>} =
+             Core.PetProjects.resource(result["publicationId"], "portrait")
+
+    {:ok, bought} = Shop.purchase(user, "drawn-pet", key(), 1)
+    assert {:ok, _} = Shop.equip(user, "pet", bought["inventoryId"], key())
+
+    changed =
+      put_in(project, ["animations", "walk"], [
+        %{"id" => "different", "grid" => List.duplicate(List.duplicate("#00FF00", 32), 36)}
+      ])
+
+    assert {:ok, _} =
+             Core.PetProjects.save(
+               user,
+               "drawn-pet",
+               %{"expected_revision" => 1, "project" => changed},
+               key()
+             )
+
+    assert {:ok, second} =
+             Core.PetProjects.publish(
+               user,
+               "drawn-pet",
+               %{"expected_project_revision" => 2, "expected_revision" => 1},
+               key()
+             )
+
+    assert result["publicationId"] != second["publicationId"]
+    assert {:ok, ^project} = Core.PetProjects.resource(result["publicationId"], "project")
+    assert {:ok, ^changed} = Core.PetProjects.resource(second["publicationId"], "project")
+    assert [%{"inventoryId" => inventory_id, "definition" => definition}] = Shop.equipped(user)
+    assert inventory_id == bought["inventoryId"]
+    assert definition["assets"] == second["item"]["definition"]["assets"]
+
+    assert json_response(
+             get(build_conn(), "/shop/pet-resources/#{second["publicationId"]}/project"),
+             200
+           ) == changed
+
+    assert one("SELECT count(*)::integer AS n FROM shop_pet_publications")["n"] == 2
+  end
+
+  test "media failure is 503 and leaves profile unchanged", %{user: user} do
+    {_, base} = upstream()
+    old = Application.get_env(:core, :media_url)
+    on_exit(fn -> Application.put_env(:core, :media_url, old) end)
+    Application.put_env(:core, :media_url, base)
+    conn = patch(request(user), "/users/me", %{avatarFileId: Ecto.UUID.generate()})
+    assert json_response(conn, 503)["error"]["code"] == "service_unavailable"
+    assert Repo.get!(Core.Accounts.Profile, user).avatar_file_id == nil
+  end
+
+  test "invalid pet JSON is rejected completely and cannot publish partial catalog state", %{
+    user: user
+  } do
+    upstream()
+    Application.put_env(:core, :team_json, Jason.encode!(%{user => ["lead"]}))
+    Application.put_env(:core, :shop_admin_ids_json, Jason.encode!([user]))
+    project = pet_project()
+
+    invalid = [
+      Map.put(project, "script", "alert(1)"),
+      put_in(project, ["metadata", "price"], 0),
+      put_in(project, ["metadata", "rarity"], "mythic"),
+      put_in(project, ["animations", "idle"], []),
+      put_in(
+        project,
+        ["animations", "idle"],
+        List.duplicate(hd(project["animations"]["idle"]), 25)
+      ),
+      put_in(project, ["animations", "idle"], [
+        %{"id" => "bad", "grid" => List.duplicate(List.duplicate("<svg onload=evil>", 32), 36)}
+      ]),
+      put_in(project, ["animations", "voice"], [%{"id" => "short", "grid" => [[nil]]}])
+    ]
+
+    for value <- invalid do
+      assert {:error, :invalid_pet_project} =
+               Core.PetProjects.save(
+                 user,
+                 "bad-draft",
+                 %{"project" => value, "expected_revision" => 0},
+                 key()
+               )
+    end
+
+    assert one("SELECT count(*)::integer AS n FROM shop_pet_projects")["n"] == 0
+
+    assert {:ok, _} =
+             Core.PetProjects.save(
+               user,
+               "safe-draft",
+               %{"project" => project, "expected_revision" => 0},
+               key()
+             )
+
+    assert {:error, :catalog_changed} =
+             Core.PetProjects.publish(
+               user,
+               "safe-draft",
+               %{"expected_project_revision" => 1, "expected_revision" => 9},
+               key()
+             )
+
+    assert one("SELECT id FROM shop_items WHERE id='safe-draft'") == nil
+    assert one("SELECT count(*)::integer AS n FROM shop_pet_publications")["n"] == 0
+  end
+
+  test "banned account cannot read Steam settings; published pet images need no bearer header", %{
+    user: user
+  } do
+    assert {:ok, _} = Core.Steam.link(user, "76561198000000000", false)
+    AuraCommon.Banned.put(user, nil)
+    on_exit(fn -> AuraCommon.Banned.delete(user) end)
+    assert json_response(get(request(user), "/users/me/steam/link"), 401)
+
+    assert json_response(
+             get(build_conn(), "/shop/pet-resources/#{Ecto.UUID.generate()}/project"),
+             404
+           )
+
+    assert json_response(get(build_conn(), "/shop/admin/pet-projects/private"), 401)
   end
 end
