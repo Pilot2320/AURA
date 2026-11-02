@@ -27,6 +27,9 @@ export function useEconomyOperation() {
       if (useSession.getState().user?.id !== intent.accountId) return
       if (result.tournament)
         void qc.invalidateQueries({ queryKey: tournamentKeys.upcoming(result.tournament.guildId) })
+      if (result.management) {
+        void qc.invalidateQueries({ queryKey: ['shop'] })
+      }
       if (result.catalogEntry) {
         void qc.invalidateQueries({ queryKey: shopKeys.catalog })
         void qc.invalidateQueries({ queryKey: shopKeys.admin(intent.accountId) })

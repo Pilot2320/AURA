@@ -44,6 +44,14 @@ defmodule CoreWeb.ShopController do
     do: reply(conn, Core.Shop.save(user(conn), "case", id, Map.drop(params, ["id"]), key(conn)))
 
   def audit(conn, params), do: reply(conn, Core.Shop.audit(user(conn), params["before"]))
+
+  def batch(conn, params),
+    do: reply(conn, Core.ShopManagement.batch(user(conn), params, key(conn)))
+
+  def grant(conn, %{"id" => id} = params),
+    do:
+      reply(conn, Core.ShopManagement.grant(user(conn), id, Map.delete(params, "id"), key(conn)))
+
   defp reply(conn, {:ok, value}), do: json(conn, value)
   defp reply(_, error), do: error
   defp user(conn), do: conn.assigns.current_user_id

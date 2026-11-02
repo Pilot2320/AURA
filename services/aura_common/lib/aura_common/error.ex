@@ -86,6 +86,9 @@ defmodule AuraCommon.Error do
   def fallback(conn, {:error, :nickname_purchase_required}),
     do: send(conn, 409, "nickname_purchase_required", "Смена никнейма стоит 350 Ауронов")
 
+  def fallback(conn, {:error, :already_owned}),
+    do: send(conn, 409, "already_owned", "Этот предмет уже есть в инвентаре")
+
   def fallback(conn, {:error, :email_unverified}),
     do: send(conn, 403, "email_unverified", "Подтвердите почту")
 

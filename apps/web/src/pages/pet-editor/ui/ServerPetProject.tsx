@@ -8,6 +8,7 @@ import { ShopDialog } from '@/features/shop'
 import { ApiError, http } from '@/shared/api'
 import { canonicalProject, type PetProject } from '@/shared/lib/petProject'
 import { Button, Field } from '@/shared/ui'
+import { createDefaultAnimations, createEmptyGrid } from '../model/helpers'
 
 type Saved = { id: string; revision: number; project: PetProject }
 const storageKey = (uid: string) => `aura-pet-server-project:${uid}`
@@ -95,7 +96,7 @@ export function ServerPetProject({
       <h2>Серверный проект</h2>
       <p>
         Черновик виден администраторам. Публикация отдельно обновляет товар магазина, сохраняя покупки
-        игроков.
+        игроков. Можно создать персонажа только для своего инвентаря, без продажи.
       </p>
       <Field
         label="ID проекта и товара"
@@ -116,6 +117,56 @@ export function ServerPetProject({
           : 'Перед записью проверьте, существует ли проект с этим ID.'}
       </p>
       <div className="shop-actions">
+        <Button
+          disabled={locked}
+          onClick={() => {
+            const next = `pet-${crypto.randomUUID()}`
+            setId(next)
+            persistId(next)
+            setSaved(null)
+            setChecked(true)
+            setPublished('')
+            setError('')
+            operation.reset()
+            onLoad({
+              format: 'aura-pet-pixel-v1',
+              fps: 4,
+              animations: createDefaultAnimations(createEmptyGrid()),
+              metadata: { name: 'Новый персонаж', description: '', price: 200, rarity: 'blue' },
+            })
+          }}
+        >
+          Создать персонажа
+        </Button>
+        <Button
+          disabled={
+            locked ||
+            !matches ||
+            !saved ||
+            !admin.data ||
+            admin.isFetching ||
+            admin.isError ||
+            (item && item.category !== 'pet')
+          }
+          onClick={() => {
+            if (!saved) return
+            operation.start(
+              uid,
+              {
+                kind: 'pet-publish',
+                id,
+                itemId: id,
+                expectedProjectRevision: saved.revision,
+                expectedRevision: item?.revision ?? 0,
+                enabled: item?.enabled ?? false,
+                addToInventory: true,
+              },
+              'Добавить своего персонажа в инвентарь',
+            )
+          }}
+        >
+          Добавить в мой инвентарь
+        </Button>
         <Button disabled={locked || !validShopId(id)} loading={busy} onClick={() => void read(false)}>
           Проверить версию
         </Button>
@@ -156,7 +207,11 @@ export function ServerPetProject({
       {error && <p role="alert">{error}</p>}
       {storageError && <p role="alert">{storageError}</p>}
       {admin.isError && <Button onClick={() => void admin.refetch()}>Обновить каталог управления</Button>}
-      {published && <p role="status">«{published}» опубликован в магазине.</p>}
+      {published && (
+        <p role="status">
+          «{published}» сохранён. Инвентарь и каталог обновлены согласно выбранному действию.
+        </p>
+      )}
       <OperationStatus uid={uid} operation={operation} />
       {confirm && saved && (
         <ShopDialog title="Опубликовать питомца?" onClose={() => setConfirm(false)}>

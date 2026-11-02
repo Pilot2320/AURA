@@ -215,13 +215,13 @@ defmodule CoreWeb.EconomyTest do
     assert balance(user) == 3000 and Shop.inventory(user) == []
   end
 
-  test "direct purchases retain duplicates and cannot inject a price", %{user: user} do
+  test "direct purchases reject duplicates while replaying the original operation", %{user: user} do
     id = "theme-aura-graphite-still"
     op = key()
     assert {:ok, result} = Shop.purchase(user, id, op, 1)
     assert {:ok, ^result} = Shop.purchase(user, id, op, 1)
-    assert {:ok, _} = Shop.purchase(user, id, key(), 1)
-    assert balance(user) == 2920 and length(Shop.inventory(user)) == 2
+    assert {:error, :already_owned} = Shop.purchase(user, id, key(), 1)
+    assert balance(user) == 2960 and length(Shop.inventory(user)) == 1
     assert {:error, :catalog_changed} = Shop.purchase(user, id, key(), 2)
   end
 
@@ -771,17 +771,14 @@ defmodule CoreWeb.EconomyTest do
              "pet" => 640,
              "theme" => 25,
              "avatar" => 72,
-             "avatar_frame" => 72,
-             "sound_pack" => 4,
-             "animation_pack" => 4,
-             "nickname_style" => 4
+             "avatar_frame" => 72
            }
 
     stock = Map.new(catalog["items"], &{&1["id"], &1})
     cases = Map.new(catalog["cases"], &{&1["id"], &1})
     assert length(cases["pets"]["pool"]) == 480
     assert length(cases["premium"]["pool"]) == 320
-    assert length(cases["basic"]["pool"]) == 181
+    assert length(cases["basic"]["pool"]) == 169
 
     reached =
       (cases["pets"]["pool"] ++ cases["premium"]["pool"])
@@ -804,7 +801,7 @@ defmodule CoreWeb.EconomyTest do
     assert Enum.sort(
              Enum.uniq(Enum.map(cases["basic"]["pool"], &stock[&1["item_id"]]["category"]))
            ) ==
-             ~w(animation_pack avatar avatar_frame nickname_style sound_pack theme)
+             ~w(avatar avatar_frame theme)
   end
 
   test "cleanup retires unsupported rewards, repairs custom cases and preserves paid inventory",
@@ -873,6 +870,153 @@ defmodule CoreWeb.EconomyTest do
     assert duplicate["inventoryId"] == first["inventoryId"]
     assert duplicate["duplicate"] and duplicate["refund"] == 25
     assert balance(user) == 2925
+    assert length(Shop.inventory(user)) == 1
+  end
+
+  defp allow_shop_admin(user) do
+    upstream()
+    Application.put_env(:core, :team_json, Jason.encode!(%{user => ["lead"]}))
+    Application.put_env(:core, :shop_admin_ids_json, Jason.encode!([user]))
+  end
+
+  test "admin deletion prunes cases, preserves paid equipment and cannot be resurrected", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+    id = "theme-aura-graphite-still"
+    {:ok, bought} = Shop.purchase(user, id, key(), 1)
+    {:ok, _} = Shop.equip(user, "theme", bought["inventoryId"], key())
+    attrs = %{"items" => [%{"id" => id, "expected_revision" => 1}], "action" => "delete"}
+    assert {:error, :forbidden} = Core.ShopManagement.batch(other, attrs, key())
+    assert json_response(post(request(other), "/shop/admin/batch", attrs), 403)
+    op = key()
+    assert {:ok, result} = Core.ShopManagement.batch(user, attrs, op)
+    assert {:ok, ^result} = Core.ShopManagement.batch(user, attrs, op)
+    assert one("SELECT deleted FROM shop_items WHERE id=$1", [id])["deleted"]
+
+    assert Enum.all?(Shop.catalog()["cases"], fn c ->
+             Enum.all?(c["pool"], &(&1["item_id"] != id))
+           end)
+
+    assert {:ok, admin} = Shop.admin_catalog(user)
+    refute Enum.any?(admin["items"], &(&1["id"] == id))
+    assert [%{"inventoryId" => inventory}] = Shop.equipped(user)
+    assert inventory == bought["inventoryId"]
+    assert balance(user) == 2960
+
+    assert {:error, :not_found} =
+             Shop.save(user, "item", id, %{"expected_revision" => 2, "enabled" => true}, key())
+
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
+    refute Enum.any?(Shop.catalog()["items"], &(&1["id"] == id))
+  end
+
+  test "bulk updates are atomic, revision checked and empty cases are disabled", %{user: user} do
+    allow_shop_admin(user)
+    ids = ["theme-aura-graphite-still", "theme-aura-obsidian-still"]
+    # Pick a second real theme without depending on artwork naming.
+    second =
+      Enum.find(Shop.catalog()["items"], &(&1["category"] == "theme" and &1["id"] != hd(ids)))[
+        "id"
+      ]
+
+    ids = [hd(ids), second]
+
+    attrs = %{
+      "items" => Enum.map(ids, &%{"id" => &1, "expected_revision" => 1}),
+      "action" => "update",
+      "changes" => %{"price" => 77}
+    }
+
+    stale =
+      put_in(attrs, ["items"], [
+        %{"id" => hd(ids), "expected_revision" => 1},
+        %{"id" => second, "expected_revision" => 99}
+      ])
+
+    assert {:error, :catalog_changed} = Core.ShopManagement.batch(user, stale, key())
+    assert one("SELECT price FROM shop_items WHERE id=$1", [hd(ids)])["price"] == 40
+    assert {:ok, _} = Core.ShopManagement.batch(user, attrs, key())
+
+    assert Enum.all?(
+             rows("SELECT price,revision FROM shop_items WHERE id=ANY($1)", [ids]),
+             &(&1["price"] == 77 and &1["revision"] == 2)
+           )
+
+    query("INSERT INTO shop_cases(id,name,price,pool) VALUES('single-delete','Single',50,$1)", [
+      [%{"item_id" => hd(ids), "weight" => 1}]
+    ])
+
+    assert {:ok, _} =
+             Core.ShopManagement.batch(
+               user,
+               %{"items" => [%{"id" => hd(ids), "expected_revision" => 2}], "action" => "delete"},
+               key()
+             )
+
+    refute one("SELECT enabled FROM shop_cases WHERE id='single-delete'")["enabled"]
+    assert {:error, :not_found} = Shop.open(user, "single-delete", key(), 2)
+  end
+
+  test "grant by exact nickname is privileged, audited and never duplicates ownership", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+    nickname = Repo.get!(Core.Accounts.Profile, other).nickname
+    id = "theme-aura-graphite-still"
+
+    assert {:error, :forbidden} =
+             Core.ShopManagement.grant(other, id, %{"nickname" => nickname}, key())
+
+    assert {:error, :not_found} =
+             Core.ShopManagement.grant(user, id, %{"nickname" => "unknown-nickname"}, key())
+
+    op = key()
+    assert {:ok, first} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, op)
+    assert {:ok, ^first} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, op)
+    assert first["recipientId"] == other
+    refute first["alreadyOwned"]
+    assert {:ok, second} = Core.ShopManagement.grant(user, id, %{"nickname" => nickname}, key())
+    assert second["alreadyOwned"] and second["inventoryId"] == first["inventoryId"]
+    assert length(Shop.inventory(other)) == 1
+    assert balance(user) == 3000 and balance(other) == 0
+    assert one("SELECT count(*)::int AS n FROM shop_audit WHERE action='item_grant'")["n"] == 2
+  end
+
+  test "privileged creator can keep an animated custom pet in own inventory without sale", %{
+    user: user,
+    other: other
+  } do
+    allow_shop_admin(user)
+
+    assert {:ok, _} =
+             Core.PetProjects.save(
+               user,
+               "private-pet",
+               %{"project" => pet_project(), "expected_revision" => 0},
+               key()
+             )
+
+    attrs = %{
+      "expected_project_revision" => 1,
+      "expected_revision" => 0,
+      "enabled" => false,
+      "add_to_inventory" => true
+    }
+
+    assert {:error, :forbidden} = Core.PetProjects.publish(other, "private-pet", attrs, key())
+    op = key()
+    assert {:ok, created} = Core.PetProjects.publish(user, "private-pet", attrs, op)
+    assert {:ok, ^created} = Core.PetProjects.publish(user, "private-pet", attrs, op)
+    assert created["inventoryId"]
+    refute created["item"]["enabled"]
+    assert length(Shop.inventory(user)) == 1
+    assert {:ok, _} = Shop.equip(user, "pet", created["inventoryId"], key())
+    assert balance(user) == 3000
+    assert {:ok, _} = Core.PetProjects.resource(created["publicationId"], "project")
+    assert {:ok, :ok} = transaction(&Core.ReleaseCatalog.install!/0)
     assert length(Shop.inventory(user)) == 1
   end
 end

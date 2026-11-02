@@ -17,6 +17,12 @@ defmodule Core.ShopCatalog do
     name = attrs["name"] || (old && old["name"])
     price = attrs["price"] || (old && old["price"])
     enabled = Map.get(attrs, "enabled", if(old, do: old["enabled"], else: true))
+
+    check!(
+      enabled != true or category not in Core.ShopManagement.retired_categories(),
+      :invalid_asset
+    )
+
     definition = attrs["definition"] || (old && old["definition"]) || %{}
 
     check!(

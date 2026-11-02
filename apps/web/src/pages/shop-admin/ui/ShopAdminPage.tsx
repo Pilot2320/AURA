@@ -5,7 +5,6 @@ import {
   type ShopCategory,
   type ShopItem,
   type ShopRarity,
-  shopCategories,
   shopRarities,
 } from '@aura/contracts'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -14,10 +13,15 @@ import { type FormEvent, useState } from 'react'
 import { useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
+  activeShopCategories,
   CaseArt,
   categoryNames,
+  collectionOptions,
+  emptyShopFilters,
   ItemArt,
+  matchesShopFilters,
   rarityNames,
+  type ShopFilters,
   shopQueries,
   validAdminCase,
   validAdminItem,
@@ -115,7 +119,7 @@ function ItemEditor({ item, save, busy }: { item?: ShopItem; save: Save; busy: b
               value={category}
               onChange={setCategory}
               disabled={!!item}
-              options={shopCategories.map((v) => ({ value: v, label: categoryNames[v] }))}
+              options={activeShopCategories.map((v) => ({ value: v, label: categoryNames[v] }))}
             />
           </div>
           <div className="manage-select">
@@ -418,10 +422,26 @@ function CatalogManager({ uid }: { uid: string }) {
   const [tab, setTab] = useState<'items' | 'cases' | 'audit'>('items')
   const [search, setSearch] = useState('')
   const [editor, setEditor] = useState<Editor | null>(null)
+  const [filters, setFilters] = useState<ShopFilters>(emptyShopFilters)
+  const [selected, setSelected] = useState<string[]>([])
+  const [bulkPrice, setBulkPrice] = useState('')
+  const [batch, setBatch] = useState<{
+    items: ShopItem[]
+    action: 'update' | 'delete'
+    changes?: { price?: number; enabled?: boolean }
+  } | null>(null)
+  const [grantItem, setGrantItem] = useState<ShopItem | null>(null)
+  const [nickname, setNickname] = useState('')
   const pending = usePendingIntent(uid)
   const storageError = useIntentStorageError()
   const operation = useEconomyOperation()
   const busy = !!pending || operation.isPending || !!storageError
+  const visibleItems = (catalog.data?.items ?? []).filter(
+    (i) =>
+      matchesShopFilters(i, filters) &&
+      `${i.id} ${i.name}`.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru')),
+  )
+  const selectedItems = (catalog.data?.items ?? []).filter((i) => selected.includes(i.id))
   const save: Save = (id, input) => {
     if (busy || !editor) return
     if (editor.kind === 'item')
@@ -486,6 +506,94 @@ function CatalogManager({ uid }: { uid: string }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Название или идентификатор"
           />
+          {tab === 'items' && (
+            <>
+              <div className="shop-filters">
+                <Select
+                  aria-label="Тип предмета"
+                  value={filters.category}
+                  onChange={(category) => setFilters((f) => ({ ...f, category }))}
+                  options={[
+                    { value: 'all', label: 'Все типы' },
+                    ...activeShopCategories.map((value) => ({ value, label: categoryNames[value] })),
+                  ]}
+                />
+                <Select
+                  aria-label="Редкость предметов"
+                  value={filters.rarity}
+                  onChange={(rarity) => setFilters((f) => ({ ...f, rarity }))}
+                  options={[
+                    { value: 'all', label: 'Все редкости' },
+                    ...shopRarities.map((value) => ({ value, label: rarityNames[value] })),
+                  ]}
+                />
+                <Select
+                  aria-label="Коллекция предметов"
+                  value={filters.collection}
+                  onChange={(collection) => setFilters((f) => ({ ...f, collection }))}
+                  options={[
+                    { value: 'all', label: 'Все коллекции' },
+                    ...collectionOptions(catalog.data?.items ?? []),
+                  ]}
+                />
+              </div>
+              <div className="manage-bulk surface-soft">
+                <Button disabled={busy} onClick={() => setSelected(visibleItems.map((i) => i.id))}>
+                  Выбрать все по фильтру ({visibleItems.length})
+                </Button>
+                <Button disabled={busy || !selected.length} onClick={() => setSelected([])}>
+                  Снять выбор
+                </Button>
+                <span role="status">Выбрано: {selectedItems.length}</span>
+                <Field
+                  label="Цена для выбранных"
+                  inputMode="numeric"
+                  value={bulkPrice}
+                  onChange={(e) => setBulkPrice(e.target.value)}
+                />
+                <Button
+                  disabled={
+                    busy ||
+                    !selectedItems.length ||
+                    !/^\d+$/.test(bulkPrice) ||
+                    Number(bulkPrice) < 1 ||
+                    Number(bulkPrice) > 1000000
+                  }
+                  onClick={() =>
+                    setBatch({
+                      items: selectedItems,
+                      action: 'update',
+                      changes: { price: Number(bulkPrice) },
+                    })
+                  }
+                >
+                  Изменить цену
+                </Button>
+                <Button
+                  disabled={busy || !selectedItems.length}
+                  onClick={() =>
+                    setBatch({ items: selectedItems, action: 'update', changes: { enabled: true } })
+                  }
+                >
+                  Включить
+                </Button>
+                <Button
+                  disabled={busy || !selectedItems.length}
+                  onClick={() =>
+                    setBatch({ items: selectedItems, action: 'update', changes: { enabled: false } })
+                  }
+                >
+                  Выключить
+                </Button>
+                <Button
+                  disabled={busy || !selectedItems.length}
+                  onClick={() => setBatch({ items: selectedItems, action: 'delete' })}
+                >
+                  Удалить выбранные
+                </Button>
+              </div>
+            </>
+          )}
           {catalog.isPending && <p role="status">Загружаем полный каталог…</p>}
           {catalog.isError && (
             <div role="alert">
@@ -494,12 +602,25 @@ function CatalogManager({ uid }: { uid: string }) {
             </div>
           )}
           <div className="manage-list">
-            {(tab === 'items' ? catalog.data?.items : catalog.data?.cases)
+            {(tab === 'items' ? visibleItems : catalog.data?.cases)
               ?.filter((i) =>
                 `${i.id} ${i.name}`.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru')),
               )
               .map((item) => (
                 <article key={item.id} className="manage-entry">
+                  {'category' in item && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Выбрать ${item.name}`}
+                      checked={selected.includes(item.id)}
+                      disabled={busy}
+                      onChange={(e) =>
+                        setSelected((v) =>
+                          e.target.checked ? [...v, item.id] : v.filter((id) => id !== item.id),
+                        )
+                      }
+                    />
+                  )}
                   {'category' in item ? (
                     <ItemArt item={item} compact />
                   ) : (
@@ -530,17 +651,93 @@ function CatalogManager({ uid }: { uid: string }) {
                   >
                     Изменить
                   </Button>
+                  {'category' in item && (
+                    <>
+                      <Button
+                        disabled={busy}
+                        onClick={() => {
+                          setNickname('')
+                          setGrantItem(item)
+                        }}
+                      >
+                        Выдать по нику
+                      </Button>
+                      <Button disabled={busy} onClick={() => setBatch({ items: [item], action: 'delete' })}>
+                        Удалить
+                      </Button>
+                    </>
+                  )}
                 </article>
               ))}
           </div>
           {catalog.data &&
-            !(tab === 'items' ? catalog.data.items : catalog.data.cases).some((i) =>
+            !(tab === 'items' ? visibleItems : catalog.data.cases).some((i) =>
               `${i.id} ${i.name}`.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru')),
             ) && <p>По этому запросу ничего не найдено.</p>}
           <Button variant="ghost" loading={catalog.isFetching} onClick={() => void catalog.refetch()}>
             Обновить каталог
           </Button>
         </>
+      )}
+      {batch && (
+        <ShopDialog title="Подтвердить изменение группы" onClose={() => setBatch(null)}>
+          <p>
+            Предметов: {batch.items.length}.{' '}
+            {batch.action === 'delete'
+              ? 'Удалить из каталога и кейсов. Купленные экземпляры сохранятся.'
+              : batch.changes?.price !== undefined
+                ? `Новая цена: ${batch.changes.price} Ауронов.`
+                : batch.changes?.enabled
+                  ? 'Включить продажу.'
+                  : 'Убрать из продажи и кейсов.'}
+          </p>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => {
+              operation.start(
+                uid,
+                {
+                  kind: 'admin-batch',
+                  items: batch.items.map((i) => ({ id: i.id, expectedRevision: i.revision })),
+                  action: batch.action,
+                  changes: batch.changes,
+                },
+                `Изменить предметы: ${batch.items.length}`,
+              )
+              setBatch(null)
+              setSelected([])
+            }}
+          >
+            Подтвердить
+          </Button>
+          <Button onClick={() => setBatch(null)}>Отмена</Button>
+        </ShopDialog>
+      )}
+      {grantItem && (
+        <ShopDialog title={`Выдать «${grantItem.name}»`} onClose={() => setGrantItem(null)}>
+          <Field
+            label="Точный ник пользователя"
+            value={nickname}
+            maxLength={100}
+            onChange={(e) => setNickname(e.target.value)}
+          />
+          <p>Предмет будет добавлен бесплатно. Если он уже есть, второй экземпляр не создаётся.</p>
+          <Button
+            variant="primary"
+            disabled={busy || !nickname.trim()}
+            onClick={() => {
+              operation.start(
+                uid,
+                { kind: 'admin-grant', id: grantItem.id, nickname: nickname.trim() },
+                `Выдать предмет пользователю ${nickname.trim()}`,
+              )
+              setGrantItem(null)
+            }}
+          >
+            Выдать предмет
+          </Button>
+        </ShopDialog>
       )}
       {editor && (
         <ShopDialog
