@@ -208,7 +208,7 @@ function ShopContent({ uid }: { uid: string }) {
             <div>
               <span className="shop-eyebrow">ТВОЯ ИГРА. ТВОЙ ОБРАЗ.</span>
               <h1>
-                Больше, чем профиль<span>.</span>
+                Больше, чем профиль
               </h1>
               <p>Собирай коллекцию, меняй образ и оставайся собой.</p>
             </div>
@@ -242,7 +242,7 @@ function ShopContent({ uid }: { uid: string }) {
           <div className="shop-tabs">
             <Segmented label="Раздел коллекции" options={tabs} value={tab} onChange={changeTab} />
           </div>
-          <div className="shop-actions">
+          <div className="shop-actions shop-collections">
             <Link to="/shop/appearance" className="btn btn--secondary btn--md">
               Темы, рамки и аватары
             </Link>

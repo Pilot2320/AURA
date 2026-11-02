@@ -1,6 +1,6 @@
 .design-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 16px;
   margin: 24px 0;
 }
@@ -34,7 +34,7 @@
   font-size: 12px;
 }
 .design-card__art {
-  height: 160px;
+  height: 208px;
   width: 100%;
   display: grid;
   place-items: center;
@@ -88,9 +88,9 @@
     padding: 10px;
   }
   .design-card__art {
-    height: 130px;
+    height: 160px;
   }
   .design-card__art .aura-profile-art {
-    max-width: min(100%, 120px);
+    max-width: min(100%, 148px);
   }
 }

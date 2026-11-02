@@ -110,7 +110,7 @@ function CollectionContent({ uid }: { uid: string }) {
             <div>
               <span className="shop-eyebrow">LEASE × AGUGIS</span>
               <h1>
-                Твой новый спутник<span>.</span>
+                Твой новый спутник
               </h1>
               <p>20 коллекций · 640 образов. Рассмотри рисунки, движения и характер каждого.</p>
             </div>

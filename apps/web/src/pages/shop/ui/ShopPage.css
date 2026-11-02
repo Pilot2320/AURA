@@ -139,6 +139,10 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.shop-actions.shop-collections {
+  align-items: center;
+  margin: 0 0 20px;
+}
 .shop-filters > .select {
   flex: 0 1 180px;
   min-width: 140px;

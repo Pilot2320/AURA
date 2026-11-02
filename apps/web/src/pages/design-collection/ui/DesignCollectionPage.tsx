@@ -27,7 +27,7 @@ function Artwork({ item, animated = false }: { item: DesignItem; animated?: bool
       fallbackUrl={item.kind === 'frame' ? me?.avatarUrl : undefined}
       initials={me?.initials ?? 'A'}
       label={item.name}
-      size={160}
+      size={animated ? 256 : 200}
       animated={animated}
     />
   )
@@ -87,7 +87,7 @@ function DesignContent({ uid }: { uid: string }) {
             <div>
               <span className="shop-eyebrow">КОЛЛЕКЦИЯ КОМАНДЫ</span>
               <h1>
-                Твой стиль<span>.</span>
+                Твой стиль
               </h1>
               <p>
                 25 тем интерфейса · 72 рамки · 72 аватара. Рисунки, которые можно рассмотреть и примерить.

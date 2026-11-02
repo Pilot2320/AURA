@@ -40,7 +40,7 @@ export function ItemArt({
           frame={{ rendererKey: frame.rendererKey, rarity: item.rarity }}
           initials="A"
           label={item.name}
-          size={compact ? 48 : 128}
+          size={compact ? 48 : 160}
           animated={false}
         />
       ) : collectible ? (
