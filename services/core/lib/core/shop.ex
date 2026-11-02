@@ -54,8 +54,19 @@ defmodule Core.Shop do
     with {:ok, _} <- Economy.ensure(user) do
       Economy.operation(user, key, {"purchase", item_id, revision}, fn ->
         item = one("SELECT * FROM shop_items WHERE id=$1", [item_id])
-        check!(item != nil and item["enabled"], :not_found)
+        check!(item != nil and item["enabled"] and not item["deleted"], :not_found)
         check!(revision == item["revision"], :catalog_changed)
+
+        check!(
+          is_nil(
+            one("SELECT id FROM shop_inventory WHERE user_id=$1 AND item_id=$2 LIMIT 1", [
+              uuid(user),
+              item_id
+            ])
+          ),
+          :already_owned
+        )
+
         balance = Economy.change!(user, -item["price"], "purchase", key)
 
         %{
@@ -175,6 +186,7 @@ defmodule Core.Shop do
   def save_catalog!(actor, kind, id, attrs) do
     table = if kind == "item", do: "shop_items", else: "shop_cases"
     old = one("SELECT * FROM #{table} WHERE id=$1", [id])
+    check!(is_nil(old) or old["deleted"] != true, :not_found)
 
     check!(
       attrs["expected_revision"] == if(old, do: old["revision"], else: 0),
@@ -225,7 +237,10 @@ defmodule Core.Shop do
 
       {:ok,
        %{
-         "items" => rows("SELECT * FROM shop_items ORDER BY id"),
+         "items" =>
+           rows(
+             "SELECT * FROM shop_items WHERE deleted=false AND category NOT IN ('sound_pack','animation_pack','nickname_style') ORDER BY id"
+           ),
          "cases" => Enum.map(rows("SELECT * FROM shop_cases ORDER BY id"), &odds/1)
        }}
     else
@@ -251,7 +266,8 @@ defmodule Core.Shop do
     end
   end
 
-  defp grant!(user, item, source) do
+  @doc false
+  def grant!(user, item, source) do
     id = Ecto.UUID.generate()
 
     query("INSERT INTO shop_inventory(id,user_id,item_id,source) VALUES($1,$2,$3,$4)", [

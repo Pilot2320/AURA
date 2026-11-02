@@ -19,7 +19,7 @@ defmodule Core.ReleaseCatalog do
   # Called inside the bootstrap/migration transaction. Never rewrite purchased IDs.
   def install! do
     query("SELECT pg_advisory_xact_lock(42650014)")
-    stock = items()
+    stock = Enum.reject(items(), &(&1["category"] in Core.ShopManagement.retired_categories()))
     registry = Map.new(stock, &{definition_key(&1), &1})
 
     for item <- stock do

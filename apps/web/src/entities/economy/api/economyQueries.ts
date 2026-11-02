@@ -102,6 +102,16 @@ export const economyQueries = {
 
 export function intentRequest(intent: EconomyIntent) {
   const action = intent.action
+  if (action.kind === 'admin-batch')
+    return {
+      path: '/shop/admin/batch',
+      body: { items: action.items, action: action.action, changes: action.changes },
+    }
+  if (action.kind === 'admin-grant')
+    return {
+      path: `/shop/admin/items/${encodeURIComponent(action.id)}/grant`,
+      body: { nickname: action.nickname },
+    }
   if (action.kind === 'pet-project')
     return {
       path: `/shop/admin/pet-projects/${encodeURIComponent(action.id)}`,
@@ -116,6 +126,7 @@ export function intentRequest(intent: EconomyIntent) {
         expectedRevision: action.expectedRevision,
         itemId: action.itemId,
         enabled: action.enabled,
+        addToInventory: action.addToInventory,
       },
     }
   if (action.kind === 'tournament') {
@@ -160,6 +171,26 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
     body: JSON.stringify(body),
   })
   const action = intent.action
+  if (action.kind === 'admin-batch') {
+    const value = response as unknown as { changed: string[] }
+    if (
+      !Array.isArray(value.changed) ||
+      value.changed.length !== action.items.length ||
+      !action.items.every((i) => value.changed.includes(i.id))
+    )
+      throw new Error('Ответ неполный. Повторите проверку тем же запросом.')
+    return { management: true }
+  }
+  if (action.kind === 'admin-grant') {
+    const value = response as unknown as { recipientId: string; inventoryId: string; itemId: string }
+    if (
+      value.itemId !== action.id ||
+      !/^[0-9a-f-]{36}$/i.test(value.recipientId) ||
+      !/^[0-9a-f-]{36}$/i.test(value.inventoryId)
+    )
+      throw new Error('Ответ неполный. Повторите проверку тем же запросом.')
+    return { management: true, recipientId: value.recipientId }
+  }
   if (action.kind === 'pet-project') {
     const draft = response as unknown as { id: string; revision: number; project: unknown }
     if (
@@ -175,6 +206,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       publicationId: string
       projectRevision: number
       item: import('@aura/contracts').ShopItem
+      inventoryId?: string
     }
     if (
       !published ||
@@ -182,7 +214,8 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       published.projectRevision !== action.expectedProjectRevision ||
       !validShopItem(published.item) ||
       published.item.id !== action.itemId ||
-      published.item.revision !== action.expectedRevision + 1
+      published.item.revision !== action.expectedRevision + 1 ||
+      (action.addToInventory === true && !/^[0-9a-f-]{36}$/i.test(published.inventoryId ?? ''))
     )
       throw new Error('Ответ неполный. Проверьте публикацию тем же запросом.')
     return { petPublication: published, catalogEntry: published.item }

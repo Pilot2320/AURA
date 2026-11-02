@@ -54,6 +54,13 @@ export type EconomyAction =
     }
   | { kind: 'admin-item'; id: string; input: AdminItemInput }
   | { kind: 'admin-case'; id: string; input: AdminCaseInput }
+  | {
+      kind: 'admin-batch'
+      items: { id: string; expectedRevision: number }[]
+      action: 'update' | 'delete'
+      changes?: { price?: number; enabled?: boolean }
+    }
+  | { kind: 'admin-grant'; id: string; nickname: string }
   | { kind: 'pet-project'; id: string; expectedRevision: number; project: unknown }
   | {
       kind: 'pet-publish'
@@ -62,6 +69,7 @@ export type EconomyAction =
       expectedRevision: number
       itemId: string
       enabled: boolean
+      addToInventory?: boolean
     }
 export interface EconomyIntent {
   accountId: string
@@ -71,6 +79,7 @@ export interface EconomyIntent {
   action: EconomyAction
 }
 export interface EconomyResult {
+  management?: boolean
   petProject?: { id: string; revision: number; project: unknown }
   petPublication?: { publicationId: string; projectRevision: number; item: ShopItem }
   tournament?: Tournament

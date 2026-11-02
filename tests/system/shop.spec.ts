@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { apiBot, assertFits } from './bots'
 import { fundQaWallet } from './economyFixtures'
 
-const frameId = 'avatar_frame-classic-blue'
+const frameId = 'aura-frame-default-rare'
 async function fundedShop(page: Page) {
   const account = await apiBot(page.request)
   const initial = await page.request
@@ -14,17 +14,14 @@ async function fundedShop(page: Page) {
   return { ...account, balance: initial.balance + 1000 }
 }
 async function buyFrame(page: Page) {
-  const alreadyOwned = await page.locator(`[data-item-id="${frameId}"] .shop-ownership`).count()
   await page
     .locator(`[data-item-id="${frameId}"]`)
-    .getByRole('button', { name: /^Купить( ещё)?$/ })
+    .getByRole('button', { name: 'Купить', exact: true })
     .click()
-  if (alreadyOwned)
-    await expect(page.locator('.shop-duplicate-note')).toContainText('Покупка добавит ещё один.')
   await page.getByRole('button', { name: 'Подтвердить покупку', exact: true }).click()
 }
 
-test('lost purchase replay creates one instance; duplicates and public equipment use inventory IDs', async ({
+test('lost purchase replay creates one instance; repeat purchase is blocked and equipment keeps its ID', async ({
   page,
   request,
 }, info) => {
@@ -64,15 +61,15 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   await expect(page.getByRole('region', { name: 'Последняя покупка' })).toBeVisible()
   expect((await inventory()).equipped).toHaveLength(0)
 
-  const secondResponse = page.waitForResponse(
-    (r) => r.url().endsWith(`/shop/items/${frameId}/buy`) && r.request().method() === 'POST',
-  )
-  await buyFrame(page)
-  const second = await (await secondResponse).json()
-  expect(second.inventoryId).not.toBe(bought.inventoryId)
-  expect((await inventory()).items).toHaveLength(2)
-  await expect(page.locator('.economy-status')).toHaveCount(0)
-  await expect(card.locator('.shop-ownership')).toHaveText('В коллекции · 2 шт.')
+  await expect(card.getByRole('button', { name: 'В коллекции', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Купить ещё', exact: true })).toHaveCount(0)
+  const duplicate = await page.request.post(`/api/shop/items/${frameId}/buy`, {
+    headers: { ...a.headers, 'Idempotency-Key': crypto.randomUUID() },
+    data: { revision: bought.item.revision },
+  })
+  expect(duplicate.status()).toBe(409)
+  expect((await duplicate.json()).error.code).toBe('already_owned')
+  expect((await inventory()).items).toHaveLength(1)
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.locator('.shop-purchase').scrollIntoViewIfNeeded()
@@ -83,30 +80,19 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Надеть покупку', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 2 шт.')
-  expect((await inventory()).equipped[0].inventoryId).toBe(second.inventoryId)
+  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 1 шт.')
+  expect((await inventory()).equipped[0].inventoryId).toBe(bought.inventoryId)
   await expect(
     page.locator('.shop-purchase').getByRole('button', { name: 'На мне', exact: true }),
   ).toBeDisabled()
   await page.getByRole('button', { name: 'Скрыть покупку', exact: true }).click()
   await page.getByRole('tab', { name: 'Инвентарь', exact: true }).click()
   await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Повторы', exact: true }).click()
-  await expect(page.locator('[data-inventory-id]')).toHaveCount(2)
-  await expect(page.locator('.shop-copy-count')).toHaveText(['Всего 2 шт.', 'Всего 2 шт.'])
-  await page.locator('.shop-inventory-filters').scrollIntoViewIfNeeded()
-  await assertFits(page, '.shop-inventory-filters')
-  await page.screenshot({ path: `tests/system/.state/collection-${info.project.name}.png` })
+  await expect(page.locator('[data-inventory-id]')).toHaveCount(0)
   await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'На мне', exact: true }).click()
   await expect(page.locator('[data-inventory-id]')).toHaveCount(1)
-  await expect(page.locator(`[data-inventory-id="${second.inventoryId}"]`)).toBeVisible()
-  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Все', exact: true }).click()
+  await expect(page.locator(`[data-inventory-id="${bought.inventoryId}"]`)).toBeVisible()
   const instance = page.locator(`[data-inventory-id="${bought.inventoryId}"]`)
-  await instance.getByRole('button', { name: 'Надеть', exact: true }).click()
-  await expect(page.getByRole('dialog')).toContainText('Прежний предмет останется в коллекции.')
-  await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-  await expect(instance.getByText('На мне', { exact: true })).toBeVisible()
-  await expect(page.locator('.topbar .avatar__shop-frame[data-rarity="blue"]')).toBeVisible()
-
   const b = await apiBot(request)
   const publicAppearance = await request
     .get(`/api/users/${a.user.id}/appearance`, { headers: b.headers })
@@ -115,11 +101,11 @@ test('lost purchase replay creates one instance; duplicates and public equipment
   await instance.getByRole('button', { name: 'Снять', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить снятие', exact: true }).click()
   await expect(page.locator('.topbar .avatar__shop-frame')).toHaveCount(0)
-  expect((await inventory()).items).toHaveLength(2)
+  expect((await inventory()).items).toHaveLength(1)
   await page.getByRole('tab', { name: 'Магазин', exact: true }).click()
   await card.getByRole('button', { name: 'Надеть из коллекции', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 2 шт.')
+  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 1 шт.')
   for (const width of [320, 390, 768, 1600]) {
     await page.setViewportSize({ width, height: 900 })
     await assertFits(page, '.shop-main')
@@ -130,8 +116,8 @@ test('case recovery shows the saved server award; closing the reveal never opens
   const a = await fundedShop(page)
   await page.getByRole('tab', { name: 'Кейсы', exact: true }).click()
   const box = page.locator('.shop-case').first()
-  await box.getByRole('button', { name: 'Состав и открытие', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Возможные награды', exact: true })).toBeVisible()
+  await box.getByRole('button', { name: 'Открыть кейс', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Редкости наград', exact: true })).toBeVisible()
   let key: string | undefined
   let award: { inventoryId: string; item: { name: string }; balance: number } | undefined
   let requests = 0
@@ -166,16 +152,14 @@ test('case recovery shows the saved server award; closing the reveal never opens
   expect(inv.items).toHaveLength(1)
   expect(inv.items[0].inventoryId).toBe(award?.inventoryId)
   const wallet = await page.request.get('/api/economy/wallet', { headers: a.headers }).then((r) => r.json())
-  expect(wallet.balance).toBe(a.balance - 10)
+  expect(wallet.balance).toBe(a.balance - 50)
 })
 
-test('owned themes and nickname styles apply; pet visibility is separate from public equipment', async ({
-  page,
-}) => {
+test('owned themes apply; pet visibility is separate from public equipment', async ({ page }) => {
   const a = await fundedShop(page)
   const catalog = await page.request.get('/api/shop', { headers: a.headers }).then((r) => r.json())
   const instances = new Map<string, string>()
-  for (const itemId of ['theme-classic-blue', 'nickname_style-classic-blue', 'pet-kitten-blue']) {
+  for (const itemId of ['theme-aura-graphite-still', 'pet-default-rare-kitten']) {
     const item = catalog.items.find((i: { id: string }) => i.id === itemId)
     const purchase = await page.request.post(`/api/shop/items/${itemId}/buy`, {
       headers: { ...a.headers, 'Idempotency-Key': crypto.randomUUID() },
@@ -193,10 +177,7 @@ test('owned themes and nickname styles apply; pet visibility is separate from pu
     await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
     await expect(instance.getByText('На мне', { exact: true })).toBeVisible()
   }
-  await expect(page.locator('html')).toHaveAttribute('data-shop-theme', 'blue')
-  expect(
-    await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--accent').trim()),
-  ).toBe('#2f7ef0')
+  await expect(page.locator('html')).toHaveAttribute('data-aura-theme', 'graphite-still')
   const pets = page.getByRole('switch', { name: 'Показывать питомцев у меня', exact: true })
   await pets.click()
   await expect(pets).toHaveAttribute('aria-checked', 'false')
@@ -204,18 +185,15 @@ test('owned themes and nickname styles apply; pet visibility is separate from pu
     .get(`/api/users/${a.user.id}/appearance`, { headers: a.headers })
     .then((r) => r.json())
   expect(appearance.equipped.find((item: { category: string }) => item.category === 'pet')?.inventoryId).toBe(
-    instances.get('pet-kitten-blue'),
+    instances.get('pet-default-rare-kitten'),
   )
   await page.goto(`/u/${a.user.id}`, { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('.profile__nick .nick--plain')).toHaveText(a.nickname)
-  const nickColor = await page.locator('.profile__nick .nick').evaluate((el) => getComputedStyle(el).color)
-  expect(nickColor).toBe('rgb(157, 204, 255)')
   await expect(page.getByRole('heading', { name: 'Коллекция на мне', exact: true })).toBeVisible()
   await page.goto('/shop?tab=inventory', { waitUntil: 'domcontentloaded' })
-  const theme = page.locator(`[data-inventory-id="${instances.get('theme-classic-blue')}"]`)
+  const theme = page.locator(`[data-inventory-id="${instances.get('theme-aura-graphite-still')}"]`)
   await theme.getByRole('button', { name: 'Снять', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить снятие', exact: true }).click()
-  await expect(page.locator('html')).not.toHaveAttribute('data-shop-theme')
+  await expect(page.locator('html')).not.toHaveAttribute('data-aura-theme')
   expect(
     await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--accent').trim()),
   ).toBe('#8b5cff')
