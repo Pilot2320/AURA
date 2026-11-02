@@ -1,3 +1,4 @@
+export { petClips } from './petClips'
 export {
   canPickOutput,
   configureInterfaceSounds,
