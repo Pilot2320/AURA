@@ -324,6 +324,7 @@ export function PetEditorWorkspace({ uid }: { uid: string }) {
             setMetadata((v) => ({ ...v, name }))
             switchFrame('idle', 0)
           }}
+          onSelectProject={applyProject}
         />
       )}
       {saving && (

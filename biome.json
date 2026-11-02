@@ -12,6 +12,7 @@
       "!apps/web/public/assets/aura-profile",
       "!apps/web/public/assets/aura",
       "!apps/web/src/entities/shop/lib/collectionManifest.ts",
+      "!apps/web/src/pages/pet-editor/model/presets.ts",
       "!**/dist",
       "!**/node_modules",
       "!**/.turbo",
