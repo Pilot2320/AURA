@@ -59,6 +59,8 @@
   gap: 20px;
   padding: 24px;
   min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .pet-workspace-intro {
   display: flex;
@@ -127,6 +129,7 @@
   overflow-x: auto;
   gap: 10px;
   padding-bottom: 12px;
+  align-items: flex-start;
 }
 .pet-frame-card {
   position: relative;
@@ -146,13 +149,24 @@
   width: 100%;
   padding: 10px 8px 4px;
   font-size: 11px;
+  grid-template-rows: 72px auto;
 }
-.pet-frame-select .pet-frame-del-btn {
-  display: block;
-  margin-left: auto;
-  width: 44px;
-  height: 44px;
+.pet-frame-del-btn {
+  display: grid;
+  place-items: center;
+  margin: 4px 6px 6px auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: 8px;
+  background: var(--surface-soft);
   color: var(--text-sub);
+}
+@media (pointer: coarse) {
+  .pet-frame-del-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 .pet-frame-del-btn:disabled {
   opacity: 0.25;
@@ -175,7 +189,8 @@
   gap: 12px;
   padding: 20px;
   border-radius: 14px;
-  background: var(--surface-soft);
+  background: var(--bg);
+  border: 1px solid var(--surface-soft-border);
   min-width: 0;
 }
 .pet-pixel-canvas {
@@ -185,7 +200,9 @@
   aspect-ratio: 8 / 9;
   image-rendering: pixelated;
   touch-action: none;
-  background: repeating-conic-gradient(#7777771a 0% 25%, transparent 0% 50%) 0 0 / 20px 20px;
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--text) 9%, var(--bg)) 0% 25%, var(--bg) 0% 50%) 0 0 /
+    20px 20px;
   border: 1px solid var(--surface-soft-border);
   border-radius: 3px;
 }
@@ -202,6 +219,10 @@
   height: 100%;
   object-fit: contain;
 }
+.pet-frame-select .pet-grid-preview {
+  width: 64px;
+  height: 72px;
+}
 .pet-section__header {
   display: flex;
   align-items: center;
@@ -212,6 +233,29 @@
 .pet-section__title {
   font-size: 13px;
   font-weight: 700;
+}
+.pet-server-project {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pet-server-project > h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.pet-server-project > p {
+  color: var(--text-sub);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.pet-server-project > .field {
+  width: min(100%, 720px);
+}
+.pet-server-project .shop-actions {
+  margin-top: 0;
 }
 .pet-icon-btn {
   display: grid;

@@ -1,4 +1,4 @@
-import { Button } from '@/shared/ui'
+import { Button, Icon } from '@/shared/ui'
 import { MAX_FRAMES } from '../model/project'
 import { ANIMATION_STATES, type AnimationFrame, type PetAnimationState, stateMeta } from '../model/types'
 import { GridPreview } from './GridPreview'
@@ -60,7 +60,7 @@ export function AnimationTimeline({
               disabled={frames.length === 1}
               onClick={() => onDeleteFrame(i)}
             >
-              ×
+              <Icon name="close" size={14} />
             </button>
           </div>
         ))}

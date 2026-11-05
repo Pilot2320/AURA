@@ -44,7 +44,13 @@ export function Avatar({
         ring === 'accent' && 'avatar--ring-accent',
         ring === 'speaking' && 'avatar--ring-speaking',
       )}
-      style={{ width: size, height: size, background: safeColor(user.color), fontSize: size * 0.36 }}
+      style={{
+        width: size,
+        height: size,
+        background: safeColor(user.color),
+        fontSize: size * 0.36,
+        margin: artFrame || artAvatar ? (size * 47) / 162 : undefined,
+      }}
       title={user.nickname}
       data-card-user={card && user.id ? user.id : undefined}
     >

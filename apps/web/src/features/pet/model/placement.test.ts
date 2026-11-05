@@ -57,4 +57,19 @@ describe('floating pet safe areas', () => {
       expect(clampPoint(point, size, area)).toEqual(point)
     }
   })
+  it('keeps a landing away from the description above a case and the roster rows', () => {
+    const area = { x: 0, y: 0, width: 600, height: 500 }
+    const size = { width: 88, height: 88 }
+    const description = { x: 0, y: 95, width: 600, height: 30 }
+    const roster = { x: 450, y: 140, width: 130, height: 270 }
+    const obstacles = [description, roster]
+    const perches = findPetPerches({ x: 20, y: 30 }, size, area, obstacles, [
+      { x: 20, y: 200, width: 400, height: 220 },
+    ])
+    expect(perches).toEqual([])
+    const settled = findPetPosition({ x: 460, y: 200 }, size, area, obstacles)
+    expect(settled).not.toBeNull()
+    if (!settled) throw new Error('No safe position')
+    expect(obstacles.some((box) => intersects({ ...settled, ...size }, box))).toBe(false)
+  })
 })

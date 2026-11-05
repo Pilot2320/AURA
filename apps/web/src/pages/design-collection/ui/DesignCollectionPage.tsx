@@ -102,6 +102,7 @@ function DesignContent({ uid }: { uid: string }) {
             </div>
           )}
           <Segmented
+            className="design-tabs"
             label="Вид оформления"
             value={kind}
             options={[

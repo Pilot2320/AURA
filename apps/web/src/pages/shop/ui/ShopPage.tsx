@@ -222,7 +222,7 @@ function ShopContent({ uid }: { uid: string }) {
     wallet.data.balance < confirm.item.price
 
   const filterControls = (
-    <>
+    <div className="shop-filter-tools">
       <ShopCategories value={category} onChange={(category) => changeFilters({ category })} />
       {tab !== 'cases' && (
         <div className="shop-filters">
@@ -269,11 +269,11 @@ function ShopContent({ uid }: { uid: string }) {
         </div>
       )}
       {tab !== 'cases' && filtered && (
-        <Button size="sm" variant="ghost" onClick={resetFilters}>
+        <Button size="sm" variant="ghost" icon="close" onClick={resetFilters}>
           Сбросить фильтры
         </Button>
       )}
-    </>
+    </div>
   )
 
   return (
@@ -519,14 +519,15 @@ function ShopContent({ uid }: { uid: string }) {
             <>
               <div className="shop-section-head">
                 <h2>Сейчас надето</h2>
-                <button
-                  type="button"
-                  className="shop-text-button"
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  gem={false}
                   onClick={() => void inventory.refetch()}
                   disabled={inventory.isFetching}
                 >
                   Обновить
-                </button>
+                </Button>
               </div>
               {inventory.isPending ? (
                 <p role="status" className="shop-empty">

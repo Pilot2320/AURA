@@ -55,6 +55,15 @@
   gap: 12px;
   margin: 20px 0;
 }
+.design-tabs {
+  width: min(100%, 440px);
+}
+.design-filters {
+  align-items: flex-end;
+}
+.design-filters > .field {
+  flex: 2 1 280px;
+}
 .design-filters > * {
   flex: 1 1 180px;
   min-width: 0;

@@ -1,7 +1,7 @@
 .shop-navigation {
   display: grid;
   gap: 12px;
-  margin: 24px 0;
+  margin: 20px 0 16px;
 }
 .shop-navigation__main {
   display: grid;
@@ -40,17 +40,31 @@
   outline-offset: 2px;
 }
 .shop-navigation__galleries summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
   width: fit-content;
-  padding: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
   cursor: pointer;
   color: var(--text-sub);
   font-size: 13px;
   font-weight: 600;
 }
+.shop-navigation__galleries summary::-webkit-details-marker {
+  display: none;
+}
+.shop-navigation__galleries[open] summary > svg:last-child {
+  rotate: 180deg;
+}
 .shop-navigation__galleries p {
-  margin: 4px 0 8px;
+  margin: 12px 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .shop-navigation__galleries nav {

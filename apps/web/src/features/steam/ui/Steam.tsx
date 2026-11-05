@@ -72,12 +72,15 @@ export function SteamCard({
               <p>Открытые данные · владение не подтверждено</p>
             </div>
             <a
-              className="steam-card__link"
+              className="steam-card__link btn btn--secondary btn--sm"
               href={`https://steamcommunity.com/profiles/${profile.steamId}/`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Открыть Steam ↗
+              <span className="btn__label">
+                <Icon name="link" size={16} />
+                <span className="btn__text">Открыть Steam</span>
+              </span>
             </a>
           </div>
           {self && !profile.shared && <p>Виден только вам</p>}

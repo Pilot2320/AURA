@@ -48,9 +48,6 @@
   min-width: 0;
   flex-wrap: wrap;
 }
-.profile__id > .avatar:has(> .aura-profile-art) {
-  margin: 35px;
-}
 .profile__names {
   display: grid;
   gap: 4px;
