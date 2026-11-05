@@ -16,8 +16,8 @@
     "id": "animation_pack-classic-gold",
     "category": "animation_pack",
     "rarity": "gold",
-    "name": "Набор анимаций · мифический",
-    "price": 400,
+    "name": "Набор анимаций · легендарный",
+    "price": 1000,
     "definition": {
       "renderer_key": "animation_pack-classic-gold",
       "animated": true,
@@ -42,8 +42,8 @@
     "id": "animation_pack-classic-red",
     "category": "animation_pack",
     "rarity": "red",
-    "name": "Набор анимаций · легендарный",
-    "price": 1000,
+    "name": "Набор анимаций · мифический",
+    "price": 400,
     "definition": {
       "renderer_key": "animation_pack-classic-red",
       "animated": true,
@@ -71,7 +71,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Ночь летнего фестиваля",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-anime_animal_girls-legendary-v1",
       "animated": true,
@@ -86,7 +86,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Класс под звёздами",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-anime_animal_girls-mythic-v1",
       "animated": true,
@@ -131,7 +131,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Гравитационная линза",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-aurora-legendary-v1",
       "animated": true,
@@ -146,7 +146,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Солнечный парус",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-aurora-mythic-v1",
       "animated": true,
@@ -191,7 +191,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Перламутровая арка",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-bubbles-legendary-v1",
       "animated": true,
@@ -206,7 +206,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Спираль невесомости",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-bubbles-mythic-v1",
       "animated": true,
@@ -251,7 +251,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Кристаллический собор",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-crystals-legendary-v1",
       "animated": true,
@@ -266,7 +266,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Призматический веер",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-crystals-mythic-v1",
       "animated": true,
@@ -311,7 +311,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Вертикальный мегаполис",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-cyberpunk-legendary-v1",
       "animated": true,
@@ -326,7 +326,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Кассетный горизонт",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-cyberpunk-mythic-v1",
       "animated": true,
@@ -371,7 +371,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Город создателей",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-default-legendary-v1",
       "animated": true,
@@ -386,7 +386,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Конструктор времени",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-default-mythic-v1",
       "animated": true,
@@ -431,7 +431,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Грозовой фронт",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-electric-legendary-v1",
       "animated": true,
@@ -446,7 +446,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Плазменное ядро",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-electric-mythic-v1",
       "animated": true,
@@ -491,7 +491,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Парящий сад",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-elements-legendary-v1",
       "animated": true,
@@ -506,7 +506,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Плетение ветра",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-elements-mythic-v1",
       "animated": true,
@@ -551,7 +551,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Сердце секвойи",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-forest-legendary-v1",
       "animated": true,
@@ -566,7 +566,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Лесной витраж",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-forest-mythic-v1",
       "animated": true,
@@ -611,7 +611,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Архитектура лацканов",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-formal-suits-legendary-v1",
       "animated": true,
@@ -626,7 +626,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Часы ателье",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-formal-suits-mythic-v1",
       "animated": true,
@@ -671,7 +671,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Собор данных",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-hackers-legendary-v1",
       "animated": true,
@@ -686,7 +686,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Ключ шифрования",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-hackers-mythic-v1",
       "animated": true,
@@ -731,7 +731,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Патрульный вертолёт",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-military-legendary-v1",
       "animated": true,
@@ -746,7 +746,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Основной боевой танк",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-military-mythic-v1",
       "animated": true,
@@ -791,7 +791,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Сад тихих клинков",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-ninja-legendary-v1",
       "animated": true,
@@ -806,7 +806,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Лента разведчика",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-ninja-mythic-v1",
       "animated": true,
@@ -851,7 +851,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Механизм бездны",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-ocean-legendary-v1",
       "animated": true,
@@ -866,7 +866,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Затонувшая арка",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-ocean-mythic-v1",
       "animated": true,
@@ -911,7 +911,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Кольцо Ле-Ман",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-racing-legendary-v1",
       "animated": true,
@@ -926,7 +926,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Турбина",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-racing-mythic-v1",
       "animated": true,
@@ -971,7 +971,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Станция на терминаторе",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-space_operation-legendary-v1",
       "animated": true,
@@ -986,7 +986,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Выход за борт",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-space_operation-mythic-v1",
       "animated": true,
@@ -1031,7 +1031,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Город в раскрытой книге",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-storybook-legendary-v1",
       "animated": true,
@@ -1046,7 +1046,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Театр теней",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-storybook-mythic-v1",
       "animated": true,
@@ -1091,7 +1091,7 @@
     "category": "avatar",
     "rarity": "red",
     "name": "Мост между двумя берегами",
-    "price": 1000,
+    "price": 400,
     "definition": {
       "renderer_key": "avatar-aura-ww2-legendary-v1",
       "animated": true,
@@ -1106,7 +1106,7 @@
     "category": "avatar",
     "rarity": "gold",
     "name": "Аэродром на рассвете",
-    "price": 400,
+    "price": 1000,
     "definition": {
       "renderer_key": "avatar-aura-ww2-mythic-v1",
       "animated": true,
@@ -1149,7 +1149,7 @@
   {
     "id": "aura-frame-anime_animal_girls-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Фестиваль фонарей",
     "price": 1000,
     "definition": {
@@ -1164,7 +1164,7 @@
   {
     "id": "aura-frame-anime_animal_girls-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Ночной экспресс",
     "price": 400,
     "definition": {
@@ -1209,7 +1209,7 @@
   {
     "id": "aura-frame-aurora-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Гравитационная линза",
     "price": 1000,
     "definition": {
@@ -1224,7 +1224,7 @@
   {
     "id": "aura-frame-aurora-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Солнечный парус",
     "price": 400,
     "definition": {
@@ -1269,7 +1269,7 @@
   {
     "id": "aura-frame-bubbles-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Невесомый город",
     "price": 1000,
     "definition": {
@@ -1284,7 +1284,7 @@
   {
     "id": "aura-frame-bubbles-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Пенная спираль",
     "price": 400,
     "definition": {
@@ -1329,7 +1329,7 @@
   {
     "id": "aura-frame-crystals-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Кристаллический собор",
     "price": 1000,
     "definition": {
@@ -1344,7 +1344,7 @@
   {
     "id": "aura-frame-crystals-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Призматический веер",
     "price": 400,
     "definition": {
@@ -1389,7 +1389,7 @@
   {
     "id": "aura-frame-cyberpunk-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Вертикальный мегаполис",
     "price": 1000,
     "definition": {
@@ -1404,7 +1404,7 @@
   {
     "id": "aura-frame-cyberpunk-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Кассетный горизонт",
     "price": 400,
     "definition": {
@@ -1449,7 +1449,7 @@
   {
     "id": "aura-frame-default-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Город создателей",
     "price": 1000,
     "definition": {
@@ -1464,7 +1464,7 @@
   {
     "id": "aura-frame-default-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Конструктор времени",
     "price": 400,
     "definition": {
@@ -1509,7 +1509,7 @@
   {
     "id": "aura-frame-electric-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Разрядная камера",
     "price": 1000,
     "definition": {
@@ -1524,7 +1524,7 @@
   {
     "id": "aura-frame-electric-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Резонатор Теслы",
     "price": 400,
     "definition": {
@@ -1569,7 +1569,7 @@
   {
     "id": "aura-frame-elements-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Тектонический цветок",
     "price": 1000,
     "definition": {
@@ -1584,7 +1584,7 @@
   {
     "id": "aura-frame-elements-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Архипелаг ветра",
     "price": 400,
     "definition": {
@@ -1629,7 +1629,7 @@
   {
     "id": "aura-frame-forest-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Сердце секвойи",
     "price": 1000,
     "definition": {
@@ -1644,7 +1644,7 @@
   {
     "id": "aura-frame-forest-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Лесной витраж",
     "price": 400,
     "definition": {
@@ -1689,7 +1689,7 @@
   {
     "id": "aura-frame-formal-suits-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Архитектура лацканов",
     "price": 1000,
     "definition": {
@@ -1704,7 +1704,7 @@
   {
     "id": "aura-frame-formal-suits-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Часы ателье",
     "price": 400,
     "definition": {
@@ -1749,7 +1749,7 @@
   {
     "id": "aura-frame-hackers-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Собор данных",
     "price": 1000,
     "definition": {
@@ -1764,7 +1764,7 @@
   {
     "id": "aura-frame-hackers-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Ключ шифрования",
     "price": 400,
     "definition": {
@@ -1809,7 +1809,7 @@
   {
     "id": "aura-frame-military-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Мобильная цитадель",
     "price": 1000,
     "definition": {
@@ -1824,7 +1824,7 @@
   {
     "id": "aura-frame-military-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Командный горизонт",
     "price": 400,
     "definition": {
@@ -1869,7 +1869,7 @@
   {
     "id": "aura-frame-ninja-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Сад тихих клинков",
     "price": 1000,
     "definition": {
@@ -1884,7 +1884,7 @@
   {
     "id": "aura-frame-ninja-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Лента разведчика",
     "price": 400,
     "definition": {
@@ -1929,7 +1929,7 @@
   {
     "id": "aura-frame-ocean-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Механизм бездны",
     "price": 1000,
     "definition": {
@@ -1944,7 +1944,7 @@
   {
     "id": "aura-frame-ocean-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Затонувшая арка",
     "price": 400,
     "definition": {
@@ -1989,7 +1989,7 @@
   {
     "id": "aura-frame-racing-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Кольцо Ле-Ман",
     "price": 1000,
     "definition": {
@@ -2004,7 +2004,7 @@
   {
     "id": "aura-frame-racing-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Турбина",
     "price": 400,
     "definition": {
@@ -2049,7 +2049,7 @@
   {
     "id": "aura-frame-space_operation-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Станция на терминаторе",
     "price": 1000,
     "definition": {
@@ -2064,7 +2064,7 @@
   {
     "id": "aura-frame-space_operation-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Выход за борт",
     "price": 400,
     "definition": {
@@ -2109,7 +2109,7 @@
   {
     "id": "aura-frame-storybook-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Город в раскрытой книге",
     "price": 1000,
     "definition": {
@@ -2124,7 +2124,7 @@
   {
     "id": "aura-frame-storybook-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Театр теней",
     "price": 400,
     "definition": {
@@ -2169,7 +2169,7 @@
   {
     "id": "aura-frame-ww2-legendary",
     "category": "avatar_frame",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Мост памяти",
     "price": 1000,
     "definition": {
@@ -2184,7 +2184,7 @@
   {
     "id": "aura-frame-ww2-mythic",
     "category": "avatar_frame",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Аэродром на рассвете",
     "price": 400,
     "definition": {
@@ -2228,8 +2228,8 @@
     "id": "nickname_style-classic-gold",
     "category": "nickname_style",
     "rarity": "gold",
-    "name": "Оформление никнейма · мифический",
-    "price": 400,
+    "name": "Оформление никнейма · легендарный",
+    "price": 1000,
     "definition": {
       "renderer_key": "nickname_style-classic-gold",
       "animated": false,
@@ -2254,8 +2254,8 @@
     "id": "nickname_style-classic-red",
     "category": "nickname_style",
     "rarity": "red",
-    "name": "Оформление никнейма · легендарный",
-    "price": 1000,
+    "name": "Оформление никнейма · мифический",
+    "price": 400,
     "definition": {
       "renderer_key": "nickname_style-classic-red",
       "animated": false,
@@ -2428,7 +2428,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лунный бал Миры",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -2448,7 +2448,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Фестиваль нефритовых драконов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -2468,7 +2468,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Танец девяти лент",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -2488,7 +2488,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Карамельная карусель",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -2508,7 +2508,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Жемчужный павильон",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -2528,7 +2528,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Ноктюрн бархатной кошки",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -2548,7 +2548,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Бал персиковых лепестков",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -2568,7 +2568,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Большое путешествие Хару",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -2588,7 +2588,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранительница лунных писем",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -2608,7 +2608,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранительница облачных крыльев",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -2628,7 +2628,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Проводница янтарных троп",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -2648,7 +2648,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Чародейка тёплых снов",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -2668,7 +2668,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранительница тихих озёр",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -2688,7 +2688,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Проводница сумерек",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -2708,7 +2708,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Садовница чайных роз",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -2728,7 +2728,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Путешественница тёплых дорог",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -3068,7 +3068,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Ленты полярного света",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -3088,7 +3088,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Кометный странник",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -3108,7 +3108,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Звёздный лис",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -3128,7 +3128,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Метеоритный шар",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -3148,7 +3148,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Ледяной исполин",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -3168,7 +3168,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Теневая туманность",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -3188,7 +3188,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Облачный плут",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -3208,7 +3208,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Грозовой след",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -3228,7 +3228,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Ленты полярного света",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -3248,7 +3248,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Кометный странник",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -3268,7 +3268,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Звёздный лис",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -3288,7 +3288,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Метеоритный шар",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -3308,7 +3308,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Ледяной исполин",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -3328,7 +3328,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Теневая туманность",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -3348,7 +3348,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Облачный плут",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -3368,7 +3368,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Грозовой след",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -3708,7 +3708,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель лагуны",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -3728,7 +3728,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Архипелаг пены",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -3748,7 +3748,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лис жемчужных волн",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -3768,7 +3768,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Алхимик невесомости",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -3788,7 +3788,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Океан в ладонях",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -3808,7 +3808,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Повелитель сфер",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -3828,7 +3828,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Кондитер облаков",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -3848,7 +3848,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан перламутра",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -3868,7 +3868,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Приливный танец",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -3888,7 +3888,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Парящий риф",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -3908,7 +3908,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Текучий шёлк",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -3928,7 +3928,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Мастер сфер",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -3948,7 +3948,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Пенный бастион",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -3968,7 +3968,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Парад пузырей",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -3988,7 +3988,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Облачное суфле",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -4008,7 +4008,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Лоцман прилива",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -4348,7 +4348,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель сапфира",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -4368,7 +4368,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Сердце рубиновой горы",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -4388,7 +4388,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лис янтарного солнца",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -4408,7 +4408,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер золотых граней",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -4428,7 +4428,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Титан аметистовой гряды",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -4448,7 +4448,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Танцор аквамарина",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -4468,7 +4468,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Страж розового кварца",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -4488,7 +4488,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Рыцарь изумрудных скал",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -4508,7 +4508,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Сапфировый звон",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -4528,7 +4528,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Крылья рубина",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -4548,7 +4548,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хвост заката",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -4568,7 +4568,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Солнечная жеода",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -4588,7 +4588,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Фиолетовый монолит",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -4608,7 +4608,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Парные кристаллы",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -4628,7 +4628,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Сердце жеоды",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -4648,7 +4648,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Нефритовый марш",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -4988,7 +4988,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Курьер на роллерах",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -5008,7 +5008,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Дрон-разведчик",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -5028,7 +5028,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Стелс-перехватчик",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -5048,7 +5048,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лаборатория на лапах",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -5068,7 +5068,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Карьерный мех",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -5088,7 +5088,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Сетевой архитектор",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -5108,7 +5108,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Басовая станция",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -5128,7 +5128,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Спасатель-киборг",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -5148,7 +5148,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Курьер на роллерах",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -5168,7 +5168,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дрон-разведчик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -5188,7 +5188,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Стелс-перехватчик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -5208,7 +5208,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Лаборатория на лапах",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -5228,7 +5228,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Карьерный мех",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -5248,7 +5248,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Сетевой архитектор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -5268,7 +5268,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Басовая станция",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -5288,7 +5288,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Спасатель-киборг",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -5628,7 +5628,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Шеф ресторана",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -5648,7 +5648,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лётчик-испытатель",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -5668,7 +5668,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Детектив дождливого города",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -5688,7 +5688,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Командир экспедиции",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -5708,7 +5708,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Инженер гоночной команды",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -5728,7 +5728,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Студийный фотограф",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -5748,7 +5748,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Барабанщик",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -5768,7 +5768,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Командир спасательного звена",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -5788,7 +5788,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Шеф-кондитер",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -5808,7 +5808,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Пилот экспедиции",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -5828,7 +5828,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Инспектор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -5848,7 +5848,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Лунный геолог",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -5868,7 +5868,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Мастер-сварщик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -5888,7 +5888,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Репортёр",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -5908,7 +5908,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Саксофонист",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -5928,7 +5928,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Спасатель",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -6268,7 +6268,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Громовые уши",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -6288,7 +6288,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Дракон высокого напряжения",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -6308,7 +6308,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Плазменный разветвитель",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -6328,7 +6328,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Статический шар",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -6348,7 +6348,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Грозовой генератор",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -6368,7 +6368,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Кошка искрового разряда",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -6388,7 +6388,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Вольтовый проводник",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -6408,7 +6408,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Гончая молний",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -6428,7 +6428,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Громовые уши",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -6448,7 +6448,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дракон высокого напряжения",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -6468,7 +6468,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Плазменный разветвитель",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -6488,7 +6488,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Статический шар",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -6508,7 +6508,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Грозовой генератор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -6528,7 +6528,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Кошка искрового разряда",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -6548,7 +6548,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Вольтовый проводник",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -6568,7 +6568,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Гончая молний",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -6908,7 +6908,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Архитектор океана",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -6928,7 +6928,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель живого горна",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -6948,7 +6948,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Маэстро воздушных дорог",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -6968,7 +6968,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель зимних орбит",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -6988,7 +6988,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Зодчий горного сердца",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -7008,7 +7008,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Симфония молний",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -7028,7 +7028,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хозяин висячих садов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -7048,7 +7048,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер небесных карт",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -7068,7 +7068,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Проводник прилива",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -7088,7 +7088,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Клинок рассвета",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -7108,7 +7108,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Танцор потоков",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -7128,7 +7128,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Астроном метелей",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -7148,7 +7148,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Страж террас",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -7168,7 +7168,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дирижёр гроз",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -7188,7 +7188,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранитель теплицы",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -7208,7 +7208,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Штурман созвездий",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -7548,7 +7548,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Папоротниковый бегун",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -7568,7 +7568,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Дракон старого пня",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -7588,7 +7588,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Осенний вихрь",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -7608,7 +7608,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Грибной собиратель",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -7628,7 +7628,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мшистый валун",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -7648,7 +7648,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Ночной мотылёк",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -7668,7 +7668,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Жёлудевый садовник",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -7688,7 +7688,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Следопыт лугов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -7708,7 +7708,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Папоротниковый бегун",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -7728,7 +7728,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дракон старого пня",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -7748,7 +7748,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Осенний вихрь",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -7768,7 +7768,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Грибной собиратель",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -7788,7 +7788,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Мшистый валун",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -7808,7 +7808,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Ночной мотылёк",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -7828,7 +7828,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Жёлудевый садовник",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -7848,7 +7848,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Следопыт лугов",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -8188,7 +8188,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Белый фрак",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -8208,7 +8208,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Кремовый dinner jacket",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -8228,7 +8228,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Бордовый смокинг",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -8248,7 +8248,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Чёрный смокинг",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -8268,7 +8268,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Парадный жакет",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -8288,7 +8288,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Атласный смокинг",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -8308,7 +8308,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Смокинг с шалевым воротом",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -8328,7 +8328,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Светлый вечерний",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -8348,7 +8348,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Полосатый деловой",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -8368,7 +8368,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Бордовый двубортный",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -8388,7 +8388,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Синий двубортный",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -8408,7 +8408,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Деловая тройка",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -8428,7 +8428,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Чернильный костюм",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -8448,7 +8448,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Сливовый брючный",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -8468,7 +8468,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Тёмно-синий в полоску",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -8488,7 +8488,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Тёмный двубортный",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -8828,7 +8828,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Икона шёлкового бала",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -8848,7 +8848,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хозяин звёздной сцены",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -8868,7 +8868,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Легенда золотого салона",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -8888,7 +8888,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер красной дорожки",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -8908,7 +8908,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Маэстро оперного бала",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -8928,7 +8928,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Архитектор высокой моды",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -8948,7 +8948,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Звезда джазового вечера",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -8968,7 +8968,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Легенда вечернего салона",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -8988,7 +8988,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Жемчужный подиум",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -9008,7 +9008,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Бархатный импресарио",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -9028,7 +9028,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Светский денди",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -9048,7 +9048,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Фотограф премьеры",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -9068,7 +9068,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранитель ложи",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -9088,7 +9088,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Кутюрный силуэт",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -9108,7 +9108,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Золотой микрофон",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -9128,7 +9128,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Салонный магистр",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -9468,7 +9468,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Радиосеть",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -9488,7 +9488,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Системный архитектор",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -9508,7 +9508,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Красная команда",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -9528,7 +9528,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Ретрокодер",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -9548,7 +9548,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Серверный администратор",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -9568,7 +9568,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Приватность",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -9588,7 +9588,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Социальный инженер",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -9608,7 +9608,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Цифровой криминалист",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -9628,7 +9628,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Радиосеть",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -9648,7 +9648,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Системный архитектор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -9668,7 +9668,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Красная команда",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -9688,7 +9688,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Ретрокодер",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -9708,7 +9708,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Серверный администратор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -9728,7 +9728,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Приватность",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -9748,7 +9748,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Социальный инженер",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -9768,7 +9768,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Цифровой криминалист",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -10108,7 +10108,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Архитектор сигналов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -10128,7 +10128,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Дракон вечного хода",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -10148,7 +10148,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Янтарный автомат",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -10168,7 +10168,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Сердце мастерской",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -10188,7 +10188,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Титан мастерской",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -10208,7 +10208,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Кошка точных механизмов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -10228,7 +10228,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Сердце парового сада",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -10248,7 +10248,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Командир ремонтного цеха",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -10268,7 +10268,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хронометр дозора",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -10288,7 +10288,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Гироскоп огня",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -10308,7 +10308,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Часовой лис",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -10328,7 +10328,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Хранитель маховика",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -10348,7 +10348,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Стальной бастион",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -10368,7 +10368,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Пружинная тень",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -10388,7 +10388,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Гидравлический мастер",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -10408,7 +10408,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Страж механизмов",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -10748,7 +10748,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Командир «Атлас»",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -10768,7 +10768,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Сердце реактора",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -10788,7 +10788,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Нулевой горизонт",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -10808,7 +10808,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Осадный мастер",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -10828,7 +10828,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Крепость «Титан»",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -10848,7 +10848,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Чёрный спектр",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -10868,7 +10868,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Небесный арсенал",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -10888,7 +10888,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Архитектор победы",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -10908,7 +10908,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Бастион «Мох»",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -10928,7 +10928,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Вулкан",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -10948,7 +10948,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Полярная тень",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -10968,7 +10968,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Разлом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -10988,7 +10988,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Громовой щит",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -11008,7 +11008,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Фантом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -11028,7 +11028,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Орбитальный наводчик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -11048,7 +11048,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Магнитный страж",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -11388,7 +11388,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лазутчик крыш",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -11408,7 +11408,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Воздушный разведчик",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -11428,7 +11428,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер клинков",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -11448,7 +11448,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Дымовой тактик",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -11468,7 +11468,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Страж проходов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -11488,7 +11488,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Теневой акробат",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -11508,7 +11508,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер маскировки",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -11528,7 +11528,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Следопыт клана",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -11548,7 +11548,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Лазутчик крыш",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -11568,7 +11568,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Воздушный разведчик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -11588,7 +11588,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Мастер клинков",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -11608,7 +11608,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дымовой тактик",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -11628,7 +11628,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Страж проходов",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -11648,7 +11648,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Теневой акробат",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -11668,7 +11668,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Мастер маскировки",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -11688,7 +11688,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Следопыт клана",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -12028,7 +12028,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Парусный штурман",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -12048,7 +12048,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Глубинный угорь",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -12068,7 +12068,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Лис-крылатка",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -12088,7 +12088,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Рак-отшельник",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -12108,7 +12108,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Батискаф",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -12128,7 +12128,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан затонувших карт",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -12148,7 +12148,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Рифовый иглобрюх",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -12168,7 +12168,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Серфер прилива",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -12188,7 +12188,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Парусный штурман",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -12208,7 +12208,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Глубинный угорь",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -12228,7 +12228,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Лис-крылатка",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -12248,7 +12248,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Рак-отшельник",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -12268,7 +12268,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Батискаф",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -12288,7 +12288,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Капитан затонувших карт",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -12308,7 +12308,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Рифовый иглобрюх",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -12328,7 +12328,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Серфер прилива",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -12668,7 +12668,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Чемпион формулы",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -12688,7 +12688,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Король раллийных дорог",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -12708,7 +12708,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Маэстро бокового скольжения",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -12728,7 +12728,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Звезда картодрома",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -12748,7 +12748,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Легенда гонки на сутки",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -12768,7 +12768,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Повелитель быстрого круга",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -12788,7 +12788,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Чемпион пустынных маршрутов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -12808,7 +12808,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Обладатель кубка GT",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -12828,7 +12828,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Атака на поул",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -12848,7 +12848,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Победный спецучасток",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -12868,7 +12868,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Дымный вираж",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -12888,7 +12888,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Рекорд малого кольца",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -12908,7 +12908,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Финиш марафона",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -12928,7 +12928,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Рекорд трассы",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -12948,7 +12948,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Штурм барханов",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -12968,7 +12968,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Большой финал",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -13308,7 +13308,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Россия · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -13328,7 +13328,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "США · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -13348,7 +13348,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Китай · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -13368,7 +13368,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Япония · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -13388,7 +13388,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Канада · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -13408,7 +13408,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Франция · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -13428,7 +13428,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Германия · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -13448,7 +13448,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Италия · Открытый космос",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -13468,7 +13468,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Россия · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -13488,7 +13488,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "США · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -13508,7 +13508,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Китай · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -13528,7 +13528,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Япония · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -13548,7 +13548,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Канада · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -13568,7 +13568,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Франция · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -13588,7 +13588,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Германия · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -13608,7 +13608,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Италия · Перед выходом",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -13948,7 +13948,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель тысячи огней",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -13968,7 +13968,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер воздушных булок",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -13988,7 +13988,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Маэстро сказочных нитей",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -14008,7 +14008,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель времени леса",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -14028,7 +14028,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан лунного пруда",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -14048,7 +14048,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Мастер сказочных стежков",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -14068,7 +14068,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Хранитель облачных садов",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -14088,7 +14088,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Доставщик счастливых вестей",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -14108,7 +14108,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Праздник светлячков",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -14128,7 +14128,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Небесная пекарня",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -14148,7 +14148,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Театр чудес",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -14168,7 +14168,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Часы листопада",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -14188,7 +14188,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Переправа чудес",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -14208,7 +14208,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Портной радуги",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -14228,7 +14228,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Сад над деревней",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -14248,7 +14248,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Почта дальних звёзд",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -14588,7 +14588,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · СССР",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -14608,7 +14608,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · США",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -14628,7 +14628,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Гауптман · Германия",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -14648,7 +14648,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · Франция",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -14668,7 +14668,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · Польша",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -14688,7 +14688,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · Британия",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -14708,7 +14708,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · Австралия",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -14728,7 +14728,7 @@
     "category": "pet",
     "rarity": "red",
     "name": "Капитан · Италия",
-    "price": 5000,
+    "price": 2000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -14748,7 +14748,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Зимний дозор",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "bunny",
@@ -14768,7 +14768,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Штурм укреплений",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "dragon",
@@ -14788,7 +14788,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Белый след",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "fox",
@@ -14808,7 +14808,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Белый купол",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hamster",
@@ -14828,7 +14828,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Снежный заслон",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "hippo",
@@ -14848,7 +14848,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Ночной рейд",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "kitten",
@@ -14868,7 +14868,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Городской заслон",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "piglet",
@@ -14888,7 +14888,7 @@
     "category": "pet",
     "rarity": "gold",
     "name": "Зимняя переправа",
-    "price": 2000,
+    "price": 5000,
     "definition": {
       "renderer_key": "pet-collection-v1",
       "species": "puppy",
@@ -15080,8 +15080,8 @@
     "id": "sound_pack-classic-gold",
     "category": "sound_pack",
     "rarity": "gold",
-    "name": "Набор звуков · мифический",
-    "price": 400,
+    "name": "Набор звуков · легендарный",
+    "price": 1000,
     "definition": {
       "renderer_key": "sound_pack-classic-gold",
       "animated": false,
@@ -15106,8 +15106,8 @@
     "id": "sound_pack-classic-red",
     "category": "sound_pack",
     "rarity": "red",
-    "name": "Набор звуков · легендарный",
-    "price": 1000,
+    "name": "Набор звуков · мифический",
+    "price": 400,
     "definition": {
       "renderer_key": "sound_pack-classic-red",
       "animated": false,
@@ -15118,7 +15118,7 @@
   {
     "id": "theme-aura-amethyst-dream",
     "category": "theme",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Аметистовый сон",
     "price": 400,
     "definition": {
@@ -15132,7 +15132,7 @@
   {
     "id": "theme-aura-apple-maniac",
     "category": "theme",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Яблочный Маньяк",
     "price": 1000,
     "definition": {
@@ -15188,7 +15188,7 @@
   {
     "id": "theme-aura-edo",
     "category": "theme",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Сны Эдо",
     "price": 1000,
     "definition": {
@@ -15202,7 +15202,7 @@
   {
     "id": "theme-aura-firefly-grove",
     "category": "theme",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Лес светлячков",
     "price": 400,
     "definition": {
@@ -15230,7 +15230,7 @@
   {
     "id": "theme-aura-ink-dragon",
     "category": "theme",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Тушь и пепел",
     "price": 1000,
     "definition": {
@@ -15258,7 +15258,7 @@
   {
     "id": "theme-aura-moon-lagoon",
     "category": "theme",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Лунная лагуна",
     "price": 400,
     "definition": {
@@ -15272,7 +15272,7 @@
   {
     "id": "theme-aura-neon-cyberpunk",
     "category": "theme",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Неоновый Киберпанк",
     "price": 1000,
     "definition": {
@@ -15314,7 +15314,7 @@
   {
     "id": "theme-aura-pink-tenderness",
     "category": "theme",
-    "rarity": "red",
+    "rarity": "gold",
     "name": "Розовая Нежность",
     "price": 1000,
     "definition": {
@@ -15356,7 +15356,7 @@
   {
     "id": "theme-aura-polar-aurora",
     "category": "theme",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Полярное сияние",
     "price": 400,
     "definition": {
@@ -15398,7 +15398,7 @@
   {
     "id": "theme-aura-stardust",
     "category": "theme",
-    "rarity": "gold",
+    "rarity": "red",
     "name": "Звёздная пыль",
     "price": 400,
     "definition": {
