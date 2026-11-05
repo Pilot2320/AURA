@@ -3,9 +3,9 @@ defmodule Core.ReleaseCatalog do
   import Core.EconomyDB
 
   @cases [
-    {"basic", "Мэйк ап", 50, false, %{"blue" => 40, "pink" => 30, "gold" => 20, "red" => 10}},
-    {"pets", "Первый друг", 50, true, %{"blue" => 65, "pink" => 25, "gold" => 10}},
-    {"premium", "Легендарный спутник", 500, true, %{"gold" => 70, "red" => 30}}
+    {"basic", "Мэйк ап", 50, false, %{"blue" => 40, "pink" => 30, "red" => 20, "gold" => 10}},
+    {"pets", "Первый друг", 50, true, %{"blue" => 65, "pink" => 25, "red" => 10}},
+    {"premium", "Легендарный спутник", 500, true, %{"red" => 70, "gold" => 30}}
   ]
 
   def items do

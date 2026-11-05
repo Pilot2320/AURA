@@ -13,7 +13,7 @@ for (const file of fs.readdirSync(target))
     fs.writeFileSync(name, fs.readFileSync(name, 'utf8').replace(/\?v=\d+/g, ''))
   }
 // Runtime adapter follows #61. Original delivery remains unchanged for provenance.
-const rarity = { rare: 'blue', epic: 'pink', mythic: 'gold', legendary: 'red' }
+const rarity = { rare: 'blue', epic: 'pink', mythic: 'red', legendary: 'gold' }
 const themes = JSON.parse(fs.readFileSync(path.join(target, 'catalog.json'), 'utf8'))
 for (const theme of themes) theme.shopRarity = rarity[theme.rarity]
 fs.writeFileSync(path.join(target, 'catalog.json'), JSON.stringify(themes))
