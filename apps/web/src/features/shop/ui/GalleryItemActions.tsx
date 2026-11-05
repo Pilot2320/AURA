@@ -82,6 +82,7 @@ export function GalleryItemActions({
         insufficient ||
         !wallet.data ||
         wallet.isError ||
+        wallet.isFetching ||
         unverified ||
         catalog.isFetching ||
         catalog.isError
@@ -186,13 +187,21 @@ export function GalleryItemActions({
                 «{confirm.item.name}» · {confirm.item.price.toLocaleString('ru-RU')} Ауронов.
               </p>
               <p>
-                {wallet.data
-                  ? `Баланс — ${wallet.data.balance.toLocaleString('ru-RU')} Ауронов.`
-                  : wallet.isError
-                    ? 'Не удалось загрузить баланс.'
-                    : 'Загружаем баланс…'}
+                {wallet.isError
+                  ? 'Не удалось загрузить баланс.'
+                  : wallet.isFetching
+                    ? 'Обновление баланса…'
+                    : wallet.data
+                      ? `Баланс — ${wallet.data.balance.toLocaleString('ru-RU')} Ауронов.`
+                      : 'Загрузка баланса…'}
               </p>
               {wallet.isError && <Button onClick={() => void wallet.refetch()}>Обновить баланс</Button>}
+              {wallet.data && !wallet.isError && (
+                <p>
+                  {insufficient ? 'Не хватает' : 'После списания'} —{' '}
+                  {Math.abs(wallet.data.balance - confirm.item.price).toLocaleString('ru-RU')} Ауронов.
+                </p>
+              )}
               {changed && (
                 <p role="alert">
                   Товар обновился. Для покупки нужно заново выбрать предмет с актуальной ценой.
@@ -226,7 +235,12 @@ export function GalleryItemActions({
                 !!changed ||
                 !!insufficient ||
                 (confirm.kind === 'purchase' &&
-                  (!wallet.data || wallet.isError || !!unverified || catalog.isFetching || catalog.isError))
+                  (!wallet.data ||
+                    wallet.isError ||
+                    wallet.isFetching ||
+                    !!unverified ||
+                    catalog.isFetching ||
+                    catalog.isError))
               }
               onClick={submit}
             >

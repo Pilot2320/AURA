@@ -1,3 +1,4 @@
+export { sameOffer } from './model/gallery'
 export { GalleryItemActions } from './ui/GalleryItemActions'
 export { PackPreview } from './ui/PackPreview'
 export { PublicEquipment } from './ui/PublicEquipment'

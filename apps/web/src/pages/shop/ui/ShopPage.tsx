@@ -29,7 +29,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { PackPreview, ShopCategories, ShopDialog, ShopNavigation } from '@/features/shop'
+import { PackPreview, ShopCategories, ShopDialog, ShopNavigation, sameOffer } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -186,8 +186,26 @@ function ShopContent({ uid }: { uid: string }) {
   const changeTab = (value: 'catalog' | 'cases' | 'inventory') => {
     void navigate({ to: '/shop', search: { tab: value } })
   }
+  const payment = confirm && confirm.kind !== 'equip' ? confirm.item : null
+  const currentOffer =
+    confirm?.kind === 'case'
+      ? catalog.data?.cases.find((item) => item.id === confirm.item.id)
+      : items.find((item) => item.id === payment?.id)
+  const offerChanged = !!payment && !sameOffer(currentOffer, payment)
+  const insufficient = !!payment && wallet.data !== undefined && wallet.data.balance < payment.price
+  const unverified = !!payment && wallet.data !== undefined && !wallet.data.verified
+  const paymentBlocked =
+    !!payment &&
+    (!wallet.data ||
+      wallet.isError ||
+      wallet.isFetching ||
+      catalog.isError ||
+      catalog.isFetching ||
+      offerChanged ||
+      insufficient ||
+      unverified)
   const confirmAction = () => {
-    if (!confirm || locked) return
+    if (!confirm || locked || paymentBlocked) return
     if (confirm.kind === 'purchase')
       operation.start(
         uid,
@@ -212,12 +230,6 @@ function ShopContent({ uid }: { uid: string }) {
       )
     setConfirm(null)
   }
-  const insufficient =
-    !!confirm &&
-    confirm.kind !== 'equip' &&
-    wallet.data !== undefined &&
-    wallet.data.balance < confirm.item.price
-
   const filterControls = (
     <div className="shop-filter-tools">
       <ShopCategories value={category} onChange={(category) => changeFilters({ category })} />
@@ -700,7 +712,7 @@ function ShopContent({ uid }: { uid: string }) {
         <ShopDialog
           title={
             confirm.kind === 'purchase'
-              ? 'Добавить в коллекцию?'
+              ? 'Купить предмет?'
               : confirm.kind === 'case'
                 ? confirm.item.name
                 : confirm.remove
@@ -752,10 +764,75 @@ function ShopContent({ uid }: { uid: string }) {
             </>
           )}
           {confirm.kind !== 'equip' && (
-            <div className="shop-confirm-price">
-              <span>Стоимость</span>
-              <b>{confirm.item.price.toLocaleString('ru-RU')} Ауронов</b>
-            </div>
+            <>
+              <dl className="shop-confirm-price">
+                <div>
+                  <dt>Стоимость</dt>
+                  <dd>{confirm.item.price.toLocaleString('ru-RU')} Ауронов</dd>
+                </div>
+                <div>
+                  <dt>Баланс</dt>
+                  <dd>
+                    {wallet.data && !wallet.isError
+                      ? `${wallet.data.balance.toLocaleString('ru-RU')} Ауронов`
+                      : '—'}
+                  </dd>
+                </div>
+                {wallet.data && !wallet.isError && (
+                  <div data-shortfall={insufficient || undefined}>
+                    <dt>{insufficient ? 'Не хватает' : 'После списания'}</dt>
+                    <dd>
+                      {Math.abs(wallet.data.balance - confirm.item.price).toLocaleString('ru-RU')} Ауронов
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {wallet.isFetching && (
+                <p className="shop-note" role="status">
+                  Обновление баланса…
+                </p>
+              )}
+              {catalog.isFetching && !wallet.isFetching && (
+                <p className="shop-note" role="status">
+                  Проверка цены и наличия…
+                </p>
+              )}
+              {wallet.isError && (
+                <div role="alert">
+                  <p className="shop-note">Не удалось загрузить баланс.</p>
+                  <Button size="sm" onClick={() => void wallet.refetch()}>
+                    Обновить баланс
+                  </Button>
+                </div>
+              )}
+              {catalog.isError ? (
+                <div role="alert">
+                  <p className="shop-note">Не удалось проверить цену и наличие.</p>
+                  <Button size="sm" loading={catalog.isFetching} onClick={() => void catalog.refetch()}>
+                    Обновить каталог
+                  </Button>
+                </div>
+              ) : offerChanged ? (
+                <p role="alert" className="shop-note">
+                  Предложение изменилось. Для продолжения нужно закрыть окно и заново выбрать предмет или
+                  кейс.
+                </p>
+              ) : null}
+              {unverified && (
+                <div role="alert">
+                  <p className="shop-note">Для покупки требуется подтверждение почты.</p>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setConfirm(null)
+                      settings.openUser('account')
+                    }}
+                  >
+                    Открыть настройки аккаунта
+                  </Button>
+                </div>
+              )}
+            </>
           )}
           {confirm.kind === 'case' && (
             <p className="shop-note">
@@ -764,16 +841,21 @@ function ShopContent({ uid }: { uid: string }) {
             </p>
           )}
           {insufficient && (
-            <p role="alert" className="shop-note">
-              Недостаточно Ауронов. Задания и текущий баланс — в кошельке.
-            </p>
+            <div role="alert">
+              <p className="shop-note">Недостаточно Ауронов.</p>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setConfirm(null)
+                  settings.openUser('wallet')
+                }}
+              >
+                Кошелёк и задания
+              </Button>
+            </div>
           )}
           <div className="shop-actions">
-            <Button
-              variant="primary"
-              disabled={locked || insufficient || (confirm.kind !== 'equip' && !wallet.data)}
-              onClick={confirmAction}
-            >
+            <Button variant="primary" disabled={locked || paymentBlocked} onClick={confirmAction}>
               {confirm.kind === 'purchase'
                 ? 'Подтвердить покупку'
                 : confirm.kind === 'case'
