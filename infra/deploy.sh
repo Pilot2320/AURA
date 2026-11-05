@@ -12,6 +12,7 @@ cd "$APP_DIR"
 echo "==> Fetching origin/main..."
 git fetch origin main
 git reset --hard origin/main
+echo "==> Checked out commit: $(git rev-parse --short HEAD) - $(git log -1 --pretty=%s)"
 
 # 2. Ensure secrets symlinks
 echo "==> Verifying secrets symlinks..."
