@@ -24,7 +24,9 @@ export function ShopNavigation({ active, manageShop = false }: { active: Section
       </nav>
       <details className="shop-navigation__galleries" open={gallery || undefined}>
         <summary>Галереи и примерка</summary>
-        <p>Рассмотри рисунки и движения. Покупка — в каталоге, надевание — в «Моих предметах».</p>
+        <p>
+          Рассмотри рисунки и движения. Купить доступный образ или надеть свой можно прямо в окне просмотра.
+        </p>
         <nav aria-label="Галереи предпросмотра">
           <Link to="/shop/appearance" aria-current={active === 'appearance' ? 'page' : undefined}>
             Темы, рамки и аватары

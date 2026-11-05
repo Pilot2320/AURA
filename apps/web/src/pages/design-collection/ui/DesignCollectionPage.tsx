@@ -6,7 +6,7 @@ import { useSession } from '@/entities/session'
 import { rarityNames, shopQueries } from '@/entities/shop'
 import { type DesignItem, designItems } from '@/entities/shop/lib/designs'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
-import { ShopDialog, ShopNavigation } from '@/features/shop'
+import { GalleryItemActions, ShopDialog, ShopNavigation } from '@/features/shop'
 import { useThemePreview } from '@/shared/themes/preview'
 import { Button, Field, GlassPanel, Icon, Segmented, Select } from '@/shared/ui'
 import { ProfileArt } from '@/shared/ui/aura-profile/ProfileArt'
@@ -154,7 +154,8 @@ function DesignContent({ uid }: { uid: string }) {
             )}
           </div>
           <p className="shop-note">
-            Примерка не меняет покупки и экипировку. Надеть можно предметы из настоящего магазина.
+            Открой образ для примерки, покупки или надевания. Примерка темы действует до её завершения или
+            выхода из галереи.
           </p>
           <div className="design-grid">
             {listed.slice(page * 24, page * 24 + 24).map((item) => (
@@ -271,7 +272,7 @@ function DesignContent({ uid }: { uid: string }) {
             </>
           ) : (
             <>
-              {selected.category && (
+              {cap.data?.manageShop && selected.category && (
                 <p className="shop-note">
                   {published
                     ? published.enabled
@@ -284,6 +285,13 @@ function DesignContent({ uid }: { uid: string }) {
                         : 'Этот образ пока не опубликован в магазине.'}
                 </p>
               )}
+              <GalleryItemActions
+                uid={uid}
+                onClose={close}
+                matches={(item) =>
+                  item.category === selected.category && item.definition.renderer_key === selected.rendererKey
+                }
+              />
               {cap.data?.manageShop && admin.isError && (
                 <Button onClick={() => void admin.refetch()}>Повторить загрузку управления</Button>
               )}
@@ -297,15 +305,6 @@ function DesignContent({ uid }: { uid: string }) {
                   >
                     Примерить тему
                   </Button>
-                )}
-                {published?.enabled && (
-                  <Link
-                    to="/shop"
-                    search={{ tab: 'catalog', q: published.name }}
-                    className="btn btn--primary btn--md"
-                  >
-                    Открыть магазин
-                  </Link>
                 )}
                 {published && cap.data?.manageShop && (
                   <Link to="/shop/manage" className="btn btn--secondary btn--md">

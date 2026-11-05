@@ -17,7 +17,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { ShopDialog, ShopNavigation } from '@/features/shop'
+import { GalleryItemActions, ShopDialog, ShopNavigation } from '@/features/shop'
 import { Button, Field, GlassPanel, Icon, Select } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
 import { TopBarActions } from '@/widgets/top-bar'
@@ -121,8 +121,8 @@ function CollectionContent({ uid }: { uid: string }) {
             </p>
           )}
           <p className="shop-note">
-            Предпросмотр доступен всем игрокам. Купить и надеть можно предметы, опубликованные в магазине.
-            Выбор здесь не меняет твою экипировку.
+            Открой образ, чтобы рассмотреть движения, проверить цену и купить его. Купленного питомца можно
+            надеть в том же окне.
           </p>
           <div className="collection-filters">
             <Select
@@ -315,53 +315,42 @@ function CollectionContent({ uid }: { uid: string }) {
               </div>
             </>
           ) : (
-            <div className="shop-actions">
-              {cap.data?.manageShop && admin.isError && (
-                <p className="shop-note" role="alert">
-                  Не удалось загрузить каталог для управления.{' '}
-                  <button type="button" className="shop-text-button" onClick={() => void admin.refetch()}>
-                    Повторить
-                  </button>
-                </p>
-              )}
-              {published?.enabled ? (
-                <Link
-                  to="/shop"
-                  search={{ tab: 'catalog', q: published.name }}
-                  className="btn btn--primary btn--md"
-                  onClick={() => setSelected(null)}
-                >
-                  Открыть магазин
-                </Link>
-              ) : (
-                <p className="shop-note">
-                  {catalog.isPending
-                    ? 'Проверяем магазин…'
-                    : catalog.isError
-                      ? 'Не удалось проверить наличие в магазине.'
-                      : published
-                        ? 'Продажа этого образа приостановлена.'
-                        : 'Этот образ пока не опубликован в магазине.'}
-                </p>
-              )}
-              {cap.data?.manageShop && !published && (
-                <Button
-                  disabled={locked || !admin.data || admin.isFetching}
-                  onClick={() => {
-                    setPublish(true)
-                    setName(selected.name)
-                    setPrice('')
-                  }}
-                >
-                  Добавить в магазин
-                </Button>
-              )}
-              {cap.data?.manageShop && published && (
-                <Link to="/shop/manage" className="btn btn--secondary btn--md">
-                  Управление товаром
-                </Link>
-              )}
-            </div>
+            <>
+              <GalleryItemActions
+                uid={uid}
+                matches={(item) =>
+                  item.category === 'pet' && collectionFromDefinition(item.definition)?.id === selected.id
+                }
+                onClose={() => setSelected(null)}
+              />
+              <div className="shop-actions">
+                {cap.data?.manageShop && admin.isError && (
+                  <p className="shop-note" role="alert">
+                    Не удалось загрузить каталог для управления.{' '}
+                    <button type="button" className="shop-text-button" onClick={() => void admin.refetch()}>
+                      Повторить
+                    </button>
+                  </p>
+                )}
+                {cap.data?.manageShop && !published && (
+                  <Button
+                    disabled={locked || !admin.data || admin.isFetching}
+                    onClick={() => {
+                      setPublish(true)
+                      setName(selected.name)
+                      setPrice('')
+                    }}
+                  >
+                    Добавить в магазин
+                  </Button>
+                )}
+                {cap.data?.manageShop && published && (
+                  <Link to="/shop/manage" className="btn btn--secondary btn--md">
+                    Управление товаром
+                  </Link>
+                )}
+              </div>
+            </>
           )}
         </ShopDialog>
       )}

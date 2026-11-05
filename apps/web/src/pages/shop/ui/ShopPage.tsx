@@ -2,6 +2,7 @@ import {
   type EquippedItem,
   type InventoryItem,
   type ShopCase,
+  type ShopCategory,
   type ShopItem,
   type ShopRarity,
   shopCategories,
@@ -9,7 +10,7 @@ import {
 } from '@aura/contracts'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
@@ -28,7 +29,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { PackPreview, ShopDialog, ShopNavigation } from '@/features/shop'
+import { PackPreview, ShopCategories, ShopDialog, ShopNavigation } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -117,8 +118,16 @@ function ShopContent({ uid }: { uid: string }) {
   const pending = usePendingIntent(uid)
   const storageError = useIntentStorageError()
   const [confirm, setConfirm] = useState<Confirmation | null>(null)
+  const inventoryHeading = useRef<HTMLHeadingElement>(null)
   const changeFilters = (patch: Partial<typeof filters>) => {
     void navigate({ to: '/shop', search: { ...filters, ...patch }, replace: true })
+  }
+  const chooseSlot = (category: ShopCategory) => {
+    changeFilters({ category, q: '', rarity: 'all', collection: 'all', filter: 'all' })
+    requestAnimationFrame(() => {
+      inventoryHeading.current?.scrollIntoView({ block: 'start' })
+      inventoryHeading.current?.focus({ preventScroll: true })
+    })
   }
   const filtered =
     !!search ||
@@ -214,6 +223,7 @@ function ShopContent({ uid }: { uid: string }) {
 
   const filterControls = (
     <>
+      <ShopCategories value={category} onChange={(category) => changeFilters({ category })} />
       {tab !== 'cases' && (
         <div className="shop-filters">
           <label className="shop-search">
@@ -226,15 +236,6 @@ function ShopContent({ uid }: { uid: string }) {
               onChange={(e) => changeFilters({ q: e.target.value })}
             />
           </label>
-          <Select
-            aria-label="Категория"
-            value={category}
-            onChange={(category) => changeFilters({ category })}
-            options={[
-              { value: 'all', label: 'Все категории' },
-              ...activeShopCategories.map((value) => ({ value, label: categoryNames[value] })),
-            ]}
-          />
           <Select
             aria-label="Редкость"
             value={rarity}
@@ -553,9 +554,17 @@ function ShopContent({ uid }: { uid: string }) {
                               >
                                 Снять
                               </Button>
+                              <Button size="sm" variant="ghost" onClick={() => chooseSlot(slot)}>
+                                Заменить
+                              </Button>
                             </>
                           ) : (
-                            <span className="shop-slot__empty">Не выбрано</span>
+                            <>
+                              <span className="shop-slot__empty">Не выбрано</span>
+                              <Button size="sm" variant="ghost" onClick={() => chooseSlot(slot)}>
+                                Выбрать
+                              </Button>
+                            </>
                           )}
                         </div>
                       )
@@ -583,7 +592,9 @@ function ShopContent({ uid }: { uid: string }) {
                     />
                   </div>
                   <div className="shop-section-head">
-                    <h2>Мой инвентарь</h2>
+                    <h2 ref={inventoryHeading} tabIndex={-1}>
+                      Мой инвентарь
+                    </h2>
                     <span>Загружено {allInventory.length}</span>
                   </div>
                   {filterControls}
@@ -645,14 +656,25 @@ function ShopContent({ uid }: { uid: string }) {
                     <div className="shop-empty">
                       <Icon name="gem" size={30} />
                       <p>
-                        {allInventory.length || partialInventory
-                          ? 'По этим фильтрам ничего не нашлось.'
-                          : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
+                        {partialInventory
+                          ? 'Среди загруженных предметов совпадений нет. Загрузи следующую часть инвентаря ниже.'
+                          : allInventory.length
+                            ? 'По этим фильтрам ничего не нашлось.'
+                            : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
                       </p>
                       {filtered ? (
                         <Button onClick={resetFilters}>Сбросить фильтры</Button>
                       ) : (
                         <Button onClick={() => changeTab('catalog')}>Открыть магазин</Button>
+                      )}
+                      {category !== 'all' && !partialInventory && (
+                        <Link
+                          to="/shop"
+                          search={{ tab: 'catalog', category }}
+                          className="btn btn--secondary btn--md"
+                        >
+                          Посмотреть эту категорию в магазине
+                        </Link>
                       )}
                     </div>
                   )}
