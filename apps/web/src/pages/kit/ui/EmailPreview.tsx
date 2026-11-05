@@ -38,7 +38,7 @@ const options = (Object.keys(templates) as TemplateKey[]).map((value) => ({
 export function EmailPreview() {
   const [key, setKey] = useState<TemplateKey>('verify-email')
   return (
-    <GlassPanel as="section" corners className="kit__card kit__emails glass-volume">
+    <GlassPanel as="section" className="kit__card kit__emails glass-volume">
       <div className="kit__title">
         <span className="kit__letter">@</span>
         <h2>Письма</h2>

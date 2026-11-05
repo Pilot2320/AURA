@@ -4,7 +4,7 @@ import { economyKeys } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import { linkSteam, steamHours, steamQueries, unlinkSteam } from '@/entities/steam'
 import { ApiError } from '@/shared/api'
-import { useSettingsNav } from '@/shared/lib/settings'
+import { useSettingsDraft, useSettingsNav } from '@/shared/lib/settings'
 import { Button, Field, Icon, Select, SettingsGroup } from '@/shared/ui'
 import { type SteamDraft, steamDraft } from '../model/draft'
 import './Steam.css'
@@ -180,6 +180,7 @@ export function SteamSettings() {
     e.preventDefault()
     if (valid && dirty && !operation.isPending) operation.mutate(false)
   }
+  useSettingsDraft('Ссылка и видимость Steam', dirty, operation.isPending)
   return (
     <div className="steam-settings">
       <SettingsGroup

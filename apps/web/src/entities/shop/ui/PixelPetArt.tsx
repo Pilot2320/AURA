@@ -2,9 +2,9 @@ import type { ItemDefinition } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance-settings/model'
-import { usePageVisible } from '@/features/pet/model/usePetEnvironment'
 import { validateProject } from '@/shared/lib/petProject'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
+import { useElementVisible, usePageVisible } from '@/shared/lib/useVisibility'
 import { pixelResources } from '../lib/pixelResources'
 import type { PetMood } from './PetArt'
 
@@ -12,21 +12,26 @@ export function PixelPetArt({
   definition,
   animate,
   mood,
+  grounded = false,
 }: {
   definition: ItemDefinition
   animate: boolean
   mood: PetMood
+  grounded?: boolean
 }) {
   const resource = pixelResources(definition)
   const mode = useAppearance((s) => s.motion)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const visible = usePageVisible()
-  const playing = animate && visible && mode !== 'reduced' && !(mode === 'system' && reduced)
+  const element = useRef<HTMLSpanElement>(null)
+  const allowed = animate && mode !== 'reduced' && !(mode === 'system' && reduced)
+  const inView = useElementVisible(element, allowed || grounded)
+  const playing = allowed && visible && inView
   const canvas = useRef<HTMLCanvasElement>(null)
   const [painted, setPainted] = useState(false)
   const project = useQuery({
     queryKey: ['pet-publication', resource?.project],
-    enabled: !!resource && playing,
+    enabled: !!resource && visible && inView && (allowed || grounded),
     staleTime: Infinity,
     gcTime: 60_000,
     retry: false,
@@ -39,6 +44,9 @@ export function PixelPetArt({
       return validateProject(JSON.parse(text))
     },
   })
+  const groundRow =
+    project.data?.animations.idle[0]?.grid.findLastIndex((row) => row.some((color) => color !== null)) ?? 35
+  const groundOffset = grounded && groundRow >= 0 ? ((35 - groundRow) / 36) * 100 : 0
   useEffect(() => {
     setPainted(false)
     const p = project.data,
@@ -70,8 +78,16 @@ export function PixelPetArt({
   if (!resource) return <span role="status">Рисунок недоступен</span>
   return (
     <span
+      ref={element}
       className="pixel-pet-art"
-      style={{ position: 'relative', display: 'block', width: '100%', height: '100%' }}
+      style={{
+        position: 'relative',
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        translate: `0 ${groundOffset}%`,
+        visibility: grounded && !project.data && !project.isError ? 'hidden' : undefined,
+      }}
     >
       <img
         className="pet-art"

@@ -54,7 +54,7 @@ function HudPanel() {
   const participantIds = dm && roomIds.length > 0 ? roomIds : session.participantIds
   const speaker = users.get(speakingIds[0] ?? '')
   return (
-    <GlassPanel as="section" corners className="hud" aria-label="Голосовой канал">
+    <GlassPanel as="section" className="hud" aria-label="Голосовой канал">
       <div className="hud__lobby">
         {session.guildId ? (
           <Link

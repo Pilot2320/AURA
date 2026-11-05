@@ -1,7 +1,7 @@
 import type { EquippedItem, ShopAuditEntry, ShopCatalog, ShopInventory } from '@aura/contracts'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { http } from '@/shared/api'
-import { validCatalog, validEquipped, validInventory } from '../lib/catalog'
+import { validCatalog, validEquipped, validInventory } from '../lib/validation'
 
 export const shopKeys = {
   capabilities: (uid: string) => ['shop', uid, 'capabilities'] as const,

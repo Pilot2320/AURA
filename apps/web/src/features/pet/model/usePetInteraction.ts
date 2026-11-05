@@ -1,7 +1,8 @@
 import type { EquippedItem, ShopItem } from '@aura/contracts'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { collectionSkin, collectionUrl, knownRenderer, type PetMood } from '@/entities/shop'
+import type { validCollectionRig } from '@/entities/shop/lib/collectionRig'
 import { voiceQueries } from '@/entities/voice'
 import { useAppearance } from '@/features/appearance-settings'
 import { useNotifyPrefs } from '@/features/notification-settings'
@@ -12,6 +13,7 @@ import { usePageVisible } from './usePetEnvironment'
 
 type PetItem = Pick<ShopItem | EquippedItem, 'category' | 'rarity' | 'definition'>
 export function usePetInteraction(item: PetItem, active = true) {
+  const queryClient = useQueryClient()
   const renderer = knownRenderer(item)
   const mode = useAppearance((s) => s.motion)
   const systemReduced = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -59,8 +61,8 @@ export function usePetInteraction(item: PetItem, active = true) {
     clickTimer.current = undefined
   }
   useEffect(() => {
-    // Reset the reaction at every visibility/audio boundary, including a call ending.
-    if (!active || !visible || blocked) audio.current?.abort()
+    // Visibility boundaries reset the gesture and release any playing audio.
+    if (!active || !visible) audio.current?.abort()
     clearTimeout(clickTimer.current)
     clickTimer.current = undefined
     clearTimeout(moodTimer.current)
@@ -72,14 +74,25 @@ export function usePetInteraction(item: PetItem, active = true) {
       clearTimeout(moodTimer.current)
       audio.current?.abort()
     }
-  }, [active, visible, blocked])
+  }, [active, visible])
+  useEffect(() => {
+    if (!blocked) return
+    audio.current?.abort()
+    setLoadingVoice(false)
+    setMood((current) => (current === 'voice' ? 'idle' : current))
+  }, [blocked])
   const react = (next: PetMood) => {
     if (!active || !visible) return
     cancelClick()
     clearTimeout(moodTimer.current)
     setMood(next)
     setReaction((value) => value + 1)
-    moodTimer.current = setTimeout(() => setMood('idle'), 900)
+    const rig = renderer?.collection
+      ? queryClient.getQueryData<ReturnType<typeof validCollectionRig>>(['pet-art', renderer.collection])
+      : undefined
+    const action = next === 'jump' || next === 'land' ? next : 'pet'
+    const duration = Math.max(900, (rig?.motion.actions[action].duration ?? 0) * 1000)
+    moodTimer.current = setTimeout(() => setMood('idle'), duration)
   }
   const pet = () => {
     setNotice('')

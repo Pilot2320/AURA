@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 import { authApi, useSession } from '@/entities/session'
 import { ApiError } from '@/shared/api'
+import { useSettingsDraft, useSettingsExit } from '@/shared/lib/settings'
 import { Button, Field, OtpInput, SettingsGroup, SettingsRow, Switch, toast } from '@/shared/ui'
 import { useLogout } from '../model/useAuth'
 import { useLoginTwoFactor } from '../model/useLoginTwoFactor'
@@ -16,6 +17,7 @@ const fieldError = (err: unknown, field: string) =>
 
 /** Смена почты: новый адрес и пароль → код на новый адрес → почта сменилась, сеанс обновился */
 function ChangeEmail() {
+  const accountId = useSession((state) => state.user?.id)
   const qc = useQueryClient()
   const signIn = useSession((s) => s.signIn)
   const [open, setOpen] = useState(false)
@@ -46,6 +48,7 @@ function ChangeEmail() {
   const verify = useMutation({
     mutationFn: (value: string) => authApi.verify({ challengeId: challenge?.challengeId ?? '', code: value }),
     onSuccess: (result) => {
+      if (useSession.getState().user?.id !== accountId) return
       if (result.status === 'ok') signIn(result)
       void qc.invalidateQueries({ queryKey: ['users'] })
       toast({ tone: 'success', title: 'Почта изменена', description: email.trim() })
@@ -60,6 +63,20 @@ function ChangeEmail() {
       setAttempt((n) => n + 1)
     },
   })
+
+  useSettingsDraft(
+    'Смена почты',
+    open && (!!email || !!password || !!code || !!challenge),
+    start.isPending || verify.isPending,
+  )
+  const cancel = () => {
+    setOpen(false)
+    setEmail('')
+    setPassword('')
+    setCode('')
+    setChallenge(undefined)
+    setError({})
+  }
 
   if (!open) {
     return (
@@ -85,11 +102,24 @@ function ChangeEmail() {
           autoFocus
         />
         <span className="account-set__actions">
-          <Button size="sm" variant="ghost" onClick={() => void authApi.resend(challenge.challengeId)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={verify.isPending}
+            onClick={() => void authApi.resend(challenge.challengeId)}
+          >
             Отправить ещё раз
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setChallenge(undefined)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={verify.isPending}
+            onClick={() => setChallenge(undefined)}
+          >
             Назад
+          </Button>
+          <Button size="sm" variant="ghost" disabled={verify.isPending} onClick={cancel}>
+            Отменить смену почты
           </Button>
         </span>
       </div>
@@ -108,6 +138,7 @@ function ChangeEmail() {
         autoComplete="email"
         placeholder="name@example.com"
         value={email}
+        disabled={start.isPending}
         onChange={(e) => setEmail(e.target.value)}
         error={error.email}
         attempt={attempt}
@@ -118,12 +149,13 @@ function ChangeEmail() {
         type="password"
         autoComplete="current-password"
         value={password}
+        disabled={start.isPending}
         onChange={(e) => setPassword(e.target.value)}
         error={error.password}
         attempt={attempt}
       />
       <span className="account-set__actions">
-        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+        <Button size="sm" variant="ghost" disabled={start.isPending} onClick={cancel}>
           Отмена
         </Button>
         <Button type="submit" size="sm" variant="primary" loading={start.isPending}>
@@ -136,6 +168,7 @@ function ChangeEmail() {
 
 /** Смена пароля: остальные сеансы сервис завершает сам */
 function ChangePassword() {
+  const accountId = useSession((state) => state.user?.id)
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [error, setError] = useState<{ current?: string; next?: string }>({})
@@ -143,6 +176,7 @@ function ChangePassword() {
   const change = useMutation({
     mutationFn: () => authApi.changePassword(current, next),
     onSuccess: () => {
+      if (useSession.getState().user?.id !== accountId) return
       toast({
         tone: 'success',
         title: 'Пароль изменён',
@@ -170,6 +204,7 @@ function ChangePassword() {
     }
     change.mutate()
   }
+  useSettingsDraft('Смена пароля', !!current || !!next, change.isPending)
   return (
     <form className="account-set__password" onSubmit={submit}>
       <Field
@@ -177,6 +212,7 @@ function ChangePassword() {
         type="password"
         autoComplete="current-password"
         value={current}
+        disabled={change.isPending}
         onChange={(e) => setCurrent(e.target.value)}
         error={error.current}
         attempt={attempt}
@@ -186,6 +222,7 @@ function ChangePassword() {
         type="password"
         autoComplete="new-password"
         value={next}
+        disabled={change.isPending}
         onChange={(e) => setNext(e.target.value)}
         error={error.next}
         attempt={attempt}
@@ -193,12 +230,26 @@ function ChangePassword() {
       <Button type="submit" variant="primary" loading={change.isPending} disabled={!current || !next}>
         Сменить пароль
       </Button>
+      {(current || next) && (
+        <Button
+          variant="ghost"
+          disabled={change.isPending}
+          onClick={() => {
+            setCurrent('')
+            setNext('')
+            setError({})
+          }}
+        >
+          Отменить изменения
+        </Button>
+      )}
     </form>
   )
 }
 
 /** Удаление аккаунта: подтверждение паролем; капитану клана сервис не даст (409) */
 function DeleteAccount() {
+  const accountId = useSession((state) => state.user?.id)
   const navigate = useNavigate()
   const signOut = useSession((s) => s.signOut)
   const [open, setOpen] = useState(false)
@@ -208,6 +259,7 @@ function DeleteAccount() {
   const remove = useMutation({
     mutationFn: () => authApi.deleteAccount(password),
     onSuccess: () => {
+      if (useSession.getState().user?.id !== accountId) return
       signOut()
       toast({ tone: 'success', title: 'Аккаунт удалён' })
       void navigate({ to: '/login' })
@@ -223,6 +275,7 @@ function DeleteAccount() {
       setAttempt((n) => n + 1)
     },
   })
+  useSettingsDraft('Подтверждение удаления аккаунта', open && !!password, remove.isPending)
   if (!open) {
     return (
       <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
@@ -243,13 +296,23 @@ function DeleteAccount() {
         type="password"
         autoComplete="current-password"
         value={password}
+        disabled={remove.isPending}
         onChange={(e) => setPassword(e.target.value)}
         error={error}
         attempt={attempt}
         autoFocus
       />
       <span className="account-set__actions">
-        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={remove.isPending}
+          onClick={() => {
+            setOpen(false)
+            setPassword('')
+            setError(undefined)
+          }}
+        >
           Отмена
         </Button>
         <Button type="submit" size="sm" variant="danger" loading={remove.isPending} disabled={!password}>
@@ -262,7 +325,9 @@ function DeleteAccount() {
 
 /** Раздел «Аккаунт»: почта, пароль, код при входе, сеансы и удаление (auth и core, бэкенд 0.1.8) */
 export function AccountSettings() {
+  const exit = useSettingsExit()
   const twoFactor = useLoginTwoFactor()
+  useSettingsDraft('Код при входе', false, twoFactor.pending)
   const logout = useLogout()
   const logoutAll = useMutation({
     mutationFn: authApi.logoutAll,
@@ -312,7 +377,7 @@ export function AccountSettings() {
 
       <SettingsGroup title="Сеансы">
         <SettingsRow label="Выйти из аккаунта" description="Только на этом устройстве.">
-          <Button size="sm" icon="leave" onClick={() => void logout()}>
+          <Button size="sm" icon="leave" onClick={() => exit.request(() => void logout())}>
             Выйти
           </Button>
         </SettingsRow>

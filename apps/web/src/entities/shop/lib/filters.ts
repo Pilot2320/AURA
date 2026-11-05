@@ -5,7 +5,7 @@ import { collectionFromDefinition, collectionPacks } from './collectionAssets'
 type Filterable = Pick<ShopItem, 'category' | 'rarity' | 'definition'>
 export type ShopFilters = { category: ShopCategory | 'all'; rarity: ShopRarity | 'all'; collection: string }
 export const emptyShopFilters: ShopFilters = { category: 'all', rarity: 'all', collection: 'all' }
-export const activeShopCategories: ShopCategory[] = ['pet', 'theme', 'avatar', 'avatar_frame']
+export { activeShopCategories } from './validation'
 export function itemCollection(item: Filterable): { value: string; label: string } {
   const skin = collectionFromDefinition(item.definition)
   if (skin)

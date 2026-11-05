@@ -12,10 +12,18 @@ export interface PaletteItem {
   run: () => void
 }
 
-export type PaletteGroup = 'Каналы' | 'Кланы' | 'Люди' | 'Сообщения' | 'Команды'
+export type PaletteGroup = 'Каналы' | 'Кланы' | 'Люди' | 'Сообщения' | 'Команды' | 'Разделы' | 'Настройки'
 
 /** Порядок групп в списке */
-export const groupOrder: PaletteGroup[] = ['Каналы', 'Кланы', 'Люди', 'Команды', 'Сообщения']
+export const groupOrder: PaletteGroup[] = [
+  'Разделы',
+  'Настройки',
+  'Каналы',
+  'Кланы',
+  'Люди',
+  'Команды',
+  'Сообщения',
+]
 
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е').replace(/^[#@]/, '')
 
@@ -30,18 +38,20 @@ export function score(item: PaletteItem, query: string): number {
   if (title.startsWith(q)) return 4
   if (title.split(/[\s\-_.]+/).some((w) => w.startsWith(q))) return 3
   if (title.includes(q)) return 2
-  if (item.keywords && norm(item.keywords).includes(q)) return 1
+  const text = norm(`${item.title} ${item.subtitle ?? ''} ${item.keywords ?? ''}`)
+  if (q.split(/\s+/).every((word) => text.includes(word))) return 1
   return 0
 }
 
-/** Отобрать и упорядочить: по группам, внутри — по совпадению; в группе не больше limit пунктов */
+/** Strong title matches lead, with contiguous groups and a bounded number of results per group. */
 export function rank(items: PaletteItem[], query: string, limit = 5): PaletteItem[] {
   const scored = items.map((item) => ({ item, s: score(item, query) })).filter((x) => x.s > 0)
-  return groupOrder.flatMap((group) =>
+  const groups = groupOrder.map((group) =>
     scored
       .filter((x) => x.item.group === group)
       .sort((a, b) => b.s - a.s)
-      .slice(0, limit)
-      .map((x) => x.item),
+      .slice(0, limit),
   )
+  groups.sort((a, b) => (b[0]?.s ?? 0) - (a[0]?.s ?? 0))
+  return groups.flatMap((group) => group.map((entry) => entry.item))
 }

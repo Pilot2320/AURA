@@ -147,7 +147,6 @@ export function AuthPage() {
           <motion.div className="auth__card-tilt" style={cardTilt}>
             <GlassPanel
               as="section"
-              corners
               className="auth__card glass-volume"
               aria-label="Вход в AURA"
               glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}

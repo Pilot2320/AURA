@@ -32,4 +32,17 @@ describe('палитра: ранжирование', () => {
       'Люди',
     ])
   })
+  it('puts an exact section title ahead of weaker matches in other groups', () => {
+    const results = rank([item('общий', 'Каналы', 'магазин'), item('Магазин', 'Разделы')], 'магазин')
+    expect(results.map((entry) => entry.title)).toEqual(['Магазин', 'общий'])
+  })
+  it('finds multiword actions across titles, descriptions and aliases', () => {
+    const inventory = {
+      ...item('Мои предметы', 'Разделы', 'питомца'),
+      subtitle: 'Надеть предмет, скрыть питомца',
+    }
+    expect(rank([inventory], 'скрыть питомца')).toEqual([inventory])
+    expect(rank([inventory], '  предметы   скрыть  ')).toEqual([inventory])
+    expect(rank([inventory], 'скрыть пароль')).toEqual([])
+  })
 })

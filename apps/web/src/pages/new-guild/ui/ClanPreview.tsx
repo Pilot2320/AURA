@@ -14,7 +14,7 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
   const tag = draft.short || '··'
 
   return (
-    <GlassPanel as="section" corners className="clan-preview glass-volume" aria-label="Предпросмотр клана">
+    <GlassPanel as="section" className="clan-preview glass-volume" aria-label="Предпросмотр клана">
       <span className="caps clan-preview__caption">Так увидят ваш клан</span>
 
       <div className="clan-preview__head">

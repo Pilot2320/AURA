@@ -74,7 +74,6 @@ export function NewGuildPage() {
       >
         <GlassPanel
           as="section"
-          corners
           className="newg__card glass-volume"
           aria-label="Новый сервер"
           glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}

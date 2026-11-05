@@ -1,12 +1,11 @@
+import { shopRarities } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { useSession } from '@/entities/session'
-import { knownRenderer, shopQueries } from '@/entities/shop'
+import { shopQueries } from '@/entities/shop/api/shopQueries'
 import { accentVars, useAppearance } from '@/features/appearance-settings/model'
-
-import { applyTheme, resolveTheme } from '@/shared/themes/aura/engine.js'
-import '@/shared/themes/aura/themes.css'
 import { useThemePreview } from '@/shared/themes/preview'
+import { toast } from '@/shared/ui'
 
 /** Переносит настройки внешнего вида в атрибуты <html>, на которые завязаны токены и стили. */
 export function AppearanceSync() {
@@ -15,15 +14,32 @@ export function AppearanceSync() {
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
   const equipped = data?.equipped.find((item) => item.category === 'theme')
-  const shopRarity = equipped ? knownRenderer(equipped)?.rarity : undefined
-  const collectible = resolveTheme(equipped)
+  const shopRarity = shopRarities.find(
+    (rarity) => equipped?.definition.renderer_key === `theme-classic-${rarity}`,
+  )
   const preview = useThemePreview((s) => (s.owner === uid ? s.id : null))
-  const activeTheme = preview ?? collectible?.id
-  useLayoutEffect(() => {
-    if (!activeTheme) return
-    const handle = applyTheme(activeTheme, { glass: collectibleGlass ?? 'auto' })
-    return () => handle?.dispose()
-  }, [activeTheme, collectibleGlass])
+  useEffect(() => {
+    if (!uid || (!preview && (!equipped || shopRarity))) return
+    let cancelled = false
+    let handle: { dispose: () => void } | null = null
+    void import('@/shared/themes/runtime')
+      .then(({ applyTheme, resolveTheme }) => {
+        if (cancelled) return
+        const id = preview ?? resolveTheme(equipped)?.id
+        if (id) handle = applyTheme(id, { glass: collectibleGlass ?? 'auto' })
+      })
+      .catch(() => {
+        if (!cancelled)
+          toast({
+            tone: 'error',
+            title: 'Не удалось загрузить тему. Повторите примерку или обновите страницу.',
+          })
+      })
+    return () => {
+      cancelled = true
+      handle?.dispose()
+    }
+  }, [uid, equipped, shopRarity, preview, collectibleGlass])
   useEffect(() => {
     const root = document.documentElement.dataset
     root.theme = theme

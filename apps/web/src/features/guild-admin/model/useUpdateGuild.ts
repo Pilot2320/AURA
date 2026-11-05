@@ -1,6 +1,7 @@
 import type { Guild, UpdateGuildRequest } from '@aura/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { guildQueries, useLocalScenes } from '@/entities/guild'
+import { useSession } from '@/entities/session'
 import { ApiError, http, uploadMedia } from '@/shared/api'
 import type { ImageDraft } from '@/shared/lib/image/draft'
 
@@ -38,10 +39,18 @@ export function missingGuildFields(sent: UpdateGuildRequest, g: Guild) {
  */
 export function useUpdateGuild(guildId: string) {
   const qc = useQueryClient()
+  const accountId = useSession((state) => state.user?.id)
+  const assertAccount = () => {
+    if (!accountId || useSession.getState().user?.id !== accountId)
+      throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+  }
   return useMutation({
     mutationFn: async (changes: GuildDraftChanges): Promise<GuildSaveResult> => {
-      const upload = async (img: ImageDraft) =>
-        img === undefined ? undefined : 'remove' in img ? null : (await uploadMedia(img.file)).fileId
+      assertAccount()
+      const upload = async (img: ImageDraft) => {
+        assertAccount()
+        return img === undefined ? undefined : 'remove' in img ? null : (await uploadMedia(img.file)).fileId
+      }
       if (changes.scene) useLocalScenes.getState().remember(guildId, changes.scene)
       const body: UpdateGuildRequest = {
         name: changes.name,
@@ -54,7 +63,9 @@ export function useUpdateGuild(guildId: string) {
         const bannerFileId = await upload(changes.banner)
         if (iconFileId !== undefined) body.iconFileId = iconFileId
         if (bannerFileId !== undefined) body.bannerFileId = bannerFileId
+        assertAccount()
         const saved = await http<Guild>(`/guilds/${guildId}`, { method: 'PATCH', body: JSON.stringify(body) })
+        assertAccount()
         qc.setQueryData<Guild[]>(guildQueries.list().queryKey, (old) =>
           old?.map((g) =>
             g.id === guildId ? { ...g, ...saved, scene: changes.scene ?? saved.scene ?? g.scene } : g,

@@ -122,26 +122,10 @@
   font-size: 11px;
   color: var(--text-sub);
 }
-.shop-tabs {
-  margin: 24px 0;
-  max-width: 100%;
-}
-.shop-tabs .segmented {
-  display: flex;
-  max-width: 450px;
-}
-.shop-tabs .segmented__item {
-  flex: 1;
-  min-width: 0;
-}
 .shop-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-}
-.shop-actions.shop-collections {
-  align-items: center;
-  margin: 0 0 20px;
 }
 .shop-filters > .select {
   flex: 0 1 180px;
@@ -537,10 +521,5 @@
   }
   .shop-grid {
     gap: 12px;
-  }
-  .shop-tabs .segmented__item {
-    font-size: 12px;
-    padding-inline: 8px;
-    min-height: 44px;
   }
 }

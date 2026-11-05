@@ -8,12 +8,14 @@ import { channelQueries } from '@/entities/channel'
 import { dmQueries } from '@/entities/dm'
 import { guildQueries } from '@/entities/guild'
 import { plainText } from '@/entities/message'
-import { useUserMap } from '@/entities/user'
+import { useSession } from '@/entities/session'
+import { shopQueries } from '@/entities/shop'
+import { isTeam, userQueries, useUserMap } from '@/entities/user'
 import { useAppearance } from '@/features/appearance-settings'
 import { spring } from '@/shared/lib/motion'
 import { useOverlay } from '@/shared/lib/overlay'
 import { usePalette } from '@/shared/lib/palette'
-import { useSettingsNav } from '@/shared/lib/settings'
+import { settingsSections, useSettingsNav } from '@/shared/lib/settings'
 import { Icon, type IconName } from '@/shared/ui'
 import { type PaletteGroup, type PaletteItem, rank } from '../model/rank'
 import './CommandPalette.css'
@@ -24,6 +26,8 @@ const groupIcon: Record<PaletteGroup, IconName> = {
   Люди: 'user',
   Сообщения: 'chat',
   Команды: 'sliders',
+  Разделы: 'grid',
+  Настройки: 'settings',
 }
 
 /** Сообщения ищем, начиная с этой длины запроса — иначе совпадает почти всё */
@@ -66,6 +70,9 @@ function Palette({ onClose }: { onClose: () => void }) {
   const users = useUserMap()
   const appearance = useAppearance()
   const settings = useSettingsNav()
+  const uid = useSession((s) => s.user?.id ?? '')
+  const capabilities = useQuery(shopQueries.capabilities(uid))
+  const me = useQuery(userQueries.me())
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
@@ -120,14 +127,67 @@ function Palette({ onClose }: { onClose: () => void }) {
     'стекло прозрачность',
     appearance.toggleTransparency,
   )
-  command('profile', 'Профиль', 'настройки аватар ник баннер', () => settings.openUser('profile'))
-  command('appearance', 'Внешний вид', 'настройки акцент цвет тема фон', () =>
-    settings.openUser('appearance'),
+  for (const section of settingsSections) {
+    if (section.id === 'moderation' && (!me.data || !isTeam(me.data))) continue
+    if (section.id === 'shop-admin' && !capabilities.data?.manageShop) continue
+    items.push({
+      id: `settings-${section.id}`,
+      group: 'Настройки',
+      title: section.label,
+      subtitle: section.description,
+      icon: section.icon,
+      keywords: `настройки ${section.keywords}`,
+      run: () => settings.openUser(section.id),
+    })
+  }
+  items.push(
+    {
+      id: 'section-shop',
+      group: 'Разделы',
+      title: 'Магазин',
+      subtitle: 'Купить предмет за Ауроны',
+      keywords: 'каталог покупка купить',
+      icon: 'gem',
+      run: go('/shop'),
+    },
+    {
+      id: 'section-inventory',
+      group: 'Разделы',
+      title: 'Мои предметы · инвентарь',
+      subtitle: 'Надеть предмет, сменить тему, скрыть питомца',
+      keywords:
+        'настройки управление питомец питомцы питомца показать скрыть отключить надеть снять купленные экипировка',
+      icon: 'crown',
+      run: go('/shop?tab=inventory'),
+    },
+    {
+      id: 'section-cases',
+      group: 'Разделы',
+      title: 'Кейсы',
+      subtitle: 'Состав и открытие кейсов',
+      keywords: 'кейс награда выпадение',
+      icon: 'gem',
+      run: go('/shop?tab=cases'),
+    },
+    {
+      id: 'section-appearance',
+      group: 'Разделы',
+      title: 'Галерея оформления',
+      subtitle: 'Предпросмотр тем, рамок и аватаров',
+      keywords: 'примерка темы рамки аватары рассмотреть',
+      icon: 'palette',
+      run: go('/shop/appearance'),
+    },
+    {
+      id: 'section-pets',
+      group: 'Разделы',
+      title: 'Галерея питомцев',
+      subtitle: 'Коллекции, рисунки, движения и голоса',
+      keywords: 'персонажи питомец питомцы паки посмотреть',
+      icon: 'heart',
+      run: go('/shop/collection'),
+    },
   )
-  command('voice', 'Звук и видео', 'настройки микрофон камера рация push-to-talk динамики', () =>
-    settings.openUser('voice'),
-  )
-  command('notify', 'Уведомления', 'настройки звук', () => settings.openUser('notifications'))
   command('friends', 'Друзья и лички', 'главная домой', go('/home'))
   command('new', 'Создать клан или вступить', 'новый клан приглашение код', go('/new'))
   command('live', 'Эфиры', 'стримы трансляции twitch смотреть каталог', go('/live'))
@@ -222,7 +282,7 @@ function Palette({ onClose }: { onClose: () => void }) {
               setActive(0)
             }}
             onKeyDown={onKeyDown}
-            placeholder="Канал, клан, переписка, сообщение или команда"
+            placeholder="Раздел, настройка, канал или сообщение"
             aria-label="Поиск"
             role="combobox"
             aria-expanded="true"
@@ -240,7 +300,8 @@ function Palette({ onClose }: { onClose: () => void }) {
                   {item.group}
                 </div>
               )}
-              <div
+              <button
+                type="button"
                 id={`palette-${item.id}`}
                 role="option"
                 tabIndex={-1}
@@ -249,13 +310,13 @@ function Palette({ onClose }: { onClose: () => void }) {
                 onMouseMove={() => i !== current && setActive(i)}
                 onMouseDown={(e) => {
                   e.preventDefault()
-                  runItem(item)
                 }}
+                onClick={() => runItem(item)}
               >
                 <Icon name={item.icon ?? groupIcon[item.group]} size={16} />
                 <span className="palette__title">{item.title}</span>
                 {item.subtitle && <span className="palette__sub">{item.subtitle}</span>}
-              </div>
+              </button>
             </div>
           ))}
         </div>

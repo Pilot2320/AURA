@@ -1,7 +1,8 @@
 import type { UpdateProfileRequest, User } from '@aura/contracts'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
+import { useSession } from '@/entities/session'
 import {
   Avatar,
   avatarPalette,
@@ -13,8 +14,9 @@ import {
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
+import { useSettingsDraft } from '@/shared/lib/settings'
 import { Button, CropDialog, Field, ImagePick, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
-import { type LookDraft, savedFields, withDraft } from '../model/profileLook'
+import { type LookDraft, profileDraftDirty, savedFields, withDraft } from '../model/profileLook'
 import { useUpdateProfile } from '../model/useUpdateProfile'
 
 /** Картинки профиля: аватар и баннер карточки */
@@ -83,7 +85,22 @@ export function ProfileSettings({ me }: { me: User }) {
   )
 
   // Внешность — черновиком: картинки уже обрезаны, на сервер уходят по «Сохранить внешность»
-  const lookDirty = !!(draft.avatar || draft.banner || draft.color || draft.bio !== undefined)
+  const lookDirty = profileDraftDirty(me, draft)
+  const resources = useRef({ draft, crop })
+  resources.current = { draft, crop }
+  useEffect(
+    () => () => {
+      releaseImage(resources.current.draft.avatar)
+      releaseImage(resources.current.draft.banner)
+      if (resources.current.crop) URL.revokeObjectURL(resources.current.crop.url)
+    },
+    [],
+  )
+  const removeImage = (kind: ProfileImage) =>
+    setDraft((previous) => {
+      releaseImage(previous[kind])
+      return { ...previous, [kind]: { remove: true } }
+    })
   const pick = (kind: ProfileImage, file: File) => {
     const problem = imageProblem(file)
     if (problem) {
@@ -112,8 +129,11 @@ export function ProfileSettings({ me }: { me: User }) {
   const saveLook = useMutation({
     mutationFn: async () => {
       const body: UpdateProfileRequest = {}
-      const upload = async (img: ImageDraft) =>
-        img === undefined ? undefined : 'remove' in img ? null : (await uploadMedia(img.file)).fileId
+      const upload = async (img: ImageDraft) => {
+        if (useSession.getState().user?.id !== me.id)
+          throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+        return img === undefined ? undefined : 'remove' in img ? null : (await uploadMedia(img.file)).fileId
+      }
       const avatarFileId = await upload(draft.avatar)
       const bannerFileId = await upload(draft.banner)
       if (avatarFileId !== undefined) body.avatarFileId = avatarFileId
@@ -142,10 +162,12 @@ export function ProfileSettings({ me }: { me: User }) {
         description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
       }),
   })
+  useSettingsDraft('Ник игрока', changed, operation.isPending || pending?.action.kind === 'nickname')
+  useSettingsDraft('Внешность профиля', lookDirty || !!crop, saveLook.isPending)
 
   return (
     <div className="profile-set">
-      <div className="profile-set__form">
+      <fieldset className="profile-set__form" disabled={saveLook.isPending}>
         <SettingsGroup title="Ник" description="Под ним вас видят в чате, в лобби и в списке друзей.">
           <SettingsRow label="Ник игрока" stack>
             <p>
@@ -220,7 +242,7 @@ export function ProfileSettings({ me }: { me: User }) {
               label="аватар"
               has={!!preview.avatarUrl}
               onPick={(file) => pick('avatar', file)}
-              onRemove={() => setDraft((d) => ({ ...d, avatar: { remove: true } }))}
+              onRemove={() => removeImage('avatar')}
             />
           </SettingsRow>
           <SettingsRow label="Баннер" description="Шапка вашей карточки. Нет баннера — грани в ваш цвет.">
@@ -237,7 +259,7 @@ export function ProfileSettings({ me }: { me: User }) {
               label="баннер"
               has={!!preview.bannerUrl}
               onPick={(file) => pick('banner', file)}
-              onRemove={() => setDraft((d) => ({ ...d, banner: { remove: true } }))}
+              onRemove={() => removeImage('banner')}
             />
           </SettingsRow>
           <SettingsRow label="Цвет" description="Фон кружка с инициалами и граней карточки." stack>
@@ -292,7 +314,7 @@ export function ProfileSettings({ me }: { me: User }) {
             Сохранить внешность
           </Button>
         </div>
-      </div>
+      </fieldset>
 
       <aside className="profile-set__preview" aria-label="Так вас видят другие">
         <p className="profile-set__caption caps">Так вас видят</p>

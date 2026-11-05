@@ -68,6 +68,8 @@
   color: var(--text-muted);
 }
 .palette__item {
+  width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;

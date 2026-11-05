@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { ScenePicker } from '@/entities/guild'
+import { useSession } from '@/entities/session'
 import { shopQueries } from '@/entities/shop'
 import {
   Avatar,
@@ -33,7 +34,9 @@ import {
 } from '@/entities/user'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { formatTime } from '@/shared/lib'
+import { useSettingsDraft } from '@/shared/lib/settings'
 import { Button, ColorPicker, Icon, Segmented, SettingsGroup, SettingsRow, toast } from '@/shared/ui'
+import { lookInputError, sameLook } from '../model/lookForm'
 import { useUpdateProfile } from '../model/useUpdateProfile'
 import './LookSettings.css'
 
@@ -103,7 +106,7 @@ function Swatches({
 }
 
 /**
- * «Оформление» — как витрина профиля в Steam: ник (цвет, начертание, значок), шапка карточки, рамка аватара,
+ * Оформление профиля: ник (цвет, начертание, значок), шапка карточки, рамка аватара,
  * статус и страница профиля (фон, акцент, игры, ссылки, галерея). Всё видно сразу в предпросмотре.
  * Пока сервер не хранит оформление (#46) — сохраняется на этом устройстве
  */
@@ -114,7 +117,10 @@ export function LookSettings({ me }: { me: User }) {
     appearance.data?.equipped.filter(
       (item) => item.category === 'avatar_frame' || item.category === 'nickname_style',
     ) ?? []
-  const [look, setLook] = useState<ProfileLook>(current ?? {})
+  const [baseline, setBaseline] = useState<ProfileLook>(() => cleanLook(current) ?? {})
+  const [look, setLook] = useState<ProfileLook>(baseline)
+  const [gamesInput, setGamesInput] = useState(baseline.page?.games?.join(', ') ?? '')
+  const [linksInput, setLinksInput] = useState(baseline.page?.links?.join('\n') ?? '')
   const [uploading, setUploading] = useState(false)
   const saveDraft = useLookDraft((s) => s.save)
   const update = useUpdateProfile()
@@ -124,6 +130,14 @@ export function LookSettings({ me }: { me: User }) {
   // В предпросмотре вы в сети — вы же сейчас здесь
   const preview = { ...me, presence: 'online' as const, look: cleanLook(look) }
   const links = cleanLook({ page: { links: page.links } })?.page?.links ?? []
+  const formError = lookInputError(gamesInput, linksInput)
+  const dirty = !!formError || !sameLook(look, baseline)
+  useSettingsDraft('Оформление профиля', dirty, uploading || update.isPending)
+  const resetForm = (value: ProfileLook) => {
+    setLook(value)
+    setGamesInput(value.page?.games?.join(', ') ?? '')
+    setLinksInput(value.page?.links?.join('\n') ?? '')
+  }
 
   const setNick = (patch: Partial<NonNullable<ProfileLook['nick']>>) =>
     setLook((l) => ({ ...l, nick: { ...nick, ...patch } }))
@@ -134,6 +148,8 @@ export function LookSettings({ me }: { me: User }) {
     try {
       const shots = [...(page.gallery ?? [])]
       for (const f of files.filter((x) => x.type.startsWith('image/')).slice(0, 4 - shots.length)) {
+        if (useSession.getState().user?.id !== me.id)
+          throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
         const a = await uploadMedia(f)
         shots.push({ fileId: a.fileId, url: a.url })
       }
@@ -150,15 +166,39 @@ export function LookSettings({ me }: { me: User }) {
   }
 
   const save = () => {
+    if (!dirty || uploading || update.isPending || formError) return
     const clean = cleanLook(look)
     if (LOOK_SERVER_READY) {
       update.mutate(
         { look: clean ?? null },
-        { onSuccess: () => toast({ tone: 'success', title: 'Оформление сохранено' }) },
+        {
+          onSuccess: (saved) => {
+            const confirmed = cleanLook(saved.look)
+            setBaseline(confirmed ?? {})
+            if (!sameLook(confirmed, clean)) {
+              toast({
+                tone: 'error',
+                title: 'Сервер вернул другое оформление',
+                description: 'Проверь правки и повтори сохранение.',
+              })
+              return
+            }
+            resetForm(confirmed ?? {})
+            toast({ tone: 'success', title: 'Оформление сохранено' })
+          },
+          onError: (error) =>
+            toast({
+              tone: 'error',
+              title: 'Оформление не сохранено',
+              description: error instanceof Error ? error.message : 'Попробуй ещё раз.',
+            }),
+        },
       )
       return
     }
     saveDraft(me.id, clean)
+    setBaseline(clean ?? {})
+    resetForm(clean ?? {})
     toast({
       tone: 'success',
       title: 'Оформление сохранено',
@@ -167,7 +207,15 @@ export function LookSettings({ me }: { me: User }) {
   }
 
   return (
-    <>
+    <fieldset className="look-fields" disabled={uploading || update.isPending}>
+      <SettingsGroup
+        title="Купленные предметы"
+        description="Надетые аватары и рамки применяются поверх базового оформления. Питомец и темы приложения тоже находятся в инвентаре."
+      >
+        <Link to="/shop" search={{ tab: 'inventory' }} className="btn btn--secondary btn--md">
+          Мои предметы и питомец
+        </Link>
+      </SettingsGroup>
       {equipped.length > 0 && (
         <p className="look-note">
           Сейчас надеты: {equipped.map((item) => item.name).join(', ')}. Они применяются поверх базового
@@ -348,10 +396,11 @@ export function LookSettings({ me }: { me: User }) {
         <SettingsRow label="Любимые игры" description="До шести, через запятую." stack>
           <input
             className="input"
-            defaultValue={page.games?.join(', ') ?? ''}
+            value={gamesInput}
             placeholder="Например: CS2, Dota 2, Valorant"
             aria-label="Любимые игры"
-            onChange={(e) =>
+            onChange={(e) => {
+              setGamesInput(e.target.value)
               setPage({
                 games: e.target.value
                   .split(',')
@@ -359,7 +408,7 @@ export function LookSettings({ me }: { me: User }) {
                   .filter(Boolean)
                   .slice(0, 6),
               })
-            }
+            }}
           />
         </SettingsRow>
         <SettingsRow
@@ -371,10 +420,11 @@ export function LookSettings({ me }: { me: User }) {
             <textarea
               className="input"
               rows={3}
-              defaultValue={page.links?.join('\n') ?? ''}
+              value={linksInput}
               placeholder="https://steamcommunity.com/id/…"
               aria-label="Ссылки"
-              onChange={(e) =>
+              onChange={(e) => {
+                setLinksInput(e.target.value)
                 setPage({
                   links: e.target.value
                     .split(/\s+/)
@@ -382,7 +432,7 @@ export function LookSettings({ me }: { me: User }) {
                     .filter(Boolean)
                     .slice(0, 5),
                 })
-              }
+              }}
             />
             <div>
               {links.map((u) => (
@@ -428,13 +478,29 @@ export function LookSettings({ me }: { me: User }) {
       </SettingsGroup>
 
       <div className="look-actions">
-        <Button variant="ghost" size="sm" onClick={() => setLook({})}>
-          Сбросить
+        {dirty && (
+          <Button variant="ghost" size="sm" onClick={() => resetForm(baseline)}>
+            Отменить изменения
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={() => resetForm({})}>
+          Стандартное оформление
         </Button>
-        <Button variant="primary" size="sm" loading={update.isPending} disabled={uploading} onClick={save}>
-          Сохранить
+        <Button
+          variant="primary"
+          size="sm"
+          loading={update.isPending}
+          disabled={!dirty || uploading || !!formError}
+          onClick={save}
+        >
+          Сохранить оформление
         </Button>
       </div>
-    </>
+      {formError && (
+        <p className="look-note" role="alert">
+          {formError}
+        </p>
+      )}
+    </fieldset>
   )
 }

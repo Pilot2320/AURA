@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance-settings/model'
-import { usePageVisible } from '@/features/pet/model/usePetEnvironment'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
+import { useElementVisible, usePageVisible } from '@/shared/lib/useVisibility'
 import { type EquippedArt, resolveProfileArt } from './resolve'
 import './profile-art.css'
 
@@ -25,7 +25,10 @@ export function ProfileArt({
   const mode = useAppearance((s) => s.motion)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const visible = usePageVisible()
-  const motion = animated && visible && mode !== 'reduced' && (mode !== 'system' || !reduced)
+  const element = useRef<HTMLSpanElement>(null)
+  const allowed = animated && mode !== 'reduced' && (mode !== 'system' || !reduced)
+  const inView = useElementVisible(element, allowed)
+  const motion = allowed && visible && inView
   const [broken, setBroken] = useState<string[]>([])
   const a = resolveProfileArt('avatar', avatar),
     f = resolveProfileArt('frame', frame)
@@ -34,13 +37,15 @@ export function ProfileArt({
   const source = a ? url(a) : fallbackUrl,
     overlay = f ? url(f) : undefined
   return (
-    <span className="aura-profile-art" style={{ width: size }} role="img" aria-label={label}>
+    <span ref={element} className="aura-profile-art" style={{ width: size }} role="img" aria-label={label}>
       <span className="aura-profile-art__fallback">{initials}</span>
       {source && !broken.includes(source) && (
         <img
           className={a ? 'aura-profile-art__avatar' : 'aura-profile-art__photo'}
           src={source}
           alt=""
+          loading="lazy"
+          decoding="async"
           draggable={false}
           onError={() => setBroken((v) => [...v.slice(-3), source])}
         />
@@ -50,6 +55,8 @@ export function ProfileArt({
           className="aura-profile-art__frame"
           src={overlay}
           alt=""
+          loading="lazy"
+          decoding="async"
           draggable={false}
           onError={() => setBroken((v) => [...v.slice(-3), overlay])}
         />

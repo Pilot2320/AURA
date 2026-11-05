@@ -20,7 +20,7 @@ export function HomeLayout() {
   return (
     <div className="home" {...swipe}>
       <ServerRail activeGuildId="home" />
-      <GlassPanel as="header" corners className="topbar home__bar">
+      <GlassPanel as="header" className="topbar home__bar">
         <DrawerToggle side="left" />
         <span className="topbar__clan">Главная</span>
         <span className="topbar__meta">друзья и личные сообщения</span>

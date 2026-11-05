@@ -1,15 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 
-export function usePageVisible() {
-  return useSyncExternalStore(
-    (change) => {
-      document.addEventListener('visibilitychange', change)
-      return () => document.removeEventListener('visibilitychange', change)
-    },
-    () => !document.hidden,
-    () => false,
-  )
-}
+export { usePageVisible } from '@/shared/lib/useVisibility'
 
 /** Hide for keyboard, native/custom dialogs and background tabs, including timers/audio cleanup. */
 export function usePetEnvironment() {

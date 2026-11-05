@@ -56,7 +56,7 @@ const sample: Message = {
   createdAt: '2026-10-08T18:42:00.000Z',
 }
 
-/** Раздел «Внешний вид»: тема, стекло, анимации, чат. Всё хранится в этом браузере. */
+/** Интерфейс и чат: тема, стекло, анимации, чат. Всё хранится в этом браузере. */
 export function AppearanceSettings() {
   const a = useAppearance()
   const uid = useSession((s) => s.user?.id ?? '')
@@ -66,6 +66,14 @@ export function AppearanceSettings() {
   const animationItem = data?.equipped.find((item) => item.category === 'animation_pack' && itemPack(item))
   return (
     <>
+      <SettingsGroup
+        title="Темы из магазина"
+        description="Надеть или снять купленную тему и управлять питомцем можно в инвентаре."
+      >
+        <Link to="/shop" search={{ tab: 'inventory' }} className="btn btn--secondary btn--md">
+          Мои предметы и питомец
+        </Link>
+      </SettingsGroup>
       <SettingsGroup title="Тема">
         <SettingsRow label="Оформление" stack>
           <Segmented label="Тема" options={themes} value={a.theme} onChange={(theme) => a.set({ theme })} />

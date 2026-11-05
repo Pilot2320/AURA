@@ -6,8 +6,6 @@ type GlassPanelProps<T extends ElementType> = {
   as?: T
   /** clear — прозрачное Liquid Glass для навигации; dense — плотная подложка для текста */
   variant?: 'clear' | 'dense'
-  /** HUD-уголки в цвет акцента */
-  corners?: boolean
   glass?: LiquidGlassOptions
 } & Omit<ComponentPropsWithoutRef<T>, 'as'>
 
@@ -15,7 +13,6 @@ type GlassPanelProps<T extends ElementType> = {
 export function GlassPanel<T extends ElementType = 'div'>({
   as,
   variant = 'clear',
-  corners = false,
   glass,
   className,
   ...rest
@@ -27,11 +24,5 @@ export function GlassPanel<T extends ElementType = 'div'>({
     refraction: variant === 'dense' ? 0 : 72,
     ...glass,
   })
-  return (
-    <Tag
-      ref={ref}
-      className={cn('glass', variant === 'dense' && 'glass--dense', corners && 'hud-corners', className)}
-      {...rest}
-    />
-  )
+  return <Tag ref={ref} className={cn('glass', variant === 'dense' && 'glass--dense', className)} {...rest} />
 }
