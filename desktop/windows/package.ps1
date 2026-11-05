@@ -1,4 +1,4 @@
-# Builds the Windows app and a per-user installer. Without credentials, the output is for local QA only.
+# Builds the Windows app and a per-user installer. Authenticode is optional.
 [CmdletBinding()]
 param(
     [string]$DotNet = 'dotnet',
@@ -7,15 +7,35 @@ param(
     [string]$CertificateThumbprint = $env:AURA_CODE_SIGNING_THUMBPRINT,
     [string]$TimestampUrl = 'http://timestamp.digicert.com',
     [string]$UpdateSigningKey = $env:AURA_UPDATE_SIGNING_KEY,
+    [switch]$InitializeUpdateSigningKey,
     [switch]$Release
 )
 
 $ErrorActionPreference = 'Stop'
+$keyDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AURA.Release'
+$localKey = Join-Path $keyDirectory 'update-key.dpapi'
+if ($InitializeUpdateSigningKey) {
+    if ($Release -or $UpdateSigningKey) { throw 'Initialize the local key in a separate command.' }
+    $null = New-Item -ItemType Directory -Path $keyDirectory -Force
+    $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
+    try {
+        $privatePem = [Text.Encoding]::ASCII.GetBytes($key.ExportPkcs8PrivateKeyPem())
+        $protected = [Security.Cryptography.ProtectedData]::Protect($privatePem, $null, 'CurrentUser')
+        $keyFile = [IO.File]::Open($localKey, 'CreateNew', 'Write', 'None')
+        try { $keyFile.Write($protected) } finally { $keyFile.Dispose() }
+    } finally {
+        if ($privatePem) { [Array]::Clear($privatePem) }
+        $key.Dispose()
+    }
+    Write-Host "Local update key created: $localKey"
+    return
+}
+
 $project = Join-Path $PSScriptRoot 'Aura/Aura.csproj'
 $version = ([xml](Get-Content -LiteralPath $project -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid Aura.csproj version' }
-if ($Release -and (!$UpdateSigningKey -or !$CertificateThumbprint)) {
-    throw 'Release builds require an AURA update signing key and a trusted Authenticode certificate.'
+if ($Release -and !$UpdateSigningKey -and !(Test-Path -LiteralPath $localKey -PathType Leaf)) {
+    throw 'Run -InitializeUpdateSigningKey once or supply the existing AURA update signing key.'
 }
 if ($UpdateSigningKey -and !$Release) { throw 'Use -Release to create a signed update package.' }
 
@@ -30,8 +50,16 @@ try {
 
     if ($Release) {
         $updateKey = [Security.Cryptography.ECDsa]::Create()
-        $updateKey.ImportFromPem([IO.File]::ReadAllText((Resolve-Path -LiteralPath $UpdateSigningKey)))
+        if ($UpdateSigningKey) {
+            $updateKey.ImportFromPem([IO.File]::ReadAllText((Resolve-Path -LiteralPath $UpdateSigningKey)))
+        } else {
+            $privatePem = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($localKey), $null, 'CurrentUser')
+            try { $updateKey.ImportFromPem([Text.Encoding]::ASCII.GetString($privatePem)) }
+            finally { [Array]::Clear($privatePem) }
+        }
         if ($updateKey.KeySize -ne 256) { throw 'AURA uses an ECDSA P-256 release key.' }
+        # Ensure the key can sign before producing a build that trusts it.
+        $null = $updateKey.SignData([byte[]]@(), [Security.Cryptography.HashAlgorithmName]::SHA256)
         $publicKeyPath = Join-Path $work.FullName 'update-public.pem'
         [IO.File]::WriteAllText($publicKeyPath, $updateKey.ExportSubjectPublicKeyInfoPem())
         $argsForDotNet += "-p:AuraUpdatePublicKey=$publicKeyPath"

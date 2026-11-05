@@ -7,6 +7,7 @@
 #endif
 #define AppPublisher "AURA"
 #define AppExe "Aura.exe"
+#define TaskbarId "space.auraoff.desktop"
 #ifndef Publish
   #error "Run package.ps1 to supply the published binaries and wizard art."
 #endif
@@ -77,8 +78,8 @@ english.InstallFinishing=Finishing installation…
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{group}\AURA"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
-Name: "{userdesktop}\AURA"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{group}\AURA"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\aura-brand.ico"; AppUserModelID: "{#TaskbarId}"
+Name: "{userdesktop}\AURA"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\aura-brand.ico"; AppUserModelID: "{#TaskbarId}"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\aura"; ValueType: string; ValueName: ""; ValueData: "URL:AURA"; Flags: uninsdeletekey

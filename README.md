@@ -8,12 +8,12 @@ Windows-клиент AURA 2.0.0 на C# и WPF использует действ
 
 ## Публикация Windows 2.0.0 на сервере
 
-1. Соберите подписанный выпуск по [инструкции](desktop/INSTALL.md). Сборка создаст `desktop/windows/dist/server-upload-windows-2.0.0.zip`.
-2. Распакуйте его вне каталога релизов. В корне серверного checkout ветки `main` положите два файла в **`services/desktop/priv/releases/`**. В контейнере `desktop` эта папка смонтирована как `/aura/services/desktop/priv/releases`. При отдельном развёртывании используйте каталог, заданный в `DESKTOP_RELEASES_DIR`.
+1. Возьмите два файла 2.0.0 из [`desktop/releases/`](desktop/releases) этой ветки. При самостоятельной [сборке выпуска](desktop/INSTALL.md) те же файлы лежат в `desktop/windows/dist/server-upload-windows-2.0.0.zip`.
+2. В корне серверного checkout ветки `main` положите эти файлы в **`services/desktop/priv/releases/`**. В контейнере `desktop` эта папка смонтирована как `/aura/services/desktop/priv/releases`. При отдельном развёртывании используйте каталог, заданный в `DESKTOP_RELEASES_DIR`.
 3. Сначала опубликуйте `AURA-2.0.0-win-x64-setup.exe`. Его получит кнопка **«Скачать для Windows»**. Затем опубликуйте `AURA-2.0.0-win-x64.zip`. Из него клиент 1.2.1 обновится до 2.0.0 штатным обновлением. Сохраните имена. При копировании на рабочий сервер сначала загрузите каждый файл под временным именем без префикса `AURA-`, затем переименуйте его в этой же папке.
 4. Проверьте, что `https://auraoff.space/desktop/downloads` возвращает `windows.version` равным `2.0.0` и ссылку на `.exe`, а `https://auraoff.space/desktop/updates/current?platform=windows-x64` возвращает `update.version` равным `2.0.0` и ссылку на `.zip`. Перезапуск сервиса для публикации не требуется. Текст «Что нового» можно обновить в `notes.txt` рядом с файлами.
 
-На сервер загружаются два файла из комплекта. Сборки с префиксом `QA-` предназначены для изолированной проверки.
+Релиз собран без Authenticode. Windows может показать предупреждение SmartScreen. Сборки с префиксом `QA-` предназначены для изолированной проверки.
 
 - [Установка и выпуск Windows](desktop/INSTALL.md)
 - [Совместимость с сервером и протокол](desktop/PROTOCOL.md)

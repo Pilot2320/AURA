@@ -1,7 +1,13 @@
+using System.Runtime.InteropServices;
+
 namespace Aura.Desktop;
 
 public partial class App : System.Windows.Application
 {
+    // Match AppUserModelID on the shortcuts created by Aura.iss.
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         var launchText = string.Join("\n", e.Args);
@@ -17,6 +23,7 @@ public partial class App : System.Windows.Application
             Shutdown();
             return;
         }
+        SetCurrentProcessExplicitAppUserModelID("space.auraoff.desktop");
         ProtocolService.Register();
         TrayService.Install();
         DesktopState.Current.OpenVault();

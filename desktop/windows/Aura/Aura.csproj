@@ -25,6 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\aura-brand.png" />
+    <None Update="Assets\aura.ico" Link="aura-brand.ico" TargetPath="aura-brand.ico" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\..\bridge\aura-bridge.js" Link="bridge\aura-bridge.js" />
     <EmbeddedResource Include="..\Streaming\camera.js" LogicalName="Streaming.camera.js" />
     <EmbeddedResource Include="..\Streaming\diagnostics.js" LogicalName="Streaming.diagnostics.js" />
