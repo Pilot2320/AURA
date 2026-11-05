@@ -95,22 +95,34 @@
   margin: 12px 0;
 }
 .shop-equipped-public {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
 }
 .shop-equipped-public__item {
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 10px;
+}
+.shop-equipped-public__item .item-art {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  flex: 0 0 48px;
 }
 .shop-equipped-public__item div {
   min-width: 0;
 }
 .shop-equipped-public__item b {
   display: block;
-  overflow-wrap: anywhere;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .shop-equipped-public__item small {
   display: block;

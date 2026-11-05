@@ -33,6 +33,27 @@ export function isIntent(value: unknown): value is EconomyIntent {
     return false
   const a = v.action
   return (
+    (a.kind === 'admin-grant' &&
+      validShopId(a.id) &&
+      typeof a.nickname === 'string' &&
+      a.nickname.trim().length > 0 &&
+      a.nickname.length <= 100) ||
+    (a.kind === 'admin-batch' &&
+      Array.isArray(a.items) &&
+      a.items.length > 0 &&
+      a.items.length <= 1000 &&
+      a.items.every((i) => validShopId(i.id) && revision(i.expectedRevision)) &&
+      new Set(a.items.map((i) => i.id)).size === a.items.length &&
+      (a.action === 'delete' ||
+        (a.action === 'update' &&
+          !!a.changes &&
+          Object.keys(a.changes).length > 0 &&
+          Object.keys(a.changes).every((k) => ['price', 'enabled'].includes(k)) &&
+          (a.changes.price === undefined ||
+            (Number.isSafeInteger(a.changes.price) &&
+              a.changes.price >= 1 &&
+              a.changes.price <= 1_000_000)) &&
+          (a.changes.enabled === undefined || typeof a.changes.enabled === 'boolean')))) ||
     (a.kind === 'pet-project' &&
       validShopId(a.id) &&
       revision(a.expectedRevision) &&
@@ -43,7 +64,8 @@ export function isIntent(value: unknown): value is EconomyIntent {
       revision(a.expectedRevision) &&
       revision(a.expectedProjectRevision) &&
       a.expectedProjectRevision > 0 &&
-      typeof a.enabled === 'boolean') ||
+      typeof a.enabled === 'boolean' &&
+      (a.addToInventory === undefined || typeof a.addToInventory === 'boolean')) ||
     (a.kind === 'admin-item' && validShopId(a.id) && validAdminItem(a.input)) ||
     (a.kind === 'admin-case' && validShopId(a.id) && validAdminCase(a.input)) ||
     (a.kind === 'tournament' &&

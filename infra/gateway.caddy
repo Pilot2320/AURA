@@ -52,7 +52,10 @@ handle /api/* {
 	@media path /media/* /voice/* /guilds/*/voice /guilds/*/streams /guilds/*/streams/* /streams /streams/* /me/following /me/following/* /users/*/follow /users/*/followers /users/*/stream-channel
 
 	handle @auth {
-		reverse_proxy {$AUTH_UPSTREAM:host.docker.internal:4001}
+		reverse_proxy {$AUTH_UPSTREAM:host.docker.internal:4001} {
+			header_up X-Aura-Client-IP {http.request.remote.host}
+			header_up X-Aura-Proxy-Token {$INTERNAL_TOKEN}
+		}
 	}
 	handle @internal {
 		respond 404

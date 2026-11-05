@@ -6,7 +6,7 @@ import { voiceQueries } from '@/entities/voice'
 import { useAppearance } from '@/features/appearance-settings'
 import { useNotifyPrefs } from '@/features/notification-settings'
 import { useVoiceControls } from '@/features/voice-session'
-import { playPetVoice } from '@/shared/lib/audio'
+import { type PetVoice, petClips, playPetVoice } from '@/shared/lib/audio'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
 import { usePageVisible } from './usePetEnvironment'
 
@@ -29,10 +29,19 @@ export function usePetInteraction(item: PetItem, active = true) {
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const moodTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const audio = useRef<AbortController | null>(null)
+  const customVoiceKey = item.definition.sound_key as PetVoice | undefined
+  const customVoice: PetVoice | null =
+    renderer?.species === 'custom'
+      ? customVoiceKey && customVoiceKey in petClips
+        ? customVoiceKey
+        : 'whale'
+      : null
   const supportedVoice =
     renderer?.species &&
-    renderer.species !== 'custom' &&
-    (renderer.collection || item.definition.sound_key === `pet-${renderer.species}-${renderer.rarity}-voice`)
+    (customVoice !== null ||
+      (renderer.species !== 'custom' &&
+        (renderer.collection ||
+          item.definition.sound_key === `pet-${renderer.species}-${renderer.rarity}-voice`)))
   const blocked =
     typeof AudioContext === 'undefined'
       ? 'В этом браузере звук питомца недоступен.'
@@ -83,7 +92,7 @@ export function usePetInteraction(item: PetItem, active = true) {
       setNotice('Во время записи сообщения питомец остаётся без звука.')
       return
     }
-    if (blocked || !renderer?.species || renderer.species === 'custom') {
+    if (blocked || !renderer?.species) {
       setNotice(blocked)
       return
     }
@@ -93,8 +102,9 @@ export function usePetInteraction(item: PetItem, active = true) {
     audio.current = controller
     setLoadingVoice(true)
     const skin = collectionSkin(renderer.collection)
+    const targetVoice: PetVoice = customVoice ?? (renderer.species as PetVoice)
     void playPetVoice(
-      renderer.species,
+      targetVoice,
       1,
       controller.signal,
       skin ? collectionUrl(skin, `audio/${action}.wav`) : undefined,

@@ -6,6 +6,7 @@ defmodule Messaging.Chat do
   alias Messaging.Repo
 
   @keys ~w(fire thumbs-up gg heart)
+  @max_text_bytes 16_000
 
   def list_messages(channel_id, user_id, params) do
     if Messaging.Membership.can_read?(user_id, channel_id) do
@@ -42,8 +43,23 @@ defmodule Messaging.Chat do
   end
 
   def create_message(channel_id, author_id, params) do
-    text = params |> Map.get("text", "") |> to_string() |> String.trim()
+    text = Map.get(params, "text", "")
+    attachments = Map.get(params, "attachments", [])
 
+    cond do
+      not is_binary(text) or byte_size(text) > @max_text_bytes ->
+        {:error, text_error()}
+
+      not is_list(attachments) or length(attachments) > 10 or
+          not Enum.all?(attachments, &is_map/1) ->
+        {:error, attachment_error()}
+
+      true ->
+        do_create_message(channel_id, author_id, params, String.trim(text))
+    end
+  end
+
+  defp do_create_message(channel_id, author_id, params, text) do
     file_ids =
       params |> Map.get("attachments", []) |> Enum.map(& &1["file_id"]) |> Enum.reject(&is_nil/1)
 
@@ -80,10 +96,11 @@ defmodule Messaging.Chat do
   end
 
   def update_message(id, user_id, %{"text" => text}) do
-    text = text |> to_string() |> String.trim()
-
     cond do
-      text == "" ->
+      not is_binary(text) or byte_size(text) > @max_text_bytes ->
+        {:error, text_error()}
+
+      String.trim(text) == "" ->
         {:error, blank_changeset()}
 
       true ->
@@ -98,15 +115,24 @@ defmodule Messaging.Chat do
             {:error, :forbidden}
 
           message ->
-            message =
-              message
-              |> Ecto.Changeset.change(%{
-                text: text,
-                edited_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
-              })
-              |> Repo.update!()
+            cond do
+              not Messaging.Membership.can_write?(user_id, message.channel_id) ->
+                {:error, :forbidden}
 
-            {:ok, attach_reply(message), reaction_map([message.id], user_id)}
+              not Messaging.RateLimit.allow?("edit:" <> user_id, 10, 10_000) ->
+                {:error, :rate_limited}
+
+              true ->
+                message =
+                  message
+                  |> Ecto.Changeset.change(%{
+                    text: String.trim(text),
+                    edited_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
+                  })
+                  |> Repo.update!()
+
+                {:ok, attach_reply(message), reaction_map([message.id], user_id)}
+            end
         end
     end
   end
@@ -616,6 +642,18 @@ defmodule Messaging.Chat do
     |> Repo.update_all(set: [last_message: preview, last_message_at: at])
   end
 
+  defp text_error do
+    %Message{}
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.add_error(:text, "До 16000 байт UTF-8")
+  end
+
+  defp attachment_error do
+    %Message{}
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.add_error(:attachments, "До 10 вложений")
+  end
+
   defp blank_changeset do
     %Message{}
     |> Ecto.Changeset.change(%{})
@@ -630,32 +668,5 @@ defmodule Messaging.Chat do
 
   defp uuid?(id) do
     match?({:ok, _}, Ecto.UUID.cast(id))
-  end
-end
-
-defmodule Messaging.RateLimit do
-  @table :messaging_limits
-
-  def setup do
-    if :ets.whereis(@table) == :undefined, do: :ets.new(@table, [:named_table, :public, :set])
-    :ok
-  end
-
-  def allow?(key, limit, window_ms) do
-    now = System.system_time(:millisecond)
-
-    hits =
-      case :ets.lookup(@table, key) do
-        [{^key, stamps}] -> Enum.filter(stamps, &(now - &1 < window_ms))
-        [] -> []
-      end
-
-    if length(hits) >= limit do
-      :ets.insert(@table, {key, hits})
-      false
-    else
-      :ets.insert(@table, {key, [now | hits]})
-      true
-    end
   end
 end

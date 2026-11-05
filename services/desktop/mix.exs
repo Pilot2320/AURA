@@ -21,7 +21,7 @@ defmodule Desktop.MixProject do
   defp deps do
     [
       {:phoenix, "~> 1.8.5"},
-      {:bandit, "~> 1.5"},
+      {:bandit, "~> 1.14.1"},
       {:jason, "~> 1.2"},
       {:aura_common, path: "../aura_common"}
     ]

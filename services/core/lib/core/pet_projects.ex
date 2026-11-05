@@ -64,15 +64,16 @@ defmodule Core.PetProjects do
         existing = one("SELECT category FROM shop_items WHERE id=$1", [item_id])
         check!(is_nil(existing) or existing["category"] == "pet", :conflict)
         base = "/api/shop/pet-resources/" <> publication
+        metadata = project["metadata"]
+        sound_key = metadata["sound_key"] || "whale"
 
         definition = %{
           "renderer_key" => "pet-pixel-v1",
           "species" => "custom",
           "animated" => true,
+          "sound_key" => sound_key,
           "assets" => %{"project" => base <> "/project", "poster" => base <> "/portrait"}
         }
-
-        metadata = project["metadata"]
 
         item =
           Core.Shop.save_catalog!(actor, "item", item_id, %{
@@ -95,6 +96,24 @@ defmodule Core.PetProjects do
           "projectRevision" => draft["revision"],
           "item" => item
         }
+
+        result =
+          if attrs["add_to_inventory"] == true do
+            owned =
+              one("SELECT id::text FROM shop_inventory WHERE user_id=$1 AND item_id=$2 LIMIT 1", [
+                uuid(actor),
+                item_id
+              ])
+
+            inventory =
+              if owned,
+                do: owned["id"],
+                else: Core.Shop.grant!(actor, item_id, "pet_create:" <> key)
+
+            Map.put(result, "inventoryId", inventory)
+          else
+            result
+          end
 
         audit!(actor, "pet_publish", id, nil, result)
         result
@@ -135,11 +154,16 @@ defmodule Core.PetProjects do
     )
 
     metadata = project["metadata"]
+    keys = if is_map(metadata), do: Enum.sort(Map.keys(metadata)), else: []
 
     check!(
-      is_map(metadata) and Enum.sort(Map.keys(metadata)) == ~w(description name price rarity),
+      is_map(metadata) and
+        (keys == ~w(description name price rarity) or
+           keys == ~w(description name price rarity sound_key)),
       :invalid_pet_project
     )
+
+    if metadata["sound_key"], do: Core.ShopCatalog.valid_slug!(metadata["sound_key"])
 
     check!(
       is_binary(metadata["name"]) and String.length(String.trim(metadata["name"])) in 1..100 and
