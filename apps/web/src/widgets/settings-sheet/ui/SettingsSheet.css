@@ -220,6 +220,62 @@
   max-width: 760px;
   container: settings-body / inline-size;
 }
+.sheet__save-hint {
+  margin-top: 8px;
+  color: var(--accent-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sheet__draft-status {
+  position: sticky;
+  top: -6px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--glass-dense);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sheet__draft-status span {
+  color: var(--text-sub);
+  font-size: 12px;
+}
+.sheet-confirm {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(var(--app-height, 100dvh) - 24px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.sheet-confirm::backdrop {
+  background: rgb(5 4 12 / 0.75);
+}
+.sheet-confirm h2 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.sheet-confirm p {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.sheet-confirm > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
 @container settings-body (max-width: 560px) {
   .segmented {
     display: flex;

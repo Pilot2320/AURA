@@ -12,6 +12,7 @@ import {
 } from '@/entities/guild'
 import { useSession } from '@/entities/session'
 import { ApiError, http } from '@/shared/api'
+import { useSettingsDraft } from '@/shared/lib/settings'
 import { Button, Field, Icon, Segmented, SettingsGroup, SettingsRow, Switch, toast } from '@/shared/ui'
 import './GuildMyPrefs.css'
 
@@ -84,6 +85,7 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
     e.preventDefault()
     saveNick.mutate(value.trim() || null)
   }
+  useSettingsDraft('Ник в клане', value.trim() !== saved, saveNick.isPending)
 
   return (
     <>
@@ -139,6 +141,7 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
               placeholder="Как вас зовут в этом клане"
               maxLength={24}
               value={value}
+              disabled={saveNick.isPending}
               onChange={(e) => setNick(e.target.value)}
             />
             <Button

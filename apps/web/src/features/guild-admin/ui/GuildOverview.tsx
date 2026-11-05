@@ -1,7 +1,7 @@
 import type { Guild, GuildScene } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import {
   guildQueries,
   ScenePicker,
@@ -13,6 +13,7 @@ import {
 import { useSession } from '@/entities/session'
 import { ApiError } from '@/shared/api'
 import { draftUrl, type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
+import { useSettingsDraft } from '@/shared/lib/settings'
 import {
   Button,
   CropDialog,
@@ -168,6 +169,17 @@ export function GuildOverview({
     scene !== savedScene ||
     icon !== undefined ||
     banner !== undefined
+  useSettingsDraft('Настройки клана', captain && (dirty || !!crop), update.isPending)
+  const resources = useRef({ icon, banner, crop })
+  resources.current = { icon, banner, crop }
+  useEffect(
+    () => () => {
+      releaseImage(resources.current.icon)
+      releaseImage(resources.current.banner)
+      if (resources.current.crop) URL.revokeObjectURL(resources.current.crop.url)
+    },
+    [],
+  )
 
   const setImage = (which: GuildImage, file: File) => {
     const next = { file, url: URL.createObjectURL(file) }
@@ -190,15 +202,15 @@ export function GuildOverview({
     if (crop) URL.revokeObjectURL(crop.url)
     setCrop(undefined)
   }
-  const reset = () => {
+  const reset = (saved: Pick<Guild, 'name' | 'short' | 'kind' | 'scene'> = guild) => {
     releaseImage(icon)
     releaseImage(banner)
     setIcon(undefined)
     setBanner(undefined)
-    setName(guild.name)
-    setShort(guild.short)
-    setKind(guild.kind)
-    setScene(savedScene)
+    setName(saved.name)
+    setShort(saved.short)
+    setKind(saved.kind)
+    setScene(saved.scene ?? 'violet')
     setErrors({})
   }
 
@@ -224,7 +236,7 @@ export function GuildOverview({
               title: 'Клан сохранён',
               description: 'Участники видят изменения сразу.',
             })
-            reset()
+            reset({ name: name.trim(), short, kind, scene })
           } else if ('notReady' in result) {
             toast({
               tone: 'error',
@@ -271,7 +283,7 @@ export function GuildOverview({
         </div>
       </div>
 
-      <fieldset className="gset__fieldset" disabled={!captain}>
+      <fieldset className="gset__fieldset" disabled={!captain || update.isPending}>
         <SettingsGroup
           title="Клан"
           description="Название, тег и значок видят все: в колонке серверов, в приглашениях, в карточках игроков."
@@ -308,7 +320,10 @@ export function GuildOverview({
               label="значок"
               has={!!preview.iconUrl}
               onPick={(file) => pick('icon', file)}
-              onRemove={() => setIcon({ remove: true })}
+              onRemove={() => {
+                releaseImage(icon)
+                setIcon({ remove: true })
+              }}
             />
           </SettingsRow>
           <SettingsRow label="Баннер" description="Шапка приглашения в клан. Широкая картинка 3:1.">
@@ -321,7 +336,10 @@ export function GuildOverview({
               label="баннер"
               has={!!preview.bannerUrl}
               onPick={(file) => pick('banner', file)}
-              onRemove={() => setBanner({ remove: true })}
+              onRemove={() => {
+                releaseImage(banner)
+                setBanner({ remove: true })
+              }}
             />
           </SettingsRow>
         </SettingsGroup>
@@ -339,7 +357,7 @@ export function GuildOverview({
       {captain && (
         <div className="gset__save">
           {dirty && (
-            <Button variant="ghost" size="sm" onClick={reset} disabled={update.isPending}>
+            <Button variant="ghost" size="sm" onClick={() => reset()} disabled={update.isPending}>
               Отменить
             </Button>
           )}

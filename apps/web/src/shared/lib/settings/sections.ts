@@ -8,12 +8,14 @@ export interface SettingsSection {
   keywords: string
   icon: IconName
   group: string
+  saving?: string
 }
 
 /** Shared names keep settings navigation and global search consistent. */
 export const settingsSections: readonly SettingsSection[] = [
   {
     id: 'profile',
+    saving: 'Внешность сохраняется кнопкой внизу. Смена ника подтверждается отдельно за Ауроны.',
     label: 'Данные профиля',
     description: 'Ник, аватар, баннер и информация о себе.',
     keywords: 'изменить имя фотография фото',
@@ -22,6 +24,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'look',
+    saving: 'Изменения применяются после нажатия «Сохранить оформление».',
     label: 'Оформление профиля',
     description: 'Цвет и шрифт ника, рамка, статус и страница профиля.',
     keywords: 'значок эмблема любимые игры ссылки галерея',
@@ -30,6 +33,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'steam',
+    saving: 'Ссылка и видимость применяются после нажатия «Сохранить Steam».',
     label: 'Steam',
     description: 'Привязка Steam и видимость игровой статистики.',
     keywords: 'стим аккаунт игры связать отвязать',
@@ -38,6 +42,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'account',
+    saving: 'Каждое действие подтверждается отдельно. Код при входе сохраняется при переключении.',
     label: 'Аккаунт и безопасность',
     description: 'Почта, пароль и способы входа.',
     keywords: 'email google подтвердить почту сменить пароль',
@@ -46,6 +51,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'appearance',
+    saving: 'Изменения применяются сразу и сохраняются в этом браузере.',
     label: 'Интерфейс и чат',
     description: 'Тема приложения, фон, анимации и размер текста в чате.',
     keywords:
@@ -55,6 +61,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'voice',
+    saving: 'Настройки применяются сразу и сохраняются в этом браузере.',
     label: 'Звук и видео',
     description: 'Микрофон, наушники, камера и настройки разговора.',
     keywords: 'звука микрофона громкость устройства рация push-to-talk динамики',
@@ -63,6 +70,7 @@ export const settingsSections: readonly SettingsSection[] = [
   },
   {
     id: 'notifications',
+    saving: 'Настройки применяются сразу и сохраняются в этом браузере.',
     label: 'Уведомления',
     description: 'Сообщения, упоминания и звуковые сигналы.',
     keywords: 'уведомлений уведомления звук отключить оповещения',

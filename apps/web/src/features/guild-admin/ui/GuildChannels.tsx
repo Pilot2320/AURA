@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { channelQueries } from '@/entities/channel'
 import { useMyRole } from '@/entities/guild'
+import { useSettingsDraft } from '@/shared/lib/settings'
 import { Button, Field, Icon, Segmented, SettingsGroup, SettingsRow } from '@/shared/ui'
 import { type NewChannelKind, useCreateChannel } from '../model/useGuildAdmin'
 
@@ -30,6 +31,11 @@ function ChannelRow({
   const [topic, setTopic] = useState(channel.topic ?? '')
   const [confirm, setConfirm] = useState(false)
   const icon = channel.kind === 'voice' ? 'volume' : 'hash'
+  useSettingsDraft(
+    `Канал «${channel.name}»`,
+    editing && (name.trim() !== channel.name || topic.trim() !== (channel.topic ?? '')),
+    manage.updateChannel.isPending,
+  )
 
   if (editing) {
     const save = (e: FormEvent) => {
@@ -55,6 +61,7 @@ function ChannelRow({
           <Field
             label="Название"
             value={name}
+            disabled={manage.updateChannel.isPending}
             maxLength={40}
             onChange={(e) => setName(e.target.value)}
             autoFocus
@@ -63,13 +70,23 @@ function ChannelRow({
             <Field
               label="Тема"
               value={topic}
+              disabled={manage.updateChannel.isPending}
               maxLength={120}
               placeholder="О чём этот канал"
               onChange={(e) => setTopic(e.target.value)}
             />
           )}
           <span className="gset__channel-actions">
-            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={manage.updateChannel.isPending}
+              onClick={() => {
+                setName(channel.name)
+                setTopic(channel.topic ?? '')
+                setEditing(false)
+              }}
+            >
               Отмена
             </Button>
             <Button
@@ -130,6 +147,7 @@ export function GuildChannels({ guildId }: { guildId: string }) {
   const create = useCreateChannel(guildId)
   const [name, setName] = useState('')
   const [kind, setKind] = useState<NewChannelKind>('text')
+  useSettingsDraft('Новый канал', canManage && !!name.trim(), create.isPending)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -155,6 +173,7 @@ export function GuildChannels({ guildId }: { guildId: string }) {
                 className="gset__create-field field--bare"
                 placeholder={kind === 'voice' ? 'голосовой-канал' : 'название-канала'}
                 value={name}
+                disabled={create.isPending}
                 maxLength={40}
                 onChange={(e) => setName(e.target.value)}
               />

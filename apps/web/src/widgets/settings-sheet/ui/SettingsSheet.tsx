@@ -6,6 +6,7 @@ import { matchesSettings } from '@/shared/lib/settings'
 import { GlassPanel, Icon, type IconName, Select } from '@/shared/ui'
 import './SettingsSheet.css'
 import { useOverlay } from '@/shared/lib/overlay'
+import { SettingsDraftScope } from './SettingsDraftScope'
 
 export interface SheetSection<T extends string> {
   id: T
@@ -14,6 +15,7 @@ export interface SheetSection<T extends string> {
   description?: string
   keywords?: string
   group?: string
+  saving?: string
 }
 
 interface SettingsSheetProps<T extends string> {
@@ -195,6 +197,7 @@ export function SettingsSheet<T extends string>({
                   {current?.label}
                 </h2>
                 {current?.description && <p className="sheet__description">{current.description}</p>}
+                {current?.saving && <p className="sheet__save-hint">{current.saving}</p>}
               </div>
               <button
                 type="button"
@@ -215,7 +218,7 @@ export function SettingsSheet<T extends string>({
                   animate={{ opacity: 1, y: 0, transition: { duration: dur.base, ease: ease.out } }}
                   exit={{ opacity: 0, transition: { duration: dur.fast } }}
                 >
-                  {children}
+                  <SettingsDraftScope>{children}</SettingsDraftScope>
                 </motion.div>
               </AnimatePresence>
             </div>

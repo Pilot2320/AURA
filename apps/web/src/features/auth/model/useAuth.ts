@@ -86,11 +86,13 @@ export function useLogout() {
   const navigate = useNavigate()
   const signOut = useSession((s) => s.signOut)
   return async () => {
+    const accountId = useSession.getState().user?.id
     try {
       await authApi.logout()
     } catch {
       // Сессию на клиенте гасим в любом случае
     }
+    if (useSession.getState().user?.id !== accountId) return
     signOut()
     qc.clear()
     await navigate({ to: '/login', search: {} })

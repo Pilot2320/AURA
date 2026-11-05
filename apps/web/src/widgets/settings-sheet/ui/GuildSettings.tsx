@@ -7,11 +7,27 @@ import { type GuildSettingsSection, useSettingsNav } from '@/shared/lib/settings
 import { SettingsSheet, type SheetSection } from './SettingsSheet'
 
 const sections: ReadonlyArray<SheetSection<GuildSettingsSection>> = [
-  { id: 'overview', label: 'Обзор', icon: 'shield' },
-  { id: 'channels', label: 'Каналы', icon: 'hash' },
+  {
+    id: 'overview',
+    label: 'Обзор',
+    icon: 'shield',
+    saving: 'Изменения применяются после нажатия «Сохранить».',
+  },
+  {
+    id: 'channels',
+    label: 'Каналы',
+    icon: 'hash',
+    saving: 'Каждый канал сохраняется своей кнопкой. Новый канал создаётся кнопкой «Создать».',
+  },
   { id: 'members', label: 'Участники', icon: 'users' },
   { id: 'invites', label: 'Приглашения', icon: 'userPlus' },
-  { id: 'me', label: 'Мои настройки', icon: 'sliders' },
+  {
+    id: 'me',
+    label: 'Мои настройки',
+    icon: 'sliders',
+    saving:
+      'Уведомления и видимые каналы применяются сразу в этом браузере. Ник в клане сохраняется кнопкой.',
+  },
 ]
 
 const roleLabel = { captain: 'вы капитан', officer: 'вы офицер', member: 'вы боец' } as const
