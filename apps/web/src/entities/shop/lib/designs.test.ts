@@ -33,8 +33,8 @@ describe('authored appearance collection', () => {
         resolveTheme({ category: 'theme', rarity: 'invalid', definition: { renderer_key: t.rendererKey } }),
       ).toBeNull()
     }
-    expect(rarityNames.red).toBe('Мифический')
-    expect(rarityNames.gold).toBe('Легендарный')
+    expect(rarityNames.gold).toBe('Мифический')
+    expect(rarityNames.red).toBe('Легендарный')
   })
   it('keeps all 144 profile originals and static posters; unknown artwork never becomes a remote URL', () => {
     const originals = JSON.parse(readFileSync('../../AURA Profile/catalog.json', 'utf8')) as {
