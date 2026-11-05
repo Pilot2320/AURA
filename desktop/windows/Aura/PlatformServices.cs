@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
-using System.Runtime.InteropServices;
 using Aura.Core;
 using Microsoft.Win32;
 
@@ -17,7 +15,7 @@ public static class StartupService
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
             if (key is null) return;
             if (enabled && Environment.ProcessPath is string path)
-                key.SetValue("AURA", $"\"{path}\"");
+                key.SetValue("AURA", $"\"{path}\" --startup");
             else
                 key.DeleteValue("AURA", throwOnMissingValue: false);
         }
@@ -48,43 +46,54 @@ public static class ProtocolService
     }
 }
 
+public enum SingleInstanceResult { Primary, Forwarded, Unavailable }
+
 public static class SingleInstance
 {
-    public static bool IsPrimary { get; private set; }
-    public static event Action<string>? LaunchRequested;
     private static Mutex? gate;
 
-    public static void Start(string launchText)
+    public static SingleInstanceResult Start(string launchText, Action<string> onLaunch)
     {
-        gate = new Mutex(true, @"Local\space.auraoff.desktop", out var created);
-        _ = gate;
-        IsPrimary = created;
+        var mutex = new Mutex(true, @"Local\space.auraoff.desktop", out var created);
         if (!created)
         {
             try
             {
-                using var client = new System.IO.Pipes.NamedPipeClientStream(".", "space.auraoff.desktop", System.IO.Pipes.PipeDirection.Out);
-                client.Connect(1500);
-                using var writer = new StreamWriter(client) { AutoFlush = true };
-                writer.Write(launchText);
+                using (var client = new System.IO.Pipes.NamedPipeClientStream(".", "space.auraoff.desktop", System.IO.Pipes.PipeDirection.Out))
+                {
+                    client.Connect(1500);
+                    using var writer = new StreamWriter(client);
+                    writer.Write(launchText);
+                }
+                mutex.Dispose();
+                return SingleInstanceResult.Forwarded;
             }
-            catch
+            catch (Exception error) when (error is TimeoutException or IOException or UnauthorizedAccessException)
             {
-                /* первое окно уже закрывается */
+                // The previous process may have exited between opening the mutex and connecting.
+                try
+                {
+                    if (!mutex.WaitOne(0))
+                    {
+                        mutex.Dispose();
+                        return SingleInstanceResult.Unavailable;
+                    }
+                }
+                catch (AbandonedMutexException) { /* The caller now owns the mutex. */ }
             }
-            return;
         }
+        gate = mutex;
         _ = Task.Run(async () =>
         {
             while (true)
             {
                 try
                 {
-                    using var server = new System.IO.Pipes.NamedPipeServerStream("space.auraoff.desktop", System.IO.Pipes.PipeDirection.In, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
+                    using var server = new System.IO.Pipes.NamedPipeServerStream("space.auraoff.desktop", System.IO.Pipes.PipeDirection.In, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous | System.IO.Pipes.PipeOptions.CurrentUserOnly);
                     await server.WaitForConnectionAsync();
                     using var reader = new StreamReader(server);
                     var text = await reader.ReadToEndAsync();
-                    LaunchRequested?.Invoke(text);
+                    onLaunch(text);
                 }
                 catch (Exception error)
                 {
@@ -93,72 +102,150 @@ public static class SingleInstance
                 }
             }
         });
+        return SingleInstanceResult.Primary;
+    }
+
+    public static void Stop()
+    {
+        if (gate is null) return;
+        gate.ReleaseMutex();
+        gate.Dispose();
+        gate = null;
     }
 }
 
-public sealed class UpdateStatus
+public sealed record UpdateTransfer(string Phase, int? Percent = null, TimeSpan? Remaining = null)
 {
-    public string Label { get; init; } = "";
-    public string? Version { get; init; }
-    public string? Notes { get; init; }
-    public string? DownloadUrl { get; init; }
+    public string Text => Phase + (Percent is int percent ? $" · {percent} %" : "") +
+        (Remaining is TimeSpan remaining
+            ? $" · осталось около {Math.Max(1, (int)Math.Ceiling(remaining.TotalSeconds))} с"
+            : "");
 }
 
 public static class UpdateService
 {
-    public static async Task<UpdateStatus> CheckAsync(Settings settings)
+    public const string Platform = "windows-x64";
+    private static readonly Uri Origin = new(AppVersion.DefaultServer);
+
+    public static bool HasReleaseKey =>
+        typeof(UpdateService).Assembly.GetManifestResourceInfo("Updates.PublicKey.pem") is not null;
+
+    public static Uri ManifestUri => new(Origin, "/desktop/updates/current?platform=" + Platform);
+
+    public static Uri? PackageUri(UpdateOffer offer)
     {
-        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        var json = await client.GetStringAsync(settings.UpdateManifestUrl);
-        var platform = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "windows-arm64" : "windows-x64";
-        var offer = UpdateCheck.Offer(json, AppVersion.Current, platform);
-        if (offer is null)
-            return new UpdateStatus { Label = $"Установлена последняя версия {AppVersion.Current}", Version = AppVersion.Current };
-        return new UpdateStatus
-        {
-            Label = $"Доступна версия {offer.Version}",
-            Version = offer.Version,
-            Notes = offer.Notes,
-            DownloadUrl = offer.Url,
-        };
+        if (offer.Platform != Platform || !System.Text.RegularExpressions.Regex.IsMatch(offer.Version, @"\A[0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8}\z") ||
+            Semver.Parse(offer.Version) is not { } next || next.CompareTo(Semver.Parse(AppVersion.Current)!.Value) <= 0 ||
+            !Uri.TryCreate(Origin, offer.Url, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            uri.IdnHost != Origin.IdnHost || uri.Port != Origin.Port || uri.UserInfo.Length != 0 ||
+            uri.Fragment.Length != 0 || uri.Query.Length != 0 ||
+            uri.AbsolutePath != $"/desktop/updates/files/AURA-{offer.Version}-win-x64.zip") return null;
+        return uri;
     }
 
-    public static async Task DownloadAndInstallAsync(string url)
+    public static HttpClient CreateClient(TimeSpan timeout) =>
+        new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = timeout };
+
+    public static async Task<UpdateOffer?> CheckAsync()
     {
-        var zip = Path.Combine(Path.GetTempPath(), $"Aura-{Guid.NewGuid():N}.zip");
-        using (var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })
-        await using (var input = await client.GetStreamAsync(url))
-        await using (var output = File.Create(zip))
+        using var client = CreateClient(TimeSpan.FromSeconds(20));
+        client.MaxResponseContentBufferSize = 256 * 1024;
+        var json = await client.GetStringAsync(ManifestUri);
+        var offer = UpdateCheck.Offer(json, AppVersion.Current, Platform);
+        return offer is not null && PackageUri(offer) is not null ? offer : null;
+    }
+
+    public static async Task DownloadAndInstallAsync(UpdateOffer offer, Action<UpdateTransfer> progress)
+    {
+        var uri = PackageUri(offer) ?? throw new InvalidOperationException("Неверный адрес пакета AURA.");
+        using var resource = typeof(UpdateService).Assembly.GetManifestResourceStream("Updates.PublicKey.pem")
+            ?? throw new InvalidOperationException("В сборку не встроен ключ проверки обновлений AURA.");
+        using var reader = new StreamReader(resource);
+        var publicKey = await reader.ReadToEndAsync();
+
+        var staging = Directory.CreateTempSubdirectory("AuraUpdate-");
+        var zip = Path.Combine(staging.FullName, "update.zip");
+        var installer = Path.Combine(staging.FullName, SignedUpdate.InstallerName);
+        var launched = false;
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        try
         {
-            await input.CopyToAsync(output);
+            using var client = CreateClient(Timeout.InfiniteTimeSpan);
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancel.Token);
+            response.EnsureSuccessStatusCode();
+            var limit = SignedUpdate.MaxInstallerBytes + 1024 * 1024;
+            var total = response.Content.Headers.ContentLength;
+            if (total > limit) throw new InvalidDataException("Пакет AURA слишком большой.");
+            var timer = Stopwatch.StartNew();
+            var lastReport = TimeSpan.Zero;
+            var lastBytes = 0L;
+            var speed = 0d;
+            progress(new UpdateTransfer("Скачиваем обновление", total > 0 ? 0 : null));
+
+            await using (var input = await response.Content.ReadAsStreamAsync(cancel.Token))
+            await using (var output = new FileStream(zip, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+            {
+                var buffer = new byte[128 * 1024];
+                int read;
+                while ((read = await input.ReadAsync(buffer, cancel.Token)) > 0)
+                {
+                    if (output.Length + read > limit) throw new InvalidDataException("Пакет AURA слишком большой.");
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancel.Token);
+                    var elapsed = timer.Elapsed;
+                    if (elapsed - lastReport >= TimeSpan.FromMilliseconds(300))
+                    {
+                        var instant = (output.Length - lastBytes) / (elapsed - lastReport).TotalSeconds;
+                        speed = speed == 0 ? instant : .7 * speed + .3 * instant;
+                        var percent = total > 0 ? (int?)Math.Clamp(output.Length * 100 / total.Value, 0, 99) : null;
+                        var remaining = total is long size && size > output.Length && elapsed.TotalSeconds >= 1 && speed > 0
+                            ? (TimeSpan?)TimeSpan.FromSeconds((size - output.Length) / speed)
+                            : null;
+                        var phase = total > 0 ? "Скачиваем обновление" : $"Загружено {output.Length / 1048576d:F1} МБ";
+                        progress(new UpdateTransfer(phase, percent, remaining));
+                        lastReport = elapsed;
+                        lastBytes = output.Length;
+                    }
+                }
+                progress(new UpdateTransfer("Проверяем подпись установщика"));
+                output.Position = 0;
+                await using var setup = new FileStream(installer, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                await SignedUpdate.ExtractVerifiedAsync(output, setup, offer.Version, Platform, publicKey, cancel.Token);
+            }
+            File.Delete(zip);
+
+            var start = new ProcessStartInfo(installer) { UseShellExecute = false, WorkingDirectory = staging.FullName };
+            start.ArgumentList.Add("/NORESTART");
+            start.ArgumentList.Add("/DIR=" + Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+            start.ArgumentList.Add("/AURAUPDATEPID=" + Environment.ProcessId);
+            // Deny modifications from verification through process creation.
+            await using var verifiedFile = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (!DesktopState.Current.Unlocked) throw new InvalidOperationException("Разблокируйте AURA перед установкой.");
+            progress(new UpdateTransfer("Открываем мастер установки"));
+            var window = DesktopState.Current.Shell as MainWindow;
+            try
+            {
+                if (window is not null) await window.PrepareForExitAsync();
+                using var process = Process.Start(start) ?? throw new InvalidOperationException("Мастер установки не запустился.");
+                launched = true;
+            }
+            catch
+            {
+                window?.CancelPreparedExit();
+                throw;
+            }
+            MainWindow.FinishExit();
         }
-        var exe = Environment.ProcessPath;
-        if (exe is null || !exe.EndsWith("Aura.exe", StringComparison.OrdinalIgnoreCase))
+        finally
         {
-            Process.Start(new ProcessStartInfo(zip) { UseShellExecute = true });
-            throw new InvalidOperationException("Эта копия запущена не из Aura.exe. Архив открыт, его можно распаковать вручную.");
+            if (!launched)
+            {
+                try { staging.Delete(recursive: true); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
-        var staging = Path.Combine(Path.GetTempPath(), "AuraUpdate-" + Guid.NewGuid().ToString("N"));
-        ZipFile.ExtractToDirectory(zip, staging);
-        var source = File.Exists(Path.Combine(staging, "Aura.exe"))
-            ? staging
-            : Directory.GetDirectories(staging).FirstOrDefault(directory => File.Exists(Path.Combine(directory, "Aura.exe")))
-              ?? throw new InvalidOperationException("В архиве нет Aura.exe.");
-        var destination = AppContext.BaseDirectory.TrimEnd('\\');
-        var script = Path.Combine(staging, "swap.cmd");
-        await File.WriteAllTextAsync(script, $"""
-            @echo off
-            timeout /t 2 /nobreak >nul
-            robocopy "{source}" "{destination}" /E /NFL /NDL /NJH /NJS /nc /ns /np
-            start "" "{Path.Combine(destination, "Aura.exe")}"
-            """);
-        DesktopState.Current.SealForQuit();
-        MainWindow.AllowExit = true;
-        Process.Start(new ProcessStartInfo(script) { UseShellExecute = true, CreateNoWindow = true });
-        Environment.Exit(0);
     }
 }
-
 public static class NotificationService
 {
     public static void Show(string title, string body, string url, bool sound)
@@ -230,10 +317,9 @@ public static class TrayService
         menu.Items.Add("Настройки…", null, (_, _) => SettingsWindow.ShowOnce());
         menu.Items.Add("Проверить обновления…", null, async (_, _) => await state.CheckUpdatesAsync(true));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("Выйти", null, (_, _) =>
+        menu.Items.Add("Выйти", null, async (_, _) =>
         {
-            MainWindow.AllowExit = true;
-            System.Windows.Application.Current.Shutdown();
+            if (state.Shell is MainWindow window) await window.ExitAsync();
         });
         var previous = icon.ContextMenuStrip;
         icon.ContextMenuStrip = menu;

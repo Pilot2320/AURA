@@ -8,7 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Aura.Desktop</RootNamespace>
     <AssemblyName>Aura</AssemblyName>
-    <Version>1.2.1</Version>
+    <Version>2.0.0</Version>
     <Product>AURA</Product>
     <Company>AURA</Company>
     <Description>Десктоп-клиент AURA</Description>
@@ -24,7 +24,17 @@
     <ProjectReference Include="..\Aura.Core\Aura.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Assets\aura-brand.png" />
     <EmbeddedResource Include="..\..\bridge\aura-bridge.js" Link="bridge\aura-bridge.js" />
-    <EmbeddedResource Include="..\..\bridge\offline.html" Link="bridge\offline.html" />
+    <EmbeddedResource Include="..\Streaming\camera.js" LogicalName="Streaming.camera.js" />
+    <EmbeddedResource Include="..\Streaming\diagnostics.js" LogicalName="Streaming.diagnostics.js" />
+    <EmbeddedResource Include="..\Streaming\studio.js" LogicalName="Streaming.studio.js" />
+    <EmbeddedResource Include="..\Streaming\studio.html" LogicalName="Streaming.studio.html" />
+    <EmbeddedResource Include="..\Streaming\theme-sync.js" LogicalName="Streaming.theme-sync.js" />
+    <EmbeddedResource Include="..\Streaming\voice-studio.js" LogicalName="Streaming.voice-studio.js" />
+    <EmbeddedResource Include="..\Streaming\streaming-tools.js" LogicalName="Streaming.streaming-tools.js" />
+    <EmbeddedResource Include="..\Streaming\assets\*" Exclude="..\Streaming\assets\catalog.json" LogicalName="Streaming.assets.%(Filename)%(Extension)" />
+    <Content Include="..\Streaming\LICENSE-MediaPipe.txt" Link="LICENSE-MediaPipe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(AuraUpdatePublicKey)" LogicalName="Updates.PublicKey.pem" Condition="'$(AuraUpdatePublicKey)' != ''" />
   </ItemGroup>
 </Project>

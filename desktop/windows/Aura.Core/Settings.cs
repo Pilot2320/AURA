@@ -5,7 +5,7 @@ namespace Aura.Core;
 
 public static class AppVersion
 {
-    public const string Current = "1.2.1";
+    public const string Current = "2.0.0";
     public const string DefaultServer = "https://auraoff.space";
     public const string DefaultUpdateManifest = "https://auraoff.space/desktop/updates/current";
 }
@@ -76,6 +76,12 @@ public sealed class Settings
     public string CameraName { get; set; } = "";
     public bool EchoCancellation { get; set; } = true;
     public bool NoiseSuppression { get; set; } = true;
+    public string StreamingBackground { get; set; } = "off";
+    public string StreamingImage { get; set; } = "";
+    public string StreamingMask { get; set; } = "off";
+    public bool StreamingPerformance { get; set; }
+    public StudioCaptureSettings? StudioCapture { get; set; }
+    public VoiceStudioSettings VoiceStudio { get; set; } = new();
     public bool AutoGain { get; set; } = true;
     public string CaptureSurface { get; set; } = "";
     public string CaptureTargetName { get; set; } = "";
@@ -109,7 +115,8 @@ public sealed class Settings
     public int ClipboardSeconds { get; set; } = 20;
 
     public Uri ServerUri =>
-        Uri.TryCreate(ServerUrl.Trim(), UriKind.Absolute, out var uri) ? uri : new Uri(AppVersion.DefaultServer);
+        Uri.TryCreate(ServerUrl?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
+        uri.UserInfo.Length == 0 ? uri : new Uri(AppVersion.DefaultServer);
 
     public void ApplyPagePatch(JsonElement patch)
     {
@@ -158,9 +165,21 @@ public sealed class Settings
 
     public void Normalize()
     {
+        ServerUrl = ServerUri.AbsoluteUri;
         if (Graphics is not ("balanced" or "primitive")) Graphics = "full";
         Zoom = Math.Clamp(Zoom, 0.7, 1.6);
         CaptureSurface = AllowedSurface(CaptureSurface);
+        if (StreamingImage is null || StreamingImage.Length > 700_000 ||
+            !StreamingImage.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal)) StreamingImage = "";
+        if (StreamingBackground == "image" && StreamingImage.Length == 0) StreamingBackground = "aurora";
+        if (StreamingBackground is not ("blur" or "image") && !StudioCatalog.HasBackground(StreamingBackground)) StreamingBackground = "off";
+        if (!StudioCatalog.HasMask(StreamingMask)) StreamingMask = "off";
+        StudioCapture ??= new StudioCaptureSettings { Height = StreamingPerformance ? 360 : 720, Fps = StreamingPerformance ? 15 : 24 };
+        StudioCapture.Normalize();
+        StudioCapture.EchoCancellation = EchoCancellation;
+        StudioCapture.AutoGainControl = AutoGain;
+        VoiceStudio ??= new();
+        VoiceStudio.Normalize();
     }
 
     public Dictionary<string, object?> PageFields() => new()

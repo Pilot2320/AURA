@@ -7,4 +7,7 @@
     <Version>1.0.0</Version>
     <Description>Общая логика десктоп-клиента AURA: ссылки, настройки, версии.</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\Streaming\assets\catalog.json" LogicalName="Aura.StudioCatalog.json" />
+  </ItemGroup>
 </Project>

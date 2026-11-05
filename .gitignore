@@ -1,0 +1,4 @@
+.local-sdk/
+**/bin/
+**/obj/
+desktop/windows/dist/

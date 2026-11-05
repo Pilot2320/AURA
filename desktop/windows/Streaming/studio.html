@@ -1,0 +1,120 @@
+<dialog aria-labelledby="studio-title">
+  <div class="workspace">
+    <header class="studio-header">
+      <div class="identity">
+        <svg class="mark" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="currentColor" d="M7 35 19 13h5L12 35zm12 0 12-22h5L24 35zm12 0 7-13 3 5-5 8z"/>
+        </svg>
+        <div><div class="eyebrow">AURA / DESKTOP</div><h1 id="studio-title">Streaming Tools</h1></div>
+      </div>
+      <div class="studio-actions"><span class="local"><i></i> На устройстве</span><button class="close" type="button" data-close aria-label="Закрыть студию">×</button></div>
+    </header>
+    <nav class="tabs" aria-label="Разделы студии">
+      <button type="button" data-tab="audio" aria-pressed="true">Микрофон</button>
+      <button type="button" data-tab="video" aria-pressed="false">Камера</button>
+      <button type="button" data-tab="network" aria-pressed="false">Диагностика</button>
+    </nav>
+    <main class="page" data-page="audio">
+      <div class="page-title"><div><span class="eyebrow">ЗВУКОВАЯ ДОРОЖКА</span><h2>Голос</h2><p>Уровень, эквалайзер и динамика микрофона.</p></div>
+        <label class="switch"><input type="checkbox" data-voice="enabled"><span></span> Обработка</label>
+      </div>
+      <section class="card meter-card" aria-label="Тест микрофона">
+        <div class="card-heading"><div><h3>Проверка микрофона</h3><p data-mic-state role="status">Проверьте сигнал перед звонком или эфиром.</p></div><button class="primary" type="button" data-mic>Начать тест</button></div>
+        <div class="meter-numbers"><span>ВЫХОД</span><output data-level>−60 dBFS</output></div>
+        <meter min="-60" max="0" low="-55" high="-6" optimum="-14" value="-60" aria-label="Выходной уровень"></meter>
+        <div class="scale" aria-hidden="true"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0 dBFS</span></div>
+        <div class="meter-options"><label><input type="checkbox" data-monitor> Прослушивать в наушниках</label><span data-reduction>Сжатие · 0 дБ</span></div>
+      </section>
+      <section class="card capture-card" aria-label="Шумоподавление">
+        <div class="card-heading">
+          <div><h3>Шумоподавление</h3><p>Сравните профили на своём микрофоне с помощью теста выше.</p></div>
+          <label class="switch"><input type="checkbox" data-field="noiseSuppression" aria-label="Включить шумоподавление"><span></span><strong data-noise-state>Включено</strong></label>
+        </div>
+        <label class="field">Профиль шумоподавления <select data-noise-profile>
+          <option value="standard">Стандартный</option>
+          <option value="fan">Вентилятор и гул</option>
+          <option value="keys">Клавиатура и щелчки</option>
+          <option value="room">Шумная комната</option>
+          <option value="custom" disabled>Ручная настройка</option>
+        </select></label>
+        <div class="parameters" data-noise-controls></div>
+        <p>Стандартный профиль использует шумоподавление WebView2. Ручные параметры добавляют локальную обработку. Для её первого включения в активном звонке переподключите микрофон.</p>
+      </section>
+      <div class="audio-grid">
+        <section class="card">
+          <div class="card-heading"><div><h3>Эквалайзер</h3><p>Настройте тембр и уберите низкочастотный гул.</p></div></div>
+          <div class="parameters" data-eq></div>
+        </section>
+        <section class="card">
+          <div class="card-heading"><div><h3>Динамика</h3><p>Сгладьте перепады громкости.</p></div>
+            <label class="switch"><input type="checkbox" data-voice="compressor" aria-label="Компрессор"><span></span></label>
+          </div>
+          <div class="dials" data-compressor></div>
+          <div class="parameters" data-gain></div>
+        </section>
+      </div>
+      <details class="card capture-card">
+        <summary>Устройство и входной сигнал</summary>
+        <label class="field">Микрофон для теста <select data-mic-device aria-label="Микрофон для теста"><option value="">Системный микрофон</option></select></label>
+        <div class="device-options">
+          <label><input type="checkbox" data-capture="echoCancellation"> Эхоподавление</label>
+          <label><input type="checkbox" data-capture="autoGainControl"> Автоусиление устройства</label>
+          <label><input type="checkbox" data-capture="mono"> Запрашивать моно</label>
+        </div>
+        <div class="parameters" data-input></div>
+        <p>Для ручного входного усиления отключите автоусиление. Гейт работает при включённой обработке голоса и приглушает сигнал между фразами.</p>
+      </details>
+      <footer class="page-footer"><p data-voice-note>Обработка применяется к новым захватам микрофона. Настройки активного процессора меняются сразу.</p><button type="button" data-reset>Сбросить параметры</button></footer>
+    </main>
+    <main class="page" data-page="video" hidden>
+      <div class="page-title"><div><span class="eyebrow">ВИДЕОДОРОЖКА</span><h2>Камера</h2><p>Смотрите результат до включения видео в звонке.</p></div></div>
+      <div class="video-grid">
+        <section class="card preview-card">
+          <div class="viewfinder">
+            <video muted autoplay playsinline></video>
+            <div class="preview-empty" data-preview-empty><svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><path d="M6 10h14v12H6z M20 14l7-4v12l-7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><strong>Предпросмотр камеры</strong><span>Видео видно только вам.</span></div>
+            <span class="preview-badge" data-camera-state role="status">Предпросмотр выключен</span>
+          </div>
+          <div class="preview-controls"><label class="camera-device"><span>Камера для проверки</span><select data-device aria-label="Камера для проверки"><option value="">Системная камера</option></select></label><button type="button" class="primary" data-preview>Включить предпросмотр</button></div>
+          <p class="camera-note" data-camera-note>Эффекты меняются и в предпросмотре, и на открытой видеодорожке.</p>
+        </section>
+        <section class="card scene-card">
+          <h3>Фон</h3><p>Выберите оформление кадра.</p>
+          <div class="scenes" role="group" aria-label="Фон камеры">
+            <button type="button" data-bg="off"><span class="swatch original"></span>Оригинал</button>
+            <button type="button" data-bg="blur"><span class="swatch blur"></span>Размытие</button>
+            <button type="button" data-bg="image"><span class="swatch photo"></span>Мой фон</button>
+          </div>
+          <details class="effect-picker" open><summary>Готовые сцены</summary><div class="scenes" data-scenes role="group" aria-label="Готовые фоны"></div></details>
+          <button type="button" class="wide" data-image>Загрузить PNG или JPEG</button>
+          <details class="effect-picker"><summary>Маски <span data-mask-title></span></summary>
+            <div class="scenes" data-masks role="group" aria-label="Маски"><button type="button" data-mask="off"><span class="swatch original"></span>Без маски</button></div>
+          </details>
+        </section>
+      </div>
+      <details class="card capture-card" open>
+        <summary>Кадр и качество</summary>
+        <div class="capture-grid">
+          <div>
+            <label class="field">Макс. разрешение <select data-capture="height"><option>360</option><option>540</option><option>720</option><option>1080</option></select></label>
+            <label class="field">Макс. кадр/с <select data-capture="fps"><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
+            <label class="field">Контур <select data-capture="matte"><option value="balanced">Баланс</option><option value="detail">Мягкий край</option><option value="privacy">Строгий контур</option></select></label>
+            <label class="field"><span>Зеркалить только предпросмотр</span><input type="checkbox" data-capture="mirrorPreview"></label>
+          </div>
+          <div class="parameters" data-camera-controls></div>
+        </div>
+        <p>Разрешение и частота кадров зависят от камеры, нагрузки и настроек публикации. «Строгий контур» убирает больше сомнительных участков.</p>
+      </details>
+    </main>
+    <main class="page" data-page="network" hidden>
+      <div class="page-title"><div><span class="eyebrow">СОЕДИНЕНИЕ И ПУБЛИКАЦИЯ</span><h2>Диагностика эфира</h2><p>Показатели обновляются, пока открыта эта вкладка.</p></div></div>
+      <div class="metrics">
+        <section class="card"><h3>Сервер AURA · HTTPS</h3><output data-ping>Измеряем…</output><p>Время до ответа публичного сервиса AURA, включая обработку запроса.</p></section>
+        <section class="card"><h3>Задержка · WebRTC</h3><output data-rtt>—</output><p>Наибольший RTT активного медиасоединения.</p></section>
+        <section class="card"><h3>Отправка камеры · RTP</h3><output data-bitrate>—</output><p data-streams>Начните звонок или эфир с камерой.</p></section>
+        <section class="card"><h3>Кодирование камеры</h3><output data-encoder>—</output><p data-limitation>Данные появляются при публикации камеры.</p></section>
+      </div>
+      <section class="card capture-card"><h3>Битрейт камеры за 30 секунд</h3><div class="bitrate-chart" data-history role="img" aria-label="История битрейта камеры"></div><p data-history-note>График появится после начала отправки видео.</p></section>
+    </main>
+  </div>
+</dialog>

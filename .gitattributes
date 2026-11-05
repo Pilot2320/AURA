@@ -1,0 +1,3 @@
+desktop/windows/Streaming/assets/vision*.js -text
+desktop/windows/Streaming/assets/*.wasm binary
+desktop/windows/Streaming/assets/*.tflite binary

@@ -169,17 +169,24 @@
         if (p.noiseSuppression !== false && audio.noiseSuppression == null) audio.noiseSuppression = true
         if (p.autoGain !== false && audio.autoGainControl == null) audio.autoGainControl = true
         if (p.echoCancellation === false) audio.echoCancellation = false
-        if (p.noiseSuppression === false) audio.noiseSuppression = false
+        if (window.__AURA_STREAMING) audio.noiseSuppression = window.__AURA_STREAMING.current().noiseSuppression
+        else if (p.noiseSuppression === false) audio.noiseSuppression = false
         if (p.autoGain === false) audio.autoGainControl = false
+        window.__AURA_STREAMING?.constrainAudio?.(audio)
         next.audio = audio
-        if (p.microphoneName) {
+        if (p.microphoneName && audio.deviceId == null) {
           jobs.push(matchDevice('audioinput', p.microphoneName).then(function (id) {
             if (!id) return
             next.audio.deviceId = { exact: id }
           }))
         }
       }
-      if (next.video && p.cameraName) {
+      if (next.video && window.__AURA_STREAMING) {
+        const video = next.video === true ? {} : next.video
+        window.__AURA_STREAMING.constrainVideo(video)
+        next.video = video
+      }
+      if (next.video && p.cameraName && (next.video === true || next.video.deviceId == null)) {
         jobs.push(matchDevice('videoinput', p.cameraName).then(function (id) {
           if (!id) return
           var video = next.video === true ? {} : next.video
@@ -208,6 +215,7 @@
   }
 
   function rememberStream(stream) {
+    tracks.forEach(function (track) { if (track.readyState === "ended") tracks.delete(track) })
     stream.getTracks().forEach(function (track) {
       tracks.add(track)
       track.addEventListener('ended', function () { tracks.delete(track) })
@@ -217,18 +225,32 @@
     })
   }
 
+  function pDevice(kind, constraints) {
+    return constraints && constraints[kind] && constraints[kind].deviceId
+  }
+
   function installMedia() {
     var media = navigator.mediaDevices
     if (!media || media.__auraPatched || !media.getUserMedia) return
     var original = media.getUserMedia.bind(media)
-    media.getUserMedia = function (constraints) {
+    media.getUserMedia = function (constraints, studioTest) {
       return applyDeviceConstraints(constraints).then(function (next) {
         return original(next).catch(function (err) {
-          if (next === constraints) throw err
+          if (next === constraints || (window.__AURA_STREAMING && err.name !== 'OverconstrainedError')) throw err
+          if (window.__AURA_STREAMING) {
+            // Retry stale native device IDs without losing audio processing preferences.
+            if (next.audio && pDevice('audio', constraints)) next.audio.deviceId = constraints.audio.deviceId
+            else if (next.audio) delete next.audio.deviceId
+            if (next.video && pDevice('video', constraints)) next.video.deviceId = constraints.video.deviceId
+            else if (next.video) delete next.video.deviceId
+            return original(next)
+          }
           return original(constraints)
         })
       }).then(function (stream) {
-        rememberStream(stream)
+        return window.__AURA_STREAMING ? window.__AURA_STREAMING.prepare(stream, studioTest) : stream
+      }).then(function (stream) {
+        if (!studioTest?.voiceTest) rememberStream(stream)
         return stream
       })
     }
@@ -261,6 +283,7 @@
             next.video = video
           }
           return originalDisplay(next).then(function (stream) {
+            if (window.__AURA_STREAMING) window.__AURA_STREAMING.trackDisplay(stream)
             rememberStream(stream)
             emit('capture', { active: true, name: (p && p.captureTargetName) || '' })
             stream.getVideoTracks().forEach(function (track) {
@@ -299,15 +322,24 @@
 
   function setAudioTracks(enabled) {
     tracks.forEach(function (track) {
-      if (track.kind === 'audio' && track.readyState === 'live') track.enabled = enabled
+      if (track.readyState === 'ended') tracks.delete(track)
+      else if (track.kind === 'audio') track.enabled = enabled
     })
   }
 
-  function clickVoice(label) {
-    var button = document.querySelector('button[aria-label="' + label + '"]')
-    if (button) button.click()
+  function voiceButton(label) {
+    var names = [label, 'Включить ' + label.toLowerCase(), 'Выключить ' + label.toLowerCase()]
+    if (label === 'Экран') names.push('Показать экран', 'Остановить показ экрана')
+    return Array.from(document.querySelectorAll('.voice-controls button[aria-label], .hud-btn[aria-label]'))
+      .find(function (button) {
+        return !button.disabled && button.getClientRects().length && names.includes(button.getAttribute('aria-label'))
+      })
   }
 
+  function clickVoice(label) {
+    var button = voiceButton(label)
+    if (button) button.click()
+  }
   function syncTracks() {
     var voice = window.__auraVoice
     if (voice && voice.snapshot) {
@@ -322,10 +354,10 @@
     var voice = window.__auraVoice
     if (voice && voice.command) voice.command(action)
     else if (action === 'toggle-mute' || action === 'mute' || action === 'unmute' || action === 'ptt-down' || action === 'ptt-up') {
-      var mic = document.querySelector('button[aria-label="Микрофон"]')
+      var mic = voiceButton('Микрофон')
       var pressed = mic && mic.getAttribute('aria-pressed') === 'true'
       if (action === 'toggle-mute') clickVoice('Микрофон')
-      if ((action === 'mute' || action === 'ptt-up') && !pressed) clickVoice('Микрофон')
+      if (mic && (action === 'mute' || action === 'ptt-up') && !pressed) clickVoice('Микрофон')
       if ((action === 'unmute' || action === 'ptt-down') && pressed) clickVoice('Микрофон')
     } else if (action === 'toggle-deafen') clickVoice('Звук')
     else if (action === 'toggle-screen') clickVoice('Экран')
@@ -475,9 +507,15 @@
   function installKeys() {
     window.addEventListener('keydown', function (event) {
       var primary = event.metaKey || event.ctrlKey
-      if (!primary) return
+      if (!primary || event.defaultPrevented) return
       var key = event.key
-      if (key === 'f' || key === 'F') {
+      if (boot().platform === 'windows' && event.shiftKey && !event.altKey && key.toLowerCase() === 's') {
+        event.preventDefault()
+        window.__AURA_STUDIO?.toggle()
+      } else if (boot().platform === 'windows' && !event.shiftKey && !event.altKey && key === ',') {
+        event.preventDefault()
+        callNative('openSettings').catch(function () {})
+      } else if (key === 'f' || key === 'F') {
         if (event.shiftKey || event.altKey) return
         event.preventDefault()
         callNative('openFind').catch(function () {})
@@ -510,6 +548,7 @@
 
   api.on('settings', function (payload) {
     prefs = payload || {}
+    window.__AURA_STREAMING?.syncAudio(prefs)
     applyGraphics(prefs.graphics)
     applyPrefs()
   })

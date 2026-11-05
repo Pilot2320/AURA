@@ -1,5 +1,4 @@
 using System.Net;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Aura.Core;
@@ -39,7 +38,7 @@ public sealed class DesktopState
     public Dictionary<string, List<string>> WebDeviceNames { get; } = new();
     public string UpdateLabel { get; private set; } = "Обновления ещё не проверялись";
     public bool UpdateBusy { get; private set; }
-    public string? OfferedUpdate { get; private set; }
+    public UpdateTransfer? UpdateProgress { get; private set; }
     public string Presence { get; private set; } = "online";
     public string Activity { get; private set; } = "";
     public bool OpenedWithLink { get; private set; }
@@ -50,7 +49,7 @@ public sealed class DesktopState
     public event Action? Changed;
     private byte[]? contentKey;
     private DateTime lastInput = DateTime.UtcNow;
-    private CancellationTokenSource? feed;
+    private CancellationTokenSource? updates;
     private string? dismissedUpdate;
     private readonly HashSet<string> announcedUpdates = new();
 
@@ -77,6 +76,7 @@ public sealed class DesktopState
 
     public void SubmitPasscode(string passcode)
     {
+        if (!NeedsPasscode || Unlocked) return;
         try
         {
             contentKey = PasscodeSeal.Unwrap(File.ReadAllBytes(WindowsVault.PasscodeWrap), passcode);
@@ -113,25 +113,22 @@ public sealed class DesktopState
         Update(settings => settings.LockEnabled = false);
     }
 
-    public void LockNow()
+    public async void LockNow()
     {
         if (!Unlocked || !WindowsVault.PasscodeEnabled || contentKey is null) return;
         Persist();
         var key = contentKey;
         contentKey = null;
-        feed?.Cancel();
+        updates?.Cancel();
         Unlocked = false;
+        NeedsPasscode = false;
+        Changed?.Invoke();
+        if (Shell is MainWindow window) await window.StopWebAsync();
+        WindowsVault.SealProfile(key);
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(key);
         NeedsPasscode = true;
         Changed?.Invoke();
-        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            WindowsVault.SealProfile(key);
-        };
-        timer.Start();
     }
-
     public void SealForQuit()
     {
         Persist();
@@ -153,15 +150,15 @@ public sealed class DesktopState
         WindowsVault.UnsealProfile(contentKey);
         Unlocked = true;
         NeedsPasscode = false;
+        StartupService.Sync(Settings.LaunchAtLogin);
         Changed?.Invoke();
-        StartUpdateFeed();
+        StartUpdateChecks();
         _ = CheckUpdatesAsync(false);
     }
 
     public void Present(UpdateOffer offer, bool announce)
     {
-        if (dismissedUpdate == offer.Version || !Uri.IsWellFormedUriString(offer.Url, UriKind.Absolute)) return;
-        OfferedUpdate = offer.Url;
+        if (!Unlocked || dismissedUpdate == offer.Version || UpdateService.PackageUri(offer) is null) return;
         AvailableUpdate = offer;
         UpdateLabel = $"Доступна версия {offer.Version}";
         Changed?.Invoke();
@@ -177,19 +174,24 @@ public sealed class DesktopState
         Changed?.Invoke();
     }
 
-    private void StartUpdateFeed()
+    private void StartUpdateChecks()
     {
-        feed?.Cancel();
-        feed = new CancellationTokenSource();
-        var token = feed.Token;
-        var manifest = Settings.UpdateManifestUrl;
-        var platform = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "windows-arm64" : "windows-x64";
-        _ = Task.Run(() => UpdateFeed.WatchAsync(manifest, platform, offer =>
-        {
-            System.Windows.Application.Current?.Dispatcher.Invoke(() => Present(offer, true));
-        }, token));
+        updates?.Cancel();
+        updates?.Dispose();
+        if (!UpdateService.HasReleaseKey) return;
+        updates = new CancellationTokenSource();
+        _ = WatchUpdatesAsync(updates.Token);
     }
 
+    private async Task WatchUpdatesAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(20));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token)) await CheckUpdatesAsync(false);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
     private void Persist()
     {
         if (contentKey is null) return;
@@ -374,7 +376,7 @@ public sealed class DesktopState
                 SettingsWindow.ShowOnce();
                 return null;
             case "checkForUpdates":
-                await CheckUpdatesAsync(interactive: true);
+                await CheckUpdatesAsync(interactive: false);
                 return Json(new { label = UpdateLabel });
             case "reload":
                 Shell?.Reload();
@@ -403,33 +405,38 @@ public sealed class DesktopState
 
     public async Task CheckUpdatesAsync(bool interactive)
     {
+        if (!Unlocked || UpdateBusy) return;
+        if (!UpdateService.HasReleaseKey)
+        {
+            UpdateLabel = "Проверка обновлений доступна в подписанной релизной сборке.";
+            Changed?.Invoke();
+            if (interactive) System.Windows.MessageBox.Show(UpdateLabel, "Обновления");
+            return;
+        }
+
         UpdateBusy = true;
         Changed?.Invoke();
         try
         {
-            var status = await UpdateService.CheckAsync(Settings);
-            if (status.DownloadUrl is string url && status.Version is string version)
-                Present(new UpdateOffer(version, status.Notes ?? "", url, ""), announce: !interactive);
+            var offer = await UpdateService.CheckAsync();
+            if (!Unlocked) return;
+            if (offer is not null)
+            {
+                if (interactive) dismissedUpdate = null;
+                Present(offer, announce: !interactive);
+            }
             else
             {
                 AvailableUpdate = null;
-                OfferedUpdate = null;
-                UpdateLabel = status.Label;
+                UpdateLabel = $"Установлена последняя версия {AppVersion.Current}";
             }
-            if (interactive && status.DownloadUrl is null)
-                System.Windows.MessageBox.Show(UpdateLabel, "Обновления");
-            if (interactive && status.DownloadUrl is not null)
-            {
-                var notes = string.IsNullOrWhiteSpace(status.Notes) ? "Установить обновление сейчас?" : status.Notes;
-                if (System.Windows.MessageBox.Show(notes, $"Доступна AURA {status.Version}", System.Windows.MessageBoxButton.OKCancel) == System.Windows.MessageBoxResult.OK)
-                    await InstallUpdateAsync();
-            }
+            if (interactive) System.Windows.MessageBox.Show(UpdateLabel, "Обновления");
         }
         catch (Exception error)
         {
             UpdateLabel = "Не удалось проверить обновления";
-            Log.Error("Проверка обновлений: " + error.Message);
-            if (interactive) System.Windows.MessageBox.Show("Сервер обновлений не ответил. Проверьте адрес в настройках.", "Обновления");
+            Log.Error("Проверка обновлений: " + error.GetType().Name);
+            if (interactive) System.Windows.MessageBox.Show(UpdateLabel, "Обновления");
         }
         finally
         {
@@ -440,21 +447,29 @@ public sealed class DesktopState
 
     public async Task InstallUpdateAsync()
     {
-        if (OfferedUpdate is null) return;
+        if (!Unlocked || AvailableUpdate is not { } offer || UpdateBusy) return;
         UpdateBusy = true;
+        UpdateProgress = new UpdateTransfer("Подключаемся к серверу обновлений");
         Changed?.Invoke();
         try
         {
-            await UpdateService.DownloadAndInstallAsync(OfferedUpdate);
+            await UpdateService.DownloadAndInstallAsync(offer, progress =>
+            {
+                UpdateProgress = progress;
+                Changed?.Invoke();
+            });
         }
         catch (Exception error)
         {
-            UpdateBusy = false;
-            Changed?.Invoke();
             System.Windows.MessageBox.Show(error.Message, "Обновление");
         }
+        finally
+        {
+            UpdateBusy = false;
+            UpdateProgress = null;
+            Changed?.Invoke();
+        }
     }
-
     public void EmitSettings() => Emit("settings", Settings.PageFields());
 
     public void Find(string query, bool forward) => Emit("find", new { query, forward });

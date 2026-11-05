@@ -1,12 +1,28 @@
 <Window x:Class="Aura.Desktop.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Настройки AURA" Width="860" Height="680" MinWidth="760" MinHeight="560"
+        Title="Настройки AURA" Icon="Assets/aura-brand.png" Width="860" Height="680" MinWidth="760" MinHeight="560"
         WindowStartupLocation="CenterOwner"
-        Background="#07060E" Foreground="#F7F5FC" UseLayoutRounding="True">
-  <TabControl x:Name="Tabs" Margin="20,16,20,20">
+        UseLayoutRounding="True" Style="{StaticResource Aura.Window}">
+  <Window.Resources>
+    <Style x:Key="SettingsSection" TargetType="ScrollViewer">
+      <Setter Property="Padding" Value="20,8,20,20"/>
+      <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+      <Setter Property="PanningMode" Value="VerticalOnly"/>
+      <EventSetter Event="PreviewMouseWheel" Handler="ScrollSectionOnMouseWheel"/>
+      <EventSetter Event="ManipulationBoundaryFeedback" Handler="IgnoreBoundaryFeedback"/>
+    </Style>
+  </Window.Resources>
+  <DockPanel Margin="24,20,24,20">
+  <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+    <TextBlock Text="AURA / DESKTOP" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Aura.Hint}"/>
+    <TextBlock Text="Настройки клиента" FontSize="28" FontWeight="SemiBold" Margin="0,3,0,4"/>
+    <TextBlock Text="Устройства, клавиши, защита и обновления." Style="{StaticResource Hint}" Margin="0"/>
+  </StackPanel>
+  <TabControl x:Name="Tabs">
     <TabItem Header="Общие">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
           <TextBlock Text="Сервер" Style="{StaticResource FieldLabel}" Margin="0,4,0,6"/>
           <DockPanel Margin="0,0,0,8">
@@ -16,10 +32,11 @@
           <TextBlock Style="{StaticResource Hint}" Text="Адрес, который открывается в окне клиента."/>
           <CheckBox x:Name="LaunchBox" Content="Запускать при входе в Windows"/>
           <CheckBox x:Name="TrayBox" Content="Закрывать в область уведомлений"/>
-          <CheckBox x:Name="MinimizedBox" Content="Запускать свёрнутым"/>
+          <CheckBox x:Name="MinimizedBox" Content="При входе в Windows запускать в области уведомлений"/>
           <CheckBox x:Name="TopBox" Content="Поверх других окон"/>
           <CheckBox x:Name="SpellBox" Content="Проверка орфографии"/>
           <CheckBox x:Name="GpuBox" Content="Аппаратное ускорение (нужен перезапуск)"/>
+          <TextBlock Text="Эффектам камеры нужен WebGL. Оставьте ускорение включённым, если используете фоны и маски." Style="{StaticResource Hint}"/>
           <TextBlock Text="Графика" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="GraphicsBox" Margin="0,0,0,8">
             <ComboBoxItem Content="Обычная" Tag="full"/>
@@ -30,14 +47,18 @@
           <TextBlock Text="Загрузки" Style="{StaticResource FieldLabel}"/>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Выбрать…" Style="{StaticResource QuietButton}" Click="ChooseDownloads" Margin="8,0,0,0"/>
-            <TextBlock x:Name="DownloadLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#D8D3E8"/>
+            <TextBlock x:Name="DownloadLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Aura.Hint}"/>
           </DockPanel>
         </StackPanel>
       </ScrollViewer>
     </TabItem>
-    <TabItem Header="Голос и видео">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+    <TabItem Header="Устройства">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
+          <DockPanel Margin="0,4,0,12">
+            <Button DockPanel.Dock="Right" x:Name="StudioButton" Content="Открыть Streaming Tools" Click="OpenStudio" Style="{StaticResource QuietButton}"/>
+            <TextBlock Text="Микрофон и камера по умолчанию" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </DockPanel>
           <TextBlock Text="Микрофон" Style="{StaticResource FieldLabel}" Margin="0,4,0,6"/>
           <ComboBox x:Name="MicBox"/>
           <TextBlock Text="Динамики" Style="{StaticResource FieldLabel}"/>
@@ -53,17 +74,15 @@
             <ComboBoxItem Content="Весь экран" Tag="monitor"/>
             <ComboBoxItem Content="Окно" Tag="window"/>
           </ComboBox>
-          <TextBlock Text="Экран" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="ScreenBox"/>
           <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,4"
-                     Text="Звонок идёт на сайте через LiveKit. Здесь выбираются микрофон, динамики, камера и обработка звука. Демонстрация открывает системный выбор экрана или окна."/>
+                     Text="При демонстрации Windows предложит выбрать экран или окно."/>
           <TextBlock Text="Режим" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="ModeBox">
             <ComboBoxItem Content="Активация голосом" Tag="voiceActivity"/>
             <ComboBoxItem Content="Рация" Tag="pushToTalk"/>
           </ComboBox>
-          <Border x:Name="LevelTrack" Height="8" Background="#2A2440" CornerRadius="4" Margin="0,16,0,6">
-            <Border x:Name="LevelFill" HorizontalAlignment="Left" Width="0" Background="#8B5CFF" CornerRadius="4"/>
+          <Border x:Name="LevelTrack" Height="8" Background="{DynamicResource Aura.Field}" CornerRadius="4" Margin="0,16,0,6">
+            <Border x:Name="LevelFill" HorizontalAlignment="Left" Width="0" Background="{DynamicResource Aura.Accent}" CornerRadius="4"/>
           </Border>
           <TextBlock Style="{StaticResource Hint}" Text="Полоска — уровень микрофона, пока открыта эта вкладка."/>
           <CheckBox x:Name="GamepadBox" Content="Кнопки геймпада говорят (A и правый курок)"/>
@@ -73,7 +92,7 @@
       </ScrollViewer>
     </TabItem>
     <TabItem Header="Уведомления">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
           <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,12"
                      Text="Новое сообщение появляется своим окном в правом нижнем углу. Нажмите его, чтобы открыть чат. Если AURA уже на переднем плане, окно можно не показывать."/>
@@ -85,7 +104,7 @@
       </ScrollViewer>
     </TabItem>
     <TabItem Header="Клавиши">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
           <CheckBox x:Name="GlobalMuteBox" Content="Глобально: микрофон" Margin="0,8,0,7"/>
           <DockPanel Margin="0,0,0,14">
@@ -111,12 +130,12 @@
       </ScrollViewer>
     </TabItem>
     <TabItem Header="Защита">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
           <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,12"
                      Text="Сессия и настройки зашифрованы ключом этой учётной записи Windows. Сайт не видит пути, клавиши и адрес обновлений. Мост отвечает только страницам вашего сервера."/>
-          <PasswordBox x:Name="NewCode"/>
-          <PasswordBox x:Name="NewCodeAgain"/>
+          <TextBlock Text="Код-пароль" Style="{StaticResource FieldLabel}"/><PasswordBox x:Name="NewCode" AutomationProperties.Name="Код-пароль"/>
+          <TextBlock Text="Повторите код для включения" Style="{StaticResource FieldLabel}"/><PasswordBox x:Name="NewCodeAgain" AutomationProperties.Name="Повторите код"/>
           <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
             <Button Content="Включить код" Click="EnableCode"/>
             <Button Content="Выключить код" Style="{StaticResource QuietButton}" Click="DisableCode"/>
@@ -124,28 +143,28 @@
           </StackPanel>
           <CheckBox x:Name="DevToolsBox" Content="Инструменты разработчика"/>
           <CheckBox x:Name="CaptureBox" Content="Скрывать окно от скриншотов и демонстрации"/>
-          <CheckBox x:Name="ClipboardBox" Content="Очищать буфер, если копию сделали в AURA"/>
-          <TextBlock x:Name="PrivacyMessage" Foreground="#D8D3E8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+          <TextBlock x:Name="PrivacyMessage" Foreground="{DynamicResource Aura.Hint}" Margin="0,10,0,0" TextWrapping="Wrap"/>
         </StackPanel>
       </ScrollViewer>
     </TabItem>
     <TabItem Header="Обновления">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,8,20,20">
+      <ScrollViewer Style="{StaticResource SettingsSection}">
         <StackPanel>
           <TextBlock x:Name="VersionLabel" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,4"/>
-          <TextBlock x:Name="UpdateLabel" Foreground="#D8D3E8" Margin="0,0,0,12" TextWrapping="Wrap"/>
-          <TextBlock Text="Адрес манифеста" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
-          <TextBox x:Name="ManifestBox" Margin="0,0,0,12"/>
+          <TextBlock x:Name="UpdateLabel" Foreground="{DynamicResource Aura.Hint}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+          <ProgressBar x:Name="UpdateTransferBar" Height="5" Margin="0,0,0,12" Maximum="100" Visibility="Collapsed"
+                       AutomationProperties.Name="Прогресс обновления"/>
           <StackPanel Orientation="Horizontal">
             <Button x:Name="CheckButton" Content="Проверить сейчас" Click="CheckUpdates"/>
-            <Button Content="Установить" Click="InstallUpdate"/>
+            <Button x:Name="InstallButton" Content="Установить" Click="InstallUpdate"/>
           </StackPanel>
           <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,10"
-                     Text="Адрес манифеста обновлений. Архив — zip с Aura.exe внутри."/>
+                     Text="AURA автоматически проверяет новые версии. Перед установкой клиент проверяет цифровую подпись пакета."/>
           <Button Content="Открыть журнал" Style="{StaticResource QuietButton}" Click="OpenLog"/>
           <Button Content="Скопировать сведения для поддержки" Style="{StaticResource QuietButton}" Margin="0,8,0,0" Click="CopySupport"/>
         </StackPanel>
       </ScrollViewer>
     </TabItem>
   </TabControl>
+  </DockPanel>
 </Window>

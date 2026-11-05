@@ -1,3 +1,6 @@
+using Color = System.Windows.Media.Color;
+using SolidColorBrush = System.Windows.Media.SolidColorBrush;
+using Visual = System.Windows.Media.Visual;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,11 +20,14 @@ public partial class SettingsWindow : Window
     private string? captureTarget;
     private readonly DispatcherTimer meter = new() { Interval = TimeSpan.FromMilliseconds(80) };
 
+    public static void CloseIfOpen() => instance?.Close();
+
     public static void ShowOnce()
     {
+        if (!DesktopState.Current.Unlocked) return;
         if (instance is null)
         {
-            instance = new SettingsWindow();
+            instance = new SettingsWindow { Owner = DesktopState.Current.Shell as MainWindow };
             instance.Closed += (_, _) => instance = null;
         }
         instance.Show();
@@ -43,30 +49,25 @@ public partial class SettingsWindow : Window
             if (Tabs.SelectedIndex == 1) meter.Start();
             _ = DesktopState.Current.RefreshDevicesAsync();
         };
-        Tabs.SelectionChanged += (_, _) =>
+        Tabs.SelectionChanged += (_, e) =>
         {
+            if (e.Source != Tabs) return;
             if (Tabs.SelectedIndex == 1) meter.Start();
             else meter.Stop();
         };
         Closed += (_, _) =>
         {
             meter.Stop();
+            DesktopState.Current.Changed -= Fill;
             if (HotkeyService.Current is not null) HotkeyService.Current.Capturing = false;
         };
-        DesktopState.Current.Changed += () => Dispatcher.Invoke(Fill);
+        DesktopState.Current.Changed += Fill;
         PreviewKeyDown += OnPreviewKeyDown;
-        SourceInitialized += (_, _) =>
-        {
-            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            int dark = 1, caption = 0x000E0607, text = 0x00FAF3F4, border = 0x00FF5C8B, corner = 2;
-            DwmSet(hwnd, 20, ref dark);
-            DwmSet(hwnd, 35, ref caption);
-            DwmSet(hwnd, 36, ref text);
-            DwmSet(hwnd, 34, ref border);
-            DwmSet(hwnd, 33, ref corner);
-        };
+        SourceInitialized += (_, _) => ApplyCaption(
+            ((SolidColorBrush)FindResource("Aura.Card")).Color,
+            ((SolidColorBrush)FindResource("Aura.Text")).Color,
+            ((SolidColorBrush)FindResource("Aura.Line")).Color);
         ServerBox.LostFocus += (_, _) => Wire();
-        ManifestBox.LostFocus += (_, _) => Wire();
         LaunchBox.Click += WireClick;
         TrayBox.Click += WireClick;
         MinimizedBox.Click += WireClick;
@@ -93,15 +94,60 @@ public partial class SettingsWindow : Window
         GlobalDeafenBox.Click += WireClick;
         PttBox.Click += WireClick;
         CaptureBox.Click += WireClick;
-        ClipboardBox.Click += WireClick;
+    }
+
+    public static void SetStudioAvailable(bool available)
+    {
+        if (instance is not null) instance.StudioButton.IsEnabled = available;
+    }
+
+    public static void RefreshCaption(Color surface, Color text, Color border) => instance?.ApplyCaption(surface, text, border);
+
+    private void ApplyCaption(Color surface, Color text, Color borderColor)
+    {
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+        static int Native(Color color) => color.R | (color.G << 8) | (color.B << 16);
+        int dark = surface.R * 299 + surface.G * 587 + surface.B * 114 < 128_000 ? 1 : 0;
+        int background = Native(surface), foreground = Native(text), border = Native(borderColor), corner = 2;
+        DwmSet(handle, 20, ref dark);
+        DwmSet(handle, 35, ref background);
+        DwmSet(handle, 36, ref foreground);
+        DwmSet(handle, 34, ref border);
+        DwmSet(handle, 33, ref corner);
+    }
+
+    private async void OpenStudio(object sender, RoutedEventArgs e)
+    {
+        if (Owner is not MainWindow { StudioAvailable: true } window) return;
+        Close();
+        await window.OpenStudioAsync();
     }
 
     private Settings Settings => DesktopState.Current.Settings;
+
+    private void ScrollSectionOnMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        var section = (ScrollViewer)sender;
+        // The drop-down uses a separate visual tree and scrolls its own list.
+        if (e.OriginalSource is Visual origin && origin != section && !section.IsAncestorOf(origin)) return;
+
+        e.Handled = true;
+        if (section.ScrollableHeight <= 0) return;
+        section.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = Mouse.MouseWheelEvent,
+            Source = section,
+        });
+    }
+
+    private void IgnoreBoundaryFeedback(object sender, ManipulationBoundaryFeedbackEventArgs e) => e.Handled = true;
 
     private void Fill()
     {
         if (filling) return;
         filling = true;
+        StudioButton.IsEnabled = Owner is MainWindow { StudioAvailable: true };
         if (!ServerBox.IsKeyboardFocused) ServerBox.Text = Settings.ServerUrl;
         LaunchBox.IsChecked = Settings.LaunchAtLogin;
         TrayBox.IsChecked = Settings.CloseToTray;
@@ -120,7 +166,6 @@ public partial class SettingsWindow : Window
         FillDevices(MicBox, "microphone", "audioinput", Settings.MicrophoneName);
         FillDevices(SpeakerBox, "speaker", "audiooutput", Settings.SpeakerName);
         FillDevices(CameraBox, "camera", "videoinput", Settings.CameraName);
-        FillDevices(ScreenBox, "screen", "screen", Settings.CaptureTargetName);
         EchoBox.IsChecked = Settings.EchoCancellation;
         NoiseBox.IsChecked = Settings.NoiseSuppression;
         GainBox.IsChecked = Settings.AutoGain;
@@ -141,7 +186,6 @@ public partial class SettingsWindow : Window
         GlobalDeafenBox.IsChecked = Settings.GlobalDeafenEnabled;
         PttBox.IsChecked = Settings.PushToTalkEnabled;
         CaptureBox.IsChecked = Settings.HideFromCapture;
-        ClipboardBox.IsChecked = Settings.ClearClipboard;
         if (captureTarget is null)
         {
             MuteLabel.Text = "Микрофон: " + Settings.MuteShortcut.WindowsLabel;
@@ -149,21 +193,29 @@ public partial class SettingsWindow : Window
             PttLabel.Text = "Держать, чтобы говорить: " + Settings.PushToTalkShortcut.WindowsLabel;
         }
         VersionLabel.Text = "Версия " + AppVersion.Current;
-        UpdateLabel.Text = DesktopState.Current.UpdateLabel;
-        if (!ManifestBox.IsKeyboardFocused) ManifestBox.Text = Settings.UpdateManifestUrl;
+        var progress = DesktopState.Current.UpdateProgress;
+        UpdateLabel.Text = progress?.Text ?? DesktopState.Current.UpdateLabel;
+        UpdateTransferBar.Visibility = progress is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateTransferBar.IsIndeterminate = progress?.Percent is null;
+        UpdateTransferBar.Value = progress?.Percent ?? 0;
         CheckButton.IsEnabled = !DesktopState.Current.UpdateBusy;
+        InstallButton.IsEnabled = !DesktopState.Current.UpdateBusy && DesktopState.Current.AvailableUpdate is not null;
         filling = false;
     }
 
     private void FillDevices(ComboBox box, string kind, string webKind, string selected)
     {
-        var current = box.SelectedItem as string;
         if (box.IsDropDownOpen) return;
-        box.Items.Clear();
-        box.Items.Add("Как в системе");
-        foreach (var name in DesktopState.Current.DeviceNames(kind, webKind)) box.Items.Add(name);
-        var wanted = string.IsNullOrEmpty(selected) ? "Как в системе" : selected;
-        box.SelectedItem = box.Items.Contains(wanted) ? wanted : current ?? "Как в системе";
+        const string system = "Как в системе";
+        var current = box.SelectedItem as string;
+        var devices = DesktopState.Current.DeviceNames(kind, webKind).Prepend(system).ToArray();
+        if (!box.Items.Cast<string>().SequenceEqual(devices))
+        {
+            box.Items.Clear();
+            foreach (var name in devices) box.Items.Add(name);
+        }
+        var wanted = string.IsNullOrEmpty(selected) ? system : selected;
+        box.SelectedItem = devices.Contains(wanted) ? wanted : current is not null && devices.Contains(current) ? current : system;
     }
 
     private void Wire()
@@ -183,7 +235,6 @@ public partial class SettingsWindow : Window
             settings.MicrophoneName = NameOf(MicBox);
             settings.SpeakerName = NameOf(SpeakerBox);
             settings.CameraName = NameOf(CameraBox);
-            settings.CaptureTargetName = NameOf(ScreenBox);
             settings.EchoCancellation = EchoBox.IsChecked == true;
             settings.NoiseSuppression = NoiseBox.IsChecked == true;
             settings.AutoGain = GainBox.IsChecked == true;
@@ -199,18 +250,16 @@ public partial class SettingsWindow : Window
             settings.GlobalDeafenEnabled = GlobalDeafenBox.IsChecked == true;
             settings.PushToTalkEnabled = PttBox.IsChecked == true;
             settings.HideFromCapture = CaptureBox.IsChecked == true;
-            settings.ClearClipboard = ClipboardBox.IsChecked == true;
-            settings.UpdateManifestUrl = ManifestBox.Text.Trim();
         });
     }
 
     private static string NameOf(ComboBox box) =>
         box.SelectedItem is string name && name != "Как в системе" ? name : "";
 
-    private void OpenServer(object sender, RoutedEventArgs e)
+    private async void OpenServer(object sender, RoutedEventArgs e)
     {
         Wire();
-        DesktopState.Current.Shell?.Load(DesktopState.Current.Settings.ServerUrl);
+        if (DesktopState.Current.Shell is MainWindow window) await window.ReloadServerAsync();
     }
 
     private void ChooseDownloads(object sender, RoutedEventArgs e)
