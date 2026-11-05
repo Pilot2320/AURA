@@ -2,7 +2,6 @@ import {
   type EquippedItem,
   type InventoryItem,
   type ShopCase,
-  type ShopCategory,
   type ShopItem,
   type ShopRarity,
   shopCategories,
@@ -29,7 +28,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { PackPreview, ShopDialog } from '@/features/shop'
+import { PackPreview, ShopDialog, ShopNavigation } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -40,17 +39,12 @@ type Confirmation =
   | { kind: 'purchase'; item: ShopItem }
   | { kind: 'case'; item: ShopCase }
   | { kind: 'equip'; item: EquippedItem; remove: boolean }
-const tabs = [
-  { value: 'catalog', label: 'Магазин' },
-  { value: 'cases', label: 'Кейсы' },
-  { value: 'inventory', label: 'Инвентарь' },
-] as const
 function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> }) {
   if (item.category === 'pet' && knownRenderer(item)?.species)
     return (
       <p className="shop-note">
-        После надевания питомец появится поверх интерфейса. Его можно переместить, свернуть или скрыть в
-        инвентаре.
+        После надевания питомец появится поверх интерфейса. Его можно перетащить, а показ отключить
+        переключателем в «Моих предметах».
       </p>
     )
   if (!knownRenderer(item))
@@ -103,7 +97,16 @@ export function ShopPage() {
   return <ShopContent key={uid} uid={uid} />
 }
 function ShopContent({ uid }: { uid: string }) {
-  const { tab = 'catalog', q = '' } = useSearch({ from: '/_app/shop' })
+  const filters = useSearch({ from: '/_app/shop' })
+  const {
+    tab,
+    q: search,
+    category,
+    rarity,
+    collection: collectionFilter,
+    sort,
+    filter: inventoryFilter,
+  } = filters
   const navigate = useNavigate()
   const settings = useSettingsNav()
   const catalog = useQuery(shopQueries.catalog())
@@ -114,12 +117,24 @@ function ShopContent({ uid }: { uid: string }) {
   const pending = usePendingIntent(uid)
   const storageError = useIntentStorageError()
   const [confirm, setConfirm] = useState<Confirmation | null>(null)
-  const [category, setCategory] = useState<ShopCategory | 'all'>('all')
-  const [rarity, setRarity] = useState<ShopRarity | 'all'>('all')
-  const [search, setSearch] = useState(q)
-  const [collectionFilter, setCollectionFilter] = useState('all')
-  const [sort, setSort] = useState<'default' | 'price-up' | 'price-down'>('default')
-  const [inventoryFilter, setInventoryFilter] = useState<'all' | 'worn' | 'duplicates'>('all')
+  const changeFilters = (patch: Partial<typeof filters>) => {
+    void navigate({ to: '/shop', search: { ...filters, ...patch }, replace: true })
+  }
+  const filtered =
+    !!search ||
+    category !== 'all' ||
+    rarity !== 'all' ||
+    collectionFilter !== 'all' ||
+    (tab === 'inventory' && inventoryFilter !== 'all')
+  const resetFilters = () =>
+    changeFilters({
+      q: '',
+      category: 'all',
+      rarity: 'all',
+      collection: 'all',
+      filter: 'all',
+      sort: 'default',
+    })
   const purchase = useShopReveal((s) => s.purchase)
   const dismissPurchase = useShopReveal((s) => s.dismissPurchase)
   const locked = !!pending || operation.isPending || !!storageError
@@ -163,7 +178,7 @@ function ShopContent({ uid }: { uid: string }) {
           : (collection.get(item.itemId)?.count ?? 0) > 1)),
   )
   const changeTab = (value: 'catalog' | 'cases' | 'inventory') => {
-    void navigate({ to: '/shop', search: { tab: value }, replace: true })
+    void navigate({ to: '/shop', search: { tab: value } })
   }
   const confirmAction = () => {
     if (!confirm || locked) return
@@ -197,6 +212,69 @@ function ShopContent({ uid }: { uid: string }) {
     wallet.data !== undefined &&
     wallet.data.balance < confirm.item.price
 
+  const filterControls = (
+    <>
+      {tab !== 'cases' && (
+        <div className="shop-filters">
+          <label className="shop-search">
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              aria-label="Найти предмет"
+              placeholder={tab === 'inventory' ? 'Найти среди моих предметов…' : 'Найти в магазине…'}
+              value={search}
+              onChange={(e) => changeFilters({ q: e.target.value })}
+            />
+          </label>
+          <Select
+            aria-label="Категория"
+            value={category}
+            onChange={(category) => changeFilters({ category })}
+            options={[
+              { value: 'all', label: 'Все категории' },
+              ...activeShopCategories.map((value) => ({ value, label: categoryNames[value] })),
+            ]}
+          />
+          <Select
+            aria-label="Редкость"
+            value={rarity}
+            onChange={(rarity) => changeFilters({ rarity })}
+            options={[
+              { value: 'all', label: 'Любая редкость' },
+              ...shopRarities.map((value) => ({ value, label: rarityNames[value] })),
+            ]}
+          />
+          <Select
+            aria-label="Коллекция"
+            value={collectionFilter}
+            onChange={(collection) => changeFilters({ collection })}
+            options={[
+              { value: 'all', label: 'Все коллекции' },
+              ...collectionOptions(tab === 'inventory' ? allInventory : items),
+            ]}
+          />
+          {tab === 'catalog' && (
+            <Select
+              aria-label="Сортировка"
+              value={sort}
+              onChange={(sort) => changeFilters({ sort })}
+              options={[
+                { value: 'default', label: 'По категориям' },
+                { value: 'price-up', label: 'Сначала дешевле' },
+                { value: 'price-down', label: 'Сначала дороже' },
+              ]}
+            />
+          )}
+        </div>
+      )}
+      {tab !== 'cases' && filtered && (
+        <Button size="sm" variant="ghost" onClick={resetFilters}>
+          Сбросить фильтры
+        </Button>
+      )}
+    </>
+  )
+
   return (
     <div className="shop-shell">
       <ServerRail activeGuildId="shop" />
@@ -204,16 +282,22 @@ function ShopContent({ uid }: { uid: string }) {
         <Link to="/home" className="shop__back" aria-label="На главную">
           <Icon name="back" size={18} />
         </Link>
-        <div className="shop__bar-title">Коллекция AURA</div>
+        <div className="shop__bar-title">Магазин и инвентарь</div>
         <TopBarActions />
       </GlassPanel>
       <GlassPanel variant="dense" className="shop-panel">
         <main className="shop-main">
           <div className="shop-hero">
             <div>
-              <span className="shop-eyebrow">ТВОЯ ИГРА. ТВОЙ ОБРАЗ.</span>
-              <h1>Больше, чем профиль</h1>
-              <p>Собирай коллекцию, меняй образ и оставайся собой.</p>
+              <span className="shop-eyebrow">AURA</span>
+              <h1>{tab === 'catalog' ? 'Магазин' : tab === 'cases' ? 'Кейсы' : 'Мои предметы'}</h1>
+              <p>
+                {tab === 'catalog'
+                  ? 'Покупай питомцев, темы, рамки и аватары за Ауроны.'
+                  : tab === 'cases'
+                    ? 'Посмотри состав кейса и получи случайный предмет.'
+                    : 'Надевай купленные предметы, меняй тему и управляй питомцем.'}
+              </p>
             </div>
             <button
               type="button"
@@ -242,22 +326,7 @@ function ShopContent({ uid }: { uid: string }) {
               </button>
             </p>
           )}
-          <div className="shop-tabs">
-            <Segmented label="Раздел коллекции" options={tabs} value={tab} onChange={changeTab} />
-          </div>
-          <div className="shop-actions shop-collections">
-            <Link to="/shop/appearance" className="btn btn--secondary btn--md">
-              Темы, рамки и аватары
-            </Link>
-            <Link to="/shop/collection" className="btn btn--secondary btn--md">
-              Все паки персонажей · 640 образов
-            </Link>
-            {cap.data?.manageShop && (
-              <Link to="/shop/pets/editor" className="btn btn--secondary btn--md">
-                Мастерская
-              </Link>
-            )}
-          </div>
+          <ShopNavigation active={tab} manageShop={cap.data?.manageShop} />
           {storageError && (
             <p role="alert" className="shop-note">
               {storageError}
@@ -291,63 +360,11 @@ function ShopContent({ uid }: { uid: string }) {
               </div>
             </section>
           )}
-          {tab !== 'cases' && (
-            <div className="shop-filters">
-              <label className="shop-search">
-                <Icon name="search" size={16} />
-                <input
-                  type="search"
-                  aria-label="Найти предмет"
-                  placeholder="Найти свой предмет…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <Select
-                aria-label="Категория"
-                value={category}
-                onChange={setCategory}
-                options={[
-                  { value: 'all', label: 'Все категории' },
-                  ...activeShopCategories.map((value) => ({ value, label: categoryNames[value] })),
-                ]}
-              />
-              <Select
-                aria-label="Редкость"
-                value={rarity}
-                onChange={setRarity}
-                options={[
-                  { value: 'all', label: 'Любая редкость' },
-                  ...shopRarities.map((value) => ({ value, label: rarityNames[value] })),
-                ]}
-              />
-              <Select
-                aria-label="Коллекция"
-                value={collectionFilter}
-                onChange={setCollectionFilter}
-                options={[
-                  { value: 'all', label: 'Все коллекции' },
-                  ...collectionOptions(tab === 'inventory' ? allInventory : items),
-                ]}
-              />
-              {tab === 'catalog' && (
-                <Select
-                  aria-label="Сортировка"
-                  value={sort}
-                  onChange={setSort}
-                  options={[
-                    { value: 'default', label: 'По коллекции' },
-                    { value: 'price-up', label: 'Сначала дешевле' },
-                    { value: 'price-down', label: 'Сначала дороже' },
-                  ]}
-                />
-              )}
-            </div>
-          )}
+          {tab === 'catalog' && filterControls}
           {tab === 'catalog' && (
             <>
               <div className="shop-section-head">
-                <h2>Найди свою грань</h2>
+                <h2>Предметы в продаже</h2>
                 <span>{visibleItems.length} предметов</span>
               </div>
               {inventory.isPending ? (
@@ -426,7 +443,12 @@ function ShopContent({ uid }: { uid: string }) {
                       )
                     })}
                   </div>
-                  {!visibleItems.length && <p className="shop-empty">По этим фильтрам ничего не нашлось.</p>}
+                  {!visibleItems.length && (
+                    <div className="shop-empty">
+                      <p>По этим фильтрам ничего не нашлось.</p>
+                      {filtered && <Button onClick={resetFilters}>Показать все предметы</Button>}
+                    </div>
+                  )}
                 </>
               )}
             </>
@@ -434,7 +456,7 @@ function ShopContent({ uid }: { uid: string }) {
           {tab === 'cases' && (
             <>
               <div className="shop-section-head">
-                <h2>Что будет в твоей коллекции?</h2>
+                <h2>Доступные кейсы</h2>
               </div>
               <p className="shop-note">
                 Каждое открытие — один случайный предмет. Если он уже есть в инвентаре, вернётся половина
@@ -495,7 +517,7 @@ function ShopContent({ uid }: { uid: string }) {
           {tab === 'inventory' && (
             <>
               <div className="shop-section-head">
-                <h2>Твой образ</h2>
+                <h2>Сейчас надето</h2>
                 <button
                   type="button"
                   className="shop-text-button"
@@ -561,14 +583,15 @@ function ShopContent({ uid }: { uid: string }) {
                     />
                   </div>
                   <div className="shop-section-head">
-                    <h2>Всё, что твоё</h2>
+                    <h2>Мой инвентарь</h2>
                     <span>Загружено {allInventory.length}</span>
                   </div>
+                  {filterControls}
                   <div className="shop-inventory-filters">
                     <Segmented
                       label="Показать предметы"
                       value={inventoryFilter}
-                      onChange={setInventoryFilter}
+                      onChange={(filter) => changeFilters({ filter })}
                       options={[
                         { value: 'all', label: 'Все' },
                         { value: 'worn', label: 'На мне' },
@@ -626,7 +649,11 @@ function ShopContent({ uid }: { uid: string }) {
                           ? 'По этим фильтрам ничего не нашлось.'
                           : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
                       </p>
-                      <Button onClick={() => changeTab('catalog')}>Открыть магазин</Button>
+                      {filtered ? (
+                        <Button onClick={resetFilters}>Сбросить фильтры</Button>
+                      ) : (
+                        <Button onClick={() => changeTab('catalog')}>Открыть магазин</Button>
+                      )}
                     </div>
                   )}
                   {inventory.hasNextPage && (

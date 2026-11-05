@@ -17,7 +17,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { ShopDialog } from '@/features/shop'
+import { ShopDialog, ShopNavigation } from '@/features/shop'
 import { Button, Field, GlassPanel, Icon, Select } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
 import { TopBarActions } from '@/widgets/top-bar'
@@ -101,7 +101,7 @@ function CollectionContent({ uid }: { uid: string }) {
         <Link to="/shop" className="shop__back" aria-label="В магазин">
           <Icon name="back" size={18} />
         </Link>
-        <div className="shop__bar-title">Персонажи AURA</div>
+        <div className="shop__bar-title">Галерея питомцев</div>
         <TopBarActions />
       </GlassPanel>
       <GlassPanel className="shop-panel">
@@ -109,15 +109,11 @@ function CollectionContent({ uid }: { uid: string }) {
           <div className="shop-hero">
             <div>
               <span className="shop-eyebrow">LEASE × AGUGIS</span>
-              <h1>Твой новый спутник</h1>
+              <h1>Галерея питомцев</h1>
               <p>20 коллекций · 640 образов. Рассмотри рисунки, движения и характер каждого.</p>
             </div>
-            {cap.data?.manageShop && (
-              <Link className="btn btn--secondary btn--md" to="/shop/pets/editor">
-                Мастерская
-              </Link>
-            )}
           </div>
+          <ShopNavigation active="pets" manageShop={cap.data?.manageShop} />
           <OperationStatus uid={uid} operation={operation} />
           {storageError && (
             <p role="alert" className="shop-note">

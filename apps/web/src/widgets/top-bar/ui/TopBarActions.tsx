@@ -20,7 +20,7 @@ export function TopBarActions() {
       <button
         type="button"
         className="topbar__search surface-soft"
-        aria-label="Поиск и команды (Ctrl K)"
+        aria-label="Найти раздел, настройку или сообщение"
         onClick={() => usePalette.getState().show()}
       >
         <Icon name="search" size={14} />
@@ -39,7 +39,7 @@ export function TopBarActions() {
                 data-menu-close
                 onClick={() => void navigate({ to: '/shop' })}
               >
-                Магазин и коллекция
+                Магазин
               </button>
               <button
                 type="button"
@@ -47,7 +47,7 @@ export function TopBarActions() {
                 data-menu-close
                 onClick={() => settings.openUser('wallet')}
               >
-                Ауроны
+                Кошелёк и Ауроны
               </button>
               <button
                 type="button"
@@ -55,7 +55,23 @@ export function TopBarActions() {
                 data-menu-close
                 onClick={() => settings.openUser('profile')}
               >
-                Профиль
+                Редактировать профиль
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                data-menu-close
+                onClick={() => void navigate({ to: '/shop', search: { tab: 'inventory' } })}
+              >
+                Мои предметы и питомец
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                data-menu-close
+                onClick={() => void navigate({ to: '/u/$userId', params: { userId: me.id } })}
+              >
+                Мой профиль
               </button>
               <button
                 type="button"

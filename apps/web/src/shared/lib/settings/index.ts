@@ -1,3 +1,4 @@
+export { matchesSettings, settingsSections } from './sections'
 export {
   type GuildSettingsSection,
   guildSettingsSections,

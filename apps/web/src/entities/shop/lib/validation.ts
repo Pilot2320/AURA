@@ -2,11 +2,14 @@ import {
   type CaseOdds,
   type EquippedItem,
   type ShopCatalog,
+  type ShopCategory,
   type ShopInventory,
   type ShopItem,
   shopCategories,
   shopRarities,
 } from '@aura/contracts'
+
+export const activeShopCategories: ShopCategory[] = ['pet', 'theme', 'avatar', 'avatar_frame']
 
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,79}$/
 export const validShopId = (value: unknown): value is string => typeof value === 'string' && SLUG.test(value)

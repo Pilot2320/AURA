@@ -12,23 +12,9 @@ import { ModerationSettings } from '@/features/moderation'
 import { NotificationSettings } from '@/features/notification-settings'
 import { SteamSettings } from '@/features/steam'
 import { useVoicePrefs, VoiceSettings } from '@/features/voice-settings'
-import { type UserSettingsSection, useSettingsNav } from '@/shared/lib/settings'
+import { settingsSections, type UserSettingsSection, useSettingsNav } from '@/shared/lib/settings'
 import { Button, LogoLoader, SettingsGroup } from '@/shared/ui'
-import { SettingsSheet, type SheetSection } from './SettingsSheet'
-
-const sections: ReadonlyArray<SheetSection<UserSettingsSection>> = [
-  { id: 'profile', label: 'Профиль', icon: 'user' },
-  { id: 'wallet', label: 'Ауроны', icon: 'gem' },
-  { id: 'steam', label: 'Steam', icon: 'grid' },
-  { id: 'look', label: 'Оформление', icon: 'crown' },
-  { id: 'account', label: 'Аккаунт', icon: 'lock' },
-  { id: 'appearance', label: 'Внешний вид', icon: 'palette' },
-  { id: 'voice', label: 'Звук и видео', icon: 'mic' },
-  { id: 'notifications', label: 'Уведомления', icon: 'bell' },
-  { id: 'app', label: 'Приложение', icon: 'download' },
-]
-/** Модерация — только разработчикам AURA (отметка DEV) */
-const moderation: SheetSection<UserSettingsSection> = { id: 'moderation', label: 'Модерация', icon: 'shield' }
+import { SettingsSheet } from './SettingsSheet'
 
 /** Настройки профиля и приложения: ?settings=<раздел> */
 export function UserSettings({ section }: { section: UserSettingsSection }) {
@@ -37,13 +23,9 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
   const outputId = useVoicePrefs((s) => s.outputId)
   const uid = useSession((s) => s.user?.id ?? '')
   const cap = useQuery(shopQueries.capabilities(uid))
-  const available = [
-    ...sections,
-    ...(me && isTeam(me) ? [moderation] : []),
-    ...(cap.data?.manageShop
-      ? [{ id: 'shop-admin' as const, label: 'Управление магазином', icon: 'gem' as const }]
-      : []),
-  ]
+  const available = settingsSections.filter((item) =>
+    item.id === 'moderation' ? !!me && isTeam(me) : item.id !== 'shop-admin' || !!cap.data?.manageShop,
+  )
 
   return (
     <SettingsSheet
@@ -51,6 +33,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
       subtitle={me?.nickname}
       badge={me && <Avatar user={me} size={40} ring="accent" />}
       sections={available}
+      searchable
       active={section}
       onSelect={(id) => nav.switchTo({ settings: id })}
       onClose={nav.close}

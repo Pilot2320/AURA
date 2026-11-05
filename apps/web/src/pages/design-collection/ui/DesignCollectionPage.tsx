@@ -6,7 +6,7 @@ import { useSession } from '@/entities/session'
 import { rarityNames, shopQueries } from '@/entities/shop'
 import { type DesignItem, designItems } from '@/entities/shop/lib/designs'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
-import { ShopDialog } from '@/features/shop'
+import { ShopDialog, ShopNavigation } from '@/features/shop'
 import { useThemePreview } from '@/shared/themes/preview'
 import { Button, Field, GlassPanel, Icon, Segmented, Select } from '@/shared/ui'
 import { ProfileArt } from '@/shared/ui/aura-profile/ProfileArt'
@@ -78,7 +78,7 @@ function DesignContent({ uid }: { uid: string }) {
         <Link to="/shop" className="shop__back" aria-label="В магазин">
           <Icon name="back" size={18} />
         </Link>
-        <div className="shop__bar-title">Оформление AURA</div>
+        <div className="shop__bar-title">Галерея оформления</div>
         <TopBarActions />
       </GlassPanel>
       <GlassPanel className="shop-panel">
@@ -86,12 +86,13 @@ function DesignContent({ uid }: { uid: string }) {
           <div className="shop-hero">
             <div>
               <span className="shop-eyebrow">КОЛЛЕКЦИЯ КОМАНДЫ</span>
-              <h1>Твой стиль</h1>
+              <h1>Галерея оформления</h1>
               <p>
                 25 тем интерфейса · 72 рамки · 72 аватара. Рисунки, которые можно рассмотреть и примерить.
               </p>
             </div>
           </div>
+          <ShopNavigation active="appearance" manageShop={cap.data?.manageShop} />
           <OperationStatus uid={uid} operation={operation} />
           {storageError && <p role="alert">{storageError}</p>}
           {preview && (

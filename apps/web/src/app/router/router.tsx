@@ -5,8 +5,10 @@ import {
   lazyRouteComponent,
   Outlet,
   redirect,
+  type SearchSchemaInput,
 } from '@tanstack/react-router'
 import { bootstrapSession, useSession } from '@/entities/session'
+import { parseShopSearch } from '@/pages/shop/model/search'
 import { parseSettingsSearch } from '@/shared/lib/settings'
 import { LogoLoader } from '@/shared/ui'
 
@@ -236,10 +238,7 @@ const profileRoute = createRoute({
 const shopRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/shop',
-  validateSearch: (s: Record<string, unknown>): { tab?: 'catalog' | 'cases' | 'inventory'; q?: string } => ({
-    ...(s.tab === 'cases' || s.tab === 'inventory' ? { tab: s.tab } : {}),
-    ...(typeof s.q === 'string' && s.q.length <= 100 ? { q: s.q } : {}),
-  }),
+  validateSearch: (s: SearchSchemaInput & Record<string, unknown>) => parseShopSearch(s),
   component: ShopPage,
 })
 
