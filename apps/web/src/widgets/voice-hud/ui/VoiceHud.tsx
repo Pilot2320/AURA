@@ -109,7 +109,7 @@ function HudPanel() {
         </b>
         {ptt ? (
           <small className="hud__ptt" data-on={talking || undefined}>
-            {talking ? 'вас слышно' : `зажмите ${keyLabel(ptt)}, чтобы говорить`}
+            {talking ? 'Микрофон активен' : `${keyLabel(ptt)} — удерживать для разговора`}
           </small>
         ) : (
           session.activity && <small>{session.activity}</small>

@@ -13,7 +13,7 @@ import { ApiError, http } from '@/shared/api'
 import { toast } from '@/shared/ui'
 
 const reason = (err: unknown) =>
-  err instanceof ApiError ? err.message : 'Сервер не отвечает. Попробуйте ещё раз.'
+  err instanceof ApiError ? err.message : 'Сервер не отвечает. Можно повторить попытку.'
 const failed = (title: string) => (err: unknown) => toast({ tone: 'error', title, description: reason(err) })
 
 /** Приглашения клана (капитан и офицеры): GET /guilds/:id/invites */

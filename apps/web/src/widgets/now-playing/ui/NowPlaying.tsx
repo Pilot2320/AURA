@@ -61,9 +61,7 @@ export function NowPlaying() {
         <span className="now__count">{active.length}</span>
       </div>
       {active.length === 0 ? (
-        <p className="now__empty">
-          Друзья пока не в игре. Как только кто-то запустит матч, он появится здесь.
-        </p>
+        <p className="now__empty">Сейчас нет друзей с игровой активностью.</p>
       ) : (
         <ul className="now__list">
           {active.map((u) => (

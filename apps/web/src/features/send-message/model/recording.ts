@@ -19,10 +19,10 @@ export function recordingFile(kind: NoteKind, chunks: Blob[], fallbackType: stri
     throw new Error('Браузер не смог выбрать совместимый формат записи.')
   }
   if (kind === 'circle' && !type.startsWith('video/')) {
-    throw new Error('Камера не записала видео. Попробуйте ещё раз.')
+    throw new Error('Камера не записала видео. Можно повторить попытку.')
   }
   const file = new File(chunks, noteFileName(kind, type.endsWith('/mp4') ? 'mp4' : 'webm'), { type })
-  if (!file.size) throw new Error('Запись получилась пустой. Попробуйте ещё раз.')
+  if (!file.size) throw new Error('Запись получилась пустой. Можно повторить попытку.')
   return file
 }
 
@@ -52,7 +52,7 @@ export async function preparePreview(video: HTMLVideoElement, stream: MediaStrea
     }
     const timer = window.setTimeout(() => {
       cleanup()
-      reject(new Error('Камера не передаёт изображение. Попробуйте ещё раз.'))
+      reject(new Error('Камера не передаёт изображение. Можно повторить попытку.'))
     }, 10_000)
     video.addEventListener('loadeddata', ready)
     signal.addEventListener('abort', abort, { once: true })

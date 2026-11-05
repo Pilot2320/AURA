@@ -45,7 +45,7 @@ export function validWallet(value: Wallet): Wallet {
         typeof t.claimed !== 'boolean',
     )
   )
-    throw new Error('Сервер вернул неполный кошелёк. Обновите данные.')
+    throw new Error('Данные кошелька неполные. Требуется обновление.')
   return value
 }
 
@@ -64,7 +64,7 @@ function validHistory(value: { entries: LedgerEntry[] }) {
         !Number.isFinite(Date.parse(entry.created_at)),
     )
   )
-    throw new Error('Сервер вернул неполную историю. Повторите загрузку.')
+    throw new Error('История операций загружена не полностью. Доступна повторная загрузка.')
   return value
 }
 export const economyQueries = {
@@ -178,7 +178,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       value.changed.length !== action.items.length ||
       !action.items.every((i) => value.changed.includes(i.id))
     )
-      throw new Error('Ответ неполный. Повторите проверку тем же запросом.')
+      throw new Error('Результат не подтверждён. Требуется проверка исходной операции.')
     return { management: true }
   }
   if (action.kind === 'admin-grant') {
@@ -188,7 +188,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       !/^[0-9a-f-]{36}$/i.test(value.recipientId) ||
       !/^[0-9a-f-]{36}$/i.test(value.inventoryId)
     )
-      throw new Error('Ответ неполный. Повторите проверку тем же запросом.')
+      throw new Error('Результат не подтверждён. Требуется проверка исходной операции.')
     return { management: true, recipientId: value.recipientId }
   }
   if (action.kind === 'pet-project') {
@@ -198,7 +198,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       draft.revision !== action.expectedRevision + 1 ||
       JSON.stringify(canonicalProject(draft.project)) !== JSON.stringify(canonicalProject(action.project))
     )
-      throw new Error('Ответ неполный. Проверьте сохранение тем же запросом.')
+      throw new Error('Сохранение не подтверждено. Требуется проверка исходной операции.')
     return { petProject: draft }
   }
   if (action.kind === 'pet-publish') {
@@ -217,7 +217,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       published.item.revision !== action.expectedRevision + 1 ||
       (action.addToInventory === true && !/^[0-9a-f-]{36}$/i.test(published.inventoryId ?? ''))
     )
-      throw new Error('Ответ неполный. Проверьте публикацию тем же запросом.')
+      throw new Error('Публикация не подтверждена. Требуется проверка исходной операции.')
     return { petPublication: published, catalogEntry: published.item }
   }
   if (action.kind === 'tournament') {
@@ -228,12 +228,12 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       response.auronPrize !== action.auronPrize ||
       response.prizeSponsored !== action.prizeSponsored
     )
-      throw new Error('Ответ неполный. Проверьте результат тем же запросом.')
+      throw new Error('Результат не подтверждён. Требуется проверка исходной операции.')
     return { tournament: response }
   }
   if (action.kind === 'admin-item' || action.kind === 'admin-case') {
     if (response?.id !== action.id || response.revision !== action.input.expectedRevision + 1)
-      throw new Error('Ответ неполный. Проверьте результат тем же запросом.')
+      throw new Error('Результат не подтверждён. Требуется проверка исходной операции.')
     return { catalogEntry: response }
   }
   const result = response
@@ -266,7 +266,7 @@ export async function sendEconomyIntent(intent: EconomyIntent): Promise<EconomyR
       (result.recipientId !== action.recipientId || result.amount !== action.amount)) ||
     (action.kind === 'claim' && (result.taskId !== action.taskId || result.day !== action.day))
   ) {
-    throw new Error('Ответ неполный. Проверьте результат операции тем же запросом.')
+    throw new Error('Результат не подтверждён. Требуется проверка исходной операции.')
   }
   return result
 }

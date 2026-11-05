@@ -115,7 +115,9 @@ export function readIntents(text: string | null): EconomyIntent[] {
     !values.every(isIntent) ||
     new Set(values.map((v) => v.accountId)).size !== values.length
   ) {
-    throw new Error('Не удалось прочитать незавершённые операции. Не создавайте повторную оплату.')
+    throw new Error(
+      'Не удалось прочитать незавершённые операции. Повторная оплата может привести к двойному списанию.',
+    )
   }
   return values
 }
@@ -128,7 +130,7 @@ export function createIntent(accountId: string, action: EconomyAction, label: st
     key: crypto.randomUUID(),
     createdAt: Date.now(),
   }
-  if (!isIntent(intent)) throw new Error('Проверьте параметры операции.')
+  if (!isIntent(intent)) throw new Error('Некорректные параметры операции.')
   return intent
 }
 
@@ -143,7 +145,7 @@ function load() {
     snapshot = readIntents(localStorage.getItem(STORAGE_KEY))
     storageError = null
   } catch {
-    storageError = 'Хранилище операций недоступно или повреждено. Проверьте настройки браузера перед оплатой.'
+    storageError = 'Хранилище операций недоступно или повреждено. Оплата приостановлена.'
   }
 }
 if (typeof window !== 'undefined') {
@@ -165,9 +167,11 @@ export function beginIntent(accountId: string, action: EconomyAction, label: str
   load()
   if (storageError) throw new Error(storageError)
   if (snapshot.some((v) => v.accountId === accountId))
-    throw new Error('Сначала проверьте результат незавершённой операции в кошельке.')
+    throw new Error('Сначала требуется проверка незавершённой операции в кошельке.')
   if (snapshot.length >= 8)
-    throw new Error('Слишком много незавершённых операций. Завершите проверку прежних аккаунтов.')
+    throw new Error(
+      'Достигнут лимит незавершённых операций. Сначала требуется их проверка в исходных аккаунтах.',
+    )
   const intent = createIntent(accountId, action, label)
   persist([...snapshot, intent])
   return intent

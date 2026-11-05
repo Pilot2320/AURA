@@ -189,7 +189,7 @@ test('pet pauses for overlays, keyboard and reduced motion; visibility never une
   })
   await expect(page.locator('[data-pet-companion]')).toBeVisible()
   await page.goto('/shop?tab=inventory', { waitUntil: 'domcontentloaded' })
-  const preference = page.getByRole('switch', { name: 'Показывать питомцев у меня', exact: true })
+  const preference = page.getByRole('switch', { name: 'Показывать питомцев', exact: true })
   await preference.click()
   await expect(preference).toHaveAttribute('aria-checked', 'false')
   await expect(page.locator('[data-pet-companion]')).toHaveCount(0)

@@ -93,16 +93,14 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
               <span className="badge-live">LIVE</span>
               <span className="voice__screen-label">
                 {staged?.local ? (
-                  <>
-                    <b>Вы</b> {staged.source === 'screen' ? 'показываете экран' : '— камера'}
-                  </>
+                  <b>{staged.source === 'screen' ? 'Свой экран' : 'Своя камера'}</b>
                 ) : (
                   <>
                     <b>
                       <Nick user={stagedUser} />
                     </b>{' '}
                     {staged?.source === 'camera' ? '— камера' : 'показывает экран'}
-                    {inRoom ? '' : ' — войдите в канал, чтобы смотреть'}
+                    {inRoom ? '' : ' — просмотр доступен после входа в канал'}
                   </>
                 )}
               </span>
@@ -148,7 +146,7 @@ export function VoiceStage({ guildId, channelId }: { guildId: string; channelId:
           <div className="voice__empty">
             <Emblem size={110} className="empty-emblem" />
             <b>В канале никого</b>
-            <p>Зайдите первым — остальные увидят, что вы здесь, и подтянутся.</p>
+            <p>Для разговора доступна кнопка «Войти в канал».</p>
           </div>
         ) : (
           <ul className="voice__grid">

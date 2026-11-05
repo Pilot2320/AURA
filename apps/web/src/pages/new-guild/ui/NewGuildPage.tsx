@@ -75,10 +75,10 @@ export function NewGuildPage() {
         <GlassPanel
           as="section"
           className="newg__card glass-volume"
-          aria-label="Новый сервер"
+          aria-label="Новый клан"
           glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
         >
-          <h1 className="newg__title">{mode === 'create' ? 'Свой клан' : 'К друзьям в клан'}</h1>
+          <h1 className="newg__title">{mode === 'create' ? 'Создать клан' : 'Вступить в клан'}</h1>
           <Segmented label="Создать или вступить" options={modes} value={mode} onChange={setMode} />
           <motion.div layout transition={spring.soft} className="newg__forms">
             <AnimatePresence mode="popLayout" initial={false} custom={dir}>

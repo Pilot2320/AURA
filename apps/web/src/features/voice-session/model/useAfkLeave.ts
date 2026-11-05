@@ -53,7 +53,7 @@ export function useAfkLeave(meId: string | undefined) {
         toast(
           {
             tone: 'info',
-            title: dm ? 'Звонок завершён' : 'Вы вышли из голосового канала',
+            title: dm ? 'Звонок завершён' : 'Соединение с голосовым каналом завершено',
             description: '5 минут без активности',
           },
           8000,
@@ -65,7 +65,7 @@ export function useAfkLeave(meId: string | undefined) {
       if (warn && !warned) {
         void playSound('mention')
         if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-          const n = new Notification('Вы ещё здесь?', {
+          const n = new Notification('Проверка активности', {
             body: 'Через 10 секунд AURA выйдет из голосового — 5 минут без активности',
             tag: 'aura-afk',
           })

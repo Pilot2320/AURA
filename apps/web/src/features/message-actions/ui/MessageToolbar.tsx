@@ -88,8 +88,8 @@ export function MessageToolbar({ message, canEdit, canDelete }: MessageToolbarPr
           type="button"
           className="msg-tools__btn msg-tools__btn--danger"
           data-confirm={confirm || undefined}
-          aria-label={confirm ? 'Точно удалить? Нажмите ещё раз' : 'Удалить'}
-          title={confirm ? 'Нажмите ещё раз, чтобы удалить' : 'Удалить'}
+          aria-label={confirm ? 'Повторное нажатие подтвердит удаление' : 'Удалить'}
+          title={confirm ? 'Повторное нажатие подтвердит удаление' : 'Удалить'}
           onClick={() => (confirm ? cmd.remove() : setConfirm(true))}
         >
           <Icon name="trash" size={15} />

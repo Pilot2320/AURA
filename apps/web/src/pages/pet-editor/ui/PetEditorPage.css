@@ -370,17 +370,27 @@
 }
 .pet-tool-btn,
 .pet-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 44px;
   border: 1px solid var(--surface-soft-border);
   border-radius: 9px;
   padding: 8px 12px;
   color: var(--text-sub);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
-.pet-tool-btn--active {
+.pet-tool-btn--active,
+.pet-action-btn--active {
   color: var(--accent-text);
   background: rgb(var(--accent-rgb) / 0.15);
   border-color: var(--accent-text);
+}
+.pet-action-btn--danger {
+  color: var(--danger-text);
 }
 .pet-history-actions {
   display: flex;

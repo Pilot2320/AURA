@@ -112,7 +112,7 @@ export function GalleryItemActions({
     >
       <OperationStatus uid={uid} operation={operation} />
       {storageError && <p role="alert">{storageError}</p>}
-      {checking && <p role="status">Проверяем твой инвентарь…</p>}
+      {checking && <p role="status">Проверка инвентаря…</p>}
       {inventory.isError && (
         <div role="alert">
           <p>Не удалось проверить купленные предметы.</p>
@@ -121,10 +121,10 @@ export function GalleryItemActions({
       )}
       {owned ? (
         <>
-          <p className="gallery-item-actions__status">{worn ? 'Уже надето' : 'Уже в твоём инвентаре'}</p>
+          <p className="gallery-item-actions__status">{worn ? 'Уже надето' : 'Уже в инвентаре'}</p>
           {petHidden && (
             <>
-              <p>Питомец надет, но его показ выключен в твоих настройках.</p>
+              <p>Питомец надет. Показ в интерфейсе выключен.</p>
               <Button
                 disabled={locked}
                 onClick={() =>
@@ -193,7 +193,11 @@ export function GalleryItemActions({
                     : 'Загружаем баланс…'}
               </p>
               {wallet.isError && <Button onClick={() => void wallet.refetch()}>Обновить баланс</Button>}
-              {changed && <p role="alert">Товар обновился. Вернись к выбору и проверь актуальную цену.</p>}
+              {changed && (
+                <p role="alert">
+                  Товар обновился. Для покупки нужно заново выбрать предмет с актуальной ценой.
+                </p>
+              )}
               {insufficient && (
                 <div role="alert">
                   <p>Недостаточно Ауронов.</p>
@@ -202,7 +206,7 @@ export function GalleryItemActions({
               )}
               {unverified && (
                 <div role="alert">
-                  <p>Для покупки подтверди почту.</p>
+                  <p>Для покупки требуется подтверждение почты.</p>
                   <Button onClick={() => openSettings('account')}>Открыть настройки аккаунта</Button>
                 </div>
               )}

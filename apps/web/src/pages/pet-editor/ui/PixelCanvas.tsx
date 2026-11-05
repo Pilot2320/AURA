@@ -145,7 +145,7 @@ export function PixelCanvas({
         }}
       />
       <p className="pet-canvas__coords">
-        X: {cursor.x} · Y: {cursor.y} · Рисуй пальцем на холсте, прокручивай вокруг него.
+        X: {cursor.x} · Y: {cursor.y} · Рисование пальцем — на холсте, прокрутка — вокруг него.
       </p>
     </div>
   )

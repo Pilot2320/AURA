@@ -51,8 +51,8 @@ export function IncomingCallCard({ mic }: { mic: MicOptions }) {
     } catch (err) {
       toast({
         tone: 'error',
-        title: voiceNotReady(err) ? 'Звонки скоро' : 'Не удалось подключиться к звонку',
-        description: 'Попробуйте ещё раз.',
+        title: voiceNotReady(err) ? 'Звонки сейчас недоступны' : 'Не удалось подключиться к звонку',
+        description: 'Можно повторить попытку.',
       })
     }
   }
@@ -65,7 +65,7 @@ export function IncomingCallCard({ mic }: { mic: MicOptions }) {
             key={call.channelId}
             className="incall__card"
             role="alertdialog"
-            aria-label={`${caller?.nickname ?? 'Игрок'} звонит вам`}
+            aria-label={`Входящий звонок от ${caller?.nickname ?? 'игрока'}`}
             initial={{ opacity: 0, y: -20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
@@ -74,7 +74,7 @@ export function IncomingCallCard({ mic }: { mic: MicOptions }) {
             {caller && <Avatar user={caller} size={44} ring="accent" />}
             <div className="incall__text">
               <b>{caller ? <Nick user={caller} /> : 'Игрок'}</b>
-              <span>звонит вам</span>
+              <span>Входящий звонок</span>
             </div>
             <Button size="sm" variant="ghost" icon="close" onClick={() => clear()}>
               Отклонить

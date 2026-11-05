@@ -47,7 +47,7 @@ describe('structureEvents', () => {
     qc.setQueryData(['guilds'], [guild('g1', 'Night Raid'), guild('g2')])
     structureEvents['member:changed'](qc, { guildId: 'g1', userId: 'me', role: null }, ctx)
     expect(qc.getQueryData<Guild[]>(['guilds'])?.map((g) => g.id)).toEqual(['g2'])
-    expect(ctx.notify).toHaveBeenCalledWith('Вы больше не в клане Night Raid')
+    expect(ctx.notify).toHaveBeenCalledWith('Доступ к клану Night Raid закрыт')
     expect(ctx.goHome).toHaveBeenCalledOnce()
   })
 

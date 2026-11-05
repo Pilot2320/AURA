@@ -16,7 +16,8 @@ const roleOrder: GuildRole[] = ['captain', 'officer', 'member']
  * Исключение — вторым нажатием, чтобы не выгнать случайно.
  */
 export function GuildMembers({ guildId }: { guildId: string }) {
-  const { data: members = [], isPending } = useQuery(guildQueries.members(guildId))
+  const membersQuery = useQuery(guildQueries.members(guildId))
+  const { data: members = [], isPending } = membersQuery
   // Присутствие живёт в списке игроков (обновляется по сокету), участники клана его не несут
   const { data: users = [] } = useQuery(userQueries.all())
   const meId = useSession((s) => s.user?.id)
@@ -44,7 +45,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
         captain
           ? 'Офицеры помогают вести клан: создают каналы и приглашения, могут исключать бойцов.'
           : myRole === 'officer'
-            ? 'Вы офицер: можете исключать бойцов. Роли меняет капитан.'
+            ? 'Офицеру доступно исключение бойцов. Роли меняет капитан.'
             : undefined
       }
     >
@@ -59,7 +60,14 @@ export function GuildMembers({ guildId }: { guildId: string }) {
         />
       </SettingsRow>
       {isPending && <SettingsRow label="Загружаем участников…" />}
-      {!isPending && list.length === 0 && <SettingsRow label="Никого не нашли" />}
+      {membersQuery.isError && (
+        <SettingsRow label="Не удалось загрузить участников">
+          <Button size="sm" loading={membersQuery.isFetching} onClick={() => void membersQuery.refetch()}>
+            Повторить загрузку
+          </Button>
+        </SettingsRow>
+      )}
+      {membersQuery.isSuccess && list.length === 0 && <SettingsRow label="Участники не найдены" />}
       {list.map((m) => {
         const presence = presenceOf(m.id)
         const self = m.id === meId
@@ -72,7 +80,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
                 <span className={isTeam(m) ? 'gset__member-name dev-nick' : 'gset__member-name'}>
                   <Nick user={m} />
                   <DevBadge user={m} />
-                  {self && <span className="gset__you">вы</span>}
+                  {self && <span className="gset__you">свой аккаунт</span>}
                 </span>
               </span>
             }
@@ -98,7 +106,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
                 aria-label={
                   confirmKick === m.id ? `Точно исключить ${m.nickname}?` : `Исключить ${m.nickname}`
                 }
-                title={confirmKick === m.id ? 'Нажмите ещё раз, чтобы исключить' : 'Исключить'}
+                title={confirmKick === m.id ? 'Повторное нажатие подтвердит исключение' : 'Исключить'}
                 loading={manage.kick.isPending && confirmKick === m.id}
                 onClick={() => (confirmKick === m.id ? manage.kick.mutate(m.id) : setConfirmKick(m.id))}
                 onBlur={() => setConfirmKick(undefined)}

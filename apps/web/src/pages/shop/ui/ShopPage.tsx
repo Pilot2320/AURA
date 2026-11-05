@@ -57,8 +57,7 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
   if (item.category === 'sound_pack')
     return (
       <p className="shop-note">
-        Меняет сигналы сообщений, личек и упоминаний в вашем интерфейсе. Применяется после надевания;
-        переключатель звука в уведомлениях отключает воспроизведение.
+        Меняет сигналы сообщений и упоминаний после надевания. Звук отключается в настройках уведомлений.
       </p>
     )
   if (item.category === 'animation_pack')
@@ -69,9 +68,7 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
     )
   if (item.category === 'theme')
     return (
-      <p className="shop-note">
-        Меняет цвет акцентов вашего интерфейса. После снятия вернутся ваши настройки.
-      </p>
+      <p className="shop-note">Меняет цвет акцентов интерфейса. После снятия вернутся личные настройки.</p>
     )
   return null
 }
@@ -294,10 +291,10 @@ function ShopContent({ uid }: { uid: string }) {
               <h1>{tab === 'catalog' ? 'Магазин' : tab === 'cases' ? 'Кейсы' : 'Мои предметы'}</h1>
               <p>
                 {tab === 'catalog'
-                  ? 'Покупай питомцев, темы, рамки и аватары за Ауроны.'
+                  ? 'Питомцы, темы, рамки и аватары за Ауроны.'
                   : tab === 'cases'
-                    ? 'Посмотри состав кейса и получи случайный предмет.'
-                    : 'Надевай купленные предметы, меняй тему и управляй питомцем.'}
+                    ? 'Состав, шансы и открытие кейсов.'
+                    : 'Купленные предметы, выбор оформления и показ питомца.'}
               </p>
             </div>
             <button
@@ -340,12 +337,12 @@ function ShopContent({ uid }: { uid: string }) {
               <div className="shop-purchase__copy" role="status">
                 <span className="shop-eyebrow">УЖЕ В КОЛЛЕКЦИИ</span>
                 <h2>{bought.item.name}</h2>
-                <p>{boughtIsWorn ? 'Этот экземпляр сейчас на тебе.' : 'Покупка сохранена. Примерим?'}</p>
+                <p>{boughtIsWorn ? 'Предмет надет.' : 'Предмет добавлен в инвентарь. Можно надеть.'}</p>
               </div>
               <div className="shop-purchase__actions">
                 <Button
                   variant="primary"
-                  aria-label={boughtIsWorn ? 'На мне' : 'Надеть покупку'}
+                  aria-label={boughtIsWorn ? 'Надето' : 'Надеть покупку'}
                   disabled={locked || boughtIsWorn || inventory.isFetching}
                   onClick={() =>
                     setConfirm({
@@ -355,7 +352,7 @@ function ShopContent({ uid }: { uid: string }) {
                     })
                   }
                 >
-                  {boughtIsWorn ? 'На мне' : 'Надеть'}
+                  {boughtIsWorn ? 'Надето' : 'Надеть'}
                 </Button>
                 <Button variant="ghost" icon="close" onClick={dismissPurchase} aria-label="Скрыть покупку" />
               </div>
@@ -370,7 +367,7 @@ function ShopContent({ uid }: { uid: string }) {
               </div>
               {inventory.isPending ? (
                 <p className="shop-note" role="status">
-                  Проверяем твою коллекцию…
+                  Загрузка коллекции…
                 </p>
               ) : inventory.isError ? (
                 <p className="shop-note" role="alert">
@@ -401,7 +398,7 @@ function ShopContent({ uid }: { uid: string }) {
                           <div className="shop-card__body">
                             {ownership && (
                               <span className="shop-ownership" data-worn={ownership.worn}>
-                                {ownership.worn ? 'На мне' : 'В коллекции'} · {quantity(ownership.count)}
+                                {ownership.worn ? 'Надето' : 'В коллекции'} · {quantity(ownership.count)}
                               </span>
                             )}
                             <Rarity rarity={item.rarity} />
@@ -573,14 +570,14 @@ function ShopContent({ uid }: { uid: string }) {
                   </div>
                   <div className="shop-preference surface-soft">
                     <div>
-                      <b>Показывать питомцев у меня</b>
+                      <b>Показывать питомцев</b>
                       <p>
-                        Личное предпочтение. Питомец в публичной витрине останется надетым. При открытой
-                        клавиатуре и поверх окон спутник временно скрывается.
+                        Показ в интерфейсе сохраняется в аккаунте. Питомец остаётся надетым в профиле. Во
+                        время ввода и поверх диалогов спутник скрывается.
                       </p>
                     </div>
                     <Switch
-                      label="Показывать питомцев у меня"
+                      label="Показывать питомцев"
                       checked={owned?.preferences.petsEnabled ?? true}
                       disabled={locked}
                       onChange={(petsEnabled) =>
@@ -606,13 +603,13 @@ function ShopContent({ uid }: { uid: string }) {
                       onChange={(filter) => changeFilters({ filter })}
                       options={[
                         { value: 'all', label: 'Все' },
-                        { value: 'worn', label: 'На мне' },
+                        { value: 'worn', label: 'Надето' },
                         { value: 'duplicates', label: 'Повторы' },
                       ]}
                     />
                     <p className="shop-note">
                       {partialInventory
-                        ? 'Показана часть коллекции. Загрузи ещё, чтобы увидеть остальные предметы и повторы. «+» — минимальное известное количество.'
+                        ? 'Загружена часть коллекции. Остальные предметы доступны по кнопке «Загрузить ещё». «+» означает неполное количество.'
                         : 'Повторы хранятся отдельно. Надеть можно один экземпляр из каждой категории.'}
                     </p>
                   </div>
@@ -638,7 +635,7 @@ function ShopContent({ uid }: { uid: string }) {
                               {categoryNames[item.category]}
                             </small>
                             <div className="shop-card__foot">
-                              <span className="shop-owned">{equipped ? 'На мне' : 'В коллекции'}</span>
+                              <span className="shop-owned">{equipped ? 'Надето' : 'В коллекции'}</span>
                               <Button
                                 size="sm"
                                 variant={equipped ? 'ghost' : 'secondary'}
@@ -658,10 +655,10 @@ function ShopContent({ uid }: { uid: string }) {
                       <Icon name="gem" size={30} />
                       <p>
                         {partialInventory
-                          ? 'Среди загруженных предметов совпадений нет. Загрузи следующую часть инвентаря ниже.'
+                          ? 'Среди загруженных предметов совпадений нет. Доступна следующая часть инвентаря.'
                           : allInventory.length
                             ? 'По этим фильтрам ничего не нашлось.'
-                            : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
+                            : 'Инвентарь пуст. Предметы доступны в каталоге и кейсах.'}
                       </p>
                       {filtered ? (
                         <Button onClick={resetFilters}>Сбросить фильтры</Button>

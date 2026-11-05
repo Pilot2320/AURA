@@ -21,7 +21,7 @@ export function SavePetDialog({
     [rarity, setRarity] = useState<ShopRarity>(initialMetadata.rarity),
     [price, setPrice] = useState(String(initialMetadata.price))
   return (
-    <ShopDialog title="Сохранить проект питомца" onClose={onClose}>
+    <ShopDialog title="Скачать проект питомца" onClose={onClose}>
       <div className="pet-project-preview">
         <GridPreview grid={previewGrid} />
       </div>
@@ -66,8 +66,7 @@ export function SavePetDialog({
           устройстве.
         </p>
         <p className="shop-note">
-          Для публикации вернитесь в мастерскую: сохраните серверный проект и отдельно подтвердите добавление
-          в магазин.
+          Публикация доступна в блоке «Серверный проект» после сохранения на сервере.
         </p>
         <div className="shop-actions">
           <Button

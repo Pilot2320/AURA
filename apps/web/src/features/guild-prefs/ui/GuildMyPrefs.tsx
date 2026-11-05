@@ -64,21 +64,21 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
       toast({
         tone: 'error',
         title: 'Ник не сохранён',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+        description: err instanceof ApiError ? err.message : 'Можно повторить попытку.',
       }),
   })
   const leave = useMutation({
     mutationFn: () => http<void>(`/guilds/${guildId}/members/me`, { method: 'DELETE' }),
     onSuccess: () => {
       qc.setQueryData<Guild[]>(guildQueries.list().queryKey, (old) => old?.filter((g) => g.id !== guildId))
-      toast({ tone: 'success', title: 'Вы покинули клан' })
+      toast({ tone: 'success', title: 'Выход из клана выполнен' })
       void navigate({ to: '/home' })
     },
     onError: (err) =>
       toast({
         tone: 'error',
         title: 'Не удалось выйти',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+        description: err instanceof ApiError ? err.message : 'Можно повторить попытку.',
       }),
   })
   const submitNick = (e: FormEvent) => {
@@ -138,7 +138,7 @@ export function GuildMyPrefs({ guildId }: { guildId: string }) {
             <Field
               label="Ник в клане"
               className="field--bare"
-              placeholder="Как вас зовут в этом клане"
+              placeholder="Ник для этого клана"
               maxLength={24}
               value={value}
               disabled={saveNick.isPending}

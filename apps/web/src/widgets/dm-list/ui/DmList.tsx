@@ -6,11 +6,11 @@ import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { plainText } from '@/entities/message'
 import { useChannelUnread } from '@/entities/unread'
-import { Avatar, DevBadge, isTeam, Nick, useUserMap } from '@/entities/user'
+import { Avatar, DevBadge, isTeam, Nick, userQueries } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
-import { GlassPanel, Icon } from '@/shared/ui'
+import { Button, GlassPanel, Icon } from '@/shared/ui'
 import './DmList.css'
 
 function DmUnread({ channelId }: { channelId: string }) {
@@ -20,9 +20,13 @@ function DmUnread({ channelId }: { channelId: string }) {
 
 /** Левая колонка главной: переход к друзьям и список личных переписок с поиском */
 export function DmList() {
-  const { data: dms = [] } = useQuery(dmQueries.all())
+  const dmsQuery = useQuery(dmQueries.all())
+  const dms = dmsQuery.data ?? []
   const { data: relationships = [] } = useQuery(friendQueries.all())
-  const users = useUserMap()
+  const usersQuery = useQuery(userQueries.all())
+  const users = new Map(usersQuery.data?.map((user) => [user.id, user]))
+  const loading = dmsQuery.isPending || usersQuery.isPending
+  const failed = dmsQuery.isError || usersQuery.isError
   // Где в личках сейчас идёт звонок (обновляется по call:ringing / call:ended)
   const { data: calls = [] } = useQuery({ ...voiceQueries.dmRooms(), refetchInterval: 30_000 })
   const inCall = new Set(calls.filter((r) => r.participantIds.length > 0).map((r) => r.channelId))
@@ -87,7 +91,34 @@ export function DmList() {
             </li>
           )
         })}
-        {visible.length === 0 && <li className="dms__empty">Ничего не нашлось</li>}
+        {loading && (
+          <li className="dms__empty" role="status">
+            Загрузка переписок…
+          </li>
+        )}
+        {failed && (
+          <li className="dms__empty">
+            <p role="alert">Не удалось загрузить переписки.</p>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={dmsQuery.isFetching || usersQuery.isFetching}
+              onClick={() => {
+                void dmsQuery.refetch()
+                void usersQuery.refetch()
+              }}
+            >
+              Повторить
+            </Button>
+          </li>
+        )}
+        {!loading && !failed && visible.length === 0 && (
+          <li className="dms__empty">
+            {q
+              ? 'Переписки не найдены. Можно изменить запрос.'
+              : 'Переписок пока нет. Начать разговор можно в разделе «Друзья».'}
+          </li>
+        )}
       </ul>
     </GlassPanel>
   )

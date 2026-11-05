@@ -27,7 +27,7 @@ function PttKey() {
   }, [listening, set])
   return (
     <span className="voice-set__key">
-      <kbd>{listening ? 'Нажмите клавишу…' : keyLabel(pttKey)}</kbd>
+      <kbd>{listening ? 'Ожидание клавиши…' : keyLabel(pttKey)}</kbd>
       <Button size="sm" variant="ghost" onClick={() => setListening((v) => !v)}>
         {listening ? 'Отмена' : 'Сменить'}
       </Button>
@@ -62,8 +62,8 @@ function CameraPreview({ deviceId }: { deviceId: string }) {
           name === 'NotReadableError'
             ? 'Камера занята другой программой.'
             : name === 'NotFoundError' || name === 'OverconstrainedError'
-              ? 'Камера не найдена — подключите её или выберите другую.'
-              : 'Нет доступа к камере — разрешите её для сайта в настройках браузера.',
+              ? 'Камера не найдена. Доступен выбор другого устройства.'
+              : 'Для камеры нужен доступ в настройках сайта.',
         )
         setOn(false)
       })
@@ -145,9 +145,7 @@ export function VoiceSettings() {
       <SettingsGroup
         title="Устройства"
         description={
-          named
-            ? undefined
-            : 'Запустите проверку микрофона — браузер спросит разрешение и покажет названия устройств.'
+          named ? undefined : 'Названия устройств доступны после проверки микрофона и разрешения доступа.'
         }
       >
         <SettingsRow label="Микрофон" stack>
@@ -211,7 +209,7 @@ export function VoiceSettings() {
             />
           )}
         </SettingsRow>
-        <SettingsRow label="Как вас видят" stack>
+        <SettingsRow label="Предпросмотр камеры" stack>
           <CameraPreview
             deviceId={cameras.some((c) => c.deviceId === prefs.cameraId) ? prefs.cameraId : ''}
           />
@@ -220,7 +218,7 @@ export function VoiceSettings() {
 
       <SettingsGroup
         title="Проверка микрофона"
-        description="Скажите что-нибудь: полоса показывает, как вас слышно. Звук никуда не отправляется."
+        description="Индикатор показывает уровень микрофона. Проверка выполняется на этом устройстве."
       >
         <SettingsRow label={active ? 'Слушаем микрофон…' : 'Микрофон выключен'} description={mic.error} stack>
           <div className="voice-set__test">
@@ -254,7 +252,7 @@ export function VoiceSettings() {
             />
           )}
         </SettingsRow>
-        <SettingsRow label="Эхоподавление" description="Нужно, если играете без наушников.">
+        <SettingsRow label="Эхоподавление" description="Уменьшает эхо при использовании динамиков.">
           {(labelId) => (
             <Switch
               labelledBy={labelId}
@@ -263,10 +261,7 @@ export function VoiceSettings() {
             />
           )}
         </SettingsRow>
-        <SettingsRow
-          label="Автогромкость"
-          description="Выравнивает громкость, если вы то шепчете, то кричите."
-        >
+        <SettingsRow label="Автогромкость" description="Выравнивает громкость тихой и громкой речи.">
           {(labelId) => (
             <Switch
               labelledBy={labelId}
@@ -280,7 +275,7 @@ export function VoiceSettings() {
       <SettingsGroup title="Голосовое лобби">
         <SettingsRow
           label="Когда включать микрофон"
-          description="«По клавише» — как рация: слышно, только пока клавиша зажата. Пока печатаете в чате, она не срабатывает."
+          description="В режиме «По клавише» микрофон работает при удержании клавиши. Во время ввода в чате клавиша разговора отключена."
           stack
         >
           <Segmented

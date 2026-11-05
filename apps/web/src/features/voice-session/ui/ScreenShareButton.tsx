@@ -12,7 +12,7 @@ const surfaces: ReadonlyArray<{
   hint: string
   icon: IconName
 }> = [
-  { value: 'monitor', label: 'Весь экран', hint: 'Всё, что видите вы', icon: 'screen' },
+  { value: 'monitor', label: 'Весь экран', hint: 'Всё содержимое экрана', icon: 'screen' },
   { value: 'window', label: 'Окно', hint: 'Игра или программа', icon: 'expand' },
   { value: 'browser', label: 'Вкладка', hint: 'Страница браузера со звуком', icon: 'link' },
 ]

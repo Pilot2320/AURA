@@ -29,9 +29,7 @@ export function ShopNavigation({ active, manageShop = false }: { active: Section
           <span>Галереи и примерка</span>
           <Icon name="chevronDown" size={16} />
         </summary>
-        <p>
-          Рассмотри рисунки и движения. Купить доступный образ или надеть свой можно прямо в окне просмотра.
-        </p>
+        <p>В просмотре доступны анимации, примерка, покупка и надевание предметов.</p>
         <nav aria-label="Галереи предпросмотра">
           <Link to="/shop/appearance" aria-current={active === 'appearance' ? 'page' : undefined}>
             Темы, рамки и аватары

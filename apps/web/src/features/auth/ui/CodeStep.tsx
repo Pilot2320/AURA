@@ -14,11 +14,11 @@ interface CodeStepProps extends SignInOptions {
 
 const copy = {
   email_verification: {
-    title: 'Подтвердите почту',
+    title: 'Подтверждение почты',
     text: 'Отправили 6-значный код на',
   },
   new_device: {
-    title: 'Подтвердите вход',
+    title: 'Подтверждение входа',
     text: 'Вход защищён кодом из письма. Отправили его на',
   },
 } as const
@@ -71,7 +71,7 @@ export function CodeStep({ challenge, onBack, beforeRedirect }: CodeStepProps) {
         toast({
           tone: 'success',
           title: 'Код отправлен ещё раз',
-          description: `Проверьте ${challenge.email}`,
+          description: `Адрес — ${challenge.email}`,
         })
       },
     })

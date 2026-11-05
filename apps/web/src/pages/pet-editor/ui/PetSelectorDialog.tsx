@@ -28,8 +28,7 @@ export function PetSelectorDialog({
   return (
     <ShopDialog title="Взять за основу" onClose={onClose}>
       <p className="shop-note">
-        Будет создана новая копия персонажа. Текущие кадры заменятся; сначала скачай проект, если хочешь их
-        сохранить.
+        Шаблон заменит текущие кадры. Для сохранения рисунка доступна кнопка «Скачать проект».
       </p>
 
       {PRESET_PETS.length > 0 && onSelectProject && (

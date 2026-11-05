@@ -87,7 +87,7 @@ export function useMicLevel({ onLevel, onSpeaking, constraints }: MicLevelOption
       }
       setActive(true)
     } catch {
-      setError('Нет доступа к микрофону. Разрешите его в настройках браузера.')
+      setError('Для микрофона нужен доступ в настройках браузера.')
     }
   }, [])
 

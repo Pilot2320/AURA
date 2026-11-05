@@ -12,7 +12,7 @@ export function DrawerToggle({ side }: { side: 'left' | 'right' }) {
       <button
         type="button"
         className="topbar__drawer topbar__drawer--left"
-        aria-label="Серверы и каналы"
+        aria-label="Кланы и каналы"
         onClick={() => show('left')}
       >
         <Logo size={26} />

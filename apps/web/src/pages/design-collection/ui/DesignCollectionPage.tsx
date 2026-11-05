@@ -97,7 +97,7 @@ function DesignContent({ uid }: { uid: string }) {
           {storageError && <p role="alert">{storageError}</p>}
           {preview && (
             <div className="design-fitting surface-soft" role="status">
-              <span>Примерка темы. Экипировка сохранена.</span>
+              <span>Временная примерка темы.</span>
               <Button onClick={() => useThemePreview.getState().set(uid, null)}>Завершить примерку</Button>
             </div>
           )}
@@ -155,8 +155,8 @@ function DesignContent({ uid }: { uid: string }) {
             )}
           </div>
           <p className="shop-note">
-            Открой образ для примерки, покупки или надевания. Примерка темы действует до её завершения или
-            выхода из галереи.
+            В просмотре доступны примерка, покупка и надевание. Примерка темы завершится при выходе из
+            галереи.
           </p>
           <div className="design-grid">
             {listed.slice(page * 24, page * 24 + 24).map((item) => (

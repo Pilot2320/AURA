@@ -50,7 +50,7 @@ export function ServerPetProject({
     try {
       localStorage.setItem(storageKey(uid), value)
     } catch {
-      setError('Не удалось запомнить ID. Скопируйте его перед выходом.')
+      setError('ID не сохранён в браузере. Для следующего открытия потребуется его копия.')
     }
   }
   useEffect(() => {
@@ -114,7 +114,7 @@ export function ServerPetProject({
       <p>
         {saved
           ? `Сохранённая версия: ${saved.revision}${matches ? ' · все изменения сохранены' : ' · есть несохранённые изменения'}`
-          : 'Перед записью проверьте, существует ли проект с этим ID.'}
+          : 'Перед сохранением нужна проверка версии проекта.'}
       </p>
       <div className="shop-actions">
         <Button
@@ -203,7 +203,7 @@ export function ServerPetProject({
           Опубликовать в магазин
         </Button>
       </div>
-      {!current && <p>Укажите имя питомца через «Сохранить проект» перед серверным сохранением.</p>}
+      {!current && <p>Имя питомца задаётся в окне «Скачать проект».</p>}
       {error && <p role="alert">{error}</p>}
       {storageError && <p role="alert">{storageError}</p>}
       {admin.isError && <Button onClick={() => void admin.refetch()}>Обновить каталог управления</Button>}

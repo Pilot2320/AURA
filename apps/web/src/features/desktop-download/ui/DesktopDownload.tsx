@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { SettingsGroup, SettingsRow } from '@/shared/ui'
+import { Button, SettingsGroup, SettingsRow } from '@/shared/ui'
 
 interface DesktopFile {
   version: string
@@ -28,7 +28,7 @@ export function DesktopDownload() {
   return (
     <SettingsGroup
       title="Приложение для компьютера"
-      description="Окно AURA на Mac и Windows. Голос и чат — те же, что на сайте. При запуске программа сама спрашивает, не вышла ли новая сборка."
+      description="AURA для macOS и Windows с автоматической проверкой обновлений."
     >
       <SettingsRow
         label="macOS"
@@ -41,7 +41,9 @@ export function DesktopDownload() {
             </span>
           </a>
         ) : (
-          <span className="srow__desc">{query.isPending ? 'Загружаем…' : 'Сборки для Mac пока нет'}</span>
+          <span className="srow__desc">
+            {query.isPending ? 'Загрузка…' : query.isError ? 'Данные недоступны' : 'Сборки для Mac пока нет'}
+          </span>
         )}
       </SettingsRow>
       <SettingsRow
@@ -55,12 +57,22 @@ export function DesktopDownload() {
             </span>
           </a>
         ) : (
-          <span className="srow__desc">{query.isPending ? 'Загружаем…' : 'Сборки для Windows пока нет'}</span>
+          <span className="srow__desc">
+            {query.isPending
+              ? 'Загрузка…'
+              : query.isError
+                ? 'Данные недоступны'
+                : 'Сборки для Windows пока нет'}
+          </span>
         )}
       </SettingsRow>
       {data?.notes ? <SettingsRow label="Что в этой сборке" description={data.notes} /> : null}
       {query.isError ? (
-        <SettingsRow label="Сервис не ответил" description="Проверьте, что сервис desktop запущен." />
+        <SettingsRow label="Не удалось загрузить сборки">
+          <Button size="sm" loading={query.isFetching} onClick={() => void query.refetch()}>
+            Повторить загрузку
+          </Button>
+        </SettingsRow>
       ) : null}
     </SettingsGroup>
   )

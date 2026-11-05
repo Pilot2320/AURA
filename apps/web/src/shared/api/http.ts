@@ -36,7 +36,7 @@ export function configureAuth(options: {
 /** Не-JSON ответ (HTML от прокси, обрыв) — понятный текст вместо разметки */
 function plainError(text: string): string {
   const trimmed = text.trim()
-  if (!trimmed || trimmed.startsWith('<')) return 'Сервер не ответил. Попробуйте ещё раз.'
+  if (!trimmed || trimmed.startsWith('<')) return 'Сервер не ответил. Можно повторить попытку.'
   return trimmed.length > 180 ? `${trimmed.slice(0, 180)}…` : trimmed
 }
 
@@ -86,7 +86,7 @@ export async function http<T>(
   const limitKey = `${accountId ?? ''}:${init?.method ?? 'GET'}:${path.split('?')[0]}`
   const wait = (retryAfter.get(limitKey) ?? 0) - Date.now()
   if (wait > 0)
-    throw new ApiError(429, 'Слишком много запросов. Подождите перед повтором.', 'rate_limited', {}, wait)
+    throw new ApiError(429, 'Слишком много запросов. Повтор доступен после паузы.', 'rate_limited', {}, wait)
   retryAfter.delete(limitKey)
   const token = getAccessToken()
   const res = await fetch(`${env.apiUrl}${path}`, {

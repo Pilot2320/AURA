@@ -149,7 +149,7 @@ export function LookSettings({ me }: { me: User }) {
       const shots = [...(page.gallery ?? [])]
       for (const f of files.filter((x) => x.type.startsWith('image/')).slice(0, 4 - shots.length)) {
         if (useSession.getState().user?.id !== me.id)
-          throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+          throw new ApiError(401, 'Аккаунт изменился. Нужно заново открыть настройки.', 'account_changed')
         const a = await uploadMedia(f)
         shots.push({ fileId: a.fileId, url: a.url })
       }
@@ -179,7 +179,7 @@ export function LookSettings({ me }: { me: User }) {
               toast({
                 tone: 'error',
                 title: 'Сервер вернул другое оформление',
-                description: 'Проверь правки и повтори сохранение.',
+                description: 'Изменения не подтверждены. Доступно повторное сохранение.',
               })
               return
             }
@@ -190,7 +190,7 @@ export function LookSettings({ me }: { me: User }) {
             toast({
               tone: 'error',
               title: 'Оформление не сохранено',
-              description: error instanceof Error ? error.message : 'Попробуй ещё раз.',
+              description: error instanceof Error ? error.message : 'Можно повторить попытку.',
             }),
         },
       )
@@ -202,7 +202,7 @@ export function LookSettings({ me }: { me: User }) {
     toast({
       tone: 'success',
       title: 'Оформление сохранено',
-      description: 'Пока его видите только вы на этом устройстве — остальные увидят, когда обновится сервер.',
+      description: 'Оформление сохранено только на этом устройстве.',
     })
   }
 
@@ -233,15 +233,14 @@ export function LookSettings({ me }: { me: User }) {
           <span>
             <Nick user={preview} className="look-preview__nick" />
             <small>{formatTime(new Date().toISOString())}</small>
-            <p>Так ваш ник и аватар выглядят в чате.</p>
+            <p>Предпросмотр ника и аватара в чате.</p>
           </span>
         </div>
       </div>
 
       {!LOOK_SERVER_READY && (
         <p className="look-note">
-          <Icon name="eye" size={14} /> Сервер пока не хранит оформление — после сохранения его видите только
-          вы. Остальные увидят, как только обновится сервер.
+          <Icon name="eye" size={14} /> Оформление сохраняется только на этом устройстве.
         </p>
       )}
 
@@ -327,10 +326,7 @@ export function LookSettings({ me }: { me: User }) {
         )}
       </SettingsGroup>
 
-      <SettingsGroup
-        title="Рамка аватара"
-        description="Видна везде, где есть ваш аватар: в чате, звонках, списках."
-      >
+      <SettingsGroup title="Рамка аватара" description="Применяется к аватару в чате, звонках и списках.">
         <Options
           items={[{ value: NONE, label: 'Без рамки' }, ...avatarFrames]}
           value={look.frame ?? NONE}
@@ -373,11 +369,11 @@ export function LookSettings({ me }: { me: User }) {
         </div>
       </SettingsGroup>
 
-      <SettingsGroup title="Страница профиля" description="Её открывают кнопкой «Профиль» в вашей карточке.">
+      <SettingsGroup title="Страница профиля" description="Открывается кнопкой «Профиль» в карточке игрока.">
         <SettingsRow label="Фон приложения на странице" stack>
           <ScenePicker value={page.scene ?? 'violet'} onChange={(scene: GuildScene) => setPage({ scene })} />
         </SettingsRow>
-        <SettingsRow label="Акцент страницы" description="Цвет кнопок и подсветок на вашей странице.">
+        <SettingsRow label="Акцент страницы" description="Цвет кнопок и подсветки на странице профиля.">
           {(labelId) => (
             <span className="look-accent" id={`${labelId}-value`}>
               <ColorPicker

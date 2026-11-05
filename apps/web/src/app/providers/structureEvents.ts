@@ -55,7 +55,7 @@ export const structureEvents = {
     const name = guildName(qc, guildId)
     dropGuild(qc, guildId)
     if (ctx.viewing(`/g/${guildId}`)) {
-      ctx.notify(`Вы больше не в клане${name ? ` ${name}` : ''}`)
+      ctx.notify(`Доступ к клану${name ? ` ${name}` : ''} закрыт`)
       ctx.goHome()
     }
   },

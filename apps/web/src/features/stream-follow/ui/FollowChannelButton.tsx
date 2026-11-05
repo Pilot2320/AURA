@@ -23,7 +23,7 @@ export function FollowChannelButton({ userId, size = 'sm' }: { userId: string; s
       aria-pressed={channel?.following}
       onClick={() => toggle.mutate()}
     >
-      {channel?.following ? 'Отслеживаете' : 'Отслеживать'}
+      {channel?.following ? 'Не отслеживать' : 'Отслеживать'}
       {channel?.followerCount ? ` · ${channel.followerCount}` : ''}
     </Button>
   )

@@ -27,7 +27,7 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
       toast({
         tone: 'error',
         title: 'Браузер не разрешил уведомления',
-        description: 'Разрешите их в настройках сайта (значок слева от адреса) и попробуйте ещё раз.',
+        description: 'Нужно разрешение на уведомления в настройках сайта рядом с адресной строкой.',
       })
   }
 
@@ -43,7 +43,7 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
       toast({
         tone: 'info',
         title: 'Так будут выглядеть уведомления',
-        description: 'Включите «На рабочем столе», чтобы видеть их поверх других окон.',
+        description: 'Для показа поверх других окон нужна настройка «На рабочем столе».',
       })
     }
   }
@@ -51,7 +51,7 @@ export function NotificationSettings({ sinkId = '' }: { sinkId?: string }) {
   const desktopNote = !supported
     ? 'Этот браузер не умеет системные уведомления.'
     : permission === 'denied'
-      ? 'Браузер запретил уведомления для AURA — разрешите их в настройках сайта.'
+      ? 'Уведомления заблокированы. Разрешение доступно в настройках сайта.'
       : 'Покажем новое сообщение, даже если AURA свёрнута.'
 
   return (

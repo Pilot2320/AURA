@@ -23,7 +23,7 @@ test('мастерская: рисование, история текущего 
   await page.getByRole('button', { name: 'Кадр 1', exact: true }).click()
   await expect.poll(pixel).toEqual([0, 0, 0, 0])
   await expect(page.getByTitle('Отменить действие', { exact: true })).toBeDisabled()
-  await page.getByRole('button', { name: 'Сохранить проект', exact: true }).click()
+  await page.getByRole('button', { name: 'Скачать проект', exact: true }).click()
   await page.getByRole('textbox', { name: 'Имя питомца', exact: true }).fill('Проверочный кот')
   const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Скачать проект', exact: true }).click()

@@ -183,7 +183,7 @@ export function SettingsSheet<T extends string>({
               </ul>
               {query.trim() && !filtered.length && (
                 <p className="sheet__empty" role="status">
-                  Ничего не найдено. Попробуй «микрофон», «тема» или «пароль».
+                  Ничего не найдено. Примеры поиска — «микрофон», «тема», «пароль».
                 </p>
               )}
             </LayoutGroup>

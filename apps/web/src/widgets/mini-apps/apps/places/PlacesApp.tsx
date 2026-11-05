@@ -234,11 +234,7 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
           value={tab}
           onChange={setTab}
         />
-        {!PLACES_SERVER_READY && (
-          <p className="places__note">
-            Пока список хранится на этом устройстве — общим он станет с обновлением сервера.
-          </p>
-        )}
+        {!PLACES_SERVER_READY && <p className="places__note">Список хранится на этом устройстве.</p>}
       </div>
       <div className="miniapp__scroll">
         {tab === 'list' ? (
@@ -275,8 +271,8 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
                 <b>{places.length ? 'Ничего не нашлось' : 'Список пуст'}</b>
                 <p>
                   {places.length
-                    ? 'Измените поиск или фильтр.'
-                    : 'Добавьте первое место, куда хочется сходить.'}
+                    ? 'Совпадений нет. Доступны поиск и фильтры.'
+                    : 'Новые места добавляются кнопкой «Добавить место».'}
                 </p>
               </div>
             )}
@@ -292,7 +288,7 @@ export default function PlacesApp({ chatId, onClose }: MiniAppProps) {
             {plans.upcoming.length === 0 && plans.past.length === 0 && (
               <div className="places__empty">
                 <b>Планов нет</b>
-                <p>Отметьте место «Запланировали» и укажите дату — оно появится здесь.</p>
+                <p>Места со статусом «Запланировали» и датой появятся здесь.</p>
               </div>
             )}
             {plans.past.length > 0 && <h3 className="caps places__sub">Прошедшие</h3>}

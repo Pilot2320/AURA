@@ -147,7 +147,10 @@ test('equipped packs drive normal signals and case reveal, mute and unequip rest
     .poll(() => page.evaluate(() => (window as unknown as Probe).__packAnimations))
     .toContain('pack-reveal-blue')
   await page.getByRole('button', { name: 'Продолжить', exact: true }).click()
-  await page.getByRole('tab', { name: 'Инвентарь', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Магазин и инвентарь', exact: true })
+    .getByRole('link', { name: 'Мои предметы', exact: true })
+    .click()
   for (const category of ['sound_pack', 'animation_pack']) {
     const card = page.locator(`[data-inventory-id="${a.instances[category]}"]`)
     await card.getByRole('button', { name: 'Снять', exact: true }).click()

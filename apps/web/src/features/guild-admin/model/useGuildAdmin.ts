@@ -4,7 +4,7 @@ import { channelQueries } from '@/entities/channel'
 import { ApiError, http } from '@/shared/api'
 import { toast } from '@/shared/ui'
 
-const reason = (err: unknown) => (err instanceof ApiError ? err.message : 'Попробуйте ещё раз')
+const reason = (err: unknown) => (err instanceof ApiError ? err.message : 'Повторить попытку')
 
 export type NewChannelKind = 'text' | 'voice'
 

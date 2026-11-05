@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { categoryLabel, streamCategories, streamQueries } from '@/entities/stream'
 import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
-import { Emblem, GlassPanel, Icon } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
 import './LiveBrowsePage.css'
 
 /**
@@ -53,8 +53,10 @@ function StreamCard({ stream, host }: { stream: LiveStream; host?: User }) {
 export function LiveBrowsePage() {
   const { category } = useSearch({ from: '/_app/live/' })
   const navigate = useNavigate()
-  const { data: live = [], isSuccess } = useQuery(streamQueries.live())
-  const { data: following = [] } = useQuery(streamQueries.following())
+  const liveQuery = useQuery(streamQueries.live())
+  const followingQuery = useQuery(streamQueries.following())
+  const { data: live = [], isSuccess } = liveQuery
+  const { data: following = [] } = followingQuery
   // Ведущие эфиров площадки обычно не среди знакомых — дозапрашиваем по id
   const users = useUserMap([...live, ...following].map((s) => s.hostId))
   const followedIds = new Set(following.map((s) => s.id))
@@ -102,6 +104,23 @@ export function LiveBrowsePage() {
       </div>
 
       <div className="lbrowse__scroll">
+        {liveQuery.isPending && <LogoLoader label="Загрузка эфиров" size={96} />}
+        {liveQuery.isError && (
+          <div className="lbrowse__empty" role="alert">
+            <p>Не удалось загрузить эфиры.</p>
+            <Button loading={liveQuery.isFetching} onClick={() => void liveQuery.refetch()}>
+              Повторить загрузку
+            </Button>
+          </div>
+        )}
+        {followingQuery.isError && (
+          <div className="lbrowse__empty" role="alert">
+            <p>Не удалось загрузить подписки.</p>
+            <Button loading={followingQuery.isFetching} onClick={() => void followingQuery.refetch()}>
+              Повторить загрузку подписок
+            </Button>
+          </div>
+        )}
         {followingShown.length > 0 && (
           <section aria-labelledby="lb-following">
             <h2 id="lb-following" className="lbrowse__title">
@@ -136,7 +155,7 @@ export function LiveBrowsePage() {
             <b>
               {category ? `В категории «${categoryLabel(category)}» сейчас пусто` : 'Сейчас никто не в эфире'}
             </b>
-            <p>Начните первым — эфир сразу появится здесь у всех, а у ваших зрителей — в «Отслеживаемых».</p>
+            <p>Новая трансляция появится здесь после запуска эфира.</p>
             <Link to="/live/new" className="lbrowse__golive">
               <Icon name="play" size={14} />
               Начать эфир

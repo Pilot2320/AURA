@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
 import { streamQueries } from '@/entities/stream'
 import { Avatar, Nick, userQueries, useUserMap } from '@/entities/user'
 import { FollowChannelButton } from '@/features/stream-follow'
-import { Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
 import './LiveChannelPage.css'
 
 /**
@@ -13,14 +13,42 @@ import './LiveChannelPage.css'
  */
 export function LiveChannelPage() {
   const { userId } = useParams({ from: '/_app/live/u/$userId' })
-  const user = useUserMap([userId]).get(userId)
+  const users = useUserMap()
   const { data: me } = useQuery(userQueries.me())
-  const { data: channel, isLoading, isFetchedAfterMount } = useQuery(streamQueries.channel(userId))
+  const profileQuery = useQuery({
+    ...userQueries.one(userId),
+    enabled: !users.has(userId) && me?.id !== userId,
+  })
+  const user = me?.id === userId ? me : (users.get(userId) ?? profileQuery.data)
+  const channelQuery = useQuery(streamQueries.channel(userId))
+  const { data: channel, isFetchedAfterMount } = channelQuery
   const own = me?.id === userId
   // В кэше может лежать давно закончившийся эфир — переходим на него только по свежему ответу
   if (channel?.live && isFetchedAfterMount)
     return <Navigate to="/live/$streamId" params={{ streamId: channel.live.id }} replace />
-  if (isLoading || !user || (channel?.live && !isFetchedAfterMount)) {
+  if (channelQuery.isError || (!user && profileQuery.isError)) {
+    return (
+      <GlassPanel as="main" variant="dense" className="lchan">
+        <div className="lchan__empty" role="alert">
+          <b>Не удалось открыть канал</b>
+          <p>Канал недоступен или данные не удалось загрузить.</p>
+          <Button
+            loading={channelQuery.isFetching || profileQuery.isFetching}
+            onClick={() => {
+              void channelQuery.refetch()
+              void profileQuery.refetch()
+            }}
+          >
+            Повторить загрузку
+          </Button>
+          <Link to="/live" className="lchan__back">
+            Все эфиры
+          </Link>
+        </div>
+      </GlassPanel>
+    )
+  }
+  if (channelQuery.isPending || !user || (channel?.live && !isFetchedAfterMount)) {
     return (
       <GlassPanel as="main" variant="dense" className="lchan" aria-busy="true">
         <LogoLoader label="Открываем канал" size={120} />
@@ -61,11 +89,11 @@ export function LiveChannelPage() {
       <Followers userId={userId} />
       <div className="lchan__empty">
         <Emblem size={96} className="empty-emblem" />
-        <b>{own ? 'Вы сейчас не в эфире' : `${user.nickname} сейчас не в эфире`}</b>
+        <b>{own ? 'Канал сейчас не в эфире' : `${user.nickname} сейчас не в эфире`}</b>
         <p>
           {own
-            ? 'Начните эфир — его увидят все в «Эфирах», а те, кто вас отслеживает, получат уведомление.'
-            : 'Отслеживайте канал — когда начнётся эфир, он появится у вас слева в «Отслеживаемых».'}
+            ? 'Трансляция появится в разделе «Эфиры». Подписчики получат уведомление.'
+            : 'Подписка добавит новые эфиры в список «Отслеживаемые».'}
         </p>
         <Link to="/live" className="lchan__back">
           ← Все эфиры
@@ -76,14 +104,23 @@ export function LiveChannelPage() {
 }
 
 function Followers({ userId }: { userId: string }) {
-  const { data: list = [] } = useQuery(streamQueries.followers(userId))
+  const followersQuery = useQuery(streamQueries.followers(userId))
+  const { data: list = [] } = followersQuery
   const users = useUserMap(list.map((f) => f.userId))
   return (
     <details className="lchan__followers">
       <summary>Подписчики · {list.length}</summary>
-      {list.length === 0 ? (
-        <p>Пока нет подписчиков.</p>
-      ) : (
+      {followersQuery.isPending && <p role="status">Загрузка подписчиков…</p>}
+      {followersQuery.isError && (
+        <div role="alert">
+          <p>Не удалось загрузить подписчиков.</p>
+          <Button size="sm" loading={followersQuery.isFetching} onClick={() => void followersQuery.refetch()}>
+            Повторить
+          </Button>
+        </div>
+      )}
+      {followersQuery.isSuccess && list.length === 0 && <p>Пока нет подписчиков.</p>}
+      {list.length > 0 && (
         <ul>
           {list.map((f) => {
             const user = users.get(f.userId)

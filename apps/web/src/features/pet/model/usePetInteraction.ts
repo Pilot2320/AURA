@@ -126,8 +126,7 @@ export function usePetInteraction(item: PetItem, active = true) {
         if (!controller.signal.aborted && started) react(action === 'pet' ? 'voice' : action)
       })
       .catch(() => {
-        if (!controller.signal.aborted)
-          setNotice('Не удалось загрузить или включить звук. Попробуйте кнопку «Голос» ещё раз.')
+        if (!controller.signal.aborted) setNotice('Звук недоступен. Повторная загрузка — кнопкой «Голос».')
       })
       .finally(() => {
         if (audio.current === controller) setLoadingVoice(false)

@@ -20,7 +20,7 @@ import { ReactionBar } from '@/features/toggle-reaction'
 import { realtime } from '@/shared/api'
 import { formatDay, sameDay, TOUCH_QUERY, useMediaQuery } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
-import { Emblem, GlassPanel, Icon, type MediaItem, MediaViewer } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon, LogoLoader, type MediaItem, MediaViewer } from '@/shared/ui'
 import { continuesGroup } from '../lib/feed'
 import { useChatScroll } from '../model/useChatScroll'
 import './ChatPanel.css'
@@ -83,7 +83,8 @@ export function ChatPanel({
   as = 'main',
   displayNames,
 }: ChatPanelProps) {
-  const { data: messages = [], isSuccess } = useQuery(messageQueries.byChannel(channelId))
+  const messagesQuery = useQuery(messageQueries.byChannel(channelId))
+  const { data: messages = [], isSuccess } = messagesQuery
   // Авторы, которых нет среди знакомых (вышли из клана), — дозапрашиваются по id
   const users = useUserMap(messages.map((m) => m.authorId))
   const typing = typingLabel(useTypingUserIds(channelId).map((id) => users.get(id)?.nickname ?? 'Кто-то'))
@@ -155,11 +156,24 @@ export function ChatPanel({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 }}
         >
+          {messagesQuery.isPending && <LogoLoader label="Загрузка сообщений" size={72} />}
+          {messagesQuery.isError && (
+            <div className="chat__empty" role="alert">
+              <p>Не удалось загрузить сообщения.</p>
+              <Button
+                size="sm"
+                loading={messagesQuery.isFetching}
+                onClick={() => void messagesQuery.refetch()}
+              >
+                Повторить загрузку
+              </Button>
+            </div>
+          )}
           {isSuccess && messages.length === 0 && (
             <div className="chat__empty">
               <Emblem size={110} className="empty-emblem" />
               <b>Здесь пока тихо</b>
-              <p>Напишите первым — сообщение сразу увидят все, у кого открыт этот чат.</p>
+              <p>Новые сообщения появятся здесь.</p>
             </div>
           )}
           {messages.length > 0 && (

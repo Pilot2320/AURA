@@ -11,7 +11,7 @@ export function GuildIndexPage() {
   if (!first) {
     return (
       <main className="chat glass glass--dense" aria-busy="true">
-        <LogoLoader label="Открываем сервер" size={120} className="chat__loader" />
+        <LogoLoader label="Загрузка клана" size={120} className="chat__loader" />
       </main>
     )
   }

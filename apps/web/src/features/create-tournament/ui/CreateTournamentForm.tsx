@@ -103,12 +103,12 @@ export function CreateTournamentForm({
     const next = {
       title: title.trim().length < 3 ? 'От 3 до 60 символов' : undefined,
       startsAt: !startsAt || new Date(startsAt) <= new Date() ? 'Старт должен быть в будущем' : undefined,
-      prize: prize.trim() ? undefined : 'Укажите приз — хотя бы «Роль чемпиона»',
+      prize: prize.trim() ? undefined : 'Нужно описание приза',
       amount:
         aurons === null
           ? 'Целое число от 0 до 1 000 000'
           : aurons > 0 && !sponsor && (!wallet.data || wallet.isError)
-            ? 'Сначала загрузите актуальный баланс'
+            ? 'Для продолжения нужен актуальный баланс'
             : aurons > 0 && !sponsor && aurons > (wallet.data?.balance ?? 0)
               ? 'На балансе недостаточно Ауронов'
               : undefined,
@@ -192,7 +192,7 @@ export function CreateTournamentForm({
             />
             <div className="tour-prize">
               <div>
-                <span className="caps">Ваш баланс</span>
+                <span className="caps">Баланс</span>
                 <b>
                   {balance !== undefined ? `${balance.toLocaleString('ru')} А` : wallet.isPending ? '…' : '—'}
                 </b>
@@ -224,7 +224,7 @@ export function CreateTournamentForm({
             {cap.data?.manageShop && !cap.isError && (
               <SettingsRow
                 label="Спонсорский приз AURA"
-                description="Без списания с вашего кошелька. Разрешение проверяется сервером."
+                description="Средства AURA. Доступ определяется правами аккаунта."
               >
                 {(id) => (
                   <Switch checked={sponsor} onChange={setSponsored} labelledBy={id} disabled={blocked} />
@@ -241,7 +241,7 @@ export function CreateTournamentForm({
           <p>
             {aurons && aurons > 0
               ? 'Перед созданием покажем сумму и попросим подтвердить приз.'
-              : 'Без денежного приза: Ауроны с вашего баланса не списываются.'}
+              : 'Призовой фонд в Ауронах отсутствует.'}
           </p>
           <Button
             type="submit"
@@ -260,15 +260,15 @@ export function CreateTournamentForm({
             <b className="tour-confirm__amount">{confirm.auronPrize.toLocaleString('ru')} А</b>
             <p>
               {confirm.prizeSponsored
-                ? 'Спонсорский приз AURA: средства будут выпущены одному победителю после завершения. Ваш баланс не списывается.'
-                : 'Эта сумма сразу уйдёт с вашего кошелька в резерв. После завершения её получит один выбранный участник.'}
+                ? 'Приз AURA будет начислен одному победителю после завершения турнира.'
+                : 'Сумма будет сразу зарезервирована в кошельке. После завершения турнира её получит один выбранный участник.'}
             </p>
             <p>
               Старт: {new Date(confirm.startsAt).toLocaleString('ru')} · {confirm.teamsMax} команд
             </p>
             <p>
-              Новая подтверждённая заявка создаёт отдельный турнир и резерв. При потере ответа проверяйте
-              прежний результат в кошельке.
+              Каждое создание — отдельный турнир и резерв. Если ответ потерян, результат операции доступен в
+              кошельке.
             </p>
             <Button
               variant="primary"

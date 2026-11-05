@@ -35,9 +35,9 @@ const dateTime = (iso: string) =>
 const errorText = (err: unknown, field?: string) =>
   err instanceof ApiError
     ? err.status === 403
-      ? 'Нельзя: это вы, разработчик AURA или у вас нет прав'
+      ? 'Действие недоступно для своего аккаунта, разработчика AURA или без необходимых прав'
       : ((field && err.fields[field]?.[0]) ?? err.message)
-    : 'Сервер не отвечает. Попробуйте ещё раз.'
+    : 'Сервер не отвечает. Можно повторить попытку.'
 
 const banText = (u: ModeratedUser) =>
   !u.banned

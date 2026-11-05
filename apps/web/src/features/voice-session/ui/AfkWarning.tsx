@@ -16,18 +16,18 @@ export function AfkWarning() {
           <motion.div
             className="incall__card"
             role="alertdialog"
-            aria-label="Вы ещё здесь?"
+            aria-label="Проверка активности"
             initial={{ opacity: 0, y: -20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
             transition={spring.soft}
           >
             <div className="incall__text">
-              <b>Вы ещё здесь?</b>
-              <span>Выйдем из голосового через {left} с — 5 минут без активности</span>
+              <b>Проверка активности</b>
+              <span>Выход из голосового канала через {left} с из-за отсутствия активности</span>
             </div>
             <Button size="sm" variant="primary" onClick={stay}>
-              Я здесь
+              Остаться в канале
             </Button>
           </motion.div>
         )}

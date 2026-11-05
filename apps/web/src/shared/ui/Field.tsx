@@ -38,7 +38,7 @@ export function Field({
 
   return (
     <motion.div className={cn('field', error && 'field--error', className)} animate={controls}>
-      <label className="field__label caps" htmlFor={inputId}>
+      <label className="field__label" htmlFor={inputId}>
         {label}
       </label>
       <div className="field__box">

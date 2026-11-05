@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAppearance } from '@/features/appearance-settings'
 import { usePageVisible } from '@/features/pet/model/usePetEnvironment'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
+import { Icon } from '@/shared/ui'
 import { PALETTE_PRESETS } from '../model/helpers'
 import type { AnimationFrame, DrawingTool, Grid } from '../model/types'
 import { GridPreview } from './GridPreview'
@@ -172,7 +173,8 @@ export function DrawingPalette({
             onClick={onUndo}
             title="Отменить действие"
           >
-            ↩ Отмена
+            <Icon name="back" size={16} />
+            Отменить
           </button>
           <button
             type="button"
@@ -181,7 +183,8 @@ export function DrawingPalette({
             onClick={onRedo}
             title="Повторить действие"
           >
-            ↪ Повтор
+            <Icon name="back" size={16} style={{ rotate: '180deg' }} />
+            Повторить
           </button>
           <button
             type="button"
@@ -189,15 +192,18 @@ export function DrawingPalette({
             onClick={onClear}
             title="Очистить весь холст текущего кадра"
           >
-            🗑 Очистить
+            <Icon name="trash" size={16} />
+            Очистить
           </button>
           <button
             type="button"
             className={`pet-action-btn ${showGrid ? 'pet-action-btn--active' : ''}`}
             onClick={onToggleGrid}
             title="Переключить сетку"
+            aria-pressed={showGrid}
           >
-            🔲 Сетка
+            <Icon name="grid" size={16} />
+            Сетка
           </button>
         </div>
       </section>

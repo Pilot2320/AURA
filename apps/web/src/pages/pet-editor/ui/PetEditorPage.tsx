@@ -176,10 +176,7 @@ export function PetEditorWorkspace({ uid }: { uid: string }) {
   return (
     <div className="pet-workspace">
       <div className="pet-workspace-intro">
-        <p>
-          Рисуй, собирай кадры и сохраняй проект. Undo относится к текущему кадру; при переключении история
-          начинается заново.
-        </p>
+        <p>Рисование и анимация по кадрам. Отмена действий доступна в текущем кадре до его переключения.</p>
         <span>{canStore ? 'Автосохранение в этом браузере' : 'Автосохранение приостановлено'}</span>
       </div>
       {notice && (
@@ -288,14 +285,14 @@ export function PetEditorWorkspace({ uid }: { uid: string }) {
       <footer className="pet-bottom-bar surface-soft">
         <div className="pet-bottom-left">
           <Button variant="ghost" onClick={() => setSelector(true)}>
-            Взять за основу
+            Выбрать шаблон
           </Button>
           <Button variant="ghost" onClick={() => input.current?.click()}>
-            Открыть проект
+            Открыть файл
           </Button>
         </div>
         <Button variant="primary" onClick={() => setSaving(true)}>
-          Сохранить проект
+          Скачать проект
         </Button>
       </footer>
       <input

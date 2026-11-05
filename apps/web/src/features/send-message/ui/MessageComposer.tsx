@@ -229,7 +229,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       toast({
         tone: 'error',
         title: file.name.includes('voice') ? 'Голосовое не отправилось' : 'Кружок не отправился',
-        description: `${err instanceof ApiError ? err.message : 'Попробуйте ещё раз.'} Запись сохранена во вложениях.`,
+        description: `${err instanceof ApiError ? err.message : 'Можно повторить попытку.'} Запись сохранена во вложениях.`,
       })
     } finally {
       sending.current = false
@@ -259,7 +259,7 @@ export function MessageComposer({ channelId, placeholder }: { channelId: string;
       toast({
         tone: 'error',
         title: 'Сообщение не отправилось',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
+        description: err instanceof ApiError ? err.message : 'Повторить попытку',
       })
     } finally {
       sending.current = false

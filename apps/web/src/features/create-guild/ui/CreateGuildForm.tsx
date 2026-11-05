@@ -62,11 +62,15 @@ export function CreateGuildForm({ draft, onChange, onCreated }: CreateGuildFormP
       },
       {
         onSuccess: ({ guild, channels }) => {
-          toast({ tone: 'success', title: `${guild.name} создан`, description: 'Вы капитан. Зовите своих.' })
+          toast({
+            tone: 'success',
+            title: `${guild.name} создан`,
+            description: 'Приглашения доступны в настройках клана.',
+          })
           onCreated(guild.id, channels[0]?.id ?? '')
         },
         onError: () =>
-          toast({ tone: 'error', title: 'Не удалось создать клан', description: 'Попробуйте ещё раз.' }),
+          toast({ tone: 'error', title: 'Не удалось создать клан', description: 'Можно повторить попытку.' }),
       },
     )
   }
@@ -100,7 +104,7 @@ export function CreateGuildForm({ draft, onChange, onCreated }: CreateGuildFormP
       <motion.div variants={fadeUp} className="create-guild__group">
         <span className="caps">Тип</span>
         <Segmented
-          label="Тип сервера"
+          label="Тип клана"
           options={kinds}
           value={draft.kind}
           onChange={(kind) => patch({ kind })}

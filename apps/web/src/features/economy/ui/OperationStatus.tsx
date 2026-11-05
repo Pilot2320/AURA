@@ -29,16 +29,16 @@ export function OperationStatus({
     <div className="economy-status" role="status">
       {pending && (
         <>
-          <b>{operation.isPending ? 'Выполняем операцию…' : 'Проверьте результат операции'}</b>
+          <b>{operation.isPending ? 'Выполняем операцию…' : 'Операция ожидает проверки'}</b>
           <p>{pending.label}</p>
         </>
       )}
       {operation.error && (
         <p>
           {operation.error instanceof ApiError && operation.error.code === 'catalog_changed'
-            ? 'Каталог обновился. Загрузите актуальную версию и заново подтвердите изменения или покупку.'
+            ? 'Каталог обновился. Для продолжения нужны актуальные данные и повторное подтверждение.'
             : operation.error instanceof ApiError && operation.error.code === 'item_in_active_case'
-              ? 'Предмет используется в активном кейсе. Сначала уберите его из состава этих кейсов или отключите их.'
+              ? 'Предмет используется в активном кейсе. Отключение доступно после удаления из состава кейсов или отключения этих кейсов.'
               : operation.error.message}
         </p>
       )}

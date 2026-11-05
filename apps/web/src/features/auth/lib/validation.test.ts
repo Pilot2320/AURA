@@ -3,7 +3,7 @@ import { passwordStrength, validateEmail, validateNickname, validatePassword } f
 
 describe('validateEmail', () => {
   it('требует почту и ловит опечатки', () => {
-    expect(validateEmail('  ')).toBe('Введите почту')
+    expect(validateEmail('  ')).toBe('Нужна почта')
     expect(validateEmail('max@aura')).toBe('Похоже, в почте опечатка')
     expect(validateEmail(' max@aura.gg ')).toBeUndefined()
   })
@@ -11,7 +11,7 @@ describe('validateEmail', () => {
 
 describe('validatePassword', () => {
   it('при входе нужен любой непустой пароль', () => {
-    expect(validatePassword('')).toBe('Введите пароль')
+    expect(validatePassword('')).toBe('Нужен пароль')
     expect(validatePassword('123')).toBeUndefined()
   })
   it('при регистрации — минимум 8 символов', () => {

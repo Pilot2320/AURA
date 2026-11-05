@@ -28,7 +28,7 @@ export function AuthCallbackPage() {
       .then(() => {
         toast({
           tone: 'success',
-          title: search.new ? 'Аккаунт создан' : `Вы вошли через ${provider}`,
+          title: search.new ? 'Аккаунт создан' : `Вход через ${provider}`,
           description: search.new ? `Привязан к ${provider}. Добро пожаловать в AURA!` : undefined,
         })
         router.history.replace(safeRedirect(search.redirect))
@@ -52,8 +52,8 @@ export function AuthCallbackPage() {
                 <h1>Не получилось войти через {provider}</h1>
                 <p>
                   {search.code === 'oauth_denied'
-                    ? 'Вы отменили вход на стороне сервиса.'
-                    : 'Сервис не ответил или что-то пошло не так. Попробуйте ещё раз.'}
+                    ? 'Вход отменён на стороне сервиса.'
+                    : 'Не удалось завершить вход. Можно повторить попытку.'}
                 </p>
                 <Link to="/login" search={{}} className="oauth-cb__link">
                   Вернуться ко входу

@@ -40,7 +40,7 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
           toast({
             tone: 'error',
             title: 'Не удалось войти',
-            description: 'Сервер не отвечает. Попробуйте ещё раз.',
+            description: 'Сервер не отвечает. Можно повторить попытку.',
           })
         },
       },

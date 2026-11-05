@@ -31,7 +31,7 @@ export function GuildLayout() {
         side="left"
         open={open === 'left'}
         onClose={close}
-        label="Серверы и каналы"
+        label="Кланы и каналы"
         className="nav-drawer"
       >
         <ServerRail activeGuildId={guildId} />

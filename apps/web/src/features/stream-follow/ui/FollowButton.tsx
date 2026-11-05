@@ -17,7 +17,7 @@ export function FollowButton({ stream, size = 'sm' }: { stream: LiveStream; size
       void qc.invalidateQueries({ queryKey: streamKeys.followedChannels })
       void qc.invalidateQueries({ queryKey: streamKeys.channel(stream.hostId) })
     },
-    onError: () => toast({ tone: 'error', title: 'Не получилось', description: 'Попробуйте ещё раз.' }),
+    onError: () => toast({ tone: 'error', title: 'Не получилось', description: 'Можно повторить попытку.' }),
   })
   return (
     <Button
@@ -29,7 +29,7 @@ export function FollowButton({ stream, size = 'sm' }: { stream: LiveStream; size
       data-active
       onClick={() => toggle.mutate()}
     >
-      {following ? 'Отслеживаете' : 'Отслеживать'}
+      {following ? 'Не отслеживать' : 'Отслеживать'}
       {stream.followerCount ? ` · ${stream.followerCount}` : ''}
     </Button>
   )

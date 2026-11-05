@@ -101,7 +101,7 @@ function GiftForm({
           <div className="economy-inline">
             <Avatar user={recipient} size={36} card={false} />
             <b>{recipient.nickname}</b>
-            {recipient.id === me.id && <span>Это ваш аккаунт</span>}
+            {recipient.id === me.id && <span>Собственный аккаунт</span>}
           </div>
         )}
         <form onSubmit={submit} className="economy-form">
@@ -113,7 +113,7 @@ function GiftForm({
             onChange={(e) => setAmount(e.target.value)}
             hint="Целое число от 1 до 1 000 000"
           />
-          {amount && number === null && <p role="alert">Введите целое число без дробей и сокращений.</p>}
+          {amount && number === null && <p role="alert">Нужно целое число без дробей и сокращений.</p>}
           {number !== null && number > wallet.balance && <p role="alert">Недостаточно Ауронов.</p>}
           {confirm && recipient && number !== null && (
             <p>
@@ -152,7 +152,7 @@ export function WalletSettings() {
       <OperationStatus uid={uid} operation={operation} />
       {storageError && <p role="alert">{storageError}</p>}
       <div className="economy-balance">
-        <span>Ваши Ауроны</span>
+        <span>Баланс Ауронов</span>
         <strong>
           {wallet.data ? money(wallet.data.balance) : wallet.isError ? 'Недоступно' : 'Загружаем…'}
         </strong>
@@ -167,7 +167,7 @@ export function WalletSettings() {
       {wallet.isError && <p role="alert">Не удалось обновить кошелёк. {wallet.error.message}</p>}
       {wallet.data && (
         <>
-          {!wallet.data.verified && <p role="alert">Для операций подтвердите почту.</p>}
+          {!wallet.data.verified && <p role="alert">Для операций требуется подтверждение почты.</p>}
           <SettingsGroup title="Ежедневные задания">
             <ResetClock wallet={wallet.data} refresh={wallet.refetch} />
             <div className="economy-tasks">
@@ -230,7 +230,13 @@ export function WalletSettings() {
                 void navigator.clipboard
                   .writeText(referralUrl)
                   .then(() => toast({ tone: 'success', title: 'Ссылка скопирована' }))
-                  .catch(() => toast({ tone: 'error', title: 'Выделите и скопируйте ссылку вручную.' }))
+                  .catch(() =>
+                    toast({
+                      tone: 'error',
+                      title:
+                        'Автоматическое копирование недоступно. Ссылку можно выделить и скопировать вручную.',
+                    }),
+                  )
               }
             >
               Скопировать ссылку
