@@ -8,7 +8,7 @@ export const shopCategories = [
   'pet',
 ] as const
 export type ShopCategory = (typeof shopCategories)[number]
-export const shopRarities = ['blue', 'pink', 'red', 'gold'] as const
+export const shopRarities = ['blue', 'pink', 'gold', 'red'] as const
 export type ShopRarity = (typeof shopRarities)[number]
 export interface ItemDefinition {
   renderer_key: string

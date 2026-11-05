@@ -31,14 +31,14 @@ export const categoryNames = {
 export const rarityNames: Record<ShopRarity, string> = {
   blue: 'Редкий',
   pink: 'Эпический',
-  red: 'Мифический',
-  gold: 'Легендарный',
+  gold: 'Мифический',
+  red: 'Легендарный',
 }
 export const rarityColors: Record<ShopRarity, [string, string]> = {
   blue: ['#9dccff', '#4f7cff'],
   pink: ['#ffb1e8', '#db55bb'],
-  red: ['#ffb1b8', '#f25370'],
   gold: ['#ffe5a4', '#dfac49'],
+  red: ['#ffb1b8', '#f25370'],
 }
 export const petSpecies = ['kitten', 'puppy', 'hamster', 'fox', 'piglet', 'bunny', 'hippo', 'dragon'] as const
 

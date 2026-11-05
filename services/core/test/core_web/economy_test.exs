@@ -179,9 +179,9 @@ defmodule CoreWeb.EconomyTest do
 
       expected =
         case box["id"] do
-          "pets" -> %{"blue" => 6500, "pink" => 2500, "red" => 1000}
-          "premium" -> %{"red" => 7000, "gold" => 3000}
-          "basic" -> %{"blue" => 4000, "pink" => 3000, "red" => 2000, "gold" => 1000}
+          "pets" -> %{"blue" => 6500, "pink" => 2500, "gold" => 1000}
+          "premium" -> %{"gold" => 7000, "red" => 3000}
+          "basic" -> %{"blue" => 4000, "pink" => 3000, "gold" => 2000, "red" => 1000}
         end
 
       for {rarity, percentage} <- expected do

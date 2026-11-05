@@ -7,7 +7,7 @@ function arr(file, name) {
   if (end < 0) end = t.indexOf('\nexport ')
   return JSON.parse(t.slice(0, end).replace(/;\s*$/, ''))
 }
-const price = { blue: 40, pink: 150, red: 400, gold: 1000 }
+const price = { blue: 40, pink: 150, gold: 400, red: 1000 }
 const pets = arr('apps/web/src/entities/shop/lib/collectionManifest.ts', 'collectionSkins'),
   profiles = arr('apps/web/src/shared/ui/aura-profile/catalog.ts', 'profileArt'),
   themes = arr('apps/web/src/shared/themes/aura/catalog.js', 'themes')
@@ -78,7 +78,7 @@ for (const category of ['sound_pack', 'animation_pack', 'nickname_style'])
           nickname_style: 'Оформление никнейма',
         }[category] +
         ' · ' +
-        { blue: 'редкий', pink: 'эпический', red: 'мифический', gold: 'легендарный' }[rarity],
+        { blue: 'редкий', pink: 'эпический', gold: 'мифический', red: 'легендарный' }[rarity],
       price: price[rarity],
       definition: {
         renderer_key: id,
