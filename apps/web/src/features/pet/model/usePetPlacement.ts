@@ -56,7 +56,7 @@ function geometry() {
   return {
     bounds: viewportBounds(),
     obstacles: visibleBoxes(
-      'button,a,input,textarea,select,[role="button"],[role="combobox"],[role="menu"],[contenteditable="true"],video,.composer,.mtabs,h1,h2,h3,[data-pet-avoid]',
+      'button,a,input,textarea,select,[role="button"],[role="combobox"],[role="menu"],[contenteditable="true"],video,.composer,.mtabs,h1,h2,h3,h4,p,li,dt,dd,td,th,label,legend,.person,.tile__head,.steam-card__stats,.shop-section-head,[data-pet-avoid]',
     ),
   }
 }
@@ -152,7 +152,8 @@ export function usePetPlacement(enabled: boolean) {
       )
         schedule()
     })
-    observer.observe(document.body, { childList: true, subtree: true })
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true })
+    document.addEventListener('load', scrolled, true)
     window.addEventListener('resize', resized)
     document.addEventListener('scroll', scrolled, { capture: true, passive: true })
     window.visualViewport?.addEventListener('resize', resized)
@@ -163,6 +164,7 @@ export function usePetPlacement(enabled: boolean) {
       cancelAnimationFrame(dragFrame.current)
       dragFrame.current = 0
       observer.disconnect()
+      document.removeEventListener('load', scrolled, true)
       window.removeEventListener('resize', resized)
       document.removeEventListener('scroll', scrolled, true)
       window.visualViewport?.removeEventListener('resize', resized)

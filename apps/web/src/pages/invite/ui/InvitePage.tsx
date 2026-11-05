@@ -49,11 +49,11 @@ export function InvitePage() {
   const join = () =>
     accept.mutate(undefined, {
       onSuccess: (g) => {
-        toast({ tone: 'success', title: `Вы в клане ${g.name}`, description: 'Добро пожаловать!' })
+        toast({ tone: 'success', title: 'Вступление в клан выполнено', description: g.name })
         navigate({ to: '/g/$guildId', params: { guildId: g.id } })
       },
       onError: () =>
-        toast({ tone: 'error', title: 'Не удалось вступить', description: 'Попробуйте ещё раз.' }),
+        toast({ tone: 'error', title: 'Не удалось вступить', description: 'Можно повторить попытку.' }),
     })
 
   return (
@@ -82,11 +82,8 @@ export function InvitePage() {
             {needsLogin && (
               <div className="invite__dead invite__guest">
                 <i aria-hidden="true" />
-                <h1>Вас пригласили в клан</h1>
-                <p>
-                  Войдите или создайте аккаунт — сразу после этого откроется приглашение, и вы вступите в один
-                  клик.
-                </p>
+                <h1>Приглашение в клан</h1>
+                <p>Для вступления нужен аккаунт AURA. После входа приглашение откроется снова.</p>
                 <Button
                   variant="primary"
                   size="lg"
@@ -96,7 +93,7 @@ export function InvitePage() {
                   Войти
                 </Button>
                 <Link to="/register" search={{ redirect }} className="invite__link">
-                  Нет аккаунта? Создать за минуту
+                  Создать аккаунт
                 </Link>
               </div>
             )}
@@ -105,7 +102,7 @@ export function InvitePage() {
               <div className="invite__dead">
                 <i aria-hidden="true" />
                 <h1>Приглашение недействительно</h1>
-                <p>Ссылка устарела или в ней опечатка. Попросите у капитана новую.</p>
+                <p>Ссылка устарела или содержит ошибку. Новое приглашение доступно у капитана.</p>
                 <Link to="/new" className="invite__link">
                   Ввести другой код
                 </Link>
@@ -131,7 +128,7 @@ export function InvitePage() {
                 <motion.div variants={fadeUp} className="invite__from">
                   {invite.inviter && <Avatar user={invite.inviter} size={26} />}
                   <span>
-                    <b>{invite.inviter?.nickname ?? 'Капитан'}</b> приглашает вас в{' '}
+                    <b>{invite.inviter?.nickname ?? 'Капитан'}</b> приглашает в{' '}
                     {guild.kind === 'clan' ? 'клан' : 'сообщество'}
                   </span>
                 </motion.div>
@@ -195,7 +192,7 @@ export function InvitePage() {
                         Войти и вступить
                       </Button>
                       <Link to="/register" search={{ redirect }} className="invite__link">
-                        Нет аккаунта? Создать за минуту
+                        Создать аккаунт
                       </Link>
                     </>
                   ) : alreadyMember ? (
@@ -208,7 +205,7 @@ export function InvitePage() {
                       >
                         Открыть клан
                       </Button>
-                      <span className="invite__note">Вы уже состоите в этом клане</span>
+                      <span className="invite__note">Уже в этом клане</span>
                     </>
                   ) : (
                     <Button

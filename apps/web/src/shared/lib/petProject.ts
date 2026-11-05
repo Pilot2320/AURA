@@ -111,6 +111,6 @@ export function canonicalProject(value: unknown): PetProject {
     ) as PetAnimationData,
   }
   if (!project.metadata.name || new TextEncoder().encode(JSON.stringify(project)).length > 1_500_000)
-    throw new Error('Укажите имя и сохраните проект размером до 1,5 МБ.')
+    throw new Error('Нужно имя питомца. Максимальный размер проекта — 1,5 МБ.')
   return project
 }

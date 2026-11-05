@@ -26,7 +26,8 @@ export function CallStage() {
   const rest = sorted.filter((f) => f !== main)
 
   const label = (f: VideoFeed) => {
-    const who = f.local ? 'Вы' : (users.get(f.userId)?.nickname ?? 'Собеседник')
+    if (f.local) return f.source === 'screen' ? 'Свой экран' : 'Своя камера'
+    const who = users.get(f.userId)?.nickname ?? 'Собеседник'
     return f.source === 'screen' ? `${who} · экран` : who
   }
 

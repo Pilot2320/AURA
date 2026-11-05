@@ -60,7 +60,11 @@ export function CropDialog({
     try {
       onDone(await cropper.current.export(geometry[kind].out, kind))
     } catch {
-      toast({ tone: 'error', title: 'Не удалось обрезать картинку', description: 'Попробуйте другой файл.' })
+      toast({
+        tone: 'error',
+        title: 'Не удалось обрезать картинку',
+        description: 'Нужно другое изображение.',
+      })
     } finally {
       setBusy(false)
     }
@@ -91,7 +95,7 @@ export function CropDialog({
             transition={spring.soft}
           >
             <h3>{geometry[kind].title}</h3>
-            <p>Перетащите картинку и приблизьте колесом или ползунком.</p>
+            <p>Перетаскивание меняет положение. Колесо и ползунок меняют масштаб.</p>
             <ImageCropper
               ref={cropper}
               src={src}

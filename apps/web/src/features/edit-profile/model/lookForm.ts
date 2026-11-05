@@ -16,7 +16,7 @@ export function lookInputError(games: string, links: string) {
   const urls = links.trim().split(/\s+/).filter(Boolean)
   if (urls.length > 5) return 'Можно добавить до пяти ссылок.'
   if (urls.some((url) => !cleanLook({ page: { links: [url] } })?.page?.links?.length))
-    return 'Проверь ссылки. Нужен полный адрес с https, длиной до 200 символов.'
+    return 'Для каждой ссылки нужен полный адрес с https длиной до 200 символов.'
   if (games.split(',').filter((game) => game.trim()).length > 6) return 'Можно указать до шести игр.'
   return ''
 }

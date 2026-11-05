@@ -117,7 +117,7 @@ function SheetBody({ message, canEdit, canDelete, onClose }: Required<MessageAct
             onClick={confirm ? run(cmd.remove) : () => setConfirm(true)}
           >
             <Icon name="trash" size={19} />
-            {confirm ? 'Точно удалить? Нажмите ещё раз' : 'Удалить'}
+            {confirm ? 'Повторное нажатие подтвердит удаление' : 'Удалить'}
           </button>
         )}
       </div>

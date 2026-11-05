@@ -52,7 +52,7 @@ function DangerZone({ guild }: { guild: Guild }) {
     <SettingsGroup title="Опасная зона" tone="danger">
       <SettingsRow
         label="Передать капитанство"
-        description="Новый капитан получит все права, вы станете офицером."
+        description="Выбранный участник получит права капитана. Текущий капитан станет офицером."
         stack
       >
         <span className="gset__danger-row">
@@ -61,7 +61,7 @@ function DangerZone({ guild }: { guild: Guild }) {
             value={heir}
             onChange={setHeir}
             options={[
-              { value: '', label: candidates.length ? 'Выберите участника' : 'В клане больше никого' },
+              { value: '', label: candidates.length ? 'Участник' : 'В клане больше никого' },
               ...candidates.map((m) => ({ value: m.id, label: m.nickname })),
             ]}
           />
@@ -240,17 +240,17 @@ export function GuildOverview({
           } else if ('notReady' in result) {
             toast({
               tone: 'error',
-              title: 'Сервер пока не умеет менять клан',
+              title: 'Не удалось сохранить настройки клана',
               description:
                 scene !== savedScene
-                  ? 'Сцена запомнена в этом браузере, остальное сохранится с обновлением сервера.'
-                  : 'Сохранится с обновлением сервера.',
+                  ? 'Сцена сохранена в этом браузере. Остальные изменения не сохранены.'
+                  : 'Изменения остаются в форме. Доступно повторное сохранение.',
             })
           } else {
             toast({
               tone: 'error',
-              title: `Сервер пока не сохраняет: ${result.missing.join(', ')}`,
-              description: 'Сохранится с обновлением сервера.',
+              title: `Не сохранено — ${result.missing.join(', ')}`,
+              description: 'Изменения остаются в форме. Доступно повторное сохранение.',
             })
           }
         },
@@ -258,7 +258,7 @@ export function GuildOverview({
           toast({
             tone: 'error',
             title: 'Не удалось сохранить',
-            description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+            description: err instanceof ApiError ? err.message : 'Можно повторить попытку.',
           }),
       },
     )
@@ -266,9 +266,7 @@ export function GuildOverview({
 
   return (
     <>
-      {role && !captain && (
-        <p className="gset__note">Менять настройки клана может только капитан. Вам они видны для справки.</p>
-      )}
+      {role && !captain && <p className="gset__note">Изменение настроек доступно только капитану.</p>}
 
       {/* Предпросмотр: так клан выглядит в приглашении и в колонке серверов */}
       <div
@@ -286,7 +284,7 @@ export function GuildOverview({
       <fieldset className="gset__fieldset" disabled={!captain || update.isPending}>
         <SettingsGroup
           title="Клан"
-          description="Название, тег и значок видят все: в колонке серверов, в приглашениях, в карточках игроков."
+          description="Название, тег и значок видят все: в списке кланов, в приглашениях, в карточках игроков."
         >
           <SettingsRow label="Название и тег" stack>
             <div className="gset__name">
@@ -311,10 +309,7 @@ export function GuildOverview({
           <SettingsRow label="Тип" stack>
             <Segmented label="Тип" options={kinds} value={kind} onChange={setKind} />
           </SettingsRow>
-          <SettingsRow
-            label="Значок"
-            description="Квадратная картинка вместо тега в колонке серверов. До 8 МБ."
-          >
+          <SettingsRow label="Значок" description="Квадратная картинка вместо тега в списке кланов. До 8 МБ.">
             <GuildBadge short={preview.short} iconUrl={preview.iconUrl} scene={scene} />
             <ImagePick
               label="значок"

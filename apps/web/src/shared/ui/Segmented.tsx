@@ -1,5 +1,6 @@
 import { m as motion } from 'motion/react'
 import { type KeyboardEvent, useId } from 'react'
+import { cn } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
 
 interface SegmentedProps<T extends string> {
@@ -8,10 +9,17 @@ interface SegmentedProps<T extends string> {
   options: ReadonlyArray<{ value: T; label: string }>
   value: T
   onChange: (value: T) => void
+  className?: string
 }
 
 /** Переключатель вариантов: подсветка переезжает пружиной к выбранному пункту. Стрелки ← → тоже работают. */
-export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+}: SegmentedProps<T>) {
   const thumbId = useId()
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -25,7 +33,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
   }
 
   return (
-    <div className="segmented" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div className={cn('segmented', className)} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       {options.map((o) => {
         const active = o.value === value
         return (

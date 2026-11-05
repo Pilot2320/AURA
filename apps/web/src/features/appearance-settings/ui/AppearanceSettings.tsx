@@ -111,7 +111,7 @@ export function AppearanceSettings() {
         {collectible && (
           <SettingsRow
             label="Жидкое стекло"
-            description={`По теме: ${collectible.defaultGlass === 'on' ? 'включено' : 'выключено'}. Ваш выбор действует поверх рекомендации темы.`}
+            description={`По теме: ${collectible.defaultGlass === 'on' ? 'включено' : 'выключено'}. Ручной выбор имеет приоритет над настройкой темы.`}
             stack
           >
             <Segmented

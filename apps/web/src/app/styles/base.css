@@ -39,6 +39,8 @@ body,
 }
 body {
   font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text);
   background: var(--bg);
   overflow: hidden;

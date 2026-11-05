@@ -18,7 +18,8 @@ export function GuildInvites({ guildId }: { guildId: string }) {
   const role = useMyRole(guildId)
   const canManage = role === 'captain' || role === 'officer'
   const invite = useCreateInvite(guildId)
-  const { data: invites = [], isPending } = useQuery({ ...inviteListQuery(guildId), enabled: canManage })
+  const invitesQuery = useQuery({ ...inviteListQuery(guildId), enabled: canManage })
+  const { data: invites = [], isPending } = invitesQuery
   const manage = useGuildManage(guildId)
   const users = useUserMap()
   const created = invite.data
@@ -75,10 +76,19 @@ export function GuildInvites({ guildId }: { guildId: string }) {
       {canManage && (
         <SettingsGroup
           title={`Действующие приглашения · ${invites.length}`}
-          description="Код утёк или больше не нужен — отзовите его, и он перестанет работать."
+          description="Отзыв приглашения отключит код и ссылку."
         >
           {isPending && <SettingsRow label="Загружаем…" />}
-          {!isPending && invites.length === 0 && <SettingsRow label="Действующих приглашений нет" />}
+          {invitesQuery.isError && (
+            <SettingsRow label="Не удалось загрузить приглашения">
+              <Button size="sm" loading={invitesQuery.isFetching} onClick={() => void invitesQuery.refetch()}>
+                Повторить загрузку
+              </Button>
+            </SettingsRow>
+          )}
+          {invitesQuery.isSuccess && invites.length === 0 && (
+            <SettingsRow label="Действующих приглашений нет" />
+          )}
           {invites.map((i) => (
             <SettingsRow
               key={i.code}

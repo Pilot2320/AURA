@@ -20,7 +20,7 @@ export function useEconomyOperation() {
     retry: false,
     mutationFn: async (intent: EconomyIntent) => {
       if (useSession.getState().user?.id !== intent.accountId)
-        throw new ApiError(401, 'Войдите в исходный аккаунт, чтобы проверить операцию.', 'account_changed')
+        throw new ApiError(401, 'Проверка операции доступна в исходном аккаунте.', 'account_changed')
       return sendEconomyIntent(intent)
     },
     onSuccess: (result, intent) => {

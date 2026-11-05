@@ -29,7 +29,7 @@ import {
 } from '@/entities/shop'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { PackPreview, ShopCategories, ShopDialog, ShopNavigation } from '@/features/shop'
+import { PackPreview, ShopCategories, ShopDialog, ShopNavigation, sameOffer } from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -57,8 +57,7 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
   if (item.category === 'sound_pack')
     return (
       <p className="shop-note">
-        Меняет сигналы сообщений, личек и упоминаний в вашем интерфейсе. Применяется после надевания;
-        переключатель звука в уведомлениях отключает воспроизведение.
+        Меняет сигналы сообщений и упоминаний после надевания. Звук отключается в настройках уведомлений.
       </p>
     )
   if (item.category === 'animation_pack')
@@ -69,9 +68,7 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
     )
   if (item.category === 'theme')
     return (
-      <p className="shop-note">
-        Меняет цвет акцентов вашего интерфейса. После снятия вернутся ваши настройки.
-      </p>
+      <p className="shop-note">Меняет цвет акцентов интерфейса. После снятия вернутся личные настройки.</p>
     )
   return null
 }
@@ -189,8 +186,26 @@ function ShopContent({ uid }: { uid: string }) {
   const changeTab = (value: 'catalog' | 'cases' | 'inventory') => {
     void navigate({ to: '/shop', search: { tab: value } })
   }
+  const payment = confirm && confirm.kind !== 'equip' ? confirm.item : null
+  const currentOffer =
+    confirm?.kind === 'case'
+      ? catalog.data?.cases.find((item) => item.id === confirm.item.id)
+      : items.find((item) => item.id === payment?.id)
+  const offerChanged = !!payment && !sameOffer(currentOffer, payment)
+  const insufficient = !!payment && wallet.data !== undefined && wallet.data.balance < payment.price
+  const unverified = !!payment && wallet.data !== undefined && !wallet.data.verified
+  const paymentBlocked =
+    !!payment &&
+    (!wallet.data ||
+      wallet.isError ||
+      wallet.isFetching ||
+      catalog.isError ||
+      catalog.isFetching ||
+      offerChanged ||
+      insufficient ||
+      unverified)
   const confirmAction = () => {
-    if (!confirm || locked) return
+    if (!confirm || locked || paymentBlocked) return
     if (confirm.kind === 'purchase')
       operation.start(
         uid,
@@ -215,14 +230,8 @@ function ShopContent({ uid }: { uid: string }) {
       )
     setConfirm(null)
   }
-  const insufficient =
-    !!confirm &&
-    confirm.kind !== 'equip' &&
-    wallet.data !== undefined &&
-    wallet.data.balance < confirm.item.price
-
   const filterControls = (
-    <>
+    <div className="shop-filter-tools">
       <ShopCategories value={category} onChange={(category) => changeFilters({ category })} />
       {tab !== 'cases' && (
         <div className="shop-filters">
@@ -269,11 +278,11 @@ function ShopContent({ uid }: { uid: string }) {
         </div>
       )}
       {tab !== 'cases' && filtered && (
-        <Button size="sm" variant="ghost" onClick={resetFilters}>
+        <Button size="sm" variant="ghost" icon="close" onClick={resetFilters}>
           Сбросить фильтры
         </Button>
       )}
-    </>
+    </div>
   )
 
   return (
@@ -294,10 +303,10 @@ function ShopContent({ uid }: { uid: string }) {
               <h1>{tab === 'catalog' ? 'Магазин' : tab === 'cases' ? 'Кейсы' : 'Мои предметы'}</h1>
               <p>
                 {tab === 'catalog'
-                  ? 'Покупай питомцев, темы, рамки и аватары за Ауроны.'
+                  ? 'Питомцы, темы, рамки и аватары за Ауроны.'
                   : tab === 'cases'
-                    ? 'Посмотри состав кейса и получи случайный предмет.'
-                    : 'Надевай купленные предметы, меняй тему и управляй питомцем.'}
+                    ? 'Состав, шансы и открытие кейсов.'
+                    : 'Купленные предметы, выбор оформления и показ питомца.'}
               </p>
             </div>
             <button
@@ -340,12 +349,12 @@ function ShopContent({ uid }: { uid: string }) {
               <div className="shop-purchase__copy" role="status">
                 <span className="shop-eyebrow">УЖЕ В КОЛЛЕКЦИИ</span>
                 <h2>{bought.item.name}</h2>
-                <p>{boughtIsWorn ? 'Этот экземпляр сейчас на тебе.' : 'Покупка сохранена. Примерим?'}</p>
+                <p>{boughtIsWorn ? 'Предмет надет.' : 'Предмет добавлен в инвентарь. Можно надеть.'}</p>
               </div>
               <div className="shop-purchase__actions">
                 <Button
                   variant="primary"
-                  aria-label={boughtIsWorn ? 'На мне' : 'Надеть покупку'}
+                  aria-label={boughtIsWorn ? 'Надето' : 'Надеть покупку'}
                   disabled={locked || boughtIsWorn || inventory.isFetching}
                   onClick={() =>
                     setConfirm({
@@ -355,7 +364,7 @@ function ShopContent({ uid }: { uid: string }) {
                     })
                   }
                 >
-                  {boughtIsWorn ? 'На мне' : 'Надеть'}
+                  {boughtIsWorn ? 'Надето' : 'Надеть'}
                 </Button>
                 <Button variant="ghost" icon="close" onClick={dismissPurchase} aria-label="Скрыть покупку" />
               </div>
@@ -370,7 +379,7 @@ function ShopContent({ uid }: { uid: string }) {
               </div>
               {inventory.isPending ? (
                 <p className="shop-note" role="status">
-                  Проверяем твою коллекцию…
+                  Загрузка коллекции…
                 </p>
               ) : inventory.isError ? (
                 <p className="shop-note" role="alert">
@@ -401,7 +410,7 @@ function ShopContent({ uid }: { uid: string }) {
                           <div className="shop-card__body">
                             {ownership && (
                               <span className="shop-ownership" data-worn={ownership.worn}>
-                                {ownership.worn ? 'На мне' : 'В коллекции'} · {quantity(ownership.count)}
+                                {ownership.worn ? 'Надето' : 'В коллекции'} · {quantity(ownership.count)}
                               </span>
                             )}
                             <Rarity rarity={item.rarity} />
@@ -519,14 +528,15 @@ function ShopContent({ uid }: { uid: string }) {
             <>
               <div className="shop-section-head">
                 <h2>Сейчас надето</h2>
-                <button
-                  type="button"
-                  className="shop-text-button"
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  gem={false}
                   onClick={() => void inventory.refetch()}
                   disabled={inventory.isFetching}
                 >
                   Обновить
-                </button>
+                </Button>
               </div>
               {inventory.isPending ? (
                 <p role="status" className="shop-empty">
@@ -572,14 +582,14 @@ function ShopContent({ uid }: { uid: string }) {
                   </div>
                   <div className="shop-preference surface-soft">
                     <div>
-                      <b>Показывать питомцев у меня</b>
+                      <b>Показывать питомцев</b>
                       <p>
-                        Личное предпочтение. Питомец в публичной витрине останется надетым. При открытой
-                        клавиатуре и поверх окон спутник временно скрывается.
+                        Показ в интерфейсе сохраняется в аккаунте. Питомец остаётся надетым в профиле. Во
+                        время ввода и поверх диалогов спутник скрывается.
                       </p>
                     </div>
                     <Switch
-                      label="Показывать питомцев у меня"
+                      label="Показывать питомцев"
                       checked={owned?.preferences.petsEnabled ?? true}
                       disabled={locked}
                       onChange={(petsEnabled) =>
@@ -605,13 +615,13 @@ function ShopContent({ uid }: { uid: string }) {
                       onChange={(filter) => changeFilters({ filter })}
                       options={[
                         { value: 'all', label: 'Все' },
-                        { value: 'worn', label: 'На мне' },
+                        { value: 'worn', label: 'Надето' },
                         { value: 'duplicates', label: 'Повторы' },
                       ]}
                     />
                     <p className="shop-note">
                       {partialInventory
-                        ? 'Показана часть коллекции. Загрузи ещё, чтобы увидеть остальные предметы и повторы. «+» — минимальное известное количество.'
+                        ? 'Загружена часть коллекции. Остальные предметы доступны по кнопке «Загрузить ещё». «+» означает неполное количество.'
                         : 'Повторы хранятся отдельно. Надеть можно один экземпляр из каждой категории.'}
                     </p>
                   </div>
@@ -637,7 +647,7 @@ function ShopContent({ uid }: { uid: string }) {
                               {categoryNames[item.category]}
                             </small>
                             <div className="shop-card__foot">
-                              <span className="shop-owned">{equipped ? 'На мне' : 'В коллекции'}</span>
+                              <span className="shop-owned">{equipped ? 'Надето' : 'В коллекции'}</span>
                               <Button
                                 size="sm"
                                 variant={equipped ? 'ghost' : 'secondary'}
@@ -657,10 +667,10 @@ function ShopContent({ uid }: { uid: string }) {
                       <Icon name="gem" size={30} />
                       <p>
                         {partialInventory
-                          ? 'Среди загруженных предметов совпадений нет. Загрузи следующую часть инвентаря ниже.'
+                          ? 'Среди загруженных предметов совпадений нет. Доступна следующая часть инвентаря.'
                           : allInventory.length
                             ? 'По этим фильтрам ничего не нашлось.'
-                            : 'Здесь будет твоя коллекция. Начни с предмета, который нравится.'}
+                            : 'Инвентарь пуст. Предметы доступны в каталоге и кейсах.'}
                       </p>
                       {filtered ? (
                         <Button onClick={resetFilters}>Сбросить фильтры</Button>
@@ -702,7 +712,7 @@ function ShopContent({ uid }: { uid: string }) {
         <ShopDialog
           title={
             confirm.kind === 'purchase'
-              ? 'Добавить в коллекцию?'
+              ? 'Купить предмет?'
               : confirm.kind === 'case'
                 ? confirm.item.name
                 : confirm.remove
@@ -754,10 +764,75 @@ function ShopContent({ uid }: { uid: string }) {
             </>
           )}
           {confirm.kind !== 'equip' && (
-            <div className="shop-confirm-price">
-              <span>Стоимость</span>
-              <b>{confirm.item.price.toLocaleString('ru-RU')} Ауронов</b>
-            </div>
+            <>
+              <dl className="shop-confirm-price">
+                <div>
+                  <dt>Стоимость</dt>
+                  <dd>{confirm.item.price.toLocaleString('ru-RU')} Ауронов</dd>
+                </div>
+                <div>
+                  <dt>Баланс</dt>
+                  <dd>
+                    {wallet.data && !wallet.isError
+                      ? `${wallet.data.balance.toLocaleString('ru-RU')} Ауронов`
+                      : '—'}
+                  </dd>
+                </div>
+                {wallet.data && !wallet.isError && (
+                  <div data-shortfall={insufficient || undefined}>
+                    <dt>{insufficient ? 'Не хватает' : 'После списания'}</dt>
+                    <dd>
+                      {Math.abs(wallet.data.balance - confirm.item.price).toLocaleString('ru-RU')} Ауронов
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {wallet.isFetching && (
+                <p className="shop-note" role="status">
+                  Обновление баланса…
+                </p>
+              )}
+              {catalog.isFetching && !wallet.isFetching && (
+                <p className="shop-note" role="status">
+                  Проверка цены и наличия…
+                </p>
+              )}
+              {wallet.isError && (
+                <div role="alert">
+                  <p className="shop-note">Не удалось загрузить баланс.</p>
+                  <Button size="sm" onClick={() => void wallet.refetch()}>
+                    Обновить баланс
+                  </Button>
+                </div>
+              )}
+              {catalog.isError ? (
+                <div role="alert">
+                  <p className="shop-note">Не удалось проверить цену и наличие.</p>
+                  <Button size="sm" loading={catalog.isFetching} onClick={() => void catalog.refetch()}>
+                    Обновить каталог
+                  </Button>
+                </div>
+              ) : offerChanged ? (
+                <p role="alert" className="shop-note">
+                  Предложение изменилось. Для продолжения нужно закрыть окно и заново выбрать предмет или
+                  кейс.
+                </p>
+              ) : null}
+              {unverified && (
+                <div role="alert">
+                  <p className="shop-note">Для покупки требуется подтверждение почты.</p>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setConfirm(null)
+                      settings.openUser('account')
+                    }}
+                  >
+                    Открыть настройки аккаунта
+                  </Button>
+                </div>
+              )}
+            </>
           )}
           {confirm.kind === 'case' && (
             <p className="shop-note">
@@ -766,16 +841,21 @@ function ShopContent({ uid }: { uid: string }) {
             </p>
           )}
           {insufficient && (
-            <p role="alert" className="shop-note">
-              Недостаточно Ауронов. Задания и текущий баланс — в кошельке.
-            </p>
+            <div role="alert">
+              <p className="shop-note">Недостаточно Ауронов.</p>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setConfirm(null)
+                  settings.openUser('wallet')
+                }}
+              >
+                Кошелёк и задания
+              </Button>
+            </div>
           )}
           <div className="shop-actions">
-            <Button
-              variant="primary"
-              disabled={locked || insufficient || (confirm.kind !== 'equip' && !wallet.data)}
-              onClick={confirmAction}
-            >
+            <Button variant="primary" disabled={locked || paymentBlocked} onClick={confirmAction}>
               {confirm.kind === 'purchase'
                 ? 'Подтвердить покупку'
                 : confirm.kind === 'case'

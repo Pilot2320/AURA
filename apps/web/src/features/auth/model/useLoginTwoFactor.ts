@@ -39,7 +39,7 @@ export function useLoginTwoFactor() {
       toast({
         tone: 'error',
         title: 'Не удалось сохранить',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
+        description: err instanceof ApiError ? err.message : 'Повторить попытку',
       })
     } finally {
       setPending(false)

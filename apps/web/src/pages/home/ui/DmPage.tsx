@@ -63,8 +63,8 @@ export function DmPage() {
       <main className="chat glass glass--dense chat--failed">
         <div className="chat__empty">
           <Icon name="userPlus" size={28} />
-          <b>Сначала добавьте игрока в друзья</b>
-          <p>Писать можно друзьям и участникам ваших кланов. Отправьте заявку по нику во вкладке «Друзья».</p>
+          <b>Переписка недоступна</b>
+          <p>Писать можно друзьям и участникам общего клана. Заявку можно отправить в разделе «Друзья».</p>
           <Button size="sm" variant="secondary" onClick={() => void navigate({ to: '/home' })}>
             К друзьям
           </Button>
@@ -79,7 +79,7 @@ export function DmPage() {
         <div className="chat__empty">
           <Icon name="chat" size={28} />
           <b>Не удалось открыть переписку</b>
-          <p>Сервис личных сообщений сейчас не отвечает. Попробуйте ещё раз чуть позже.</p>
+          <p>Сервис личных сообщений сейчас не отвечает. Повторить попытку чуть позже.</p>
           <Button
             size="sm"
             variant="secondary"
@@ -145,7 +145,7 @@ export function DmPage() {
                           onSuccess: () =>
                             toast({
                               tone: 'success',
-                              title: `Вы в звонке с ${user.nickname}`,
+                              title: `Звонок с ${user.nickname}`,
                               description:
                                 'Собеседнику пришёл входящий звонок — он подключится, когда ответит.',
                             }),

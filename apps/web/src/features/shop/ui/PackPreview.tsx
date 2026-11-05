@@ -45,12 +45,14 @@ function SoundPreview({ pack }: { pack: InterfacePack }) {
     typeof AudioContext === 'undefined'
       ? 'В этом браузере звуковой предпросмотр недоступен.'
       : !enabled
-        ? 'Включите звук в настройках уведомлений, чтобы послушать набор.'
-        : call.isPending || call.isError
-          ? 'Проверяем доступность звука. Попробуйте чуть позже.'
-          : call.data || deafened
-            ? 'Предпросмотр звука приостановлен на время звонка или отключения звука.'
-            : ''
+        ? 'Для прослушивания нужен звук в настройках уведомлений.'
+        : call.isError
+          ? 'Не удалось проверить доступность звука.'
+          : call.isPending
+            ? 'Проверка доступности звука…'
+            : call.data || deafened
+              ? 'Предпросмотр звука приостановлен на время звонка или отключения звука.'
+              : ''
   useEffect(
     () => () => {
       controller.current?.abort()
@@ -88,7 +90,7 @@ function SoundPreview({ pack }: { pack: InterfacePack }) {
       })
       if (current.signal.aborted) return
       if (!started) {
-        setStatus('Браузер пока не разрешил звук. Нажмите «Послушать» ещё раз.')
+        setStatus('Звук заблокирован браузером. Повторный запуск — кнопкой «Послушать».')
         setPlaying(false)
         return
       }
@@ -135,6 +137,11 @@ function SoundPreview({ pack }: { pack: InterfacePack }) {
             ? 'Играет выбранный сигнал…'
             : 'Звук воспроизводится только по нажатию. Экипировка не меняется.')}
       </p>
+      {call.isError && (
+        <Button variant="ghost" size="sm" loading={call.isFetching} onClick={() => void call.refetch()}>
+          Повторить проверку звука
+        </Button>
+      )}
     </div>
   )
 }

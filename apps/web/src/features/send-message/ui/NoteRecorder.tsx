@@ -57,16 +57,16 @@ export function NoteRecorder({
       if (recorder && recorder.state !== 'inactive') recorder.stop()
       if (!send) done.current.onCancel()
     }
-    const interrupted = () => fail('Камера или микрофон отключились. Запишите сообщение ещё раз.')
+    const interrupted = () => fail('Камера или микрофон отключились. Нужна новая запись.')
     const onHidden = () => {
       if (document.hidden && recorder?.state === 'recording') {
-        fail('Запись прервана при сворачивании приложения. Запишите сообщение ещё раз.')
+        fail('Запись прервана при сворачивании приложения. Нужна новая запись.')
       }
     }
     const begin = window.setTimeout(async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          throw new Error('Запись недоступна в этом браузере. Откройте AURA в Safari или Chrome.')
+          throw new Error('Запись недоступна в этом браузере. Поддерживаются Safari и Chrome.')
         }
         stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true },
@@ -85,7 +85,7 @@ export function NoteRecorder({
         if (kind === 'circle') {
           const video = preview.current
           if (!video || !stream.getVideoTracks().some((track) => track.readyState === 'live')) {
-            throw new Error('Камера не передаёт изображение. Попробуйте ещё раз.')
+            throw new Error('Камера не передаёт изображение. Можно повторить попытку.')
           }
           await preparePreview(video, stream, abort.signal)
         }
@@ -100,7 +100,7 @@ export function NoteRecorder({
         rec.ondataavailable = (event) => {
           if (event.data.size) chunks.push(event.data)
         }
-        rec.onerror = () => fail('Браузер прервал запись. Попробуйте записать ещё раз.')
+        rec.onerror = () => fail('Браузер прервал запись. Нужна новая запись.')
         rec.onstop = () => {
           clearTimer()
           stopAll(stream)
@@ -110,7 +110,7 @@ export function NoteRecorder({
             delivered = true
             done.current.onSend(file)
           } catch (error) {
-            fail(error instanceof Error ? error.message : 'Попробуйте записать ещё раз.')
+            fail(error instanceof Error ? error.message : 'Нужна новая запись.')
           }
         }
         for (const track of stream.getTracks()) track.addEventListener('ended', interrupted)
@@ -129,9 +129,9 @@ export function NoteRecorder({
         const occupied = error instanceof DOMException && error.name === 'NotReadableError'
         fail(
           permission
-            ? 'Разрешите доступ к камере и микрофону в настройках браузера.'
+            ? 'Для записи нужен доступ к камере и микрофону в настройках браузера.'
             : occupied
-              ? 'Камера или микрофон заняты другим приложением. Закройте его и попробуйте ещё раз.'
+              ? 'Камера или микрофон заняты другим приложением. Запись доступна после их освобождения.'
               : error instanceof Error
                 ? error.message
                 : 'Не удалось подключить камеру или микрофон.',
@@ -176,7 +176,7 @@ export function NoteRecorder({
         icon="send"
         aria-label="Отправить запись"
         disabled={phase !== 'recording' || sec < 1}
-        title={sec < 1 ? 'Запишите хотя бы секунду' : undefined}
+        title={sec < 1 ? 'Минимальная длительность — 1 секунда' : undefined}
         loading={phase === 'stopping'}
         onClick={() => stop.current(true)}
       />

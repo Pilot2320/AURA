@@ -30,7 +30,7 @@ const sections: ReadonlyArray<SheetSection<GuildSettingsSection>> = [
   },
 ]
 
-const roleLabel = { captain: 'вы капитан', officer: 'вы офицер', member: 'вы боец' } as const
+const roleLabel = { captain: 'Капитан', officer: 'Офицер', member: 'Боец' } as const
 
 /** Настройки клана из адреса /g/:guildId: ?clan=<раздел> */
 export function GuildSettings({

@@ -13,7 +13,7 @@ import { useLoginTwoFactor } from '../model/useLoginTwoFactor'
 const fieldError = (err: unknown, field: string) =>
   err instanceof ApiError
     ? (err.fields[field]?.[0] ?? err.message)
-    : 'Сервер не отвечает. Попробуйте ещё раз.'
+    : 'Сервер не отвечает. Можно повторить попытку.'
 
 /** Смена почты: новый адрес и пароль → код на новый адрес → почта сменилась, сеанс обновился */
 function ChangeEmail() {
@@ -89,7 +89,7 @@ function ChangeEmail() {
     return (
       <div className="account-set__form">
         <p className="account-set__note">
-          Код отправлен на {email.trim()}. Введите его, чтобы подтвердить новый адрес.
+          Код отправлен на {email.trim()}. Код нужен для подтверждения нового адреса.
         </p>
         <OtpInput
           label="Код из письма"
@@ -267,7 +267,7 @@ function DeleteAccount() {
     onError: (err) => {
       setError(
         err instanceof ApiError && err.status === 409
-          ? 'Вы капитан клана — сначала передайте капитанство в настройках клана'
+          ? 'Перед удалением аккаунта требуется передача капитанства в настройках клана'
           : err instanceof ApiError && err.status === 401
             ? 'Неверный пароль'
             : fieldError(err, 'password'),
@@ -335,14 +335,14 @@ export function AccountSettings() {
       toast({
         tone: 'success',
         title: 'Другие сеансы завершены',
-        description: 'Здесь вы остались в аккаунте.',
+        description: 'Текущий сеанс сохранён.',
       }),
-    onError: () => toast({ tone: 'error', title: 'Не получилось', description: 'Попробуйте ещё раз.' }),
+    onError: () => toast({ tone: 'error', title: 'Не получилось', description: 'Можно повторить попытку.' }),
   })
 
   return (
     <>
-      <SettingsGroup title="Вход" description="Почта и пароль — то, с чем вы входите в AURA.">
+      <SettingsGroup title="Вход" description="Почта и пароль для входа в AURA.">
         <SettingsRow
           label="Почта"
           description="Пришлём код на новый адрес, старый перестанет работать."
@@ -360,10 +360,7 @@ export function AccountSettings() {
       </SettingsGroup>
 
       <SettingsGroup title="Безопасность">
-        <SettingsRow
-          label="Код при входе"
-          description="С нового устройства попросим код из письма — даже если пароль утёк, аккаунт не угонят."
-        >
+        <SettingsRow label="Код при входе" description="Дополнительное подтверждение входа кодом из письма.">
           {(labelId) => (
             <Switch
               labelledBy={labelId}
@@ -382,11 +379,11 @@ export function AccountSettings() {
           </Button>
         </SettingsRow>
         <SettingsRow
-          label="Выйти на всех устройствах"
-          description="Если заходили с чужого компьютера или потеряли телефон. Здесь вы останетесь в аккаунте."
+          label="Завершить другие сеансы"
+          description="Завершит все остальные сеансы. Текущий сеанс сохранится."
         >
           <Button size="sm" loading={logoutAll.isPending} onClick={() => logoutAll.mutate()}>
-            Выйти везде
+            Завершить сеансы
           </Button>
         </SettingsRow>
       </SettingsGroup>
@@ -394,7 +391,7 @@ export function AccountSettings() {
       <SettingsGroup title="Опасная зона" tone="danger">
         <SettingsRow
           label="Удалить аккаунт"
-          description="Профиль и сообщения удалятся навсегда. Кланы, где вы капитан, сначала передайте другому."
+          description="Профиль и сообщения будут удалены навсегда. Перед удалением требуется передача капитанства в кланах."
           stack
         >
           <DeleteAccount />

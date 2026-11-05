@@ -33,7 +33,7 @@ function FollowingLive() {
 export function ServerRail({ activeGuildId }: { activeGuildId: string }) {
   const { data: guilds = [] } = useQuery(guildQueries.list())
   return (
-    <GlassPanel as="nav" className="rail" aria-label="Серверы">
+    <GlassPanel as="nav" className="rail" aria-label="Кланы и разделы">
       <span className="rail__logo">
         <Logo size={40} />
       </span>

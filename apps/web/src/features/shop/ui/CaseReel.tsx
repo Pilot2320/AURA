@@ -81,7 +81,7 @@ export function CaseReel({ award, pool, onDone }: { award: ShopItem; pool: ShopI
           Показать награду
         </Button>
       )}
-      <p role="status">{done || !animate ? 'Твоя награда' : 'Открываем кейс…'}</p>
+      <p role="status">{done || !animate ? 'Награда' : 'Открываем кейс…'}</p>
     </div>
   )
 }

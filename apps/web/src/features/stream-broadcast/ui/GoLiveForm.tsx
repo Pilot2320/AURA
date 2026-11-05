@@ -22,12 +22,12 @@ function failure(err: unknown) {
   if (name === 'NotAllowedError' || name === 'AbortError') {
     return {
       title: 'Нет доступа к экрану или камере',
-      description: 'Разрешите доступ в браузере и попробуйте ещё раз.',
+      description: 'Для продолжения нужен доступ в настройках браузера.',
     }
   }
   if (name === 'NotFoundError')
-    return { title: 'Камера не найдена', description: 'Подключите её или покажите экран.' }
-  return { title: 'Эфир не начался', description: 'Сервер эфиров не отвечает. Попробуйте ещё раз.' }
+    return { title: 'Камера не найдена', description: 'Доступен выбор другой камеры или показ экрана.' }
+  return { title: 'Эфир не начался', description: 'Сервер эфиров не отвечает. Можно повторить попытку.' }
 }
 
 /**
@@ -63,7 +63,7 @@ export function GoLiveForm({
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!title.trim()) {
-      setError('Как назовёте эфир?')
+      setError('Название эфира')
       setAttempt((n) => n + 1)
       return
     }
@@ -112,7 +112,7 @@ export function GoLiveForm({
         </div>
       )}
       <p className="golive__hint">
-        Эфир увидят все в разделе «Эфиры», а те, кто вас отслеживает, — у себя слева. Микрофон — из настроек
+        Эфир увидят все в разделе «Эфиры», а те, кто подписан на канал, — у себя слева. Микрофон — из настроек
         звука. В чат эфира может написать любой вошедший зритель.
       </p>
       <Button

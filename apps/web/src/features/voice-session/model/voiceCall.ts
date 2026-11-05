@@ -28,12 +28,12 @@ function micProblem(err: unknown) {
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
     return {
       title: 'Микрофон не найден',
-      description: 'Подключите его или выберите другой в «Настройки → Звук и видео».',
+      description: 'Микрофон выбирается в настройках «Звук и видео».',
     }
   }
   return {
     title: 'Нет доступа к микрофону',
-    description: 'Разрешите микрофон для сайта в настройках браузера — пока вы в канале с выключенным.',
+    description: 'Микрофон выключен. Для включения нужен доступ в настройках браузера.',
   }
 }
 
@@ -59,7 +59,7 @@ async function connect(qc: QueryClient, res: VoiceJoinResponse, mic: MicOptions)
         toast({
           tone: 'error',
           title: 'Связь с голосовым каналом потеряна',
-          description: 'Зайдите в канал ещё раз.',
+          description: 'Доступно повторное подключение к каналу.',
         })
       },
     },
@@ -158,17 +158,16 @@ function cameraProblem(err: unknown) {
   if (name === 'NotFoundError' || name === 'OverconstrainedError')
     return {
       title: 'Камера не найдена',
-      description:
-        'Подключите её или выберите другую: меню у кнопки «Камера» или «Настройки → Звук и видео».',
+      description: 'Камера выбирается в меню кнопки «Камера» или в настройках «Звук и видео».',
     }
   if (name === 'NotReadableError')
     return {
       title: 'Камера занята',
-      description: 'Её использует другая программа — закройте её и попробуйте снова.',
+      description: 'Камера занята другой программой. Включение доступно после её освобождения.',
     }
   return {
     title: 'Нет доступа к камере',
-    description: 'Разрешите камеру для сайта в настройках браузера.',
+    description: 'Для включения камеры нужен доступ в настройках браузера.',
   }
 }
 

@@ -72,19 +72,24 @@ export function StreamStage({ streamId }: { streamId: string }) {
       return (
         <Placeholder
           title="Эфир закончился"
-          text="Ведущий завершил трансляцию. Отслеживайте канал — следующий эфир появится у вас слева."
+          text="Трансляция завершена. Новые эфиры подписок доступны в списке «Отслеживаемые»."
         />
       )
     if (isHost && !connectedHere) {
       return (
         <Placeholder
           title="Эфир прерван"
-          text="Страницу перезагрузили, и трансляция с этого устройства остановилась. Завершите эфир и начните заново."
+          text="После перезагрузки страницы передача остановилась. Требуется завершить эфир и начать новый."
         />
       )
     }
     if (hostingOther)
-      return <Placeholder title="Вы ведёте свой эфир" text="Посмотреть чужой можно, когда закончите свой." />
+      return (
+        <Placeholder
+          title="Идёт собственная трансляция"
+          text="Просмотр другого эфира доступен после завершения собственной трансляции."
+        />
+      )
     if (!connectedHere || runtime.status === 'connecting')
       return <Placeholder title="Подключаемся к эфиру…" text={s.title} />
     return <StreamVideo muted={runtime.role === 'host'} />

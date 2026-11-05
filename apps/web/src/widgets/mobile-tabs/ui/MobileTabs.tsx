@@ -153,7 +153,7 @@ export function MobileTabs({ dmList }: { dmList: ReactNode }) {
       >
         <div className="mclans glass glass--dense">
           <h2 className="mclans__title">Кланы</h2>
-          {guilds.length === 0 && <p className="mclans__empty">Вы пока ни в одном клане.</p>}
+          {guilds.length === 0 && <p className="mclans__empty">Список кланов пуст.</p>}
           {guilds.map((g) => (
             <ClanRow key={g.id} guild={g} active={g.id === guildId} />
           ))}

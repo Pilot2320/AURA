@@ -13,7 +13,7 @@ export function PublicEquipment({ userId }: { userId: string }) {
   if (!appearance.data?.equipped.length) return null
   return (
     <section className="profile__block profile__block--wide">
-      <h2>Коллекция на мне</h2>
+      <h2>Надетые предметы</h2>
       <div className="shop-equipped-public">
         {appearance.data.equipped.map((item) => (
           <div key={item.inventoryId} className="shop-equipped-public__item" title={item.name}>

@@ -88,9 +88,10 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: none;
-  padding-bottom: 12px;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  scrollbar-width: thin;
+  padding: 4px 8px 12px 4px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 .online__group {
   display: grid;
@@ -109,8 +110,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  min-height: 44px;
 }
 .person__n {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   font-weight: 700;
 }
@@ -119,6 +124,14 @@
   font-size: 11px;
   font-weight: 500;
   color: var(--text-sub);
+  overflow-wrap: anywhere;
+}
+.person__nick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.4;
 }
 .person__n small[data-presence="in-game"] {
   color: var(--accent-text);
@@ -127,6 +140,7 @@
   color: var(--danger-text);
 }
 .person__st {
+  flex: none;
   margin-left: auto;
   width: 8px;
   height: 8px;

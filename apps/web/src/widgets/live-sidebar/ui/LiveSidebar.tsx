@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { categoryLabel, streamQueries } from '@/entities/stream'
 import { Avatar, Nick, useUserMap } from '@/entities/user'
 import { formatCompact } from '@/shared/lib'
-import { GlassPanel, Icon } from '@/shared/ui'
+import { Button, GlassPanel, Icon } from '@/shared/ui'
 import './LiveSidebar.css'
 
 function ChannelRow({ stream }: { stream: LiveStream }) {
@@ -35,9 +35,11 @@ function ChannelRow({ stream }: { stream: LiveStream }) {
  * смотримые из остальных. Списки обновляются сами (раз в 30–60 с) и по stream:changed / stream:live
  */
 export function LiveSidebar() {
-  const { data: channels = [] } = useQuery(streamQueries.followedChannels())
+  const channelsQuery = useQuery(streamQueries.followedChannels())
+  const { data: channels = [] } = channelsQuery
   const offline = channels.filter((c) => !c.live)
-  const { data: following = [] } = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
+  const followingQuery = useQuery({ ...streamQueries.following(), refetchInterval: 60_000 })
+  const { data: following = [] } = followingQuery
   const { data: live = [] } = useQuery(streamQueries.live())
   const followed = new Set(following.map((s) => s.id))
   const recommended = live.filter((s) => !followed.has(s.id)).slice(0, 8)
@@ -58,8 +60,29 @@ export function LiveSidebar() {
               <ChannelRow key={s.id} stream={s} />
             ))}
           </ul>
-        ) : (
+        ) : followingQuery.isSuccess ? (
           <p className="lside__empty">Сейчас никто из отслеживаемых не в эфире.</p>
+        ) : null}
+        {(followingQuery.isPending || channelsQuery.isPending) && (
+          <p className="lside__empty" role="status">
+            Загрузка подписок…
+          </p>
+        )}
+        {(followingQuery.isError || channelsQuery.isError) && (
+          <div className="lside__empty" role="alert">
+            <p>Не удалось загрузить подписки.</p>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={followingQuery.isFetching || channelsQuery.isFetching}
+              onClick={() => {
+                void followingQuery.refetch()
+                void channelsQuery.refetch()
+              }}
+            >
+              Повторить
+            </Button>
+          </div>
         )}
         <ul className="lside__list">
           {offline.map((c) => (

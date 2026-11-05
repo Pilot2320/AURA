@@ -48,7 +48,7 @@ export function SteamCard({
           <Icon name="gamepad" size={28} />
           <p>
             {q.error instanceof ApiError && q.error.code === 'steam_not_configured'
-              ? 'Данные Steam пока недоступны. Попробуйте позже.'
+              ? 'Данные Steam временно недоступны.'
               : 'Не удалось обновить данные Steam.'}
           </p>
           <Button loading={q.isFetching} onClick={() => void q.refetch()}>
@@ -60,7 +60,7 @@ export function SteamCard({
           <Icon name="gamepad" size={28} />
           <p>
             {self
-              ? 'Добавьте ссылку на Steam, чтобы показать игры и время в них.'
+              ? 'Игры и время в них доступны после добавления ссылки на Steam.'
               : 'Игрок не поделился профилем Steam.'}
           </p>
         </div>
@@ -72,15 +72,18 @@ export function SteamCard({
               <p>Открытые данные · владение не подтверждено</p>
             </div>
             <a
-              className="steam-card__link"
+              className="steam-card__link btn btn--secondary btn--sm"
               href={`https://steamcommunity.com/profiles/${profile.steamId}/`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Открыть Steam ↗
+              <span className="btn__label">
+                <Icon name="link" size={16} />
+                <span className="btn__text">Открыть Steam</span>
+              </span>
             </a>
           </div>
-          {self && !profile.shared && <p>Виден только вам</p>}
+          {self && !profile.shared && <p>Виден только владельцу</p>}
           <div className="steam-card__stats">
             <div>
               <b>{profile.gameCount ?? '—'}</b>
@@ -124,7 +127,7 @@ export function SteamCard({
             </Button>
           )}
           <footer className="steam-card__head">
-            <small>Снимок от {new Date(profile.fetchedAt).toLocaleString('ru')}</small>
+            <small>Обновлено {new Date(profile.fetchedAt).toLocaleString('ru')}</small>
             <Button size="sm" variant="ghost" loading={q.isRefetching} onClick={() => void q.refetch()}>
               Обновить
             </Button>
@@ -162,7 +165,7 @@ export function SteamSettings() {
     mutationFn: async (remove: boolean) => {
       const account = uid
       if (remove) await unlinkSteam()
-      if (!remove && shared === null) throw new Error('Выберите, кому виден профиль Steam.')
+      if (!remove && shared === null) throw new Error('Нужно выбрать видимость профиля Steam.')
       const result = remove ? null : await linkSteam(input.trim(), shared === true)
       if (useSession.getState().user?.id !== account) throw new Error('Аккаунт изменился.')
       return result
@@ -200,7 +203,7 @@ export function SteamSettings() {
                     ? 'Проверяем профиль'
                     : profileQuery.isError && saved === undefined
                       ? 'Не удалось прочитать текущую ссылку'
-                      : 'Добавьте свой Steam'}
+                      : 'Ссылка на профиль Steam'}
               </b>
               <p>{base.input ? `SteamID ${base.input}` : 'Игры и время в них появятся в профиле AURA.'}</p>
             </div>
@@ -224,7 +227,7 @@ export function SteamSettings() {
               aria-labelledby="steam-privacy"
               value={shared === null ? '' : shared ? 'shared' : 'private'}
               options={[
-                { value: '', label: 'Выберите видимость' },
+                { value: '', label: 'Видимость' },
                 { value: 'private', label: 'Только мне' },
                 { value: 'shared', label: 'Всем игрокам' },
               ]}
@@ -236,10 +239,10 @@ export function SteamSettings() {
             />
             <p>
               {shared === null
-                ? 'Текущая видимость неизвестна. Выберите её перед сохранением.'
+                ? 'Для сохранения нужно выбрать видимость.'
                 : shared
-                  ? 'Другие игроки увидят открытую статистику в вашем профиле.'
-                  : 'Ссылка и статистика доступны только вам в AURA.'}
+                  ? 'Открытая статистика видна другим игрокам в профиле.'
+                  : 'Ссылка и статистика видны только владельцу аккаунта.'}
             </p>
           </div>
           <div className="steam-settings__actions">
@@ -265,7 +268,8 @@ export function SteamSettings() {
         )}
         {operation.isSuccess && saved && (
           <p role="status">
-            Сохранён Steam {saved.steamId}. {saved.shared ? 'Открыт другим игрокам.' : 'Виден только вам.'}
+            Сохранён Steam {saved.steamId}.{' '}
+            {saved.shared ? 'Открыт другим игрокам.' : 'Виден только владельцу.'}
           </p>
         )}
         {operation.isSuccess && saved === null && <p role="status">Ссылка Steam удалена.</p>}

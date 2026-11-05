@@ -16,7 +16,7 @@ describe('suggestTag', () => {
 
 describe('validateGuildName', () => {
   it('проверяет длину', () => {
-    expect(validateGuildName('')).toBe('Придумайте название')
+    expect(validateGuildName('')).toBe('Нужно название')
     expect(validateGuildName('NR')).toBe('От 3 до 32 символов')
     expect(validateGuildName('Night Raid')).toBeUndefined()
   })

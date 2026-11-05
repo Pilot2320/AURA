@@ -17,7 +17,7 @@ export function JoinByInviteForm() {
     e.preventDefault()
     const code = parseInvite(value)
     if (!code) {
-      setError('Это не похоже на приглашение. Вставьте ссылку целиком или код')
+      setError('Нужна полная ссылка или код приглашения')
       setAttempt((a) => a + 1)
       return
     }
@@ -27,7 +27,7 @@ export function JoinByInviteForm() {
   return (
     <form className="join-guild" onSubmit={submit} noValidate>
       <motion.p variants={fadeUp} className="join-guild__text">
-        Попросите у капитана ссылку-приглашение. На следующем шаге увидите клан и решите, вступать ли.
+        Ссылку или код приглашения выдаёт капитан. Перед вступлением откроется карточка клана.
       </motion.p>
       <motion.div variants={fadeUp}>
         <Field
@@ -41,7 +41,7 @@ export function JoinByInviteForm() {
         />
       </motion.div>
       <motion.p variants={fadeUp} className="join-guild__hint">
-        Вставьте ссылку-приглашение целиком или только код из неё.
+        Подойдёт полная ссылка или код приглашения.
       </motion.p>
       <motion.div variants={fadeUp}>
         <Button type="submit" variant="primary" size="lg" className="join-guild__submit">

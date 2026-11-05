@@ -65,7 +65,7 @@ export function PlaceForm({
       toast({
         tone: 'error',
         title: 'Фото не загрузилось',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз',
+        description: err instanceof ApiError ? err.message : 'Повторить попытку',
       })
     } finally {
       setUploading(false)

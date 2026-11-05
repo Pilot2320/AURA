@@ -110,7 +110,7 @@ function CollectionContent({ uid }: { uid: string }) {
             <div>
               <span className="shop-eyebrow">LEASE × AGUGIS</span>
               <h1>Галерея питомцев</h1>
-              <p>20 коллекций · 640 образов. Рассмотри рисунки, движения и характер каждого.</p>
+              <p>20 коллекций · 640 образов с анимацией и звуком.</p>
             </div>
           </div>
           <ShopNavigation active="pets" manageShop={cap.data?.manageShop} />
@@ -121,8 +121,7 @@ function CollectionContent({ uid }: { uid: string }) {
             </p>
           )}
           <p className="shop-note">
-            Открой образ, чтобы рассмотреть движения, проверить цену и купить его. Купленного питомца можно
-            надеть в том же окне.
+            В просмотре доступны анимация, звук и цена. После покупки питомца можно сразу надеть.
           </p>
           <div className="collection-filters">
             <Select

@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api'
 import { toast } from '@/shared/ui'
 
 const reason = (err: unknown) =>
-  err instanceof ApiError ? err.message : 'Сервер не отвечает. Попробуйте ещё раз.'
+  err instanceof ApiError ? err.message : 'Сервер не отвечает. Можно повторить попытку.'
 
 /** Правка своего сообщения: текст меняется сразу, при ошибке возвращается прежний */
 export function useEditMessage(channelId: string) {

@@ -14,7 +14,7 @@ export function AddFriendForm() {
     e.preventDefault()
     const value = nickname.trim()
     if (!value) {
-      setError('Введите ник игрока')
+      setError('Нужен ник игрока')
       setAttempt((a) => a + 1)
       return
     }

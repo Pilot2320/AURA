@@ -80,7 +80,7 @@ export function VoiceTile({
         <b>
           <Nick user={user} />
         </b>
-        {isMe && <span className="vtile__me">вы</span>}
+        {isMe && <span className="vtile__me">свой</span>}
       </div>
       <div className="vtile__meta">
         {speaking ? (

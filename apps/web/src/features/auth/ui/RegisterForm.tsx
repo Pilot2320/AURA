@@ -49,7 +49,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
           toast({
             tone: 'error',
             title: 'Не удалось создать аккаунт',
-            description: 'Сервер не отвечает. Попробуйте ещё раз.',
+            description: 'Сервер не отвечает. Можно повторить попытку.',
           })
         },
       },
@@ -64,7 +64,7 @@ export function RegisterForm({ beforeRedirect, onChallenge }: SignInOptions) {
           name="nickname"
           // Не username: менеджер паролей считает такое поле логином и вставляет туда почту
           autoComplete="nickname"
-          placeholder="Ваш ник в AURA"
+          placeholder="Ник в AURA"
           maxLength={24}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}

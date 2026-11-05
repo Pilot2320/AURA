@@ -80,16 +80,19 @@ test('lost purchase replay creates one instance; repeat purchase is blocked and 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Надеть покупку', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 1 шт.')
+  await expect(card.locator('.shop-ownership')).toHaveText('Надето · 1 шт.')
   expect((await inventory()).equipped[0].inventoryId).toBe(bought.inventoryId)
   await expect(
-    page.locator('.shop-purchase').getByRole('button', { name: 'На мне', exact: true }),
+    page.locator('.shop-purchase').getByRole('button', { name: 'Надето', exact: true }),
   ).toBeDisabled()
   await page.getByRole('button', { name: 'Скрыть покупку', exact: true }).click()
-  await page.getByRole('tab', { name: 'Инвентарь', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Магазин и инвентарь', exact: true })
+    .getByRole('link', { name: 'Мои предметы', exact: true })
+    .click()
   await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Повторы', exact: true }).click()
   await expect(page.locator('[data-inventory-id]')).toHaveCount(0)
-  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'На мне', exact: true }).click()
+  await page.locator('.shop-inventory-filters').getByRole('tab', { name: 'Надето', exact: true }).click()
   await expect(page.locator('[data-inventory-id]')).toHaveCount(1)
   await expect(page.locator(`[data-inventory-id="${bought.inventoryId}"]`)).toBeVisible()
   const instance = page.locator(`[data-inventory-id="${bought.inventoryId}"]`)
@@ -102,10 +105,13 @@ test('lost purchase replay creates one instance; repeat purchase is blocked and 
   await page.getByRole('button', { name: 'Подтвердить снятие', exact: true }).click()
   await expect(page.locator('.topbar .avatar__shop-frame')).toHaveCount(0)
   expect((await inventory()).items).toHaveLength(1)
-  await page.getByRole('tab', { name: 'Магазин', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Магазин и инвентарь', exact: true })
+    .getByRole('link', { name: 'Каталог', exact: true })
+    .click()
   await card.getByRole('button', { name: 'Надеть из коллекции', exact: true }).click()
   await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-  await expect(card.locator('.shop-ownership')).toHaveText('На мне · 1 шт.')
+  await expect(card.locator('.shop-ownership')).toHaveText('Надето · 1 шт.')
   for (const width of [320, 390, 768, 1600]) {
     await page.setViewportSize({ width, height: 900 })
     await assertFits(page, '.shop-main')
@@ -168,17 +174,20 @@ test('owned themes apply; pet visibility is separate from public equipment', asy
     expect(purchase.ok(), await purchase.text()).toBeTruthy()
     instances.set(itemId, (await purchase.json()).inventoryId)
   }
-  await page.getByRole('tab', { name: 'Инвентарь', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Магазин и инвентарь', exact: true })
+    .getByRole('link', { name: 'Мои предметы', exact: true })
+    .click()
   // API setup happened outside the app's query cache.
   await page.getByRole('button', { name: 'Обновить', exact: true }).click()
   for (const inventoryId of instances.values()) {
     const instance = page.locator(`[data-inventory-id="${inventoryId}"]`)
     await instance.getByRole('button', { name: 'Надеть', exact: true }).click()
     await page.getByRole('button', { name: 'Подтвердить выбор', exact: true }).click()
-    await expect(instance.getByText('На мне', { exact: true })).toBeVisible()
+    await expect(instance.getByText('Надето', { exact: true })).toBeVisible()
   }
   await expect(page.locator('html')).toHaveAttribute('data-aura-theme', 'graphite-still')
-  const pets = page.getByRole('switch', { name: 'Показывать питомцев у меня', exact: true })
+  const pets = page.getByRole('switch', { name: 'Показывать питомцев', exact: true })
   await pets.click()
   await expect(pets).toHaveAttribute('aria-checked', 'false')
   const appearance = await page.request

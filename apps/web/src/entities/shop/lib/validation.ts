@@ -86,7 +86,7 @@ export function validCatalog(value: ShopCatalog) {
     ) ||
     new Set(value.items.map((i) => i.id)).size !== value.items.length
   )
-    throw new Error('Каталог пришёл не полностью. Обновите его перед покупкой.')
+    throw new Error('Каталог загружен не полностью. Для покупки требуется обновление.')
   return value
 }
 export function validInventory(value: ShopInventory) {
@@ -100,6 +100,6 @@ export function validInventory(value: ShopInventory) {
     new Set(value.equipped.map((i) => i.category)).size !== value.equipped.length ||
     typeof value.preferences?.petsEnabled !== 'boolean'
   )
-    throw new Error('Не удалось прочитать инвентарь. Повторите загрузку.')
+    throw new Error('Не удалось загрузить инвентарь. Доступна повторная загрузка.')
   return value
 }

@@ -42,7 +42,7 @@ export function useUpdateGuild(guildId: string) {
   const accountId = useSession((state) => state.user?.id)
   const assertAccount = () => {
     if (!accountId || useSession.getState().user?.id !== accountId)
-      throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+      throw new ApiError(401, 'Аккаунт изменился. Нужно заново открыть настройки.', 'account_changed')
   }
   return useMutation({
     mutationFn: async (changes: GuildDraftChanges): Promise<GuildSaveResult> => {

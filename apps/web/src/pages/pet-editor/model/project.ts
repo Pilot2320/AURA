@@ -21,7 +21,7 @@ export function readDraft(uid: string): { data: PetDraft | null; error: string }
   } catch {
     return {
       data: null,
-      error: 'Не удалось прочитать черновик. Он сохранён в браузере; загрузи файл проекта или начни новый.',
+      error: 'Не удалось прочитать черновик. Доступны открытие файла проекта и создание нового.',
     }
   }
 }
@@ -31,7 +31,7 @@ export function writeDraft(uid: string, draft: PetDraft) {
     localStorage.setItem(key(uid), JSON.stringify(draft))
     return ''
   } catch {
-    return 'Не удалось сохранить черновик в браузере. Скачай проект, чтобы не потерять рисунок.'
+    return 'Автосохранение недоступно. Рисунок можно сохранить кнопкой «Скачать проект».'
   }
 }
 export function downloadProject(project: PetProject) {

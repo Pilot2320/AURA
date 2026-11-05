@@ -8,8 +8,8 @@ import { cn } from '@/shared/lib'
  */
 export function Soon({ className }: { className?: string }) {
   return (
-    <span className={cn('soon', className)} title="Появится с обновлением сервера">
-      скоро
+    <span className={cn('soon', className)} title="Функция пока недоступна">
+      недоступно
     </span>
   )
 }
@@ -31,7 +31,7 @@ export function SettingsGroup({
   return (
     <section className={cn('sgroup', tone === 'danger' && 'sgroup--danger')} aria-labelledby={id}>
       <header className="sgroup__head">
-        <h3 id={id} className="sgroup__title caps">
+        <h3 id={id} className="sgroup__title">
           {title}
         </h3>
         {description && <p className="sgroup__desc">{description}</p>}

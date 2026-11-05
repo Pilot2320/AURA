@@ -47,7 +47,7 @@ export function validSteam(v: SteamProfile, offset = 0) {
         (g.name !== null && typeof g.name !== 'string'),
     )
   )
-    throw new Error('Не удалось прочитать данные Steam. Повторите загрузку.')
+    throw new Error('Не удалось загрузить данные Steam. Доступна повторная загрузка.')
   return v
 }
 export const steamQueries = {

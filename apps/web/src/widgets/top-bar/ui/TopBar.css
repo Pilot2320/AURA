@@ -1,4 +1,6 @@
 .topbar {
+  min-width: 0;
+  container: app-header / inline-size;
   grid-column: 2 / 4;
   /* Каждая стеклянная панель — свой слой (isolation), поэтому меню у аватара пряталось под чатом и плитками.
      Панель поднята над соседями, чтобы её выпадающие меню были сверху. */
@@ -9,9 +11,13 @@
   padding: 0 14px 0 22px;
 }
 .topbar__clan {
+  min-width: 0;
+  max-width: clamp(100px, 14vw, 240px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 15px;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -19,7 +25,8 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--text-sub);
-  margin-right: 24px;
+  margin-right: 8px;
+  flex: none;
   white-space: nowrap;
 }
 .topbar__meta b {
@@ -27,12 +34,16 @@
   font-weight: 600;
 }
 .tabs {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .tab {
+  flex: none;
+  min-height: 40px;
   position: relative;
   display: flex;
   align-items: center;
@@ -97,6 +108,7 @@
   background: var(--danger);
 }
 .topbar__search {
+  flex: none;
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -126,4 +138,27 @@
 .topbar__settings {
   flex: none;
   margin-left: -8px;
+}
+.topbar > :is(.bell, .menu-anchor, .topbar__drawer) {
+  flex: none;
+}
+@container app-header (max-width: 1080px) {
+  .topbar__meta {
+    display: none;
+  }
+  .topbar__search > :is(span, kbd) {
+    display: none;
+  }
+  .topbar__search {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 8px;
+  }
+}
+@container app-header (max-width: 700px) {
+  .topbar__clan {
+    max-width: 140px;
+    font-size: 13px;
+  }
 }

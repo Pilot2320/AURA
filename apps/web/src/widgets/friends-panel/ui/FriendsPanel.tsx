@@ -3,24 +3,28 @@ import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { useState } from 'react'
 import { friendQueries } from '@/entities/friend'
-import { Avatar, Nick, presenceLabel, presenceOrder, useUserMap } from '@/entities/user'
+import { Avatar, Nick, presenceLabel, presenceOrder, userQueries } from '@/entities/user'
 import { AddFriendForm, FriendActions } from '@/features/friend-actions'
 import { dur, ease } from '@/shared/lib/motion'
-import { Emblem, GlassPanel, Icon, Segmented } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon, LogoLoader, Segmented } from '@/shared/ui'
 import './FriendsPanel.css'
 
 type Tab = 'online' | 'all' | 'requests'
 
 const emptyText: Record<Tab, string> = {
-  online: 'Сейчас никого нет в сети. Самое время позвать друзей в лобби.',
-  all: 'Пока нет друзей. Добавьте игрока по нику — заявка придёт ему сразу.',
+  online: 'Сейчас нет друзей в сети.',
+  all: 'Список друзей пуст. Заявку можно отправить по нику выше.',
   requests: 'Заявок нет.',
 }
 
 /** Друзья: в сети, все, заявки. Добавление по нику и действия прямо в строке. */
 export function FriendsPanel() {
-  const { data: relationships = [] } = useQuery(friendQueries.all())
-  const users = useUserMap()
+  const relationshipsQuery = useQuery(friendQueries.all())
+  const usersQuery = useQuery(userQueries.all())
+  const relationships = relationshipsQuery.data ?? []
+  const users = new Map(usersQuery.data?.map((user) => [user.id, user]))
+  const loading = relationshipsQuery.isPending || usersQuery.isPending
+  const failed = relationshipsQuery.isError || usersQuery.isError
   const [tab, setTab] = useState<Tab>('online')
 
   const friends = relationships.filter((r) => r.status === 'friend')
@@ -40,9 +44,12 @@ export function FriendsPanel() {
   const list = source.toSorted(tab === 'requests' ? (a, b) => a.status.localeCompare(b.status) : byPresence)
 
   const tabs = [
-    { value: 'online', label: `В сети · ${online.length}` },
-    { value: 'all', label: `Все · ${friends.length}` },
-    { value: 'requests', label: `Заявки · ${requests.length}` },
+    {
+      value: 'online',
+      label: `В сети · ${usersQuery.data && relationshipsQuery.data ? online.length : '…'}`,
+    },
+    { value: 'all', label: `Все · ${relationshipsQuery.data ? friends.length : '…'}` },
+    { value: 'requests', label: `Заявки · ${relationshipsQuery.data ? requests.length : '…'}` },
   ] as const
 
   return (
@@ -55,6 +62,23 @@ export function FriendsPanel() {
 
       <div className="friends__body">
         <AddFriendForm />
+
+        {loading && <LogoLoader label="Загрузка друзей" size={72} />}
+        {failed && (
+          <div className="friends__empty" role="alert">
+            <p>Не удалось загрузить список друзей.</p>
+            <Button
+              size="sm"
+              loading={relationshipsQuery.isFetching || usersQuery.isFetching}
+              onClick={() => {
+                void relationshipsQuery.refetch()
+                void usersQuery.refetch()
+              }}
+            >
+              Повторить загрузку
+            </Button>
+          </div>
+        )}
 
         <ul className="friends__list">
           <AnimatePresence initial={false} mode="popLayout">
@@ -95,7 +119,7 @@ export function FriendsPanel() {
           </AnimatePresence>
         </ul>
 
-        {list.length === 0 && (
+        {!loading && !failed && list.length === 0 && (
           <div className="friends__empty">
             <Emblem size={96} className="empty-emblem" />
             <p>{emptyText[tab]}</p>

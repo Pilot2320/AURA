@@ -89,12 +89,14 @@ function ItemEditor({ item, save, busy }: { item?: ShopItem; save: Save; busy: b
         (species && !validShopId(species)) ||
         (sound && !validShopId(sound))
       )
-        throw new Error('Проверьте идентификаторы, название, цену 1–1 000 000 и описание предмета.')
+        throw new Error(
+          'Нужны корректные идентификаторы, название, описание и цена от 1 до 1 000 000 Ауронов.',
+        )
       setError('')
       if (!confirm) return setConfirm(true)
       save(id, value)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Проверьте форму.')
+      setError(e instanceof Error ? e.message : 'В форме есть ошибки.')
     }
   }
   return (
@@ -249,7 +251,7 @@ export function CaseEditor({
     try {
       pool = percentagePool(rows, item?.pool)
     } catch (e) {
-      return setError(e instanceof Error ? e.message : 'Проверьте шансы.')
+      return setError(e instanceof Error ? e.message : 'Шансы заполнены некорректно.')
     }
     const input: AdminCaseInput = {
       expectedRevision: item?.revision ?? 0,
@@ -301,7 +303,7 @@ export function CaseEditor({
           )}
         </SettingsRow>
         <h3>Состав и шансы</h3>
-        <p>Укажи шанс каждого приза в процентах. Сумма должна быть 100%. Чтобы убрать приз, удали строку.</p>
+        <p>Шансы призов задаются в процентах. Общая сумма — 100%. Удаление строки исключит приз из кейса.</p>
         <p role="status">
           Сумма: {Number.isFinite(total) ? total.toLocaleString('ru-RU', { maximumFractionDigits: 6 }) : '—'}%
         </p>
@@ -311,7 +313,7 @@ export function CaseEditor({
               aria-label={`Предмет ${index + 1}`}
               value={r.id}
               options={[
-                { value: '', label: 'Выберите предмет' },
+                { value: '', label: 'Предмет' },
                 ...items
                   .filter((i) => i.enabled || i.id === r.id)
                   .map((i) => ({ value: i.id, label: `${i.name}${i.enabled ? '' : ' · выключен'}` })),
@@ -355,7 +357,7 @@ export function CaseEditor({
         >
           Распределить поровну
         </Button>
-        {!available.length && <p>Сначала создайте и включите хотя бы один предмет.</p>}
+        {!available.length && <p>Для кейса нужен хотя бы один активный предмет.</p>}
       </fieldset>
       {confirm && (
         <div className="manage-confirm">
@@ -779,8 +781,8 @@ export function ShopAdminPage() {
               <h1>Управление недоступно</h1>
               <p>
                 {cap.isError
-                  ? 'Не удалось проверить права. Попробуйте позже.'
-                  : 'У вашего аккаунта нет прав управления магазином.'}
+                  ? 'Не удалось проверить права. Доступна повторная проверка.'
+                  : 'У аккаунта нет прав управления магазином.'}
               </p>
               <Button loading={cap.isFetching} onClick={() => void cap.refetch()}>
                 Проверить доступ

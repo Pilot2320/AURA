@@ -127,6 +127,17 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.shop-filter-tools {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.shop-filter-tools .shop-categories {
+  margin: 0;
+}
+.shop-filter-tools > .btn {
+  justify-self: start;
+}
 .shop-filters > .select {
   flex: 0 1 180px;
   min-width: 140px;
@@ -316,18 +327,28 @@
   line-height: 1.6;
   color: var(--text-sub);
 }
+.shop-main > .shop-note {
+  margin: 12px 0 20px;
+}
 .shop-empty {
   padding: 40px 16px;
   text-align: center;
   color: var(--text-sub);
 }
 .shop-text-button {
-  background: none;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
   color: var(--accent-text);
-  text-decoration: underline;
-  padding: 8px 0;
   font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .shop-footer {
   display: flex;
@@ -344,16 +365,30 @@
   flex-shrink: 0;
 }
 .shop-confirm-price {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
+  display: grid;
+  gap: 10px;
   padding: 16px 0;
   border-top: 1px solid var(--divider);
   margin-top: 18px;
 }
-.shop-confirm-price b {
+.shop-confirm-price > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.shop-confirm-price dt {
+  color: var(--text-sub);
+}
+.shop-confirm-price dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
   color: var(--accent-text);
+}
+.shop-confirm-price [data-shortfall] dd {
+  color: var(--danger-text);
 }
 .shop-slots {
   display: grid;

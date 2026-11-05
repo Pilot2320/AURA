@@ -15,7 +15,7 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
 
   return (
     <GlassPanel as="section" className="clan-preview glass-volume" aria-label="Предпросмотр клана">
-      <span className="caps clan-preview__caption">Так увидят ваш клан</span>
+      <span className="caps clan-preview__caption">Предпросмотр клана</span>
 
       <div className="clan-preview__head">
         {/* Гранёный ромб с тегом — цвета сцены перетекают при выборе */}
@@ -35,7 +35,7 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
         <div className="clan-preview__title">
           <h2 data-empty={!draft.name.trim() || undefined}>{name}</h2>
           <span>
-            {draft.kind === 'clan' ? 'клан' : 'сообщество'} · <b>1 в сети</b> · вы капитан
+            {draft.kind === 'clan' ? 'клан' : 'сообщество'} · <b>1 в сети</b> · капитан
           </span>
         </div>
       </div>
@@ -64,8 +64,8 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
         <div>
           <b>{me && <Nick user={me} />}</b>
           <p>
-            Добро пожаловать в <span className="clan-preview__name">{name}</span>! Знакомьтесь в #общий и
-            заходите в голосовой канал.
+            Добро пожаловать в <span className="clan-preview__name">{name}</span>! Общение — в #общий и
+            голосовом канале.
           </p>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function ClanPreview({ draft }: { draft: GuildDraft }) {
         <span className="clan-preview__rail-icon" style={{ '--c1': c1, '--c2': c2 } as React.CSSProperties}>
           {tag}
         </span>
-        <span>Так клан будет выглядеть в колонке серверов</span>
+        <span>Так клан будет выглядеть в списке кланов</span>
       </div>
     </GlassPanel>
   )

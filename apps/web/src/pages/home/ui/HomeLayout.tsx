@@ -36,7 +36,7 @@ export function HomeLayout() {
         side="left"
         open={open === 'left'}
         onClose={close}
-        label="Серверы и личные сообщения"
+        label="Кланы и личные сообщения"
         className="nav-drawer"
       >
         <ServerRail activeGuildId="home" />

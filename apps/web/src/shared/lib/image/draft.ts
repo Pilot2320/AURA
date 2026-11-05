@@ -18,6 +18,6 @@ export function imageProblem(file: File) {
   if (!IMAGE_TYPES.includes(file.type))
     return { title: 'Нужна картинка', description: 'PNG, JPG, WebP или GIF.' }
   if (file.size > MAX_IMAGE_BYTES)
-    return { title: 'Файл больше 8 МБ', description: 'Выберите картинку поменьше.' }
+    return { title: 'Файл больше 8 МБ', description: 'Максимальный размер изображения — 8 МБ.' }
   return undefined
 }

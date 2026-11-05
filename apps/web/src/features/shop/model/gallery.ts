@@ -16,7 +16,9 @@ export function galleryItems(
   }
 }
 
-export function sameOffer(current: ShopItem | undefined, confirmed: ShopItem) {
+type Offer = Pick<ShopItem, 'id' | 'enabled' | 'revision' | 'price'>
+
+export function sameOffer(current: Offer | undefined, confirmed: Offer) {
   return (
     !!current?.enabled &&
     current.id === confirmed.id &&

@@ -19,7 +19,7 @@ export function JoinTournamentButton({ tournament }: { tournament: Tournament })
         description:
           err instanceof ApiError && err.status === 409
             ? 'Запись на турнир уже закрыта или мест больше нет.'
-            : 'Попробуйте ещё раз.',
+            : 'Можно повторить попытку.',
       })
     },
   })
@@ -31,7 +31,7 @@ export function JoinTournamentButton({ tournament }: { tournament: Tournament })
         onClick={() => toggle.mutate()}
         title="Отменить запись"
       >
-        Вы в сетке · отменить
+        Отменить участие
       </Button>
     )
   }

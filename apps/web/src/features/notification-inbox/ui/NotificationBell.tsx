@@ -11,7 +11,7 @@ import './NotificationBell.css'
 
 const kindLabel: Record<InboxKind, string> = {
   mention: 'Упоминание',
-  reply: 'Ответ вам',
+  reply: 'Ответ на сообщение',
   dm: 'Личное сообщение',
   place: 'Напоминание о плане',
 }
@@ -105,7 +105,7 @@ export function NotificationBell() {
               <div className="bell__empty">
                 <Emblem size={72} className="empty-emblem" />
                 <b>Пока тихо</b>
-                <p>Здесь появятся упоминания, ответы на ваши сообщения и личные сообщения.</p>
+                <p>Упоминания, ответы и личные сообщения появятся здесь.</p>
               </div>
             ) : (
               <>

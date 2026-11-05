@@ -79,7 +79,7 @@ export function ImageCropper({
         data-shape={shape}
         style={{ width, height }}
         role="application"
-        aria-label="Кадр: перетащите картинку, колесо или +/− — приближение, стрелки — сдвиг"
+        aria-label="Обрезка изображения. Перетаскивание и стрелки — положение. Колесо и +/− — масштаб."
         // biome-ignore lint/a11y/noNoninteractiveTabindex: кадр управляется с клавиатуры (стрелки, +/−)
         tabIndex={0}
         onKeyDown={onKeyDown}

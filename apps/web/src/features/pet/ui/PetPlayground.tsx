@@ -38,7 +38,7 @@ export function PetPlayground({
           reaction={pet.reaction}
         />
       </button>
-      <p>Коснись, чтобы погладить. Двойное нажатие — голос.</p>
+      <p>Нажатие — погладить. Двойное нажатие — голос.</p>
       <div className="shop-actions">
         <Button onClick={pet.pet} icon="heart">
           Погладить

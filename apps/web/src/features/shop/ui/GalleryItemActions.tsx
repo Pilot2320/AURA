@@ -82,6 +82,7 @@ export function GalleryItemActions({
         insufficient ||
         !wallet.data ||
         wallet.isError ||
+        wallet.isFetching ||
         unverified ||
         catalog.isFetching ||
         catalog.isError
@@ -112,7 +113,7 @@ export function GalleryItemActions({
     >
       <OperationStatus uid={uid} operation={operation} />
       {storageError && <p role="alert">{storageError}</p>}
-      {checking && <p role="status">Проверяем твой инвентарь…</p>}
+      {checking && <p role="status">Проверка инвентаря…</p>}
       {inventory.isError && (
         <div role="alert">
           <p>Не удалось проверить купленные предметы.</p>
@@ -121,10 +122,10 @@ export function GalleryItemActions({
       )}
       {owned ? (
         <>
-          <p className="gallery-item-actions__status">{worn ? 'Уже надето' : 'Уже в твоём инвентаре'}</p>
+          <p className="gallery-item-actions__status">{worn ? 'Уже надето' : 'Уже в инвентаре'}</p>
           {petHidden && (
             <>
-              <p>Питомец надет, но его показ выключен в твоих настройках.</p>
+              <p>Питомец надет. Показ в интерфейсе выключен.</p>
               <Button
                 disabled={locked}
                 onClick={() =>
@@ -186,14 +187,26 @@ export function GalleryItemActions({
                 «{confirm.item.name}» · {confirm.item.price.toLocaleString('ru-RU')} Ауронов.
               </p>
               <p>
-                {wallet.data
-                  ? `Баланс — ${wallet.data.balance.toLocaleString('ru-RU')} Ауронов.`
-                  : wallet.isError
-                    ? 'Не удалось загрузить баланс.'
-                    : 'Загружаем баланс…'}
+                {wallet.isError
+                  ? 'Не удалось загрузить баланс.'
+                  : wallet.isFetching
+                    ? 'Обновление баланса…'
+                    : wallet.data
+                      ? `Баланс — ${wallet.data.balance.toLocaleString('ru-RU')} Ауронов.`
+                      : 'Загрузка баланса…'}
               </p>
               {wallet.isError && <Button onClick={() => void wallet.refetch()}>Обновить баланс</Button>}
-              {changed && <p role="alert">Товар обновился. Вернись к выбору и проверь актуальную цену.</p>}
+              {wallet.data && !wallet.isError && (
+                <p>
+                  {insufficient ? 'Не хватает' : 'После списания'} —{' '}
+                  {Math.abs(wallet.data.balance - confirm.item.price).toLocaleString('ru-RU')} Ауронов.
+                </p>
+              )}
+              {changed && (
+                <p role="alert">
+                  Товар обновился. Для покупки нужно заново выбрать предмет с актуальной ценой.
+                </p>
+              )}
               {insufficient && (
                 <div role="alert">
                   <p>Недостаточно Ауронов.</p>
@@ -202,7 +215,7 @@ export function GalleryItemActions({
               )}
               {unverified && (
                 <div role="alert">
-                  <p>Для покупки подтверди почту.</p>
+                  <p>Для покупки требуется подтверждение почты.</p>
                   <Button onClick={() => openSettings('account')}>Открыть настройки аккаунта</Button>
                 </div>
               )}
@@ -222,7 +235,12 @@ export function GalleryItemActions({
                 !!changed ||
                 !!insufficient ||
                 (confirm.kind === 'purchase' &&
-                  (!wallet.data || wallet.isError || !!unverified || catalog.isFetching || catalog.isError))
+                  (!wallet.data ||
+                    wallet.isError ||
+                    wallet.isFetching ||
+                    !!unverified ||
+                    catalog.isFetching ||
+                    catalog.isError))
               }
               onClick={submit}
             >

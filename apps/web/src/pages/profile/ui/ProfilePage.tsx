@@ -15,9 +15,10 @@ import {
 } from '@/entities/user'
 import { PublicEquipment } from '@/features/shop'
 import { SteamCard } from '@/features/steam'
+import { ApiError } from '@/shared/api'
 import { safeColor } from '@/shared/lib'
 import { useSettingsNav } from '@/shared/lib/settings'
-import { Button, Emblem, GlassPanel, Icon } from '@/shared/ui'
+import { Button, Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
 import { useScenePreview } from '@/widgets/background-scene'
 import { ServerRail } from '@/widgets/server-rail'
 import './ProfilePage.css'
@@ -31,9 +32,13 @@ const hexRgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i
  */
 export function ProfilePage() {
   const { userId } = useParams({ from: '/_app/u/$userId' })
-  const users = useUserMap([userId])
+  const users = useUserMap()
   const { data: me } = useQuery(userQueries.me())
-  const user = me?.id === userId ? me : users.get(userId)
+  const profileQuery = useQuery({
+    ...userQueries.one(userId),
+    enabled: !users.has(userId) && me?.id !== userId,
+  })
+  const user = me?.id === userId ? me : (users.get(userId) ?? profileQuery.data)
   const look = useLook(user)
   const setScene = useScenePreview((s) => s.set)
   const settings = useSettingsNav()
@@ -49,9 +54,22 @@ export function ProfilePage() {
       <div className="profile">
         <ServerRail activeGuildId="" />
         <GlassPanel as="main" variant="dense" className="profile__main profile__empty">
-          <Emblem size={110} className="empty-emblem" />
-          <b>Игрок не найден</b>
-          <p>Профиль виден, если у вас общий клан, переписка или вы друзья.</p>
+          {profileQuery.isPending ? (
+            <LogoLoader label="Загрузка профиля" size={110} />
+          ) : (
+            <>
+              <Emblem size={110} className="empty-emblem" />
+              <b>Не удалось открыть профиль</b>
+              <p role="alert">
+                {profileQuery.error instanceof ApiError && [403, 404].includes(profileQuery.error.status)
+                  ? 'Игрок не найден или профиль недоступен этому аккаунту.'
+                  : 'Данные профиля сейчас недоступны.'}
+              </p>
+              <Button loading={profileQuery.isFetching} onClick={() => void profileQuery.refetch()}>
+                Повторить загрузку
+              </Button>
+            </>
+          )}
         </GlassPanel>
       </div>
     )
@@ -126,7 +144,7 @@ export function ProfilePage() {
             <p>
               {user.bio ||
                 (self
-                  ? 'Расскажите о себе в настройках → «Данные профиля».'
+                  ? 'Описание добавляется в настройках «Данные профиля».'
                   : 'Игрок пока ничего о себе не рассказал.')}
             </p>
           </section>

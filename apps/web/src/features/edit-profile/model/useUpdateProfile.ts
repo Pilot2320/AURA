@@ -11,7 +11,7 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: async (body: UpdateProfileRequest) => {
       if (!accountId || useSession.getState().user?.id !== accountId)
-        throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+        throw new ApiError(401, 'Аккаунт изменился. Нужно заново открыть настройки.', 'account_changed')
       const saved = await http<User>('/users/me', { method: 'PATCH', body: JSON.stringify(body) })
       if (saved.id !== accountId)
         throw new ApiError(502, 'Не удалось проверить сохранённый профиль.', 'invalid_profile')

@@ -15,7 +15,7 @@ const modes = [
   { value: 'register', label: 'Регистрация' },
 ] as const
 
-const features = ['Голосовые лобби с живым HUD', 'Своя сцена у каждого клана', 'Вход с кодом из письма']
+const features = ['Голосовые каналы и звонки', 'Своя сцена у каждого клана', 'Вход с кодом из письма']
 
 /** Смена формы: уезжает в сторону переключения, поля новой формы появляются каскадом */
 const formSwap: Variants = {
@@ -148,7 +148,7 @@ export function AuthPage() {
             <GlassPanel
               as="section"
               className="auth__card glass-volume"
-              aria-label="Вход в AURA"
+              aria-label={mode === 'login' ? 'Вход в AURA' : 'Регистрация в AURA'}
               glass={{ frostVar: '--glass-frost-card', refraction: 110, bezel: 40 }}
             >
               {/* Пока ждём код из письма, шапка и переключатель сворачиваются */}
@@ -171,13 +171,13 @@ export function AuthPage() {
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: dur.fast }}
                       >
-                        {mode === 'login' ? 'С возвращением' : 'Новый игрок'}
+                        {mode === 'login' ? 'Вход в AURA' : 'Регистрация'}
                       </motion.h1>
                     </AnimatePresence>
                     <p className="auth__subtitle">
                       {mode === 'login'
-                        ? 'Клан ждёт. Войдите, чтобы продолжить.'
-                        : 'Аккаунт за минуту — и сразу в лобби.'}
+                        ? 'Почта и пароль аккаунта AURA.'
+                        : 'Один аккаунт для чатов, звонков и кланов.'}
                     </p>
                     <Segmented
                       label="Вход или регистрация"

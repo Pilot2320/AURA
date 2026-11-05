@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { Icon } from '@/shared/ui'
 import './ShopNavigation.css'
 
 type Section = 'catalog' | 'cases' | 'inventory' | 'appearance' | 'pets'
@@ -23,10 +24,12 @@ export function ShopNavigation({ active, manageShop = false }: { active: Section
         </Link>
       </nav>
       <details className="shop-navigation__galleries" open={gallery || undefined}>
-        <summary>Галереи и примерка</summary>
-        <p>
-          Рассмотри рисунки и движения. Купить доступный образ или надеть свой можно прямо в окне просмотра.
-        </p>
+        <summary>
+          <Icon name="grid" size={16} />
+          <span>Галереи и примерка</span>
+          <Icon name="chevronDown" size={16} />
+        </summary>
+        <p>В просмотре доступны анимации, примерка, покупка и надевание предметов.</p>
         <nav aria-label="Галереи предпросмотра">
           <Link to="/shop/appearance" aria-current={active === 'appearance' ? 'page' : undefined}>
             Темы, рамки и аватары

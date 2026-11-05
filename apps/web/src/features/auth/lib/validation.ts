@@ -8,12 +8,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateEmail(value: string): string | undefined {
   const v = value.trim()
-  if (!v) return 'Введите почту'
+  if (!v) return 'Нужна почта'
   if (!EMAIL.test(v)) return 'Похоже, в почте опечатка'
 }
 
 export function validatePassword(value: string, { signup = false } = {}): string | undefined {
-  if (!value) return 'Введите пароль'
+  if (!value) return 'Нужен пароль'
   if (signup && value.length < 8) return 'Минимум 8 символов'
 }
 

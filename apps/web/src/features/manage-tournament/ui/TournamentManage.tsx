@@ -72,7 +72,7 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
     toast({
       tone: 'error',
       title,
-      description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+      description: err instanceof ApiError ? err.message : 'Можно повторить попытку.',
     })
 
   const cancel = useMutation({
@@ -82,7 +82,7 @@ export function TournamentManage({ tournament, live }: { tournament: Tournament;
   })
   const finish = useMutation({
     mutationFn: () => {
-      if (monetary && !recipient) throw new Error('Выберите получателя приза.')
+      if (monetary && !recipient) throw new Error('Нужен получатель приза.')
       return finishTournament(tournament.id, winner.trim() || undefined, monetary ? recipient?.id : undefined)
     },
     onSuccess: () =>

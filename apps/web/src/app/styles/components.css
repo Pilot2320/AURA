@@ -72,9 +72,8 @@
   align-items: center;
   justify-content: center;
   color: var(--blade-hi);
-  font: 800 13px / 1.35 var(--font);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px / 1.4 var(--font);
+  letter-spacing: 0.01em;
   white-space: normal;
   min-width: 0;
   max-width: 100%;
@@ -922,6 +921,12 @@
   /* Поле может сжиматься в узкой колонке сетки (тег клана, ник рядом с кнопкой) */
   min-width: 0;
 }
+.field__label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
 .field__box {
   display: flex;
   align-items: center;
@@ -1092,27 +1097,25 @@ textarea.input {
 }
 .segmented__item {
   position: relative;
+  min-width: 0;
+  min-height: 44px;
   padding: 9px 12px;
   border-radius: calc(var(--radius-control) - 4px);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--text-sub);
   transition: color var(--dur-fast) ease;
 }
 .segmented__item[aria-selected="true"] {
-  color: #fff;
+  color: var(--accent-text);
 }
 .segmented__thumb {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* Выпуклая плашка: светлее сверху, блик по верхней кромке, тень вниз */
-  background: linear-gradient(180deg, var(--accent-hi), var(--accent) 55%, #7848f2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 4px 12px rgb(var(--accent-rgb) / 0.4),
-    0 1px 2px rgba(0, 0, 0, 0.3);
+  background: rgb(var(--accent-rgb) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.35);
 }
 .segmented__label {
   position: relative;
@@ -1616,10 +1619,10 @@ textarea.input {
   gap: 4px;
 }
 .sgroup__title {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: var(--text-sub);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
 }
 .sgroup__desc {
   font-size: 13px;
@@ -2037,4 +2040,20 @@ textarea.input {
 }
 [data-no-card] .avatar[data-card-user] {
   cursor: inherit;
+}
+.equipment-pack-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
 }

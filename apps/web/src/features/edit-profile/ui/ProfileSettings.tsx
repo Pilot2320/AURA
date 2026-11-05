@@ -131,7 +131,7 @@ export function ProfileSettings({ me }: { me: User }) {
       const body: UpdateProfileRequest = {}
       const upload = async (img: ImageDraft) => {
         if (useSession.getState().user?.id !== me.id)
-          throw new ApiError(401, 'Аккаунт изменился. Открой настройки нужного аккаунта.', 'account_changed')
+          throw new ApiError(401, 'Аккаунт изменился. Нужно заново открыть настройки.', 'account_changed')
         return img === undefined ? undefined : 'remove' in img ? null : (await uploadMedia(img.file)).fileId
       }
       const avatarFileId = await upload(draft.avatar)
@@ -144,22 +144,22 @@ export function ProfileSettings({ me }: { me: User }) {
     },
     onSuccess: (missing) => {
       if (missing.length === 0) {
-        toast({ tone: 'success', title: 'Внешность сохранена', description: 'Так вас теперь видят все.' })
+        toast({ tone: 'success', title: 'Внешность сохранена', description: 'Изменения доступны в профиле.' })
         resetDraft()
         return
       }
       // Сервис принял запрос, но этих полей пока не хранит — черновик не теряем
       toast({
         tone: 'error',
-        title: `Сервер пока не сохраняет: ${missing.join(', ')}`,
-        description: 'Сохранение заработает с обновлением сервера.',
+        title: `Не сохранено — ${missing.join(', ')}`,
+        description: 'Изменения остаются в форме. Доступно повторное сохранение.',
       })
     },
     onError: (err) =>
       toast({
         tone: 'error',
         title: 'Не удалось сохранить',
-        description: err instanceof ApiError ? err.message : 'Попробуйте ещё раз.',
+        description: err instanceof ApiError ? err.message : 'Можно повторить попытку.',
       }),
   })
   useSettingsDraft('Ник игрока', changed, operation.isPending || pending?.action.kind === 'nickname')
@@ -168,7 +168,7 @@ export function ProfileSettings({ me }: { me: User }) {
   return (
     <div className="profile-set">
       <fieldset className="profile-set__form" disabled={saveLook.isPending}>
-        <SettingsGroup title="Ник" description="Под ним вас видят в чате, в лобби и в списке друзей.">
+        <SettingsGroup title="Ник" description="Имя в чате, голосовых каналах и списке друзей.">
           <SettingsRow label="Ник игрока" stack>
             <p>
               Смена ника — {wallet.data?.nicknamePrice ?? '…'} Ауронов. Баланс: {wallet.data?.balance ?? '…'}.
@@ -245,7 +245,10 @@ export function ProfileSettings({ me }: { me: User }) {
               onRemove={() => removeImage('avatar')}
             />
           </SettingsRow>
-          <SettingsRow label="Баннер" description="Шапка вашей карточки. Нет баннера — грани в ваш цвет.">
+          <SettingsRow
+            label="Баннер"
+            description="Шапка карточки игрока. Без баннера используется цвет профиля."
+          >
             <span
               className="profile-set__banner-thumb"
               style={
@@ -285,7 +288,7 @@ export function ProfileSettings({ me }: { me: User }) {
         <SettingsGroup title="О себе">
           <SettingsRow
             label="Пара строк в карточке"
-            description="Мейн, роль в команде, в какое время играете."
+            description="Основная игра, роль в команде и удобное время."
             stack
           >
             <textarea
@@ -316,8 +319,8 @@ export function ProfileSettings({ me }: { me: User }) {
         </div>
       </fieldset>
 
-      <aside className="profile-set__preview" aria-label="Так вас видят другие">
-        <p className="profile-set__caption caps">Так вас видят</p>
+      <aside className="profile-set__preview" aria-label="Предпросмотр профиля">
+        <p className="profile-set__caption caps">Предпросмотр профиля</p>
         <PlayerCardView user={preview} />
       </aside>
       <CropDialog
