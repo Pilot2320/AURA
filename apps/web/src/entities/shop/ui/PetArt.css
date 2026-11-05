@@ -15,13 +15,13 @@
   transform-origin: 16px 33px;
 }
 .pet-art[data-animate] .pet-art__body {
-  animation: pet-idle 6s steps(2, end) infinite;
+  animation: pet-idle 6s ease-in-out infinite;
 }
 .pet-art[data-animate][data-mood="pet"] .pet-art__body {
-  animation: pet-nuzzle 650ms steps(2, end);
+  animation: pet-nuzzle 650ms ease-in-out;
 }
 .pet-art[data-animate][data-mood="voice"] .pet-art__body {
-  animation: pet-chirp 450ms steps(2, end);
+  animation: pet-chirp 450ms ease-in-out;
 }
 .pet-art__eyes {
   transition: none;

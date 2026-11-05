@@ -14,6 +14,7 @@ export function PetVisual({
   mood = 'idle',
   reaction = 0,
   eyesRef,
+  grounded = false,
 }: {
   definition: ItemDefinition
   species: PetSpecies | 'custom'
@@ -22,13 +23,22 @@ export function PetVisual({
   mood?: PetMood
   reaction?: number
   eyesRef?: Ref<SVGGElement>
+  grounded?: boolean
 }) {
   if (definition.renderer_key === 'pet-pixel-v1')
-    return <PixelPetArt definition={definition} animate={animate} mood={mood} />
+    return <PixelPetArt definition={definition} animate={animate} mood={mood} grounded={grounded} />
   const skin = collectionFromDefinition(definition)
   if (skin)
-    return animate ? (
-      <CollectionPetArt key={skin.id} skin={skin} mood={mood} reaction={reaction} eyesRef={eyesRef} />
+    return animate || grounded ? (
+      <CollectionPetArt
+        key={skin.id}
+        skin={skin}
+        mood={mood}
+        reaction={reaction}
+        eyesRef={eyesRef}
+        grounded={grounded}
+        animate={animate}
+      />
     ) : (
       <img
         className="pet-art collection-pet-art"

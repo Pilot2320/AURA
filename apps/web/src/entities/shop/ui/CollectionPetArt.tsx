@@ -35,11 +35,15 @@ export function CollectionPetArt({
   mood = 'idle',
   reaction = 0,
   eyesRef,
+  grounded = false,
+  animate = true,
 }: {
   skin: CollectionSkin
   mood?: PetMood
   reaction?: number
   eyesRef?: Ref<SVGGElement>
+  grounded?: boolean
+  animate?: boolean
 }) {
   const id = skin.id
   const query = useQuery({
@@ -60,26 +64,45 @@ export function CollectionPetArt({
   const frame = useRef(0)
   const [action, setAction] = useState<CollectionAction | null>(null)
   const data = query.data
-  const currentReaction = useRef(reaction)
-  currentReaction.current = reaction
+  const request = useRef({ mood, reaction })
+  request.current = { mood, reaction }
+  const pose = useRef([0, 0, 1, 1, 0, 0, 0, 0, 0, 0])
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
   useEffect(() => {
-    if (!data || mood === 'idle') return
-    const next: CollectionAction = mood === 'jump' || mood === 'land' ? mood : 'pet'
+    const requested = request.current.mood
+    const reset = () => {
+      for (const node of Object.values(groups.current)) node?.removeAttribute('transform')
+      pose.current = [0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
+      setAction(null)
+    }
+    if (!animate || !data || requested === 'idle' || request.current.reaction !== reaction) {
+      reset()
+      return
+    }
+    const next: CollectionAction = requested === 'jump' || requested === 'land' ? requested : 'pet'
     const motion = data.motion.actions[next],
       rig = data.rig
     cancelAnimationFrame(frame.current)
     setAction(next)
     const start = performance.now()
-    const put = (name: string, transform: string) =>
-      groups.current[name]?.setAttribute('transform', transform)
+    const startingPose = pose.current
+    const put = (name: string, transform: string) => {
+      const node = groups.current[name]
+      if (node?.getAttribute('transform') !== transform) node?.setAttribute('transform', transform)
+    }
     const turn = (name: string, angle: number, pivot: number[]) =>
       put(name, `rotate(${angle} ${pivot[0]} ${pivot[1]})`)
     const tick = (now: number) => {
-      if (currentReaction.current !== reaction) return
       const time = Math.min((now - start) / 1000, motion.duration)
+      const sampled = poseAt(motion.keyframes, time)
+      const blend = Math.min(1, time / 0.14)
+      const easedBlend = blend * blend * (3 - 2 * blend)
+      pose.current = sampled.map(
+        (value, index) =>
+          (startingPose[index] ?? value) + (value - (startingPose[index] ?? value)) * easedBlend,
+      )
       const [x = 0, y = 0, sx = 1, sy = 1, roll = 0, head = 0, earL = 0, earR = 0, tail = 0, wing = 0] =
-        poseAt(motion.keyframes, time)
+        pose.current
       put('mover', `translate(${x} ${y}) rotate(${roll} 80 104)`)
       put('squash', `scale(${sx} ${sy})`)
       turn('head', head, rig.headPivot)
@@ -100,14 +123,18 @@ export function CollectionPetArt({
       })
       if (time < motion.duration) frame.current = requestAnimationFrame(tick)
       else {
-        for (const n of Object.values(groups.current)) n?.removeAttribute('transform')
-        setAction(null)
+        reset()
       }
     }
     frame.current = requestAnimationFrame(tick)
-  }, [data, mood, reaction])
+    return () => {
+      cancelAnimationFrame(frame.current)
+    }
+  }, [data, animate, reaction])
   if (!data)
-    return (
+    return grounded && !query.isError ? (
+      <span className="pet-art" aria-hidden="true" />
+    ) : (
       <img
         className="pet-art collection-pet-art"
         data-species={skin.species}
@@ -124,7 +151,8 @@ export function CollectionPetArt({
   return (
     <svg
       className="pet-art collection-pet-art"
-      viewBox="0 0 160 130"
+      viewBox={grounded ? '0 0 160 104' : '0 0 160 130'}
+      preserveAspectRatio={grounded ? 'xMidYMax meet' : undefined}
       aria-hidden="true"
       data-collection-skin={id}
       data-species={skin.species}

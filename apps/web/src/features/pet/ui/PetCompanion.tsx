@@ -4,10 +4,13 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { useSession } from '@/entities/session'
 import { knownRenderer, PetVisual, shopQueries } from '@/entities/shop'
 import { toast } from '@/shared/ui'
+import { petTransform } from '../model/travel'
 import { usePetAttention } from '../model/usePetAttention'
 import { usePetEnvironment } from '../model/usePetEnvironment'
 import { usePetInteraction } from '../model/usePetInteraction'
 import { usePetPlacement } from '../model/usePetPlacement'
+import { usePetRoaming } from '../model/usePetRoaming'
+import { usePetTravel } from '../model/usePetTravel'
 import './pet.css'
 
 export function PetCompanion() {
@@ -22,9 +25,11 @@ function FloatingPet({ item }: { item: EquippedItem }) {
   const active = usePetEnvironment()
   const place = usePetPlacement(active)
   const pet = usePetInteraction(item, active)
+  const travel = usePetTravel(place, active, pet.animate && !place.compact)
+  usePetRoaming(place, active && !!place.point && pet.animate && !place.compact, pet.mood)
   const button = useRef<HTMLButtonElement>(null)
   const attention = usePetAttention(
-    active && !!place.point && pet.animate && !place.compact,
+    active && !!place.point && pet.animate && !place.compact && !travel.moving,
     button,
     pet.eyesRef,
   )
@@ -41,7 +46,7 @@ function FloatingPet({ item }: { item: EquippedItem }) {
     }
   }, [active, place.dragging])
   const pointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || !place.point) return
+    if (event.button !== 0 || !event.isPrimary || !place.point) return
     drag.current = { startX: event.clientX, startY: event.clientY, ...place.point, moved: false }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -69,12 +74,14 @@ function FloatingPet({ item }: { item: EquippedItem }) {
   if (!active || !place.point || !pet.renderer?.species) return null
   return (
     <aside
+      ref={travel.ref}
       className="pet-companion"
       data-pet-companion
       data-collapsed={place.compact}
       data-size={place.small ? 'small' : 'large'}
+      data-travelling={travel.moving || undefined}
       aria-label={`Питомец: ${item.name}`}
-      style={{ left: place.point.x, top: place.point.y }}
+      style={{ transform: petTransform(place.point) }}
     >
       <button
         ref={button}
@@ -115,8 +122,9 @@ function FloatingPet({ item }: { item: EquippedItem }) {
             definition={item.definition}
             species={pet.renderer.species}
             rarity={item.rarity}
-            mood={pet.mood}
-            animate={pet.animate && !place.compact}
+            mood={travel.moving ? 'idle' : pet.mood}
+            animate={pet.animate && !place.compact && !travel.moving}
+            grounded
             eyesRef={pet.eyesRef}
             reaction={pet.reaction}
           />

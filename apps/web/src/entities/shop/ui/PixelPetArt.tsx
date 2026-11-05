@@ -12,10 +12,12 @@ export function PixelPetArt({
   definition,
   animate,
   mood,
+  grounded = false,
 }: {
   definition: ItemDefinition
   animate: boolean
   mood: PetMood
+  grounded?: boolean
 }) {
   const resource = pixelResources(definition)
   const mode = useAppearance((s) => s.motion)
@@ -23,13 +25,13 @@ export function PixelPetArt({
   const visible = usePageVisible()
   const element = useRef<HTMLSpanElement>(null)
   const allowed = animate && mode !== 'reduced' && !(mode === 'system' && reduced)
-  const inView = useElementVisible(element, allowed)
+  const inView = useElementVisible(element, allowed || grounded)
   const playing = allowed && visible && inView
   const canvas = useRef<HTMLCanvasElement>(null)
   const [painted, setPainted] = useState(false)
   const project = useQuery({
     queryKey: ['pet-publication', resource?.project],
-    enabled: !!resource && playing,
+    enabled: !!resource && visible && inView && (allowed || grounded),
     staleTime: Infinity,
     gcTime: 60_000,
     retry: false,
@@ -42,6 +44,9 @@ export function PixelPetArt({
       return validateProject(JSON.parse(text))
     },
   })
+  const groundRow =
+    project.data?.animations.idle[0]?.grid.findLastIndex((row) => row.some((color) => color !== null)) ?? 35
+  const groundOffset = grounded && groundRow >= 0 ? ((35 - groundRow) / 36) * 100 : 0
   useEffect(() => {
     setPainted(false)
     const p = project.data,
@@ -75,7 +80,14 @@ export function PixelPetArt({
     <span
       ref={element}
       className="pixel-pet-art"
-      style={{ position: 'relative', display: 'block', width: '100%', height: '100%' }}
+      style={{
+        position: 'relative',
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        translate: `0 ${groundOffset}%`,
+        visibility: grounded && !project.data && !project.isError ? 'hidden' : undefined,
+      }}
     >
       <img
         className="pet-art"

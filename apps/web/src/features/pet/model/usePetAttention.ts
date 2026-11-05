@@ -28,12 +28,12 @@ export function usePetAttention(
         frame = 0
         const box = animal.current?.getBoundingClientRect()
         if (!box || !pointer || animal.current?.dataset.mood !== 'idle') return
-        const x = Math.round(Math.max(-1, Math.min(1, (pointer.x - box.x - box.width / 2) / 140)))
-        const y = Math.round(Math.max(-1, Math.min(1, (pointer.y - box.y - box.height / 2) / 140)))
+        const x = Math.max(-1, Math.min(1, (pointer.x - box.x - box.width / 2) / 180)).toFixed(2)
+        const y = Math.max(-1, Math.min(1, (pointer.y - box.y - box.height / 2) / 180)).toFixed(2)
         const transform = `translate(${x} ${y})`
         if (eyes.current?.getAttribute('transform') !== transform)
           eyes.current?.setAttribute('transform', transform)
-        node.style.translate = `${x}px ${y}px`
+        node.style.translate = `${x}px calc(var(--pet-ground-gap, 0px) + ${y}px)`
         node.dataset.looking = 'true'
         clearTimeout(idleTimer)
         idleTimer = setTimeout(relax, 1400)
@@ -43,7 +43,7 @@ export function usePetAttention(
       if (!delta || animal.current?.dataset.mood !== 'idle') return
       node.dataset.scrollDirection = delta > 0 ? 'down' : 'up'
       clearTimeout(scrollTimer)
-      scrollTimer = setTimeout(() => node.removeAttribute('data-scroll-direction'), 450)
+      scrollTimer = setTimeout(() => node.removeAttribute('data-scroll-direction'), 560)
     }
     const wheel = (event: WheelEvent) => {
       if (!event.ctrlKey) reactToScroll(event.deltaY)
