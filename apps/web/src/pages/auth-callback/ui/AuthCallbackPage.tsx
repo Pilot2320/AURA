@@ -45,7 +45,7 @@ export function AuthCallbackPage() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={spring.soft}
         >
-          <GlassPanel as="section" corners className="oauth-cb__card glass-volume" aria-live="polite">
+          <GlassPanel as="section" className="oauth-cb__card glass-volume" aria-live="polite">
             {failed ? (
               <>
                 <i className="oauth-cb__mark oauth-cb__mark--error" aria-hidden="true" />

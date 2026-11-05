@@ -209,9 +209,6 @@
     grid-template-rows: auto minmax(0, 1fr);
     border-radius: 0;
   }
-  .sheet__card.hud-corners::after {
-    display: none;
-  }
   .sheet__nav {
     gap: 12px;
     padding: max(16px, env(safe-area-inset-top)) 12px 10px;

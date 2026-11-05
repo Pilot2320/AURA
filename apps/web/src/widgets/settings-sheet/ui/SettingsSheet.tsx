@@ -96,7 +96,7 @@ export function SettingsSheet<T extends string>({
         exit={{ opacity: 0, y: 16, scale: 0.98, transition: { duration: dur.base, ease: ease.out } }}
       >
         {/* Без преломления: окно плотное, а карта преломления под 1040×760 и пересчёт размытия при появлении тормозили */}
-        <GlassPanel corners className="sheet__card glass-volume" glass={{ refraction: 0 }}>
+        <GlassPanel className="sheet__card glass-volume" glass={{ refraction: 0 }}>
           <nav className="sheet__nav" aria-label="Разделы настроек">
             <header className="sheet__head">
               {badge}

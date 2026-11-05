@@ -53,7 +53,7 @@ export function KitPage() {
         >
           {concepts.map(({ id, title, text, Button }) => (
             <motion.div key={id} variants={fadeUp}>
-              <GlassPanel as="section" corners className="kit__card glass-volume">
+              <GlassPanel as="section" className="kit__card glass-volume">
                 <div className="kit__title">
                   <span className="kit__letter">{id}</span>
                   <h2>{title}</h2>

@@ -42,7 +42,7 @@ export function TopBar({ guildId, channelId }: { guildId: string; channelId: str
   const online = members.filter((u) => u.presence !== 'offline').length
 
   return (
-    <GlassPanel as="header" corners className="topbar">
+    <GlassPanel as="header" className="topbar">
       <DrawerToggle side="left" />
       {/* key: при смене сервера название клана въезжает заново */}
       <motion.span

@@ -19,7 +19,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
   if (!t) {
     if (!manager) return null
     return (
-      <GlassPanel as="section" corners className="tile tour tour--empty">
+      <GlassPanel as="section" className="tile tour tour--empty">
         <div className="tile__head">
           <span className="caps">Турнир</span>
         </div>
@@ -39,7 +39,7 @@ export function TournamentTile({ guildId }: { guildId: string }) {
     minute: '2-digit',
   })
   return (
-    <GlassPanel as="section" corners className="tile tour" data-live={live || undefined}>
+    <GlassPanel as="section" className="tile tour" data-live={live || undefined}>
       <div className="tile__head">
         <span className="caps tour__title">{t.title}</span>
         <span className="tile__muted">

@@ -72,7 +72,6 @@ export function InvitePage() {
         >
           <GlassPanel
             as="section"
-            corners
             className="invite__card glass-volume"
             aria-label="Приглашение в клан"
             aria-busy={isPending || undefined}

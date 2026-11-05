@@ -23,7 +23,7 @@ export function VoiceChannelsTile({ guildId }: { guildId: string }) {
   const total = rooms.reduce((n, r) => n + r.participantIds.length, 0)
 
   return (
-    <GlassPanel as="section" corners className="tile vtiles">
+    <GlassPanel as="section" className="tile vtiles">
       <div className="tile__head">
         <span className="caps">Голосовые каналы</span>
         {total > 0 && <span className="tile__muted">{total} в голосе</span>}

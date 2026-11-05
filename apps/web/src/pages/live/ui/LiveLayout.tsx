@@ -19,7 +19,7 @@ export function LiveLayout() {
   return (
     <div className="livehub" {...swipe}>
       <ServerRail activeGuildId="live" />
-      <GlassPanel as="header" corners className="topbar livehub__bar">
+      <GlassPanel as="header" className="topbar livehub__bar">
         <DrawerToggle side="left" />
         <span className="topbar__clan">Эфиры</span>
         <span className="topbar__meta">трансляции игроков AURA</span>

@@ -54,7 +54,7 @@ export function NowPlaying() {
     .toSorted((a, b) => presenceOrder.indexOf(a.presence) - presenceOrder.indexOf(b.presence))
 
   return (
-    <GlassPanel as="aside" corners className="now" aria-label="Сейчас играют">
+    <GlassPanel as="aside" className="now" aria-label="Сейчас играют">
       <FollowingStreams />
       <div className="now__head">
         <span className="caps">Сейчас играют</span>

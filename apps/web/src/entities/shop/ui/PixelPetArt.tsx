@@ -2,9 +2,9 @@ import type { ItemDefinition } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance-settings/model'
-import { usePageVisible } from '@/features/pet/model/usePetEnvironment'
 import { validateProject } from '@/shared/lib/petProject'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
+import { useElementVisible, usePageVisible } from '@/shared/lib/useVisibility'
 import { pixelResources } from '../lib/pixelResources'
 import type { PetMood } from './PetArt'
 
@@ -21,7 +21,10 @@ export function PixelPetArt({
   const mode = useAppearance((s) => s.motion)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const visible = usePageVisible()
-  const playing = animate && visible && mode !== 'reduced' && !(mode === 'system' && reduced)
+  const element = useRef<HTMLSpanElement>(null)
+  const allowed = animate && mode !== 'reduced' && !(mode === 'system' && reduced)
+  const inView = useElementVisible(element, allowed)
+  const playing = allowed && visible && inView
   const canvas = useRef<HTMLCanvasElement>(null)
   const [painted, setPainted] = useState(false)
   const project = useQuery({
@@ -70,6 +73,7 @@ export function PixelPetArt({
   if (!resource) return <span role="status">Рисунок недоступен</span>
   return (
     <span
+      ref={element}
       className="pixel-pet-art"
       style={{ position: 'relative', display: 'block', width: '100%', height: '100%' }}
     >
