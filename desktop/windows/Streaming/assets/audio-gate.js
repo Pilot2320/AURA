@@ -6,9 +6,13 @@ class AuraNoiseGate extends AudioWorkletProcessor {
   envelope = 0
   gain = 1
   hold = 0
-  release = Math.exp(-1 / (sampleRate * .06))
-  opening = 1 - Math.exp(-1 / (sampleRate * .007))
-  closing = 1 - Math.exp(-1 / (sampleRate * .12))
+  constructor(rate = sampleRate) {
+    super()
+    this.rate = Number.isFinite(rate) ? rate : sampleRate
+    this.release = Math.exp(-1 / (this.rate * .06))
+    this.opening = 1 - Math.exp(-1 / (this.rate * .007))
+    this.closing = 1 - Math.exp(-1 / (this.rate * .12))
+  }
 
   process(inputs, outputs, parameters) {
     const input = inputs[0]
@@ -20,7 +24,7 @@ class AuraNoiseGate extends AudioWorkletProcessor {
       let peak = 0
       for (const channel of input) peak = Math.max(peak, Math.abs(channel[i]))
       this.envelope = Math.max(peak, this.envelope * this.release)
-      if (this.envelope >= threshold) this.hold = .09 * sampleRate
+      if (this.envelope >= threshold) this.hold = .09 * this.rate
       else this.hold = Math.max(0, this.hold - 1)
       const open = db <= -60 || this.hold > 0
       this.gain += ((open ? 1 : .035) - this.gain) * (open ? this.opening : this.closing)
@@ -41,8 +45,12 @@ class AuraNoiseReducer extends AudioWorkletProcessor {
     ]
   }
 
-  lowStep = 1 - Math.exp(-2 * Math.PI * 170 / sampleRate)
-  highStep = 1 - Math.exp(-2 * Math.PI * 3400 / sampleRate)
+  constructor(rate = sampleRate) {
+    super()
+    const hz = Number.isFinite(rate) ? rate : sampleRate
+    this.lowStep = 1 - Math.exp(-2 * Math.PI * 170 / hz)
+    this.highStep = 1 - Math.exp(-2 * Math.PI * 3400 / hz)
+  }
   floor = new Float64Array(3)
   gains = [1, 1, 1]
   power = new Float64Array(3)

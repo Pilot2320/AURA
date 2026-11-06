@@ -23,6 +23,17 @@
     const ctx = canvas.getContext('2d', { alpha: false })
     const track = canvas.captureStream(0).getVideoTracks()[0]
     const consumers = new Set()
+    const nativeFrame = window.__AURA_CAMERA_RENDERER ? document.createElement('canvas') : null
+    const nativeContext = nativeFrame?.getContext('2d', { alpha: false })
+    const bitmapFromVideo = (width, height) => {
+      if (!nativeContext) return createImageBitmap(video, { resizeWidth: width, resizeHeight: height })
+      if (nativeFrame.width !== width || nativeFrame.height !== height) {
+        nativeFrame.width = width
+        nativeFrame.height = height
+      }
+      nativeContext.drawImage(video, 0, 0, width, height)
+      return createImageBitmap(nativeFrame)
+    }
     let options
     let imageUrl
     let worker
@@ -124,7 +135,7 @@
       if (!ready) return
       pending = true
       const current = worker
-      createImageBitmap(video, { resizeWidth: w, resizeHeight: h }).then(bitmap => {
+      bitmapFromVideo(w, h).then(bitmap => {
         if (worker !== current || closed) return bitmap.close()
         try {
           current.postMessage({ frame: bitmap, timestamp: now }, [bitmap])
@@ -162,12 +173,14 @@
       state('loading')
       let current
       try {
-        current = worker = new Worker(new URL('/__aura_streaming_v2/worker.js', location.origin))
+        current = worker = window.__AURA_CAMERA_RENDERER?.() ??
+          new Worker(new URL('/__aura_streaming_v2/worker.js', location.origin))
         current.onerror = () => { if (worker === current) failure() }
         current.onmessage = ({ data }) => {
           if (worker !== current || closed) return data.result?.close()
           clearTimeout(deadline)
           if (data.failed) return failure()
+          if (data.skipped) { pending = false; return }
           if (data.ready) {
             current.postMessage({ capture: options.capture })
             ready = true

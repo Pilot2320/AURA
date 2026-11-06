@@ -5,7 +5,13 @@
   const effects = window.__AURA_EFFECTS
   const html = window.__AURA_STUDIO_MARKUP
   delete window.__AURA_STUDIO_MARKUP
-  const notify = (method, params = {}) => window.chrome.webview.postMessage({ method, params })
+  const notify = (method, params = {}) => {
+    if (window.__AURA_DESKTOP_BOOT?.platform === 'mac')
+      window.auraDesktop?.invoke(method, params).catch(() => {})
+    else window.chrome.webview.postMessage({ method, params })
+  }
+  const local = window.__AURA_STUDIO_ASSETS
+  delete window.__AURA_STUDIO_ASSETS
   const defaults = { compressor: true, highPass: 80, bass: 0, mid: 0, midFrequency: 1500, treble: 0,
     threshold: -22, ratio: 3, attack: 12, release: 180, gain: 0, inputGain: 0, gate: -60, noiseReduction: 0, noiseFocus: 0 }
   const noiseProfiles = {
@@ -160,9 +166,12 @@
     if (catalog || loadingCatalog) return
     loadingCatalog = true
     try {
-      const response = await fetch('/__aura_streaming_v2/catalog.json')
-      if (!response.ok) throw Error('Catalog unavailable')
-      catalog = await response.json()
+      if (local) catalog = local.catalog
+      else {
+        const response = await fetch('/__aura_streaming_v2/catalog.json')
+        if (!response.ok) throw Error('Catalog unavailable')
+        catalog = await response.json()
+      }
       $('[data-scenes]').replaceChildren()
       for (const preset of catalog.backgrounds) addEffect($('[data-scenes]'), 'bg', preset)
       for (const preset of catalog.masks) addEffect($('[data-masks]'), 'mask', preset)
@@ -195,7 +204,7 @@
     if (!root || !(preview || pending)) return
     $('[data-camera-state]').textContent = states[next] || states.idle
     $('[data-camera-note]').textContent = next === 'error' ?
-      'Вместо исходного видео показывается чёрный кадр. Выберите другой эффект или проверьте WebView2 и графику.' :
+      'Вместо исходного видео показывается чёрный кадр. Выберите другой эффект или проверьте камеру и настройки графики.' :
       'Эффекты меняются и в предпросмотре, и на открытой видеодорожке.'
   }
 
@@ -309,9 +318,12 @@
   function mount() {
     host = document.createElement('aura-desktop-studio')
     root = host.attachShadow({ mode: 'open' })
-    const stylesheet = document.createElement('link')
-    stylesheet.rel = 'stylesheet'
-    stylesheet.href = '/__aura_streaming_v2/studio.css'
+    const stylesheet = document.createElement(local ? 'style' : 'link')
+    if (local) stylesheet.textContent = local.css
+    else {
+      stylesheet.rel = 'stylesheet'
+      stylesheet.href = '/__aura_streaming_v2/studio.css'
+    }
     const markup = document.createElement('template')
     markup.innerHTML = html
     root.append(stylesheet, markup.content)
@@ -381,19 +393,25 @@
 
   window.__AURA_STUDIO = Object.freeze({
     toggle() {
+      if (dialog?.open) dialog.close()
+      else this.show(tab)
+    },
+    show(nextTab = tab) {
       if (!dialog) mount()
-      if (dialog.open) { dialog.close(); return }
+      if (dialog.open) { selectTab(nextTab); return }
       focusBefore = document.activeElement
       const data = document.documentElement.dataset
       host.toggleAttribute('data-solid', data.solid === 'true')
       host.toggleAttribute('data-reduce-motion', ['off', 'none', 'reduce'].includes(data.motion))
       sync()
       dialog.showModal()
-      selectTab(tab)
+      selectTab(nextTab)
       void loadCatalog()
       notify('studioOpen', { open: true })
     },
     status, meter, sync,
+    close() { if (dialog?.open) dialog.close() },
+    flush() { if (saveTimer != null) flush() },
     setImageAvailable(value) { imageAvailable = value },
     background(image) {
       imageAvailable = true

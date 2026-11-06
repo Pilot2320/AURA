@@ -87,11 +87,13 @@ enum ProfileVault {
     static var passcodeWrap: URL { support.appendingPathComponent("passcode.wrap") }
     static var webKit: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/WebKit/space.auraoff.desktop", isDirectory: true)
+            .appendingPathComponent("Library/WebKit", isDirectory: true)
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "space.auraoff.desktop", isDirectory: true)
     }
     static var cache: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Caches/space.auraoff.desktop", isDirectory: true)
+            .appendingPathComponent("Library/Caches", isDirectory: true)
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "space.auraoff.desktop", isDirectory: true)
     }
 
     static var passcodeEnabled: Bool {

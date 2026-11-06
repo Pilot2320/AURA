@@ -80,6 +80,12 @@ public enum UpdateCheck {
         os + "-" + arch
     }
 
+    public static func currentURL(manifestURL: String, platform: String) -> URL? {
+        guard var components = URLComponents(string: manifestURL) else { return nil }
+        guard components.path.hasSuffix("/current") else { return components.url }
+        return withPlatform(&components, platform: platform)
+    }
+
     /// Адрес ленты рядом с проверкой: `/desktop/updates/current` → `/desktop/updates/feed`.
     /// Старый `update.json` тоже смотрит на `/desktop/updates/feed` того же сервера.
     public static func feedURL(manifestURL: String, platform: String) -> URL? {
@@ -92,6 +98,10 @@ public enum UpdateCheck {
         } else if !components.path.hasSuffix("/feed") {
             return nil
         }
+        return withPlatform(&components, platform: platform)
+    }
+
+    private static func withPlatform(_ components: inout URLComponents, platform: String) -> URL? {
         var items = components.queryItems ?? []
         items.removeAll { $0.name == "platform" }
         items.append(URLQueryItem(name: "platform", value: platform))

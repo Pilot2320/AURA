@@ -3,6 +3,11 @@
   let timer
   let previous
   let lastActivity = -Infinity
+  const send = (method, params) => {
+    if (window.__AURA_DESKTOP_BOOT?.platform === 'mac')
+      window.auraDesktop?.invoke(method, params).catch(() => {})
+    else window.chrome.webview.postMessage({ method, params })
+  }
   const root = document.documentElement
   const system = matchMedia('(prefers-color-scheme: dark)')
   const pixel = document.createElement('canvas')
@@ -38,7 +43,7 @@
     const stamp = JSON.stringify(palette)
     if (stamp === previous) return
     previous = stamp
-    window.chrome.webview.postMessage({ method: 'desktopPalette', params: palette })
+    send('desktopPalette', palette)
   }
   function schedule() {
     clearTimeout(timer)
@@ -57,7 +62,7 @@
     const now = performance.now()
     if (!event.isTrusted || now - lastActivity < 1500) return
     lastActivity = now
-    window.chrome.webview.postMessage({ method: 'desktopActivity' })
+    send('desktopActivity')
   }
   for (const event of ['pointerdown', 'keydown', 'wheel'])
     window.addEventListener(event, noteActivity, { capture: true, passive: true })

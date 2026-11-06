@@ -4,110 +4,80 @@ import SwiftUI
 
 struct MainWindow: View {
     @ObservedObject private var model = AppModel.shared
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(spacing: 0) {
-            TitleChrome()
-            if let offer = model.updateOffer {
+            if let progress = model.updateProgress {
+                UpdateProgressView(progress: progress)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
+                    .background(.bar)
+            } else if let offer = model.updateOffer, model.unlocked {
                 UpdateBanner(offer: offer)
             }
-            if model.isLoading {
-                ProgressView(value: max(0.05, model.progress))
-                    .progressViewStyle(.linear)
-                    .tint(Color(red: 0.545, green: 0.361, blue: 1))
-                    .frame(height: 2)
-            }
-            if model.findVisible {
+            if model.findVisible && model.canUseWeb {
                 FindBar()
             }
             ZStack {
                 if model.unlocked {
                     AuraWebView()
+                        .accessibilityHidden(model.offlineMessage != nil || model.isLoading)
                 }
                 if model.needsPasscode && !model.unlocked {
                     LockScreen()
-                } else if !model.unlocked {
-                    VStack(spacing: 14) {
-                        Text("AURA")
-                            .font(.system(size: 28, weight: .semibold))
-                        Text("Открываем защищённое хранилище")
-                            .font(.system(size: 13))
-                            .foregroundStyle(AuraPaint.hint)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(red: 7 / 255, green: 6 / 255, blue: 14 / 255))
-                } else if model.isLoading {
-                    VStack(spacing: 14) {
-                        Text("AURA")
-                            .font(.system(size: 28, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.96, green: 0.95, blue: 0.98))
-                        Text("Подключение к auraoff.space")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Color(red: 0.70, green: 0.69, blue: 0.78))
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(red: 7 / 255, green: 6 / 255, blue: 14 / 255))
+                } else if let message = model.offlineMessage, model.unlocked {
+                    launchCard(
+                        symbol: "wifi.slash", title: "Нет подключения",
+                        message: message, loading: false
+                    )
+                } else if !model.unlocked || model.isLoading {
+                    launchCard(
+                        symbol: nil, title: "AURA",
+                        message: model.unlocked ? "Подключаемся к \(model.settings.serverURL.host ?? "AURA")" :
+                            "Открываем защищённое хранилище", loading: true
+                    )
                 }
             }
         }
-        .background(Color(red: 7 / 255, green: 6 / 255, blue: 14 / 255))
-        .preferredColorScheme(.dark)
+        .background(.background)
+        .background(WindowAnchor(reopen: { openWindow(id: "main") }, settings: { openSettings() }))
+        .toolbar { AuraToolbar(model: model) }
+        .tint(model.palette.map { Color(nsColor: $0.accent) } ?? .accentColor)
+    }
+
+    private func launchCard(symbol: String?, title: String, message: String, loading: Bool) -> some View {
+        ZStack {
+            LinearGradient(colors: [.accentColor.opacity(0.14), Color(nsColor: .windowBackgroundColor)],
+                           startPoint: .topTrailing, endPoint: .bottomLeading)
+                .ignoresSafeArea()
+            VStack(spacing: 13) {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 32)).foregroundStyle(.secondary)
+                } else {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 72, height: 72)
+                }
+                Text(title).font(.system(.largeTitle, design: .rounded).weight(.bold))
+                Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 360)
+                if loading {
+                    ProgressView().controlSize(.small).padding(.top, 5)
+                } else {
+                    Button("Повторить подключение", systemImage: "arrow.clockwise") { model.host?.reloadFromServer() }
+                        .modifier(GlassButton(prominent: true))
+                }
+            }
+            .padding(28)
+            .frame(minWidth: 310)
+            .modifier(GlassSurface())
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 private enum AuraPaint {
-    static let text = Color(red: 0.97, green: 0.96, blue: 0.99)
-    static let hint = Color(red: 0.86, green: 0.84, blue: 0.93)
-    static let accent = Color(red: 0.545, green: 0.361, blue: 1)
-    static let card = Color(red: 18 / 255, green: 15 / 255, blue: 30 / 255)
-}
-
-private struct AuraPrimaryButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(AuraPaint.accent.opacity(configuration.isPressed ? 0.78 : 1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
-}
-
-private struct AuraQuietButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(AuraPaint.text)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color.white.opacity(configuration.isPressed ? 0.14 : 0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
-    }
-}
-
-private struct TitleChrome: View {
-    @ObservedObject private var model = AppModel.shared
-
-    var body: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                Text("AURA")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.96, green: 0.95, blue: 0.98))
-                    .padding(.leading, 78)
-                Spacer()
-            }
-            Text(model.activity.isEmpty ? "auraoff.space" : model.activity)
-                .font(.system(size: 12))
-                .foregroundStyle(AuraPaint.hint)
-                .lineLimit(1)
-        }
-        .frame(height: 40)
-        .background(WindowDragArea())
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-        }
-    }
+    static let hint = Color.secondary
+    static let accent = Color.accentColor
 }
 
 private struct UpdateBanner: View {
@@ -118,12 +88,11 @@ private struct UpdateBanner: View {
             Text(offer.notes.isEmpty ? "Доступна версия \(offer.version)" : "\(offer.version) · \(offer.notes)")
                 .lineLimit(1)
             Spacer()
-            Button("Обновить") {
-                Task { @MainActor in AppModel.shared.installOfferedUpdate() }
-            }
-            .buttonStyle(AuraPrimaryButton())
+            Button("Обновить") { AppModel.shared.downloadOfferedUpdate() }
+                .disabled(AppModel.shared.updateBusy)
+            .modifier(GlassButton(prominent: true))
             Button("Позже") { AppModel.shared.dismissUpdate() }
-                .buttonStyle(AuraQuietButton())
+                .modifier(GlassButton())
         }
         .font(.system(size: 12))
         .padding(.horizontal, 14)
@@ -132,27 +101,77 @@ private struct UpdateBanner: View {
     }
 }
 
-private final class DragView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
-}
+private struct UpdateProgressView: View {
+    let progress: UpdateProgress
 
-private struct WindowDragArea: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { DragView() }
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label(title, systemImage: "arrow.down.circle")
+                    .font(.subheadline.weight(.medium))
+                Spacer(minLength: 12)
+                if let fraction = progress.fraction {
+                    Text(fraction.formatted(.percent.precision(.fractionLength(0))))
+                        .monospacedDigit()
+                } else if progress.phase == .download, progress.bytes > 0 {
+                    Text(ByteCountFormatter.string(fromByteCount: progress.bytes, countStyle: .file))
+                        .monospacedDigit()
+                }
+            }
+            if let fraction = progress.fraction {
+                ProgressView(value: fraction)
+                    .accessibilityLabel(title)
+            } else {
+                ProgressView()
+                    .progressViewStyle(.linear)
+                    .accessibilityLabel(title)
+            }
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var title: String {
+        switch progress.phase {
+        case .download: "Скачивание обновления"
+        case .inspect: "Проверка архива"
+        case .install: "Установка обновления"
+        case .restart: "Перезапуск AURA"
+        }
+    }
+
+    private var detail: String {
+        switch progress.phase {
+        case .inspect: return "Проверяем формат архива…"
+        case .restart: return "Сохраняем сессию и открываем новую версию…"
+        default: break
+        }
+        if progress.fraction == 1 {
+            return progress.phase == .install ? "Проверяем подготовленное приложение…" : "Скачивание завершено"
+        }
+        guard let seconds = progress.remaining, seconds.isFinite else { return "Оцениваем оставшееся время…" }
+        let duration = Duration.seconds(max(1, min(3600, seconds.rounded(.up))))
+        let units: Set<Duration.UnitsFormatStyle.Unit> = seconds >= 60 ? [.minutes, .seconds] : [.seconds]
+        let formatted = duration.formatted(.units(allowed: units, width: .abbreviated,
+                                                   maximumUnitCount: 2).locale(Locale(identifier: "ru")))
+        return "Осталось около \(formatted)"
+    }
 }
 
 struct FindBar: View {
     @ObservedObject private var model = AppModel.shared
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AuraPaint.hint)
             TextField("Найти на странице", text: $model.findQuery)
-                .textFieldStyle(.plain)
+                .textFieldStyle(.roundedBorder)
+                .focused($focused)
                 .onSubmit { model.runFind(forward: true) }
-            Button("Далее") { model.runFind(forward: true) }.buttonStyle(AuraQuietButton())
-            Button("Назад") { model.runFind(forward: false) }.buttonStyle(AuraQuietButton())
+            Button("Далее") { model.runFind(forward: true) }.modifier(GlassButton())
+            Button("Назад") { model.runFind(forward: false) }.modifier(GlassButton())
             Button {
                 model.findVisible = false
                 model.findQuery = ""
@@ -163,7 +182,9 @@ struct FindBar: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Color.white.opacity(0.04))
+        .background(.bar)
+        .onAppear { focused = true }
+        .onExitCommand { model.toggleFind() }
     }
 }
 
@@ -190,12 +211,13 @@ private struct LockScreen: View {
                 Text(model.lockError).foregroundStyle(.red).font(.caption)
             }
             Button("Открыть") { model.submitPasscode(code) }
-                .buttonStyle(AuraPrimaryButton())
+                .disabled(model.vaultBusy)
+                .modifier(GlassButton(prominent: true))
                 .keyboardShortcut(.defaultAction)
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(red: 7 / 255, green: 6 / 255, blue: 14 / 255))
+        .background(.background)
     }
 }
 
@@ -213,25 +235,39 @@ struct SettingsRoot: View {
             UpdateSettings().tag(5).tabItem { Label("Обновления", systemImage: "arrow.triangle.2.circlepath") }
         }
         .frame(width: 760, height: 620)
-        .preferredColorScheme(.dark)
+        .tint(model.palette.map { Color(nsColor: $0.accent) } ?? .accentColor)
+        .disabled(!model.unlocked)
         .onChange(of: tab) { _, next in
-            if next == 1 { model.meter.start() } else { model.meter.stop() }
+            if next == 1 && model.unlocked { model.meter.start() } else { model.meter.stop() }
+        }
+        .onDisappear { model.meter.stop() }
+        .onChange(of: model.unlocked) { _, unlocked in
+            if !unlocked { model.meter.stop() }
         }
     }
 }
 
 private struct GeneralSettings: View {
     @ObservedObject private var model = AppModel.shared
+    @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
+    @State private var serverDraft = ""
+    @State private var invalidServer = false
 
     var body: some View {
         Form {
-            TextField("Сервер", text: server)
-                .onSubmit { model.host?.load(model.settings.serverURL) }
-            Text("Сейчас открыт \(model.settings.serverUrl). Enter открывает этот адрес в окне.")
+            HStack {
+                TextField("Сервер", text: $serverDraft)
+                    .onSubmit(applyServer)
+                Button("Открыть", action: applyServer)
+                    .disabled(serverDraft == model.settings.serverUrl)
+            }
+            Text(invalidServer ? "Укажите полный адрес HTTP или HTTPS." :
+                    "Текущий сервер — \(model.settings.serverUrl)")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
                 .fixedSize(horizontal: false, vertical: true)
             Toggle("Запускать при входе в систему", isOn: bind(\.launchAtLogin))
+            Toggle("Показывать AURA в строке меню", isOn: $showMenuBarExtra)
             Toggle("Закрывать в строку меню", isOn: bind(\.closeToTray))
             Toggle("Запускать свёрнутым", isOn: bind(\.startMinimized))
             Toggle("Поверх других окон", isOn: bind(\.alwaysOnTop))
@@ -241,13 +277,13 @@ private struct GeneralSettings: View {
                 Text("Легче").tag(GraphicsQuality.balanced)
                 Text("Примитивная").tag(GraphicsQuality.primitive)
             }
-            Text("Легче убирает стекло и размытие. Примитивная ещё выключает тени и живой фон. Сам чат остаётся.")
+            Text("Режим «Легче» уменьшает размытие на сайте. «Примитивная» также отключает тени и живой фон.")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Папка загрузок…") { chooseDownloads() }
-                    .buttonStyle(AuraQuietButton())
+                    .modifier(GlassButton())
                 Text(model.settings.downloadDirectory.isEmpty ? "Спрашивать каждый раз" : model.settings.downloadDirectory)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -255,10 +291,21 @@ private struct GeneralSettings: View {
         }
         .padding(22)
         .font(.system(size: 14))
+        .onAppear { serverDraft = model.settings.serverUrl }
     }
 
-    private var server: Binding<String> {
-        Binding(get: { model.settings.serverUrl }, set: { value in model.update { $0.serverUrl = value } })
+    private func applyServer() {
+        let address = serverDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: address), let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme), let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil else {
+            invalidServer = true
+            return
+        }
+        invalidServer = false
+        serverDraft = address
+        model.update { $0.serverUrl = address }
+        model.host?.load(url)
     }
 
     private func chooseDownloads() {
@@ -297,10 +344,6 @@ private struct VoiceSettings: View {
                 Text("Весь экран").tag("monitor")
                 Text("Окно").tag("window")
             }
-            Picker("Экран", selection: bind(\.captureTargetName)) {
-                Text("Любой").tag("")
-                ForEach(model.deviceNames(kind: "screen", webKind: "screen"), id: \.self) { Text($0).tag($0) }
-            }
             Text("Звонок идёт на сайте через LiveKit. Здесь выбираются микрофон, динамики, камера и обработка звука. Демонстрация открывает системный выбор экрана или окна.")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
@@ -317,15 +360,17 @@ private struct VoiceSettings: View {
             Toggle("Кнопки геймпада говорят (A и правый курок)", isOn: bind(\.gamepadPushToTalk))
             Toggle("Клавиша воспроизведения выключает микрофон", isOn: bind(\.mediaKeysMute))
             HStack {
+                Button("Streaming Tools", systemImage: "slider.horizontal.3") { model.toggleStudio(tab: "audio") }
+                    .disabled(!model.canUseWeb)
                 Button("Разрешить микрофон") { DeviceService.requestMicrophone(); model.refreshDevices() }
-                    .buttonStyle(AuraQuietButton())
+                    .modifier(GlassButton())
                 Button("Разрешить камеру") { DeviceService.requestCamera(); model.refreshDevices() }
-                    .buttonStyle(AuraQuietButton())
+                    .modifier(GlassButton())
                 Button("Запись экрана") { CGRequestScreenCaptureAccess() }
-                    .buttonStyle(AuraQuietButton())
+                    .modifier(GlassButton())
             }
             Button("Обновить список устройств") { model.refreshDevices() }
-                .buttonStyle(AuraQuietButton())
+                .modifier(GlassButton())
         }
         .padding(22)
         .font(.system(size: 14))
@@ -357,7 +402,10 @@ private struct NotifySettings: View {
             Toggle("Звук", isOn: bind(\.notifySound))
             Toggle("Только когда окно не на экране", isOn: bind(\.notifyOnlyWhenHidden))
             Toggle("Не беспокоить", isOn: bind(\.doNotDisturb))
-            Text("Новое сообщение появляется своим окном в правом верхнем углу. Нажмите его, чтобы открыть чат. Если AURA уже на переднем плане, окно можно не показывать.")
+            Button("Разрешить системные уведомления", systemImage: "bell.badge") {
+                model.notifications.requestAuthorization()
+            }
+            Text("Нажмите уведомление, чтобы открыть чат. Системные уведомления отображаются в Центре уведомлений macOS.")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -379,7 +427,7 @@ private struct ShortcutSettings: View {
             Toggle("Рация включена", isOn: bind(\.pushToTalkEnabled))
             ShortcutEditor(title: "Держать, чтобы говорить", shortcut: bind(\.pushToTalkShortcut))
             Button("Разрешить мониторинг клавиатуры") { CGRequestListenEventAccess() }
-                .buttonStyle(AuraQuietButton())
+                .modifier(GlassButton())
             Text("Глобальные сочетания работают во всей системе. Рация из другого приложения просит разрешение «Мониторинг ввода». Пока AURA на переднем плане, она работает и без него.")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
@@ -401,9 +449,9 @@ private struct ShortcutEditor: View {
             Spacer()
             Text(shortcut.macDisplay).foregroundStyle(AuraPaint.hint)
             Button(recording ? "Нажмите клавишу…" : "Назначить") { recording = true }
-                .buttonStyle(AuraPrimaryButton())
+                .modifier(GlassButton(prominent: true))
             Button("Сброс") { shortcut = .unbound }
-                .buttonStyle(AuraQuietButton())
+                .modifier(GlassButton())
         }
         .background(ShortcutCapture(recording: $recording, shortcut: $shortcut))
     }
@@ -509,21 +557,21 @@ private struct PrivacySettings: View {
                 SecureField("Текущий код", text: $current)
                 HStack {
                     Button("Заблокировать сейчас") { model.lockNow() }
-                        .buttonStyle(AuraQuietButton())
+                        .modifier(GlassButton())
                     Button("Выключить код") { turnOff() }
-                        .buttonStyle(AuraQuietButton())
+                        .modifier(GlassButton())
                 }
             } else {
                 SecureField("Новый код", text: $draft)
                 SecureField("Ещё раз", text: $again)
                 Button("Включить код-пароль") { turnOn() }
-                    .buttonStyle(AuraPrimaryButton())
+                    .modifier(GlassButton(prominent: true))
             }
             Stepper(value: bind(\.lockAfterMinutes), in: 0 ... 120) {
                 Text(model.settings.lockAfterMinutes == 0 ? "Автоблокировка выключена" : "Блокировать через \(model.settings.lockAfterMinutes) мин без действий")
             }
             Toggle("Инструменты разработчика", isOn: bind(\.developerTools))
-            Toggle("Скрывать окно от скриншотов и демонстрации экрана", isOn: bind(\.hideFromCapture))
+            Toggle("Скрывать окно в совместимых средствах захвата", isOn: bind(\.hideFromCapture))
             Toggle("Очищать буфер обмена", isOn: bind(\.clearClipboard))
             if model.settings.clearClipboard {
                 Stepper(value: bind(\.clipboardSeconds), in: 5 ... 120) {
@@ -575,28 +623,32 @@ private struct UpdateSettings: View {
         Form {
             LabeledContent("Версия", value: AppVersion.current)
             Text(model.updateLabel).foregroundStyle(AuraPaint.hint)
+            if let progress = model.updateProgress {
+                UpdateProgressView(progress: progress)
+            }
             TextField("Адрес манифеста", text: bind(\.updateManifestUrl))
+                .disabled(model.updateBusy)
             HStack {
-                Button(model.updateBusy ? "Проверяю…" : "Проверить сейчас") {
+                Button(model.updateBusy && model.updateProgress == nil ? "Проверяю…" : "Проверить сейчас") {
                     Task { await model.checkForUpdates(interactive: true) }
                 }
-                .buttonStyle(AuraPrimaryButton())
+                .modifier(GlassButton(prominent: true))
                 .disabled(model.updateBusy)
-                Button("Установить") { model.installOfferedUpdate() }
-                    .buttonStyle(AuraPrimaryButton())
+                Button("Скачать и установить") { model.downloadOfferedUpdate() }
+                    .modifier(GlassButton(prominent: true))
                     .disabled(model.updateBusy || !model.updateLabel.hasPrefix("Доступна"))
             }
-            Text("Адрес манифеста обновлений. Архив — zip с Aura.app внутри.")
+            Text("Обновления с сервера AURA устанавливаются после перезапуска. Ссылки из других каталогов открываются в браузере.")
                 .font(.system(size: 13))
                 .foregroundStyle(AuraPaint.hint)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Открыть журнал") { NSWorkspace.shared.open(Log.directory) }
-                .buttonStyle(AuraQuietButton())
+                .modifier(GlassButton())
             Button("Скопировать сведения для поддержки") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(model.supportInfo, forType: .string)
             }
-            .buttonStyle(AuraQuietButton())
+            .modifier(GlassButton())
         }
         .padding(22)
         .font(.system(size: 14))

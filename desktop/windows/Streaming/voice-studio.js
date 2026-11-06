@@ -14,6 +14,9 @@
       if (closed) return
       closed = true
       clearInterval(timer)
+      for (const node of [gate, reducer]) {
+        if (node && 'onaudioprocess' in node) node.onaudioprocess = null
+      }
       chains.delete(update)
       for (const consumer of consumers) nativeStop.call(consumer)
       consumers.clear()
@@ -110,7 +113,14 @@
 
     try {
       update(options)
-      if (context.audioWorklet) {
+      if (window.__AURA_AUDIO_NODE) {
+        reducer = window.__AURA_AUDIO_NODE(context, 'aura-noise-reducer', { amount: reduction, focus })
+        gate = window.__AURA_AUDIO_NODE(context, 'aura-noise-gate', { threshold: gateThreshold })
+        source.disconnect(clean)
+        source.connect(reducer).connect(clean)
+        trim.disconnect(highPass)
+        trim.connect(gate).connect(highPass)
+      } else if (context.audioWorklet) {
         // Let the signal flow while the local DSP module is loading.
         void context.audioWorklet.addModule('/__aura_streaming_v2/audio-gate.js').then(() => {
           if (closed) return

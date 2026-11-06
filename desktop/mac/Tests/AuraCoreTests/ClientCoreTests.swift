@@ -74,6 +74,10 @@ final class ClientCoreTests: XCTestCase {
     }
 
     func testFeedAddressAndOfferShapes() throws {
+        XCTAssertEqual(UpdateCheck.currentURL(
+            manifestURL: "https://auraoff.space/desktop/updates/current?channel=stable&platform=wrong",
+            platform: "darwin-x64"
+        )?.absoluteString, "https://auraoff.space/desktop/updates/current?channel=stable&platform=darwin-x64")
         let feed = UpdateCheck.feedURL(manifestURL: "https://auraoff.space/desktop/updates/current", platform: "darwin-arm64")
         XCTAssertEqual(feed?.absoluteString, "https://auraoff.space/desktop/updates/feed?platform=darwin-arm64")
         let legacyFeed = UpdateCheck.feedURL(manifestURL: "https://auraoff.space/desktop/update.json", platform: "darwin-arm64")
@@ -103,6 +107,43 @@ final class ClientCoreTests: XCTestCase {
         XCTAssertEqual(asset?.url, "https://auraoff.space/a.zip")
         XCTAssertNil(UpdateCheck.newerAsset(current: "1.1.0", manifest: manifest, platform: "darwin-arm64"))
         XCTAssertNil(UpdateCheck.newerAsset(current: "1.0.0", manifest: manifest, platform: "windows-x64"))
+    }
+
+    func testUpdateProgressUsesMeasuredThroughput() {
+        let started = UpdateProgress(.download, bytes: 10, total: 100, elapsed: 0.1)
+        XCTAssertEqual(started.fraction, 0.1)
+        XCTAssertNil(started.remaining)
+        let download = UpdateProgress(.download, bytes: 25, total: 100, elapsed: 2)
+        XCTAssertEqual(download.fraction, 0.25)
+        XCTAssertEqual(download.remaining, 6)
+        let unknown = UpdateProgress(.download, bytes: 50, total: -1, elapsed: 2)
+        XCTAssertEqual(unknown.bytes, 50)
+        XCTAssertNil(unknown.fraction)
+        XCTAssertNil(unknown.remaining)
+        let installed = UpdateProgress(.install, bytes: 110, total: 100, elapsed: 2)
+        XCTAssertEqual(installed.fraction, 1)
+        XCTAssertEqual(installed.remaining, 0)
+    }
+
+    func testStudioSettingsMigrateAndRoundTrip() throws {
+        let previous = Data(#"{"cameraName":"FaceTime","noiseSuppression":false}"#.utf8)
+        var settings = try JSONDecoder().decode(Settings.self, from: previous)
+        XCTAssertEqual(settings.cameraName, "FaceTime")
+        XCTAssertFalse(settings.noiseSuppression)
+        XCTAssertEqual(settings.studio.capture.height, 720)
+        XCTAssertFalse(settings.studio.voice.enabled)
+
+        settings.studio.background = "image"
+        settings.studio.mask = "not-a-mask"
+        settings.studio.capture.fps = 999
+        settings.studio.voice.bass = -50
+        settings.studio = settings.studio.normalized(backgrounds: [], masks: [], hasImage: false)
+        XCTAssertEqual(settings.studio.background, "off")
+        XCTAssertEqual(settings.studio.mask, "off")
+        XCTAssertEqual(settings.studio.capture.fps, 24)
+        XCTAssertEqual(settings.studio.voice.bass, -12)
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: data), settings)
     }
 
     func testSettingsDefaultsAndPagePatch() throws {

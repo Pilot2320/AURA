@@ -2,6 +2,7 @@ import AppKit
 import AuraCore
 import Foundation
 import MediaPlayer
+import UniformTypeIdentifiers
 import WebKit
 
 protocol WebHost: AnyObject {
@@ -9,10 +10,13 @@ protocol WebHost: AnyObject {
     func reloadFromServer()
     func goBack()
     func goForward()
+    func find(_ query: String, forward: Bool)
+    func stopMedia()
+    func stopDisplay()
     func setZoom(_ value: Double)
     func setDeveloperTools(_ enabled: Bool)
     func emit(event: String, payload: [String: Any])
-    func showOffline(_ message: String)
+    func setPageBackground(_ color: NSColor)
     func startDownload(url: URL, filename: String)
     var window: NSWindow? { get }
     func evaluate(_ script: String)
@@ -24,15 +28,24 @@ final class AppModel: ObservableObject {
     @Published var settings: Settings
     @Published var devices: [ListedDevice] = []
     @Published var webDeviceNames: [String: [String]] = [:]
-    @Published var progress: Double = 0
     @Published var isLoading = true
+    @Published var webReady = false
+    @Published var offlineMessage: String?
+    @Published var canGoBack = false
+    @Published var canGoForward = false
+    @Published var unread = 0
+    @Published var studioOpen = false
+    @Published var screenSharing = false
+    @Published var call = CallStatus()
+    @Published var palette: DesktopPalette?
     @Published var findVisible = false
     @Published var findQuery = ""
     @Published var updateLabel = "Обновления ещё не проверялись"
     @Published var updateBusy = false
+    @Published private(set) var updateProgress: UpdateProgress?
     @Published var updateOffer: UpdateOffer?
     @Published var inputLevel: Float = 0
-    @Published var presence = "online"
+    @Published var presence = ""
     @Published var activity = ""
     @Published var capturingShortcut = false {
         didSet { hotkeys.setCapturing(capturingShortcut) }
@@ -40,6 +53,7 @@ final class AppModel: ObservableObject {
     @Published var unlocked = false
     @Published var needsPasscode = false
     @Published var lockError = ""
+    @Published var vaultBusy = false
 
     weak var host: WebHost?
     let hotkeys = HotkeyService()
@@ -48,15 +62,19 @@ final class AppModel: ObservableObject {
     let notifications = NotificationService()
     private(set) var openedWithLink = false
     private var pendingURL: URL?
-    private var statusItem: NSStatusItem?
+    weak var mainWindow: NSWindow?
+    var reopenWindow: (() -> Void)?
+    var showSettingsWindow: (() -> Void)?
+    private var choosingBackground = false
     private var mediaTarget: Any?
-    private var offeredUpdate: URL?
     private var contentKey: Data?
+    private let vaultQueue = DispatchQueue(label: "space.auraoff.desktop.vault", qos: .userInitiated)
     private var lastInput = Date()
     private var clipboardStamp = 0
     private var privacyTimersStarted = false
     private var sealed = false
     private var feedTask: Task<Void, Never>?
+    private var pollTask: Task<Void, Never>?
     private var dismissedUpdate: String?
     private var announcedUpdates = Set<String>()
 
@@ -78,15 +96,54 @@ final class AppModel: ObservableObject {
         }
         gamepads.start()
         refreshDevices()
-        installStatusItem()
         openVault()
+    }
+
+    var canUseWeb: Bool { unlocked && webReady }
+    var window: NSWindow? { mainWindow ?? host?.window }
+
+    func isTrustedOrigin(_ url: URL) -> Bool {
+        let server = settings.serverURL
+        let productionHosts = ["auraoff.space", "www.auraoff.space"]
+        guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              scheme == server.scheme?.lowercased(),
+              let host = url.host?.lowercased(), let serverHost = server.host?.lowercased() else { return false }
+        let port = scheme == "https" ? 443 : 80
+        guard (url.port ?? port) == (server.port ?? port) else { return false }
+        return host == serverHost || (productionHosts.contains(host) && productionHosts.contains(serverHost))
+    }
+
+    func resetPageState() {
+        webReady = false
+        call = CallStatus()
+        studioOpen = false
+        screenSharing = false
+        palette = nil
+        presence = ""
+        activity = ""
+    }
+
+    func toggleStudio(tab: String? = nil) {
+        guard canUseWeb else { return }
+        showMain()
+        if let tab {
+            host?.evaluate("window.__AURA_STUDIO?.show(\(JSValue.string(tab)))")
+        } else {
+            host?.evaluate("window.__AURA_STUDIO?.toggle()")
+        }
+    }
+
+    func showSettings() {
+        guard unlocked else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        showSettingsWindow?()
     }
 
     var initialURL: URL {
         if let pendingURL {
             let url = pendingURL
             self.pendingURL = nil
-            return url
+            return DeepLink.resolve(url, serverBase: settings.serverURL) ?? settings.serverURL
         }
         return settings.serverURL
     }
@@ -100,7 +157,7 @@ final class AppModel: ObservableObject {
             return
         }
         showMain()
-        if host == nil { pendingURL = resolved } else { host?.load(resolved) }
+        if host == nil { pendingURL = url } else { host?.load(resolved) }
     }
 
     func handleLaunchText(_ text: String) {
@@ -113,11 +170,16 @@ final class AppModel: ObservableObject {
 
     func showMain() {
         NSApp.activate(ignoringOtherApps: true)
-        let window = host?.window ?? NSApp.windows.first { $0.canBecomeMain }
-        window?.makeKeyAndOrderFront(nil)
+        if let window {
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            reopenWindow?()
+        }
     }
 
     func submitPasscode(_ value: String) {
+        guard !vaultBusy else { return }
         do {
             let wrapped = try Data(contentsOf: ProfileVault.passcodeWrap)
             contentKey = try PasscodeSeal.unwrap(wrapped: wrapped, passcode: value)
@@ -154,20 +216,35 @@ final class AppModel: ObservableObject {
 
     func lockNow() {
         guard unlocked, ProfileVault.passcodeEnabled, let key = contentKey else { return }
+        host?.stopMedia()
         persist()
         unlocked = false
         needsPasscode = true
         contentKey = nil
         feedTask?.cancel()
+        pollTask?.cancel()
+        meter.stop()
+        notifications.clear()
+        setBadge(0)
+        resetPageState()
         applyCapture()
+        vaultBusy = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            ProfileVault.sealProfile(key: key)
+            self.vaultQueue.async {
+                ProfileVault.sealProfile(key: key)
+                DispatchQueue.main.async { self.vaultBusy = false }
+            }
         }
     }
 
     func sealForQuit(_ done: @escaping () -> Void) {
+        host?.stopMedia()
         unlocked = false
-        DispatchQueue.global(qos: .userInitiated).async {
+        if vaultBusy && contentKey == nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.sealForQuit(done) }
+            return
+        }
+        vaultQueue.async {
             self.sealNow()
             DispatchQueue.main.async(execute: done)
         }
@@ -194,17 +271,25 @@ final class AppModel: ObservableObject {
         }
         contentKey = KeychainVault.loadOrCreate()
         reveal()
-        DispatchQueue.main.async {
-            Task { @MainActor in
-                await self.checkForUpdates(interactive: false)
+    }
+
+    private func reveal() {
+        guard let contentKey, !vaultBusy else { return }
+        vaultBusy = true
+        vaultQueue.async {
+            let saved = ProfileVault.loadSettings(key: contentKey)
+            ProfileVault.unsealProfile(key: contentKey)
+            DispatchQueue.main.async {
+                guard !self.sealed else { return }
+                self.finishReveal(saved)
             }
         }
     }
 
-    private func reveal() {
-        guard let contentKey else { return }
-        settings = ProfileVault.loadSettings(key: contentKey)
-        ProfileVault.unsealProfile(key: contentKey)
+    private func finishReveal(_ saved: Settings) {
+        settings = saved
+        vaultBusy = false
+        lastInput = Date()
         hotkeys.apply(settings)
         applyMediaKeys(settings.mediaKeysMute)
         LoginItemService.sync(settings.launchAtLogin)
@@ -215,11 +300,12 @@ final class AppModel: ObservableObject {
         applyCapture()
         startPrivacyTimers()
         startUpdateFeed()
+        Task { @MainActor in await checkForUpdates(interactive: false) }
     }
 
     func present(_ offer: UpdateOffer, announce: Bool) {
-        guard dismissedUpdate != offer.version, let url = URL(string: offer.url) else { return }
-        offeredUpdate = url
+        guard unlocked, updateProgress == nil, dismissedUpdate != offer.version, let url = URL(string: offer.url),
+              url.scheme == "https", url.pathExtension == "zip" else { return }
         updateOffer = offer
         updateLabel = "Доступна версия \(offer.version)"
         guard announce, announcedUpdates.insert(offer.version).inserted, !NSApp.isActive else { return }
@@ -234,17 +320,26 @@ final class AppModel: ObservableObject {
     }
 
     func dismissUpdate() {
+        guard updateProgress == nil else { return }
         dismissedUpdate = updateOffer?.version
         updateOffer = nil
     }
 
     private func startUpdateFeed() {
         feedTask?.cancel()
+        pollTask?.cancel()
         let manifest = settings.updateManifestUrl
         let platform = UpdateInstaller.currentPlatform()
         feedTask = Task {
             await UpdateFeed.watch(manifestURL: manifest, platform: platform) { offer in
                 AppModel.shared.present(offer, announce: true)
+            }
+        }
+        pollTask = Task { @MainActor in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(20 * 60)) }
+                catch { return }
+                await self.checkForUpdates(interactive: false)
             }
         }
     }
@@ -256,7 +351,7 @@ final class AppModel: ObservableObject {
 
     func applyCapture() {
         let hide = settings.hideFromCapture || (needsPasscode && !unlocked)
-        host?.window?.sharingType = hide ? .none : .readOnly
+        window?.sharingType = hide ? .none : .readOnly
     }
 
     private func startPrivacyTimers() {
@@ -297,29 +392,37 @@ final class AppModel: ObservableObject {
     }
 
     func hideOrClose() {
-        guard let window = host?.window ?? NSApp.keyWindow else { return }
+        guard let window else { return }
         if settings.closeToTray { window.orderOut(nil) } else { window.close() }
     }
 
     func handleHotkey(_ action: String) {
+        guard canUseWeb else { return }
+        if action == "toggle-screen", screenSharing {
+            host?.stopDisplay()
+            return
+        }
         host?.emit(event: "hotkey", payload: ["action": action])
     }
 
     func update(_ body: (inout Settings) -> Void) {
-        var copy = settings
+        guard unlocked else { return }
+        let previous = settings
+        var copy = previous
         body(&copy)
         copy.zoom = min(1.6, max(0.7, copy.zoom))
+        guard copy != previous else { return }
         settings = copy
         persist()
         hotkeys.apply(copy)
-        LoginItemService.sync(copy.launchAtLogin)
+        if copy.launchAtLogin != previous.launchAtLogin { LoginItemService.sync(copy.launchAtLogin) }
+        if copy.updateManifestUrl != previous.updateManifestUrl { startUpdateFeed() }
         host?.setZoom(copy.zoom)
         host?.setDeveloperTools(copy.developerTools)
-        host?.window?.level = copy.alwaysOnTop ? .floating : .normal
+        window?.level = copy.alwaysOnTop ? .floating : .normal
         applyCapture()
         applyMediaKeys(copy.mediaKeysMute)
         host?.emit(event: "settings", payload: settingsObject(copy))
-        refreshStatusItem()
     }
 
     func remember(frame: NSRect, maximized: Bool) {
@@ -343,7 +446,7 @@ final class AppModel: ObservableObject {
     func runFind(forward: Bool) {
         let query = findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return }
-        host?.emit(event: "find", payload: ["query": query, "forward": forward])
+        host?.find(query, forward: forward)
     }
 
     func changeZoom(delta: Double? = nil, value: Double? = nil) {
@@ -353,51 +456,82 @@ final class AppModel: ObservableObject {
         }
     }
 
+    @MainActor
     func checkForUpdates(interactive: Bool) async {
-        await MainActor.run { self.updateBusy = true }
+        guard unlocked, !updateBusy else { return }
+        updateBusy = true
+        defer { updateBusy = false }
         do {
-            let status = try await UpdateInstaller.check(settings)
-            await MainActor.run {
-                self.updateBusy = false
-                if status.state == "current" {
-                    self.offeredUpdate = nil
-                    self.updateOffer = nil
-                    self.updateLabel = "Установлена последняя версия \(AppVersion.current)"
-                    if interactive { self.alert("Обновления", self.updateLabel) }
-                } else if status.state.hasPrefix("available:"),
-                          let url = URL(string: String(status.state.dropFirst("available:".count))) {
-                    let offer = UpdateOffer(version: status.version, notes: status.notes, url: url.absoluteString, platform: UpdateInstaller.currentPlatform())
-                    self.present(offer, announce: !interactive)
-                    if interactive { self.offerInstall(version: status.version, notes: status.notes, url: url) }
-                }
+            let offer = try await UpdateInstaller.check(settings)
+            guard unlocked else { return }
+            if let offer {
+                if interactive { dismissedUpdate = nil }
+                present(offer, announce: !interactive)
+                if interactive, updateOffer == offer { showMain() }
+            } else {
+                updateOffer = nil
+                updateLabel = "Установлена последняя версия \(AppVersion.current)"
+                if interactive { alert("Обновления", updateLabel) }
             }
         } catch {
+            guard unlocked else { return }
             Log.error("Проверка обновлений: \(error.localizedDescription)")
-            await MainActor.run {
-                self.updateBusy = false
-                self.updateLabel = "Не удалось проверить обновления"
-                if interactive { self.alert("Обновления", "Сервер обновлений не ответил. Проверьте адрес в настройках.") }
+            updateLabel = "Не удалось проверить обновления"
+            if interactive { alert("Обновления", "Сервер обновлений не ответил. Проверьте адрес в настройках.") }
+        }
+    }
+
+    @MainActor
+    func downloadOfferedUpdate() {
+        guard unlocked, !updateBusy, let offer = updateOffer else { return }
+        guard let archive = UpdateInstaller.officialArchive(offer, manifest: settings.updateManifestUrl) else {
+            do { try UpdateInstaller.openDownload(offer) }
+            catch { alert("Обновление", error.localizedDescription) }
+            return
+        }
+
+        updateBusy = true
+        updateProgress = UpdateProgress(.download)
+        showMain()
+        Task { @MainActor in
+            do {
+                let saved = try await UpdateInstaller.transfer(offer, from: archive) { [weak self] progress in
+                    Task { @MainActor [weak self] in self?.receiveUpdateProgress(progress) }
+                }
+                if let saved {
+                    updateProgress = nil
+                    updateBusy = false
+                    updateLabel = "Архив сохранён в Загрузках"
+                    NSWorkspace.shared.activateFileViewerSelecting([saved])
+                    alert("Обновление скачано", "Откройте ZIP из «Загрузок» и замените приложение вручную.")
+                } else {
+                    updateProgress = UpdateProgress(.restart)
+                    NSApp.terminate(nil)
+                }
+            } catch {
+                updateProgress = nil
+                updateBusy = false
+                Log.error("Установка обновления: \(error.localizedDescription)")
+                alert("Не удалось обновить AURA", error.localizedDescription)
             }
         }
     }
 
-    func installOfferedUpdate() {
-        guard let offeredUpdate else { return }
-        updateBusy = true
-        Task { @MainActor in
-            do {
-                try await UpdateInstaller.downloadAndInstall(from: offeredUpdate)
-            } catch {
-                self.updateBusy = false
-                self.alert("Обновление", error.localizedDescription)
-            }
-        }
+    @MainActor
+    private func receiveUpdateProgress(_ next: UpdateProgress) {
+        guard let current = updateProgress,
+              next.phase.rawValue >= current.phase.rawValue,
+              next.phase != current.phase || next.bytes >= current.bytes else { return }
+        updateProgress = next
     }
 
     func openFromNotification(_ path: String) {
         showMain()
-        guard path.hasPrefix("/") else { return }
-        host?.emit(event: "notification-click", payload: ["url": path])
+        guard path.hasPrefix("/"), !path.hasPrefix("//"),
+              let url = URL(string: path, relativeTo: settings.serverURL)?.absoluteURL,
+              isTrustedOrigin(url) else { return }
+        if let host, unlocked { host.load(url) }
+        else { pendingURL = url }
     }
 
     func setBadge(_ count: Int) {
@@ -405,8 +539,7 @@ final class AppModel: ObservableObject {
         let apply = { [weak self] in
             guard let self else { return }
             NSApp.dockTile.badgeLabel = safe > 0 ? String(safe) : nil
-            self.host?.window?.title = safe > 0 ? "(\(safe)) AURA" : "AURA"
-            self.statusItem?.button?.title = safe > 0 ? " \(safe)" : ""
+            self.unread = safe
         }
         if Thread.isMainThread {
             apply()
@@ -427,10 +560,12 @@ final class AppModel: ObservableObject {
 
     @MainActor
     private func perform(_ message: BridgeMessage) async throws -> Any? {
+        guard unlocked else { throw BridgeFailure("AURA заблокирована") }
         switch message.method {
         case "ready":
+            webReady = true
+            offlineMessage = nil
             isLoading = false
-            progress = 1
             return nil
         case "getInfo":
             return [
@@ -446,8 +581,7 @@ final class AppModel: ObservableObject {
             copy.applyPagePatch(message.params)
             settings = copy
             persist()
-            refreshStatusItem()
-            host?.emit(event: "settings", payload: settingsObject(copy))
+                host?.emit(event: "settings", payload: settingsObject(copy))
             return settingsObject(copy)
         case "listDevices":
             refreshDevices()
@@ -475,12 +609,10 @@ final class AppModel: ObservableObject {
             return nil
         case "setPresence":
             presence = message.string("presence").isEmpty ? "online" : message.string("presence")
-            refreshStatusItem()
-            return nil
+                return nil
         case "setActivity":
             activity = clip(message.string("text"), 120)
-            refreshStatusItem()
-            return nil
+                return nil
         case "openExternal":
             guard let url = URL(string: message.string("url")),
                   let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
@@ -505,10 +637,28 @@ final class AppModel: ObservableObject {
             findVisible = true
             return nil
         case "openSettings":
-            showMain()
-            Task { @MainActor in
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+            showSettings()
+            return nil
+        case "studioOpen":
+            studioOpen = message.params["open"] as? Bool ?? false
+            return nil
+        case "studioSave":
+            try saveStudio(message.params)
+            return nil
+        case "studioBackground":
+            chooseStudioBackground()
+            return nil
+        case "desktopPalette":
+            if let palette = DesktopPalette(message.params) {
+                self.palette = palette
+                host?.setPageBackground(palette.background)
             }
+            return nil
+        case "desktopActivity":
+            lastInput = Date()
+            return nil
+        case "callStatus":
+            call = CallStatus(message.params)
             return nil
         case "checkForUpdates":
             await checkForUpdates(interactive: true)
@@ -618,72 +768,58 @@ final class AppModel: ObservableObject {
         ])
     }
 
-    private func installStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        if let image = NSApp.applicationIconImage?.copy() as? NSImage {
-            image.size = NSSize(width: 18, height: 18)
-            image.isTemplate = false
-            item.button?.image = image
-        }
-        item.button?.imageScaling = .scaleProportionallyDown
-        statusItem = item
-        refreshStatusItem()
+    @MainActor
+    private func saveStudio(_ params: [String: Any]) throws {
+        let data = try JSONSerialization.data(withJSONObject: params)
+        let studio = try JSONDecoder().decode(StudioSettings.self, from: data)
+        let normalized = StudioResources.normalize(studio, hasImage: !settings.studioImage.isEmpty)
+        guard normalized != settings.studio || normalized.noiseSuppression != settings.noiseSuppression ||
+                normalized.capture.echoCancellation != settings.echoCancellation ||
+                normalized.capture.autoGainControl != settings.autoGain else { return }
+        settings.studio = normalized
+        settings.noiseSuppression = normalized.noiseSuppression
+        settings.echoCancellation = normalized.capture.echoCancellation
+        settings.autoGain = normalized.capture.autoGainControl
+        persist()
     }
 
-    private func refreshStatusItem() {
-        if !Thread.isMainThread {
-            DispatchQueue.main.async { [weak self] in self?.refreshStatusItem() }
-            return
+    @MainActor
+    private func chooseStudioBackground() {
+        guard canUseWeb, studioOpen, !choosingBackground, let host, let window else { return }
+        choosingBackground = true
+        let panel = NSOpenPanel()
+        panel.title = "Фон камеры AURA"
+        panel.allowedContentTypes = [.png, .jpeg]
+        panel.allowsMultipleSelection = false
+        panel.beginSheetModal(for: window) { [weak self, weak host] response in
+            guard let self else { return }
+            guard response == .OK, let url = panel.url else {
+                self.choosingBackground = false
+                return
+            }
+            Task { @MainActor in
+                defer { self.choosingBackground = false }
+                let result = await Task.detached { Result { try StudioResources.backgroundImage(at: url) } }.value
+                guard self.unlocked, self.webReady, let host, self.host === host else { return }
+                switch result {
+                case .success(let image):
+                    self.settings.studioImage = image
+                    self.settings.studio.background = "image"
+                    self.persist()
+                    host.evaluate("window.__AURA_STUDIO?.background(\(JSValue.string(image)))")
+                case .failure:
+                    host.evaluate("window.__AURA_STUDIO?.imageError()")
+                }
+            }
         }
-        guard let statusItem else { return }
-        let menu = NSMenu()
-        let header = NSMenuItem(title: "AURA — \(presenceText)", action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        menu.addItem(header)
-        if !activity.isEmpty {
-            let line = NSMenuItem(title: activity, action: nil, keyEquivalent: "")
-            line.isEnabled = false
-            menu.addItem(line)
-        }
-        menu.addItem(.separator())
-        menu.addItem(item("Открыть AURA", #selector(StatusActions.open)))
-        menu.addItem(item("Микрофон", #selector(StatusActions.mute)))
-        menu.addItem(item("Звук", #selector(StatusActions.deafen)))
-        let dnd = item(settings.doNotDisturb ? "Выключить «Не беспокоить»" : "Не беспокоить", #selector(StatusActions.dnd))
-        menu.addItem(dnd)
-        menu.addItem(.separator())
-        menu.addItem(item("Настройки…", #selector(StatusActions.settings)))
-        menu.addItem(item("Проверить обновления…", #selector(StatusActions.updates)))
-        menu.addItem(.separator())
-        menu.addItem(item("Выйти", #selector(StatusActions.quit)))
-        for entry in menu.items { entry.target = StatusActions.shared }
-        statusItem.menu = menu
-        let tip = activity.isEmpty ? "AURA — \(presenceText)" : "AURA — \(activity)"
-        statusItem.button?.toolTip = tip
     }
 
-    private var presenceText: String {
+    var presenceText: String {
         switch presence {
-        case "idle": return "отошёл"
-        case "dnd": return "не беспокоить"
-        case "invisible": return "невидимка"
-        default: return "в сети"
-        }
-    }
-
-    private func item(_ title: String, _ action: Selector) -> NSMenuItem {
-        NSMenuItem(title: title, action: action, keyEquivalent: "")
-    }
-
-    private func offerInstall(version: String, notes: String, url: URL) {
-        let alert = NSAlert()
-        alert.messageText = "Доступна AURA \(version)"
-        alert.informativeText = notes.isEmpty ? "Установить обновление сейчас?" : notes
-        alert.addButton(withTitle: "Обновить")
-        alert.addButton(withTitle: "Позже")
-        if alert.runModal() == .alertFirstButtonReturn {
-            offeredUpdate = url
-            installOfferedUpdate()
+        case "idle": return "Отошёл"
+        case "dnd": return "Не беспокоить"
+        case "invisible": return "Невидимка"
+        default: return "В сети"
         }
     }
 
@@ -722,22 +858,4 @@ enum WebReply {
         let script = "window.auraDesktop&&window.auraDesktop.__reject(\(JSValue.string(id)),\(JSValue.string(message)))"
         webView.evaluateJavaScript(script)
     }
-}
-
-final class StatusActions: NSObject {
-    static let shared = StatusActions()
-    @objc func open() { Task { @MainActor in AppModel.shared.showMain() } }
-    @objc func mute() { Task { @MainActor in AppModel.shared.handleHotkey("toggle-mute") } }
-    @objc func deafen() { Task { @MainActor in AppModel.shared.handleHotkey("toggle-deafen") } }
-    @objc func dnd() {
-        Task { @MainActor in AppModel.shared.update { $0.doNotDisturb.toggle() } }
-    }
-    @objc func settings() {
-        Task { @MainActor in
-            AppModel.shared.showMain()
-            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-        }
-    }
-    @objc func updates() { Task { @MainActor in await AppModel.shared.checkForUpdates(interactive: true) } }
-    @objc func quit() { NSApp.terminate(nil) }
 }

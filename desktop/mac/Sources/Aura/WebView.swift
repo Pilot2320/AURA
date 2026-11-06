@@ -10,27 +10,25 @@ final class WindowProxy: NSObject, NSWindowDelegate {
 
     func attach(_ window: NSWindow, settings: AuraCore.Settings) {
         window.title = "AURA"
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.titlebarSeparatorStyle = .none
-        window.styleMask.insert(.fullSizeContentView)
-        window.isMovableByWindowBackground = true
-        window.backgroundColor = NSColor(srgbRed: 7 / 255, green: 6 / 255, blue: 14 / 255, alpha: 1)
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.isOpaque = true
-        window.minSize = NSSize(width: 960, height: 640)
+        window.minSize = NSSize(width: 620, height: 460)
+        AppModel.shared.mainWindow = window
         window.level = settings.alwaysOnTop ? .floating : .normal
         if window.delegate !== self {
             forward = window.delegate
             window.delegate = self
         }
-        guard !restored else { return }
+        guard !restored, AppModel.shared.unlocked else { return }
         restored = true
         if let x = settings.windowX, let y = settings.windowY, let width = settings.windowWidth, let height = settings.windowHeight {
-            window.setFrame(NSRect(x: x, y: y, width: width, height: height), display: true)
+            let frame = NSRect(x: x, y: y, width: max(620, width), height: max(460, height))
+            if NSScreen.screens.contains(where: { $0.visibleFrame.intersection(frame).width >= 100 &&
+                $0.visibleFrame.intersection(frame).height >= 100 }) {
+                window.setFrame(frame, display: true)
+            }
         }
         if settings.windowMaximized { window.zoom(nil) }
-        if settings.startMinimized && !AppModel.shared.openedWithLink {
+        if settings.startMinimized && !AppModel.shared.openedWithLink &&
+            !ProcessInfo.processInfo.arguments.contains("--show") {
             window.orderOut(nil)
         }
         AppModel.shared.applyCapture()
@@ -42,6 +40,13 @@ final class WindowProxy: NSObject, NSWindowDelegate {
             return false
         }
         return forward?.windowShouldClose?(sender) ?? true
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        if let window = notification.object as? NSWindow, AppModel.shared.mainWindow === window {
+            AppModel.shared.mainWindow = nil
+        }
+        forward?.windowWillClose?(notification)
     }
 
     func windowDidMove(_ notification: Notification) {
@@ -60,7 +65,8 @@ final class WindowProxy: NSObject, NSWindowDelegate {
     }
 
     private func save(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow else { return }
+        guard restored, AppModel.shared.unlocked,
+              let window = notification.object as? NSWindow, !window.styleMask.contains(.fullScreen) else { return }
         AppModel.shared.remember(frame: window.frame, maximized: window.isZoomed)
     }
 }
@@ -73,10 +79,9 @@ struct AuraWebView: NSViewRepresentable {
         let webView = WebCoordinator.makeWebView()
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
-        webView.configuration.userContentController.add(context.coordinator, name: "aura")
         context.coordinator.attach(webView)
         AppModel.shared.host = context.coordinator
-        webView.load(URLRequest(url: AppModel.shared.initialURL))
+        context.coordinator.load(AppModel.shared.initialURL)
         return webView
     }
 
@@ -85,7 +90,13 @@ struct AuraWebView: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ nsView: WKWebView, coordinator: WebCoordinator) {
-        nsView.configuration.userContentController.removeScriptMessageHandler(forName: "aura")
+        coordinator.stopMedia()
+        let scripts = nsView.configuration.userContentController
+        scripts.removeScriptMessageHandler(forName: "aura")
+        scripts.removeScriptMessageHandler(forName: "auraVision", contentWorld: .page)
+        scripts.removeScriptMessageHandler(forName: "auraDisplay", contentWorld: .page)
+        nsView.stopLoading()
+        if AppModel.shared.host === coordinator { AppModel.shared.host = nil }
     }
 }
 
@@ -93,7 +104,11 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
     private weak var webView: WKWebView?
     private var popups: [(NSWindow, WKWebView)] = []
     private var preferredFilename = ""
-    private var progressObservation: NSKeyValueObservation?
+    private var observations: [NSKeyValueObservation] = []
+    private let vision = CameraVision()
+    private let display = DisplayCapture()
+    private var scriptServer: URL?
+    private var lastAddress: URL?
     private var loadGeneration = 0
     private var pageReady = false
     private var showingOffline = false
@@ -104,29 +119,62 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = "AURADesktop/\(AppVersion.current)"
         config.preferences.isElementFullscreenEnabled = true
-        let graphics = AppModel.shared.settings.graphics.rawValue
-        let boot = "window.__AURA_DESKTOP_BOOT={platform:'mac',version:'\(AppVersion.current)',graphics:'\(graphics)'};"
-        config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: false))
-        let bridge = BridgeFiles.text("aura-bridge.js")
-        if !bridge.isEmpty {
-            config.userContentController.addUserScript(WKUserScript(source: bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
-        }
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsMagnification = true
-        webView.underPageBackgroundColor = NSColor(srgbRed: 7 / 255, green: 6 / 255, blue: 14 / 255, alpha: 1)
+        webView.underPageBackgroundColor = .windowBackgroundColor
         webView.isInspectable = AppModel.shared.settings.developerTools
         return webView
     }
 
     func attach(_ webView: WKWebView) {
         self.webView = webView
-        progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { _, change in
-            let value = change.newValue ?? 0
-            DispatchQueue.main.async {
-                AppModel.shared.progress = value
-            }
-        }
+        display.attach(webView)
+        let scripts = webView.configuration.userContentController
+        scripts.add(self, name: "aura")
+        scripts.addScriptMessageHandler(vision, contentWorld: .page, name: "auraVision")
+        scripts.addScriptMessageHandler(display, contentWorld: .page, name: "auraDisplay")
+        observations = [
+            webView.observe(\.canGoBack) { [weak self] _, _ in
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, AppModel.shared.host === self else { return }
+                    AppModel.shared.canGoBack = self.webView?.canGoBack ?? false
+                }
+            },
+            webView.observe(\.canGoForward) { [weak self] _, _ in
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, AppModel.shared.host === self else { return }
+                    AppModel.shared.canGoForward = self.webView?.canGoForward ?? false
+                }
+            },
+        ]
+    }
+
+    private func installScripts() {
+        guard let scripts = webView?.configuration.userContentController else { return }
+        let settings = AppModel.shared.settings
+        let server = settings.serverURL
+        scriptServer = server
+        let host = server.host?.lowercased() ?? ""
+        let hosts = ["auraoff.space", "www.auraoff.space"].contains(host) ? ["auraoff.space", "www.auraoff.space"] : [host]
+        let scheme = server.scheme?.lowercased() ?? "https"
+        let port = server.port ?? (scheme == "https" ? 443 : 80)
+        let boot = JSValue.object(["platform": "mac", "version": AppVersion.current, "graphics": settings.graphics.rawValue])
+        let source = """
+        (() => {
+          if (!\(JSValue.object(hosts)).includes(location.hostname.toLowerCase()) ||
+              location.protocol !== \(JSValue.string(scheme + ":")) ||
+              Number(location.port || (location.protocol === 'https:' ? 443 : 80)) !== \(port)) return;
+          window.__AURA_DESKTOP_BOOT = \(boot);
+          \(StudioResources.script(settings: settings))
+          ;
+          \(BridgeFiles.text("aura-bridge.js"))
+          ;
+          \(StudioResources.statusScript)
+        })();
+        """
+        scripts.removeAllUserScripts()
+        scripts.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
     func prepareWindow() {
@@ -138,6 +186,8 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
     var window: NSWindow? { webView?.window }
 
     func load(_ url: URL) {
+        installScripts()
+        lastAddress = url
         showingOffline = false
         pageReady = false
         AppModel.shared.isLoading = true
@@ -145,7 +195,10 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
     }
 
     func reloadFromServer() {
-        load(AppModel.shared.settings.serverURL)
+        let model = AppModel.shared
+        let target = showingOffline ? lastAddress : webView?.url
+        if let target, model.isTrustedOrigin(target) { load(target) }
+        else { load(model.settings.serverURL) }
     }
 
     func setDeveloperTools(_ enabled: Bool) {
@@ -155,8 +208,31 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         }
     }
 
-    func goBack() { webView?.goBack() }
-    func goForward() { webView?.goForward() }
+    func goBack() {
+        installScripts()
+        webView?.goBack()
+    }
+
+    func goForward() {
+        installScripts()
+        webView?.goForward()
+    }
+
+    func find(_ query: String, forward: Bool) {
+        let configuration = WKFindConfiguration()
+        configuration.backwards = !forward
+        configuration.wraps = true
+        webView?.find(query, configuration: configuration) { _ in }
+    }
+
+    func stopDisplay() { display.stop() }
+
+    func stopMedia() {
+        stopDisplay()
+        evaluate("window.__AURA_STUDIO?.flush(); window.__AURA_STREAMING?.stopAll()")
+    }
+
+    func setPageBackground(_ color: NSColor) { webView?.underPageBackgroundColor = color }
 
     func setZoom(_ value: Double) {
         webView?.pageZoom = value
@@ -171,13 +247,14 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
     }
 
     func showOffline(_ message: String) {
-        var html = BridgeFiles.text("offline.html")
-        if html.isEmpty { return }
-        html = html.replacingOccurrences(of: "{{message}}", with: htmlEscape(message))
-        html = html.replacingOccurrences(of: "{{server}}", with: htmlEscape(AppModel.shared.settings.serverUrl))
+        display.stop()
         showingOffline = true
         loadGeneration += 1
-        webView?.loadHTMLString(html, baseURL: nil)
+        let model = AppModel.shared
+        model.resetPageState()
+        model.offlineMessage = message
+        model.isLoading = false
+        webView?.loadHTMLString("", baseURL: nil)
     }
 
     func startDownload(url: URL, filename: String) {
@@ -189,10 +266,12 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "aura", let parsed = BridgeMessage.parse(message.body), let webView = message.webView else { return }
-        guard let frame = message.frameInfo.request.url,
-              DeepLink.isInternal(frame, serverBase: AppModel.shared.settings.serverURL) else { return }
+        guard webView === self.webView, message.frameInfo.isMainFrame,
+              let frame = message.frameInfo.request.url, AppModel.shared.isTrustedOrigin(frame) else { return }
         if parsed.method == "ready" { pageReady = true }
+        let generation = loadGeneration
         Task { @MainActor in
+            guard AppModel.shared.host === self, generation == loadGeneration else { return }
             await AppModel.shared.handle(parsed, webView: webView)
         }
     }
@@ -203,15 +282,17 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
             return
         }
         let server = AppModel.shared.settings.serverURL
+        if webView === self.webView, navigationAction.targetFrame?.isMainFrame == true,
+           AppModel.shared.isTrustedOrigin(url), scriptServer != server {
+            installScripts()
+        }
         let scheme = url.scheme?.lowercased() ?? ""
         if scheme == "javascript" || scheme == "data" || scheme == "file" {
             decisionHandler(.cancel)
             return
         }
         if scheme == "aura" {
-            if let resolved = DeepLink.resolve(url, serverBase: server), webView === self.webView {
-                webView.load(URLRequest(url: resolved))
-            }
+            if webView === self.webView { AppModel.shared.open(url: url) }
             decisionHandler(.cancel)
             return
         }
@@ -220,8 +301,8 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
             decisionHandler(.cancel)
             return
         }
-        if isPopup(webView), DeepLink.isInternal(url, serverBase: server), url.path.contains("/auth/callback") {
-            self.webView?.load(URLRequest(url: url))
+        if isPopup(webView), AppModel.shared.isTrustedOrigin(url), url.path.contains("/auth/callback") {
+            load(url)
             closePopup(webView)
             decisionHandler(.cancel)
             return
@@ -237,6 +318,13 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if webView === self.webView, navigationResponse.isForMainFrame,
+           let response = navigationResponse.response as? HTTPURLResponse,
+           response.statusCode >= 500 {
+            decisionHandler(.cancel)
+            showOffline("Сервер AURA вернул ошибку HTTP \(response.statusCode).")
+            return
+        }
         decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
     }
 
@@ -250,6 +338,10 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
             AppModel.shared.isLoading = false
             return
         }
+        display.stop()
+        AppModel.shared.resetPageState()
+        AppModel.shared.offlineMessage = nil
+        if let url = webView.url, AppModel.shared.isTrustedOrigin(url) { lastAddress = url }
         loadGeneration += 1
         let generation = loadGeneration
         pageReady = false
@@ -265,9 +357,13 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
+        pageReady = true
         AppModel.shared.isLoading = false
-        AppModel.shared.progress = 1
-        emit(event: "settings", payload: AppModel.shared.settings.pageFields())
+        guard let url = webView.url, AppModel.shared.isTrustedOrigin(url), !showingOffline else { return }
+        lastAddress = url
+        let settings = AppModel.shared.settings
+        emit(event: "settings", payload: settings.pageFields())
+        evaluate(StudioResources.syncScript(settings: settings))
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -291,8 +387,7 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         )
         window.contentView = popup
         window.title = "AURA"
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(srgbRed: 7 / 255, green: 6 / 255, blue: 14 / 255, alpha: 1)
+        window.backgroundColor = .windowBackgroundColor
         window.isReleasedWhenClosed = false
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -326,6 +421,13 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         type: WKMediaCaptureType,
         decisionHandler: @escaping (WKPermissionDecision) -> Void
     ) {
+        guard webView === self.webView, AppModel.shared.unlocked, frame.isMainFrame,
+              let url = frame.request.url, AppModel.shared.isTrustedOrigin(url),
+              let host = url.host, origin.host.caseInsensitiveCompare(host) == .orderedSame,
+              origin.protocol.caseInsensitiveCompare(url.scheme ?? "") == .orderedSame else {
+            decisionHandler(.deny)
+            return
+        }
         decisionHandler(.grant)
     }
 
@@ -349,6 +451,11 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
         Log.error("Загрузка: \(error.localizedDescription)")
     }
 
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard webView === self.webView else { return }
+        showOffline("Процесс WebKit завершился. Откройте страницу ещё раз.")
+    }
+
     private func fail(_ webView: WKWebView, _ error: Error) {
         let ns = error as NSError
         if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled { return }
@@ -370,11 +477,4 @@ final class WebCoordinator: NSObject, WebHost, WKNavigationDelegate, WKUIDelegat
             return true
         }
     }
-}
-
-private func htmlEscape(_ text: String) -> String {
-    text.replacingOccurrences(of: "&", with: "&amp;")
-        .replacingOccurrences(of: "<", with: "&lt;")
-        .replacingOccurrences(of: ">", with: "&gt;")
-        .replacingOccurrences(of: "\"", with: "&quot;")
 }

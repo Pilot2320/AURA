@@ -3,21 +3,67 @@ import AuraCore
 import Darwin
 import Foundation
 import ServiceManagement
+import UserNotifications
 
-final class NotificationService: NSObject {
-    func prepare() {}
+final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
+    private var center: UNUserNotificationCenter? {
+        Bundle.main.bundleURL.pathExtension == "app" ? .current() : nil
+    }
+
+    func prepare() { center?.delegate = self }
+
+    func requestAuthorization() {
+        guard let center else { return }
+        Task { @MainActor in
+            let settings = await center.notificationSettings()
+            if settings.authorizationStatus == .denied {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+                    NSWorkspace.shared.open(url)
+                }
+            } else {
+                _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+            }
+        }
+    }
+
+    func clear() {
+        center?.removeAllPendingNotificationRequests()
+        center?.removeAllDeliveredNotifications()
+    }
 
     func show(title: String, body: String, tag: String, url: String, sound: Bool) {
         let safeTitle = clip(title, 80)
         let safeBody = clip(body, 180)
-        let present = {
+        Task { @MainActor in
+            guard AppModel.shared.unlocked, !AppModel.shared.settings.doNotDisturb else { return }
+            if let center, await center.notificationSettings().authorizationStatus == .authorized {
+                guard AppModel.shared.unlocked, !AppModel.shared.settings.doNotDisturb else { return }
+                let content = UNMutableNotificationContent()
+                content.title = safeTitle
+                content.body = safeBody
+                content.threadIdentifier = tag
+                content.userInfo = ["path": url]
+                if sound { content.sound = .default }
+                let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+                if (try? await center.add(request)) != nil { return }
+            }
+            guard AppModel.shared.unlocked, !AppModel.shared.settings.doNotDisturb else { return }
             ToastCenter.shared.present(title: safeTitle, body: safeBody, url: url, sound: sound)
         }
-        if Thread.isMainThread {
-            present()
-        } else {
-            DispatchQueue.main.async(execute: present)
-        }
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        let path = response.notification.request.content.userInfo["path"] as? String ?? ""
+        await MainActor.run { AppModel.shared.openFromNotification(path) }
     }
 }
 
@@ -61,12 +107,6 @@ enum SingleInstance {
 }
 
 enum UpdateInstaller {
-    struct Status {
-        var state: String
-        var version: String
-        var notes: String
-    }
-
     static func currentPlatform() -> String {
         #if arch(arm64)
         return "darwin-arm64"
@@ -75,77 +115,30 @@ enum UpdateInstaller {
         #endif
     }
 
-    static func check(_ settings: Settings) async throws -> Status {
-        guard let url = URL(string: settings.updateManifestUrl) else {
+    static func check(_ settings: Settings) async throws -> UpdateOffer? {
+        let platform = currentPlatform()
+        guard let url = UpdateCheck.currentURL(manifestURL: settings.updateManifestUrl, platform: platform) else {
             throw URLError(.badURL)
         }
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         request.timeoutInterval = 20
         let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
+        guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode),
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              json["version"] is String || json["current"] is String else {
             throw URLError(.badServerResponse)
         }
-        if let offer = UpdateCheck.offer(from: data, current: AppVersion.current, platform: currentPlatform()) {
-            return Status(state: "available:\(offer.url)", version: offer.version, notes: offer.notes)
+        return UpdateCheck.offer(from: json, current: AppVersion.current, platform: platform)
+    }
+
+    @MainActor
+    static func openDownload(_ offer: UpdateOffer) throws {
+        guard let url = URL(string: offer.url), url.scheme == "https",
+              url.user == nil, url.password == nil, url.pathExtension == "zip" else {
+            throw BridgeFailure("Сервер вернул неподходящий адрес архива AURA.")
         }
-        let version = (try? JSONDecoder().decode(UpdateManifest.self, from: data))?.version ?? AppVersion.current
-        return Status(state: "current", version: version, notes: "")
-    }
-
-    static func downloadAndInstall(from remote: URL) async throws {
-        let (file, _) = try await URLSession.shared.download(from: remote)
-        let zip = FileManager.default.temporaryDirectory.appendingPathComponent("Aura-\(UUID().uuidString).zip")
-        try? FileManager.default.removeItem(at: zip)
-        try FileManager.default.moveItem(at: file, to: zip)
-        let bundle = Bundle.main.bundleURL
-        guard bundle.pathExtension == "app" else {
-            NSWorkspace.shared.activateFileViewerSelecting([zip])
-            throw UpdateError.notBundled
-        }
-        let staging = FileManager.default.temporaryDirectory.appendingPathComponent("AuraUpdate-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-        let ditto = Process()
-        ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-        ditto.arguments = ["-x", "-k", zip.path, staging.path]
-        try ditto.run()
-        ditto.waitUntilExit()
-        guard ditto.terminationStatus == 0, let app = findApp(in: staging) else { throw UpdateError.unpack }
-        let script = staging.appendingPathComponent("swap.sh")
-        let body = """
-        #!/bin/bash
-        while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done
-        rm -rf \(shellQuote(bundle.path))
-        ditto \(shellQuote(app.path)) \(shellQuote(bundle.path))
-        open \(shellQuote(bundle.path))
-        """
-        try body.write(to: script, atomically: true, encoding: .utf8)
-        let runner = Process()
-        runner.executableURL = URL(fileURLWithPath: "/bin/bash")
-        runner.arguments = [script.path]
-        try runner.run()
-        Task { @MainActor in NSApp.terminate(nil) }
-    }
-
-    private static func findApp(in directory: URL) -> URL? {
-        let direct = directory.appendingPathComponent("Aura.app")
-        if FileManager.default.fileExists(atPath: direct.path) { return direct }
-        guard let items = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return nil }
-        return items.first { $0.pathExtension == "app" }
-    }
-}
-
-enum UpdateError: LocalizedError {
-    case notBundled
-    case unpack
-
-    var errorDescription: String? {
-        switch self {
-        case .notBundled: return "Эта копия запущена не из Aura.app. Архив оставлен в Загрузках, чтобы его можно было открыть вручную."
-        case .unpack: return "Не удалось распаковать обновление."
+        guard NSWorkspace.shared.open(url) else {
+            throw BridgeFailure("Не удалось открыть архив обновления AURA в браузере.")
         }
     }
-}
-
-private func shellQuote(_ path: String) -> String {
-    "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
 }

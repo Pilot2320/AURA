@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AppVersion {
-    public static let current = "1.2.1"
+    public static let current = "2.0.0"
     public static let defaultServer = "https://auraoff.space"
     public static let defaultUpdateManifest = "https://auraoff.space/desktop/updates/current"
 }
@@ -57,6 +57,8 @@ public struct Shortcut: Codable, Equatable, Sendable {
 }
 
 public struct Settings: Codable, Equatable, Sendable {
+    public var studio = StudioSettings()
+    public var studioImage = ""
     public var schema: Int
     public var serverUrl: String
     public var launchAtLogin: Bool
@@ -150,6 +152,7 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
+        case studio, studioImage
         case schema, serverUrl, launchAtLogin, closeToTray, startMinimized
         case notifyEnabled, notifySound, notifyOnlyWhenHidden, doNotDisturb
         case microphoneName, speakerName, cameraName, inputMode
@@ -171,6 +174,8 @@ public struct Settings: Codable, Equatable, Sendable {
             (try? c.decode(String.self, forKey: key)) ?? fallback
         }
         let defaults = Settings()
+        studio = (try? c.decode(StudioSettings.self, forKey: .studio)) ?? defaults.studio
+        studioImage = string(.studioImage, "")
         schema = (try? c.decode(Int.self, forKey: .schema)) ?? 1
         serverUrl = string(.serverUrl, defaults.serverUrl)
         launchAtLogin = bool(.launchAtLogin, defaults.launchAtLogin)
@@ -219,6 +224,8 @@ public struct Settings: Codable, Equatable, Sendable {
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(studio, forKey: .studio)
+        try c.encode(studioImage, forKey: .studioImage)
         try c.encode(schema, forKey: .schema)
         try c.encode(serverUrl, forKey: .serverUrl)
         try c.encode(launchAtLogin, forKey: .launchAtLogin)
@@ -299,7 +306,12 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     public var serverURL: URL {
-        URL(string: serverUrl.trimmingCharacters(in: .whitespacesAndNewlines)) ?? URL(string: AppVersion.defaultServer)!
+        if let url = URL(string: serverUrl.trimmingCharacters(in: .whitespacesAndNewlines)),
+           let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+           let host = url.host, !host.isEmpty, url.user == nil, url.password == nil {
+            return url
+        }
+        return URL(string: AppVersion.defaultServer)!
     }
 
     /// То, что можно отдать странице. Пути, клавиши, адрес обновлений и геометрия окна сюда не входят.

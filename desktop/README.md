@@ -3,7 +3,7 @@
 - `windows/Aura` — Windows-клиент на C# и WPF.
 - `windows/Streaming` — AURA Streaming Tools и встроенные модели.
 - `bridge/aura-bridge.js` — совместимость с браузерным клиентом и LiveKit.
-- `mac` — существующий клиент на Swift.
+- `mac` — клиент AURA 2.0.0 для macOS на Swift, SwiftUI и AppKit. Студия использует общие элементы из `windows/Streaming`, Apple Vision для обработки кадра и ScreenCaptureKit для демонстрации.
 
 На Windows текущая версия указана в `Aura.csproj` и `Aura.Core/AppVersion`. Упаковка считывает версию из проекта. Обычная установка и подписанный выпуск описаны в [INSTALL.md](INSTALL.md), контракт с сервером — в [PROTOCOL.md](PROTOCOL.md).
 

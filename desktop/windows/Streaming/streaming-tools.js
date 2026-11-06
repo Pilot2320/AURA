@@ -76,6 +76,7 @@
     track.stop = function () {
       forget()
       stopTrack.call(this)
+      this.__auraStopDisplay?.()
     }
   }
 

@@ -40,6 +40,8 @@
   <string>AURA использует камеру для видео и стримов.</string>
   <key>NSScreenCaptureUsageDescription</key>
   <string>AURA запрашивает запись экрана, чтобы передать демонстрацию в голосовой канал.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>AURA передаёт системный звук, когда вы включаете его в демонстрации экрана.</string>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsLocalNetworking</key>
