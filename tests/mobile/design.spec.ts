@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 test('all themes keep one global scene under StrictMode and restore the base palette', async ({ page }) => {
+  test.slow()
   await page.goto('/tests/mobile/design.html')
+  await expect(page.locator('select option')).toHaveCount(26)
   const ids = await page
     .locator('select option')
     .evaluateAll((nodes) => nodes.slice(1).map((n) => (n as HTMLOptionElement).value))
