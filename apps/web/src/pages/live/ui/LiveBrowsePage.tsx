@@ -18,7 +18,7 @@ function StreamCard({ stream, host }: { stream: LiveStream; host?: User }) {
       <Link to="/live/$streamId" params={{ streamId: stream.id }} className="scard__link">
         <span
           className="scard__thumb"
-          style={{ '--host': host?.color ?? 'var(--accent)' } as CSSProperties}
+          style={{ '--host': 'var(--accent)' } as CSSProperties}
           data-banner={host?.bannerUrl ? true : undefined}
         >
           {host?.bannerUrl ? (

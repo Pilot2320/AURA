@@ -116,12 +116,6 @@ function Palette({ onClose }: { onClose: () => void }) {
   const command = (id: string, title: string, keywords: string, run: () => void) =>
     items.push({ id: `cmd-${id}`, group: 'Команды', title, keywords, run })
   command(
-    'theme',
-    appearance.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема',
-    'тема оформление light dark',
-    appearance.toggleTheme,
-  )
-  command(
     'glass',
     appearance.reduceTransparency ? 'Вернуть прозрачность' : 'Уменьшить прозрачность',
     'стекло прозрачность',

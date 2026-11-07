@@ -7,7 +7,6 @@ export const userSettingsSections = [
   'wallet',
   'steam',
   'shop-admin',
-  'look',
   'account',
   'appearance',
   'voice',
@@ -31,7 +30,7 @@ const pick = <T extends string>(list: readonly T[], value: unknown): T | undefin
 
 /** Разбор строки поиска для маршрута-каркаса: неизвестные разделы просто не открываются */
 export const parseSettingsSearch = (search: Record<string, unknown>): SettingsSearch => ({
-  settings: pick(userSettingsSections, search.settings),
+  settings: pick(userSettingsSections, search.settings === 'look' ? 'profile' : search.settings),
   clan: pick(guildSettingsSections, search.clan),
 })
 

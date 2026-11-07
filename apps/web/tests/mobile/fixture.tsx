@@ -1,4 +1,6 @@
 /** Изолированные браузерные проверки настоящих компонентов. В production-сборку эта страница не входит. */
+
+import type { EquippedItem, User } from '@aura/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -10,16 +12,21 @@ import {
 import { domAnimation, LazyMotion } from 'motion/react'
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { AppearanceSync } from '../../src/app/providers/AppearanceSync'
 import { ViewportSync } from '../../src/app/providers/ViewportSync'
 import { MessageItem, messageKeys, useComposer } from '../../src/entities/message'
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
+import { shopQueries } from '../../src/entities/shop'
+import { PlayerCardView, userQueries } from '../../src/entities/user'
 import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
 import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
 import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
+import { parseSettingsSearch, useSettingsNav } from '../../src/shared/lib/settings'
 import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
+import { SettingsHost } from '../../src/widgets/settings-sheet'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
 import '../../src/pages/home/ui/HomeLayout.css'
@@ -42,6 +49,24 @@ const client = new QueryClient({ defaultOptions: { queries: { retry: false, stal
 client.setQueryData(['users'], [me])
 client.setQueryData(messageKeys.byChannel('mobile'), [])
 useComposer.getState().reply('mobile', 'original')
+
+const profile: User = {
+  ...me,
+  avatarUrl: '/favicon.svg',
+  bannerUrl: '/favicon.svg',
+  look: {
+    nick: { style: 'glow', colors: ['#ff0000', '#00ff00'] },
+    frame: 'ice',
+    card: { pattern: 'stripes', colors: ['#ff0000', '#00ff00'] },
+    status: { text: 'Проверка профиля' },
+    page: { scene: 'pink', accent: '#00ff00', games: ['CS2'] },
+  },
+}
+if (new URLSearchParams(location.search).has('personalization')) {
+  client.setQueryData(userQueries.me().queryKey, profile)
+  client.setQueryData(userQueries.all().queryKey, [profile])
+  client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped: [] })
+}
 
 function RecorderCase() {
   const [url, setUrl] = useState('')
@@ -176,6 +201,40 @@ function DesktopPromptCase() {
   )
 }
 
+function PersonalizationCase() {
+  const nav = useSettingsNav()
+  const equip = (renderer: string | null) => {
+    const equipped: EquippedItem[] = renderer
+      ? [
+          {
+            inventoryId: '00000000-0000-4000-8000-000000000001',
+            itemId: renderer,
+            name: 'Предмет для проверки',
+            category: renderer.startsWith('theme-') ? 'theme' : 'avatar_frame',
+            rarity: 'blue',
+            definition: { renderer_key: renderer },
+          },
+        ]
+      : []
+    client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped })
+  }
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <AppearanceSync />
+      <Button onClick={() => nav.openUser('profile')}>Открыть данные профиля</Button>
+      <Button onClick={() => nav.openUser('appearance')}>Открыть параметры интерфейса</Button>
+      <Button onClick={() => equip('theme-graphite-still-v1')}>Надеть тёмную тему</Button>
+      <Button onClick={() => equip('theme-polar-porcelain-v1')}>Надеть светлую тему</Button>
+      <Button onClick={() => equip('avatar_frame-classic-blue')}>Надеть рамку</Button>
+      <Button onClick={() => equip(null)}>Снять предметы</Button>
+      <div style={{ maxWidth: 340 }}>
+        <PlayerCardView user={profile} />
+      </div>
+      <SettingsHost />
+    </main>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -183,7 +242,9 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('desktop-prompt') ? (
+        {new URLSearchParams(location.search).has('personalization') ? (
+          <PersonalizationCase />
+        ) : new URLSearchParams(location.search).has('desktop-prompt') ? (
           <DesktopPromptCase />
         ) : new URLSearchParams(location.search).has('pet-editor') ? (
           <main style={{ height: '100%', overflow: 'auto' }}>
@@ -254,8 +315,8 @@ function Fixture() {
 }
 
 const router = createRouter({
-  routeTree: createRootRoute({ component: Fixture }),
-  history: createMemoryHistory({ initialEntries: ['/'] }),
+  routeTree: createRootRoute({ component: Fixture, validateSearch: parseSettingsSearch }),
+  history: createMemoryHistory({ initialEntries: [`/${location.search}`] }),
 })
 
 const root = document.getElementById('root')

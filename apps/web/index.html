@@ -10,18 +10,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <!-- Тема из настроек (features/appearance-settings) до первой отрисовки, иначе светлая тема мигает тёмной -->
+    <!-- Настройка читаемости до первой отрисовки -->
     <script>
       // AURA внутри чужой страницы (кликджекинг: невидимый фрейм под чужими кнопками) — не показываем ничего.
       // Основная защита — заголовки шлюза (#50), это запасная на случай, если их нет
       if (window.top !== window.self) document.documentElement.style.display = 'none'
       try {
         const s = JSON.parse(localStorage.getItem('aura-appearance') || '{}').state || {}
-        if (s.theme === 'light') document.documentElement.dataset.theme = 'light'
-        if (s.reduceTransparency) document.documentElement.dataset.solid = 'true'
-        // Свой акцент — до первой отрисовки, без мелькания фиолетового (переменные сохраняет AppearanceSync)
-        const accent = JSON.parse(localStorage.getItem('aura-accent') || '{}')
-        for (const k in accent) document.documentElement.style.setProperty(k, accent[k])
+        if (s.reduceTransparency === true) document.documentElement.dataset.solid = 'true'
       } catch {}
     </script>
     <!-- Заставка до загрузки JS: тот же вид, что у LogoLoader, поэтому переход к приложению незаметен -->

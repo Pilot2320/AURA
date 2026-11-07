@@ -1,9 +1,8 @@
 import type { GuildRole, User } from '@aura/contracts'
 import type { CSSProperties, ReactNode } from 'react'
-import { cn, safeColor } from '@/shared/lib'
-import { cardBackground } from '../lib/look'
+import { cn } from '@/shared/lib'
 import { presenceColor, presenceLabel } from '../lib/presence'
-import { useLook } from '../model/lookDraft'
+import { useLook } from '../model/useLook'
 import { Avatar } from './Avatar'
 import { DevBadge } from './DevBadge'
 import { Nick } from './Nick'
@@ -12,7 +11,7 @@ import './PlayerCardView.css'
 const roleLabel: Record<GuildRole, string> = { captain: 'Капитан', officer: 'Офицер', member: 'Боец' }
 
 /**
- * Карточка игрока: гранёная шапка в цвет игрока, аватар, ник, присутствие, роль, «о себе».
+ * Карточка игрока — баннер, аватар, магазинное оформление, присутствие и информация о себе.
  * Только вид — действия (написать, в друзья) приходят слотом от фич.
  */
 export function PlayerCardView({
@@ -34,18 +33,12 @@ export function PlayerCardView({
     <article
       data-no-card
       className={cn('pcard', className)}
-      style={{ '--pcard-color': safeColor(user.color) } as CSSProperties}
+      style={{ '--pcard-color': 'var(--accent)' } as CSSProperties}
     >
       <div
         className="pcard__banner"
         data-image={user.bannerUrl ? true : undefined}
-        style={
-          user.bannerUrl
-            ? { backgroundImage: `url("${user.bannerUrl}")` }
-            : look?.card
-              ? { background: cardBackground(look.card) }
-              : undefined
-        }
+        style={user.bannerUrl ? { backgroundImage: `url("${user.bannerUrl}")` } : undefined}
         aria-hidden="true"
       />
       <div className="pcard__avatar">

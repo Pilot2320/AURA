@@ -1,9 +1,8 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { useAppearance } from '../model/appearanceStore'
 
 /**
  * Меню у аватара. lead — пункты сверху (профиль, настройки), extra — снизу (выход); их дают другие фичи.
- * Пункт с data-menu-close закрывает меню после нажатия — для переходов; переключатели темы меню не закрывают.
+ * Пункт с data-menu-close закрывает меню после нажатия.
  */
 export function AppearanceMenu({
   trigger,
@@ -16,7 +15,6 @@ export function AppearanceMenu({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const { theme, toggleTheme } = useAppearance()
 
   useEffect(() => {
     const close = (e: globalThis.MouseEvent) =>
@@ -43,21 +41,9 @@ export function AppearanceMenu({
       {open && (
         // biome-ignore lint/a11y/useKeyWithClickEvents: клик только закрывает меню после выбора пункта, клавиатура жмёт сами кнопки
         <div className="menu" role="menu" onClick={onMenuClick}>
-          {lead && (
-            <>
-              {lead}
-              <hr className="menu__sep" />
-            </>
-          )}
-          <button type="button" role="menuitem" onClick={toggleTheme}>
-            {theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-          </button>
-          {extra && (
-            <>
-              <hr className="menu__sep" />
-              {extra}
-            </>
-          )}
+          {lead}
+          {lead && extra && <hr className="menu__sep" />}
+          {extra}
         </div>
       )}
     </div>

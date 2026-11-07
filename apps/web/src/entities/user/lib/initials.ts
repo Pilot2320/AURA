@@ -12,6 +12,3 @@ export function initialsOf(nickname: string): string {
   const consonant = rest.find((ch) => !VOWELS.has(ch.toLowerCase()))
   return (first + (consonant ?? rest[0] ?? '')).toUpperCase()
 }
-
-/** Цвета кружков-заглушек — та же палитра, из которой сервис выбирает цвет по id игрока */
-export const avatarPalette = ['#2E9F8F', '#E0569A', '#3A7BDB', '#7B4DFF', '#0E7490', '#F08A3C'] as const

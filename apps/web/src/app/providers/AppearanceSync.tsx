@@ -1,16 +1,51 @@
-import { shopRarities } from '@aura/contracts'
+import { type ShopRarity, shopRarities } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useSession } from '@/entities/session'
 import { shopQueries } from '@/entities/shop/api/shopQueries'
-import { accentVars, useAppearance } from '@/features/appearance-settings/model'
+import { useAppearance } from '@/features/appearance-settings/model'
 import { useThemePreview } from '@/shared/themes/preview'
 import { toast } from '@/shared/ui'
 
+/** Сохранённые предметы раннего каталога продолжают работать через магазин. */
+const classicAccents: Record<ShopRarity, Record<string, string>> = {
+  blue: {
+    '--accent': '#2f7ef0',
+    '--accent-hi': '#5c9df5',
+    '--accent-lo': '#1d63cf',
+    '--accent-rgb': '47 126 240',
+    '--accent-contrast': '#fff',
+    '--accent-text': '#a9cdff',
+  },
+  pink: {
+    '--accent': '#b03fd0',
+    '--accent-hi': '#c66be0',
+    '--accent-lo': '#8e27b0',
+    '--accent-rgb': '176 63 208',
+    '--accent-contrast': '#fff',
+    '--accent-text': '#ebb3ff',
+  },
+  red: {
+    '--accent': '#e8365a',
+    '--accent-hi': '#f2647f',
+    '--accent-lo': '#c41d43',
+    '--accent-rgb': '232 54 90',
+    '--accent-contrast': '#fff',
+    '--accent-text': '#ffb3c2',
+  },
+  gold: {
+    '--accent': '#875d1f',
+    '--accent-hi': '#916218',
+    '--accent-lo': '#654313',
+    '--accent-rgb': '135 93 31',
+    '--accent-contrast': '#fff',
+    '--accent-text': '#ffe5a4',
+  },
+}
+
 /** Переносит настройки внешнего вида в атрибуты <html>, на которые завязаны токены и стили. */
 export function AppearanceSync() {
-  const { theme, reduceTransparency, motion, sceneMotion, density, chatText, accent, collectibleGlass } =
-    useAppearance()
+  const { reduceTransparency, motion, sceneMotion, density, chatText } = useAppearance()
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
   const equipped = data?.equipped.find((item) => item.category === 'theme')
@@ -26,7 +61,11 @@ export function AppearanceSync() {
       .then(({ applyTheme, resolveTheme }) => {
         if (cancelled) return
         const id = preview ?? resolveTheme(equipped)?.id
-        if (id) handle = applyTheme(id, { glass: collectibleGlass ?? 'auto' })
+        if (id) {
+          const applied = applyTheme(id)
+          handle = applied
+          document.documentElement.dataset.theme = applied?.theme.mode ?? 'dark'
+        }
       })
       .catch(() => {
         if (!cancelled)
@@ -38,41 +77,39 @@ export function AppearanceSync() {
     return () => {
       cancelled = true
       handle?.dispose()
+      document.documentElement.dataset.theme = 'dark'
     }
-  }, [uid, equipped, shopRarity, preview, collectibleGlass])
+  }, [uid, equipped, shopRarity, preview])
   useEffect(() => {
     const root = document.documentElement.dataset
-    root.theme = theme
     root.solid = String(reduceTransparency)
     root.motion = motion
     root.sceneMotion = sceneMotion ? 'on' : 'off'
     root.density = density
     root.chatText = chatText
-  }, [theme, reduceTransparency, motion, sceneMotion, density, chatText])
+  }, [reduceTransparency, motion, sceneMotion, density, chatText])
 
-  // Акцент — переменными прямо на <html>: они перекрывают токены темы, а у текста свой оттенок для каждой темы
   useEffect(() => {
-    const style = document.documentElement.style
-    const baseVars = accentVars(accent, theme)
-    const vars =
-      shopRarity === 'gold'
-        ? {
-            '--accent': '#875d1f',
-            '--accent-hi': '#916218',
-            '--accent-lo': '#654313',
-            '--accent-rgb': '135 93 31',
-            '--accent-contrast': '#fff',
-            '--accent-text': theme === 'dark' ? '#ffe5a4' : '#79510b',
-          }
-        : shopRarity
-          ? accentVars(({ blue: 'azure', pink: 'purple', red: 'crimson' } as const)[shopRarity], theme)
-          : baseVars
-    for (const [name, value] of Object.entries(vars)) style.setProperty(name, value)
-    if (shopRarity) document.documentElement.dataset.shopTheme = shopRarity
-    else delete document.documentElement.dataset.shopTheme
+    document.documentElement.dataset.theme = 'dark'
     try {
-      localStorage.setItem('aura-accent', JSON.stringify(baseVars))
+      localStorage.removeItem('aura-accent')
+      localStorage.removeItem('aura-look-draft')
     } catch {}
-  }, [accent, theme, shopRarity])
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    const clear = () => {
+      for (const name of Object.keys(classicAccents.blue)) root.style.removeProperty(name)
+      delete root.dataset.shopTheme
+    }
+    clear()
+    if (uid && shopRarity) {
+      for (const [name, value] of Object.entries(classicAccents[shopRarity]))
+        root.style.setProperty(name, value)
+      root.dataset.shopTheme = shopRarity
+    }
+    return clear
+  }, [uid, shopRarity])
   return null
 }

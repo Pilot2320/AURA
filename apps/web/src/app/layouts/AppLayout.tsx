@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
-import { useAppearance } from '@/features/appearance-settings'
 import { DesktopAppPrompt } from '@/features/desktop-download'
 import { EconomyRecovery } from '@/features/economy'
 import { PetCompanion } from '@/features/pet'
@@ -34,7 +33,6 @@ export function AppLayout() {
   const preview = useScenePreview((s) => s.scene)
   const setPreview = useScenePreview((s) => s.set)
   const closeDrawers = useDrawers((s) => s.close)
-  const homePick = useAppearance((s) => s.homeScene)
   const mic = useMicConstraints()
 
   // Перешли по ссылке из шторки (канал, сервер, личка) — шторка закрывается сама
@@ -44,9 +42,7 @@ export function AppLayout() {
 
   const guildId = /^\/g\/([^/]+)/.exec(pathname)?.[1]
   const guild = guilds.find((g) => g.id === guildId)
-  // Главная — фирменная индиго или сцена, выбранная игроком в «Внешнем виде»
-  const home = homePick ? sceneFor(homePick) : homeScene
-  const scene = preview ? sceneFor(preview) : guildId ? sceneFor(guild?.scene) : home
+  const scene = preview ? sceneFor(preview) : guildId ? sceneFor(guild?.scene) : homeScene
 
   return (
     <>

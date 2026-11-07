@@ -9,6 +9,7 @@ export function useUpdateProfile() {
   const qc = useQueryClient()
   const accountId = useSession((state) => state.user?.id)
   return useMutation({
+    scope: { id: `profile-${accountId}` },
     mutationFn: async (body: UpdateProfileRequest) => {
       if (!accountId || useSession.getState().user?.id !== accountId)
         throw new ApiError(401, 'Аккаунт изменился. Нужно заново открыть настройки.', 'account_changed')

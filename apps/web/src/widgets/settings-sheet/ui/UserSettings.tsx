@@ -7,7 +7,7 @@ import { AppearanceSettings } from '@/features/appearance-settings'
 import { AccountSettings } from '@/features/auth'
 import { DesktopDownload } from '@/features/desktop-download'
 import { WalletSettings } from '@/features/economy'
-import { LookSettings, ProfileSettings } from '@/features/edit-profile'
+import { ProfileDetails, ProfileSettings } from '@/features/edit-profile'
 import { ModerationSettings } from '@/features/moderation'
 import { NotificationSettings } from '@/features/notification-settings'
 import { SteamSettings } from '@/features/steam'
@@ -39,7 +39,15 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
       onClose={nav.close}
       footer={`AURA ${__APP_VERSION__}`}
     >
-      {section === 'profile' && (me ? <ProfileSettings me={me} /> : <LogoLoader />)}
+      {section === 'profile' &&
+        (me ? (
+          <>
+            <ProfileSettings key={me.id} me={me} />
+            <ProfileDetails key={`details-${me.id}`} me={me} />
+          </>
+        ) : (
+          <LogoLoader />
+        ))}
       {section === 'wallet' && <WalletSettings key={me?.id} />}
       {section === 'steam' && <SteamSettings key={uid} />}
       {section === 'shop-admin' && (
@@ -60,7 +68,6 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
           )}
         </SettingsGroup>
       )}
-      {section === 'look' && (me ? <LookSettings me={me} /> : <LogoLoader />)}
       {section === 'account' && <AccountSettings />}
       {section === 'appearance' && <AppearanceSettings />}
       {section === 'voice' && <VoiceSettings />}

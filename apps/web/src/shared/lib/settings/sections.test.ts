@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { matchesSettings, settingsSections } from './sections'
-import { userSettingsSections } from './settingsNav'
+import { parseSettingsSearch, userSettingsSections } from './settingsNav'
 
 describe('settings discovery', () => {
   it('covers each existing settings URL once', () => {
@@ -16,6 +16,8 @@ describe('settings discovery', () => {
     expect(find('РАЗМЕР ТЕКСТА')).toEqual(['appearance'])
     expect(find('кошелек')).toEqual(['wallet'])
     expect(find('микрофон')).toEqual(['voice'])
-    expect(find('шрифт ника')).toEqual(['look'])
+    expect(find('шрифт ника')).toEqual([])
+    expect(find('любимые игры')).toEqual(['profile'])
+    expect(parseSettingsSearch({ settings: 'look' }).settings).toBe('profile')
   })
 })

@@ -1,30 +1,17 @@
 import type { Message, User } from '@aura/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ScenePicker } from '@/entities/guild'
 import { MessageItem } from '@/entities/message'
 import { useSession } from '@/entities/session'
-import { itemPack, knownRenderer, shopQueries } from '@/entities/shop'
-import { resolveTheme } from '@/shared/themes/aura/engine.js'
-import { Button, Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
+import { itemPack, shopQueries } from '@/entities/shop'
+import { Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
   type ChatTextSize,
   type MotionLevel,
-  type Theme,
   useAppearance,
 } from '../model/appearanceStore'
-import { AccentPicker } from './AccentPicker'
 
-const themes: ReadonlyArray<{ value: Theme; label: string }> = [
-  { value: 'dark', label: 'Тёмная' },
-  { value: 'light', label: 'Светлая' },
-]
-const glassOptions: ReadonlyArray<{ value: 'auto' | 'on' | 'off'; label: string }> = [
-  { value: 'auto', label: 'По теме' },
-  { value: 'on', label: 'Включено' },
-  { value: 'off', label: 'Выключено' },
-]
 const motions: ReadonlyArray<{ value: MotionLevel; label: string }> = [
   { value: 'system', label: 'Как в системе' },
   { value: 'reduced', label: 'Меньше' },
@@ -56,72 +43,23 @@ const sample: Message = {
   createdAt: '2026-10-08T18:42:00.000Z',
 }
 
-/** Интерфейс и чат: тема, стекло, анимации, чат. Всё хранится в этом браузере. */
+/** Читаемость и движение сохраняются в браузере. Оформление выбирается в магазине. */
 export function AppearanceSettings() {
   const a = useAppearance()
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
-  const shopTheme = data?.equipped.find((item) => item.category === 'theme' && knownRenderer(item))
-  const collectible = resolveTheme(shopTheme)
   const animationItem = data?.equipped.find((item) => item.category === 'animation_pack' && itemPack(item))
   return (
     <>
       <SettingsGroup
-        title="Темы из магазина"
-        description="Надеть или снять купленную тему и управлять питомцем можно в инвентаре."
+        title="Оформление"
+        description="Базовая тема одна. Темы, аватары, рамки и питомцы из магазина доступны в инвентаре."
       >
         <Link to="/shop" search={{ tab: 'inventory' }} className="btn btn--secondary btn--md">
           Мои предметы и питомец
         </Link>
       </SettingsGroup>
-      <SettingsGroup title="Тема">
-        <SettingsRow label="Оформление" stack>
-          <Segmented label="Тема" options={themes} value={a.theme} onChange={(theme) => a.set({ theme })} />
-        </SettingsRow>
-        <SettingsRow
-          label="Акцент"
-          description={
-            shopTheme
-              ? `Сейчас действует тема «${shopTheme.name}» из коллекции. Базовый акцент вернётся после её снятия.`
-              : 'Цвет кнопок, подсветок и вкладок — по всему приложению.'
-          }
-          stack
-        >
-          <AccentPicker value={a.accent} onChange={(accent) => a.set({ accent })} />
-          {shopTheme && (
-            <Link className="equipment-pack-link" to="/shop" search={{ tab: 'inventory' }}>
-              Управлять темой в инвентаре
-            </Link>
-          )}
-        </SettingsRow>
-        <SettingsRow
-          label="Фон главной"
-          description="Сцена за друзьями и личками. У кланов — своя, её выбирает капитан."
-          stack
-        >
-          <div className="appearance-set__scene">
-            <ScenePicker value={a.homeScene ?? 'indigo'} onChange={(homeScene) => a.set({ homeScene })} />
-            {a.homeScene && (
-              <Button size="sm" variant="ghost" onClick={() => a.set({ homeScene: null })}>
-                Как было
-              </Button>
-            )}
-          </div>
-        </SettingsRow>
-        {collectible && (
-          <SettingsRow
-            label="Жидкое стекло"
-            description={`По теме: ${collectible.defaultGlass === 'on' ? 'включено' : 'выключено'}. Ручной выбор имеет приоритет над настройкой темы.`}
-            stack
-          >
-            <Segmented
-              label="Жидкое стекло"
-              options={glassOptions}
-              value={a.collectibleGlass ?? 'auto'}
-              onChange={(collectibleGlass) => a.set({ collectibleGlass })}
-            />
-          </SettingsRow>
-        )}
+      <SettingsGroup title="Читаемость">
         <SettingsRow
           label="Уменьшить прозрачность"
           description="Плотные панели вместо стекла: текст читается лучше, видеокарте легче."
