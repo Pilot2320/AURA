@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
-import { type CSSProperties, useEffect } from 'react'
+import type { CSSProperties } from 'react'
 import {
   Avatar,
-  cardBackground,
   DevBadge,
   linkKind,
   Nick,
@@ -16,19 +15,13 @@ import {
 import { PublicEquipment } from '@/features/shop'
 import { SteamCard } from '@/features/steam'
 import { ApiError } from '@/shared/api'
-import { safeColor } from '@/shared/lib'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, Emblem, GlassPanel, Icon, LogoLoader } from '@/shared/ui'
-import { useScenePreview } from '@/widgets/background-scene'
 import { ServerRail } from '@/widgets/server-rail'
 import './ProfilePage.css'
 
-/** «#8b5cff» → «139 92 255» для rgb(var(--accent-rgb) / …) */
-const hexRgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(' ')
-
 /**
- * Страница профиля, как в Steam: фон-сцена игрока, шапка с узором или баннером, крупный аватар с рамкой,
- * ник с оформлением, статус, «о себе», любимые игры, ссылки и галерея. Свой профиль — «Оформить профиль»
+ * Профиль игрока — свой баннер и аватар, предметы из инвентаря, статус, описание, игры, ссылки и галерея.
  */
 export function ProfilePage() {
   const { userId } = useParams({ from: '/_app/u/$userId' })
@@ -40,14 +33,7 @@ export function ProfilePage() {
   })
   const user = me?.id === userId ? me : (users.get(userId) ?? profileQuery.data)
   const look = useLook(user)
-  const setScene = useScenePreview((s) => s.set)
   const settings = useSettingsNav()
-
-  // Фон приложения перетекает в сцену игрока, пока открыта его страница
-  useEffect(() => {
-    setScene(look?.page?.scene ?? null)
-    return () => setScene(null)
-  }, [look?.page?.scene, setScene])
 
   if (!user) {
     return (
@@ -78,20 +64,12 @@ export function ProfilePage() {
   const self = user.id === me?.id
   // Свой профиль открыт — значит, вы в сети (в «me» живого присутствия нет)
   const presence = self ? 'online' : (user.presence ?? 'offline')
-  const accent = look?.page?.accent
-  const page = {
-    '--profile-color': safeColor(user.color),
-    ...(accent ? { '--accent': accent, '--accent-hi': accent, '--accent-rgb': hexRgb(accent) } : {}),
-  } as CSSProperties
+  const page = { '--profile-color': 'var(--accent)' } as CSSProperties
   const hero: CSSProperties = user.bannerUrl
     ? {
         backgroundImage: `linear-gradient(180deg, transparent 30%, rgb(7 6 14 / 0.85)), url("${user.bannerUrl}")`,
       }
-    : look?.card
-      ? {
-          background: `linear-gradient(180deg, transparent 30%, rgb(7 6 14 / 0.85)), ${cardBackground(look.card)}`,
-        }
-      : {}
+    : {}
   const games = look?.page?.games ?? []
   const links = look?.page?.links ?? []
   const gallery = look?.page?.gallery ?? []
@@ -122,7 +100,7 @@ export function ProfilePage() {
           </div>
           <div className="profile__actions">
             {self ? (
-              <Button size="sm" variant="primary" icon="crown" onClick={() => settings.openUser('look')}>
+              <Button size="sm" variant="primary" icon="user" onClick={() => settings.openUser('profile')}>
                 Оформить профиль
               </Button>
             ) : (

@@ -26,7 +26,7 @@ test('мастерская: рисование, история текущего 
   await page.getByRole('button', { name: 'Скачать проект', exact: true }).click()
   await page.getByRole('textbox', { name: 'Имя питомца', exact: true }).fill('Проверочный кот')
   const downloading = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Скачать проект', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Скачать проект', exact: true }).click()
   const download = await downloading
   const path = await download.path()
   if (!path) throw new Error('Download missing')

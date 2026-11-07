@@ -7,10 +7,12 @@ describe('cleanLook', () => {
       nick: { style: 'glow', colors: ['#ffffff', '#8b5cff'], emblem: 'crown' },
       frame: 'gold',
       status: { emoji: '🎯🎯🎯🎯🎯', text: `  ${'а'.repeat(80)}  ` },
-      page: { scene: 'teal', games: ['CS2', ' ', 'Dota 2', '1', '2', '3', '4', '5'] },
+      page: { scene: 'teal', accent: '#ff0000', games: ['CS2', ' ', 'Dota 2', '1', '2', '3', '4', '5'] },
     })
-    expect(look?.nick).toEqual({ style: 'glow', colors: ['#ffffff', '#8b5cff'], emblem: 'crown' })
-    expect(look?.frame).toBe('gold')
+    expect(look?.nick).toBeUndefined()
+    expect(look?.frame).toBeUndefined()
+    expect(look?.page?.scene).toBeUndefined()
+    expect(look?.page?.accent).toBeUndefined()
     expect(look?.status?.text).toHaveLength(60)
     expect(look?.page?.games).toEqual(['CS2', 'Dota 2', '1', '2', '3', '4'])
   })
@@ -41,7 +43,7 @@ describe('cleanLook', () => {
     expect(look?.page?.links).toEqual(['https://steamcommunity.com/id/x'])
     expect(look?.page?.gallery).toEqual([{ fileId: 'f1', url: '/media/files/f1' }])
     expect(look?.page?.accent).toBeUndefined()
-    expect(look?.card).toEqual({ pattern: 'stripes', colors: ['#112233', '#445566'] })
+    expect(look?.card).toBeUndefined()
   })
 
   it('мусор вместо объекта — без оформления', () => {

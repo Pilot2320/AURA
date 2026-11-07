@@ -6,15 +6,11 @@ const me: User = { id: 'u', nickname: 'hugin', initials: 'HU', color: '#8B5CFF',
 
 describe('savedFields', () => {
   it('сервис сохранил только ник — остальное не сохранено', () => {
-    expect(savedFields({ avatarFileId: 'f', bio: 'саппорт', color: '#22C55E' }, me)).toEqual([
-      'аватар',
-      'цвет',
-      '«о себе»',
-    ])
+    expect(savedFields({ avatarFileId: 'f', bio: 'саппорт' }, me)).toEqual(['аватар', '«о себе»'])
   })
   it('сервис сохранил всё — пусто', () => {
-    const saved = { ...me, avatarUrl: '/a.webp', color: '#22c55e', bio: 'саппорт' }
-    expect(savedFields({ avatarFileId: 'f', bio: 'саппорт', color: '#22C55E' }, saved)).toEqual([])
+    const saved = { ...me, avatarUrl: '/a.webp', bio: 'саппорт' }
+    expect(savedFields({ avatarFileId: 'f', bio: 'саппорт' }, saved)).toEqual([])
   })
   it('checks that requested image removals were actually saved', () => {
     expect(
@@ -25,9 +21,7 @@ describe('savedFields', () => {
 })
 describe('profile draft detection', () => {
   it('ignores reverted values and removing an absent image', () => {
-    expect(
-      profileDraftDirty(me, { avatar: { remove: true }, banner: undefined, color: '#8b5cff', bio: '  ' }),
-    ).toBe(false)
+    expect(profileDraftDirty(me, { avatar: { remove: true }, banner: undefined, bio: '  ' })).toBe(false)
   })
   it('protects changed fields and existing images marked for removal', () => {
     expect(profileDraftDirty(me, { avatar: undefined, banner: undefined, bio: 'hello' })).toBe(true)
@@ -38,15 +32,12 @@ describe('profile draft detection', () => {
 })
 
 describe('withDraft', () => {
-  it('новый аватар, убранный баннер, свой цвет', () => {
+  it('новый аватар и убранный баннер', () => {
     const user = { ...me, bannerUrl: '/b.webp' }
     const file = new File([], 'a.webp')
-    expect(
-      withDraft(user, { avatar: { file, url: 'blob:a' }, banner: { remove: true }, color: '#fff' }),
-    ).toMatchObject({
+    expect(withDraft(user, { avatar: { file, url: 'blob:a' }, banner: { remove: true } })).toMatchObject({
       avatarUrl: 'blob:a',
       bannerUrl: undefined,
-      color: '#fff',
     })
   })
 })

@@ -60,7 +60,7 @@ export function LiveChannelPage() {
     <GlassPanel as="main" variant="dense" className="lchan">
       <header
         className="lchan__banner"
-        style={{ '--host': user.color } as CSSProperties}
+        style={{ '--host': 'var(--accent)' } as CSSProperties}
         data-image={user.bannerUrl ? true : undefined}
       >
         {user.bannerUrl && <img src={user.bannerUrl} alt="" draggable={false} />}

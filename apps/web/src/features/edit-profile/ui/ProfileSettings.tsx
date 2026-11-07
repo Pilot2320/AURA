@@ -3,14 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
-import {
-  Avatar,
-  avatarPalette,
-  initialsOf,
-  PlayerCardView,
-  userQueries,
-  validateNickname,
-} from '@/entities/user'
+import { Avatar, initialsOf, PlayerCardView, userQueries, validateNickname } from '@/entities/user'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { ApiError, uploadMedia } from '@/shared/api'
 import { type ImageDraft, imageProblem, releaseImage } from '@/shared/lib/image/draft'
@@ -25,9 +18,8 @@ type ProfileImage = 'avatar' | 'banner'
 import './ProfileSettings.css'
 
 /**
- * Раздел «Профиль»: платная смена ника с подтверждением; внешность (аватар, баннер, цвет, «о себе») —
- * черновиком с предпросмотром карточки. Если сервис ещё не хранит эти поля (бэкенд #21), фронт видит это по
- * ответу и честно говорит — без новой версии фронта сохранение заработает, когда сервис будет готов.
+ * Аватар, баннер и описание сохраняются с предпросмотром карточки.
+ * Смена ника подтверждается отдельно за Ауроны.
  */
 export function ProfileSettings({ me }: { me: User }) {
   const update = useUpdateProfile()
@@ -138,7 +130,6 @@ export function ProfileSettings({ me }: { me: User }) {
       const bannerFileId = await upload(draft.banner)
       if (avatarFileId !== undefined) body.avatarFileId = avatarFileId
       if (bannerFileId !== undefined) body.bannerFileId = bannerFileId
-      if (draft.color) body.color = draft.color
       if (draft.bio !== undefined) body.bio = draft.bio.trim()
       return savedFields(body, await update.mutateAsync(body))
     },
@@ -231,7 +222,7 @@ export function ProfileSettings({ me }: { me: User }) {
 
         <SettingsGroup
           title="Внешность"
-          description="Аватар, баннер и цвет видны в карточке игрока и рядом с каждым сообщением."
+          description="Аватар и баннер видны в карточке игрока и рядом с каждым сообщением."
         >
           <SettingsRow
             label="Аватар"
@@ -247,14 +238,14 @@ export function ProfileSettings({ me }: { me: User }) {
           </SettingsRow>
           <SettingsRow
             label="Баннер"
-            description="Шапка карточки игрока. Без баннера используется цвет профиля."
+            description="Шапка карточки игрока. Без баннера используется стандартная шапка."
           >
             <span
               className="profile-set__banner-thumb"
               style={
                 preview.bannerUrl
                   ? { backgroundImage: `url("${preview.bannerUrl}")` }
-                  : { background: preview.color }
+                  : { background: 'var(--accent)' }
               }
               aria-hidden="true"
             />
@@ -264,24 +255,6 @@ export function ProfileSettings({ me }: { me: User }) {
               onPick={(file) => pick('banner', file)}
               onRemove={() => removeImage('banner')}
             />
-          </SettingsRow>
-          <SettingsRow label="Цвет" description="Фон кружка с инициалами и граней карточки." stack>
-            <fieldset className="profile-set__colors">
-              <legend className="sr-only">Цвет аватара</legend>
-              {avatarPalette.map((c) => (
-                <label key={c} className="profile-set__color" style={{ background: c }}>
-                  <input
-                    type="radio"
-                    name="avatar-color"
-                    value={c}
-                    className="sr-only"
-                    aria-label={c}
-                    checked={c.toLowerCase() === preview.color.toLowerCase()}
-                    onChange={() => setDraft((d) => ({ ...d, color: c }))}
-                  />
-                </label>
-              ))}
-            </fieldset>
           </SettingsRow>
         </SettingsGroup>
 

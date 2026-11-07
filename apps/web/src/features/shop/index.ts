@@ -1,5 +1,7 @@
+export { equipmentSelectionCurrent } from './model/equipment'
 export { sameOffer } from './model/gallery'
 export { GalleryItemActions } from './ui/GalleryItemActions'
+export { MyLook } from './ui/MyLook'
 export { PackPreview } from './ui/PackPreview'
 export { PublicEquipment } from './ui/PublicEquipment'
 export { ShopCategories } from './ui/ShopCategories'

@@ -18,5 +18,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "tests/mobile", "vite.config.ts"]
+  "include": ["src", "tests/mobile", "tests/password-recovery", "vite.config.ts"]
 }

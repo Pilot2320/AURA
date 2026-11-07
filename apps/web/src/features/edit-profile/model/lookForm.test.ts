@@ -10,7 +10,8 @@ describe('look form save state', () => {
         { page: { games: ['CS2'] }, frame: 'accent' },
       ),
     ).toBe(true)
-    expect(sameLook({ frame: 'accent' }, { frame: 'double' })).toBe(false)
+    expect(sameLook({ frame: 'accent' }, { frame: 'double' })).toBe(true)
+    expect(sameLook({ status: { text: 'Один' } }, { status: { text: 'Другой' } })).toBe(false)
   })
   it('keeps incomplete or oversized links from being silently discarded by save', () => {
     expect(lookInputError('', 'https://example.com')).toBe('')

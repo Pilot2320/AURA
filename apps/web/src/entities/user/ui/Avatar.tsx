@@ -1,10 +1,10 @@
 import type { PresenceStatus, User } from '@aura/contracts'
 import { useState } from 'react'
-import { cn, safeColor } from '@/shared/lib'
+import { cn } from '@/shared/lib'
 import { ProfileArt } from '@/shared/ui/aura-profile/ProfileArt'
 import { resolveProfileArt } from '@/shared/ui/aura-profile/resolve'
 import { presenceColor, presenceLabel } from '../lib/presence'
-import { useLook } from '../model/lookDraft'
+import { useLook } from '../model/useLook'
 import './Look.css'
 
 type Ring = 'accent' | 'speaking' | undefined
@@ -30,9 +30,8 @@ export function Avatar({
   // Картинка не загрузилась (удалили, нет сети) — остаются инициалы на цвете игрока
   const [broken, setBroken] = useState<string>()
   const src = user.avatarUrl && user.avatarUrl !== broken ? user.avatarUrl : undefined
-  // Рамка из оформления профиля; на совсем маленьких аватарах (меньше 24px) её не разглядеть — не рисуем
+  // Рамка из инвентаря отображается на аватарах от 24px.
   const look = useLook(user)
-  const frame = look?.frame
   const paidFrame = look?.equippedFrame
   const artFrame = size >= 24 && resolveProfileArt('frame', paidFrame)
   const paidAvatar = look?.equippedAvatar
@@ -47,7 +46,7 @@ export function Avatar({
       style={{
         width: size,
         height: size,
-        background: safeColor(user.color),
+        background: 'var(--accent)',
         fontSize: size * 0.36,
         margin: artFrame || artAvatar ? (size * 47) / 162 : undefined,
       }}
@@ -68,18 +67,14 @@ export function Avatar({
       ) : (
         user.initials
       )}
-      {size >= 24 &&
-        !artFrame &&
-        (paidFrame ? (
-          <i
-            className="avatar__shop-frame"
-            data-rarity={paidFrame.rarity}
-            data-animated={paidFrame.animated || undefined}
-            aria-hidden="true"
-          />
-        ) : (
-          frame && <i className="avatar__frame" data-frame={frame} aria-hidden="true" />
-        ))}
+      {size >= 24 && !artFrame && paidFrame && (
+        <i
+          className="avatar__shop-frame"
+          data-rarity={paidFrame.rarity}
+          data-animated={paidFrame.animated || undefined}
+          aria-hidden="true"
+        />
+      )}
       {presence && (
         <i
           className="avatar__presence"

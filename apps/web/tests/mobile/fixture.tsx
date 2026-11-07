@@ -1,17 +1,34 @@
 /** Изолированные браузерные проверки настоящих компонентов. В production-сборку эта страница не входит. */
+
+import type { EquippedItem, User } from '@aura/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+  useRouterState,
+} from '@tanstack/react-router'
 import { domAnimation, LazyMotion } from 'motion/react'
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { AppearanceSync } from '../../src/app/providers/AppearanceSync'
 import { ViewportSync } from '../../src/app/providers/ViewportSync'
 import { MessageItem, messageKeys, useComposer } from '../../src/entities/message'
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
+import { shopQueries } from '../../src/entities/shop'
+import { designItems } from '../../src/entities/shop/lib/designs'
+import { PlayerCardView, userQueries } from '../../src/entities/user'
+import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
+import { MyLook } from '../../src/features/shop/ui/MyLook'
 import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
 import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
+import { parseSettingsSearch, useSettingsNav } from '../../src/shared/lib/settings'
 import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
+import { SettingsHost } from '../../src/widgets/settings-sheet'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
 import '../../src/pages/home/ui/HomeLayout.css'
@@ -34,6 +51,27 @@ const client = new QueryClient({ defaultOptions: { queries: { retry: false, stal
 client.setQueryData(['users'], [me])
 client.setQueryData(messageKeys.byChannel('mobile'), [])
 useComposer.getState().reply('mobile', 'original')
+
+const profile: User = {
+  ...me,
+  avatarUrl: '/favicon.svg',
+  bannerUrl: '/favicon.svg',
+  look: {
+    nick: { style: 'glow', colors: ['#ff0000', '#00ff00'] },
+    frame: 'ice',
+    card: { pattern: 'stripes', colors: ['#ff0000', '#00ff00'] },
+    status: { text: 'Проверка профиля' },
+    page: { scene: 'pink', accent: '#00ff00', games: ['CS2'] },
+  },
+}
+if (
+  new URLSearchParams(location.search).has('personalization') ||
+  new URLSearchParams(location.search).has('my-look')
+) {
+  client.setQueryData(userQueries.me().queryKey, profile)
+  client.setQueryData(userQueries.all().queryKey, [profile])
+  client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped: [] })
+}
 
 function RecorderCase() {
   const [url, setUrl] = useState('')
@@ -157,6 +195,114 @@ function ControlsCase() {
   )
 }
 
+function DesktopPromptCase() {
+  const app = useRouterState({ select: (state) => state.location.search.settings === 'app' })
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <h1>Приложение AURA</h1>
+      <DesktopAppPrompt />
+      {app && <DesktopDownload />}
+    </main>
+  )
+}
+
+function PersonalizationCase() {
+  const nav = useSettingsNav()
+  const equip = (renderer: string | null) => {
+    const equipped: EquippedItem[] = renderer
+      ? [
+          {
+            inventoryId: '00000000-0000-4000-8000-000000000001',
+            itemId: renderer,
+            name: 'Предмет для проверки',
+            category: renderer.startsWith('theme-') ? 'theme' : 'avatar_frame',
+            rarity: 'blue',
+            definition: { renderer_key: renderer },
+          },
+        ]
+      : []
+    client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped })
+  }
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <AppearanceSync />
+      <Button onClick={() => nav.openUser('profile')}>Открыть данные профиля</Button>
+      <Button onClick={() => nav.openUser('appearance')}>Открыть параметры интерфейса</Button>
+      <Button onClick={() => equip('theme-graphite-still-v1')}>Надеть тёмную тему</Button>
+      <Button onClick={() => equip('theme-polar-porcelain-v1')}>Надеть светлую тему</Button>
+      <Button onClick={() => equip('avatar_frame-classic-blue')}>Надеть рамку</Button>
+      <Button onClick={() => equip(null)}>Снять предметы</Button>
+      <div style={{ maxWidth: 340 }}>
+        <PlayerCardView user={profile} />
+      </div>
+      <SettingsHost />
+    </main>
+  )
+}
+
+function MyLookCase() {
+  const nav = useSettingsNav()
+  const [equipped, setEquipped] = useState<EquippedItem[]>([])
+  const [disabled, setDisabled] = useState(false)
+  const [choice, setChoice] = useState('')
+  const original = designItems.find((item) => item.kind === 'avatar')
+  if (!original) throw new Error('Avatar asset missing')
+  const avatar: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000001',
+    itemId: original.id,
+    name: original.name,
+    category: 'avatar',
+    rarity: original.rarity,
+    definition: original.definition,
+  }
+  const frame: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000002',
+    itemId: 'avatar_frame-classic-blue',
+    name: 'Рамка для проверки',
+    category: 'avatar_frame',
+    rarity: 'blue',
+    definition: { renderer_key: 'avatar_frame-classic-blue' },
+  }
+  const sound: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000003',
+    itemId: 'sound_pack-classic-blue',
+    name: 'Набор звуков прежнего каталога',
+    category: 'sound_pack',
+    rarity: 'blue',
+    definition: { renderer_key: 'sound_pack-classic-blue' },
+  }
+  useEffect(() => {
+    client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped })
+  }, [equipped])
+  const wear = (item: EquippedItem) =>
+    setEquipped((previous) => [...previous.filter((entry) => entry.category !== item.category), item])
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <AppearanceSync />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+        <Button onClick={() => wear(avatar)}>Надеть тестовый аватар</Button>
+        <Button onClick={() => wear(frame)}>Надеть тестовую рамку</Button>
+        <Button onClick={() => wear(sound)}>Надеть тестовый звук</Button>
+        <Button onClick={() => setDisabled((value) => !value)}>Переключить блокировку</Button>
+      </div>
+      <MyLook
+        uid={me.id}
+        equipped={equipped}
+        disabled={disabled}
+        petsEnabled={false}
+        onChoose={setChoice}
+        onBrowse={() => setChoice('all')}
+        onEditProfile={() => nav.openUser('profile')}
+        onRemove={(item) =>
+          setEquipped((previous) => previous.filter((entry) => entry.inventoryId !== item.inventoryId))
+        }
+      />
+      <output data-look-choice>{choice}</output>
+      <SettingsHost />
+    </main>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -164,7 +310,13 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('pet-editor') ? (
+        {new URLSearchParams(location.search).has('my-look') ? (
+          <MyLookCase />
+        ) : new URLSearchParams(location.search).has('personalization') ? (
+          <PersonalizationCase />
+        ) : new URLSearchParams(location.search).has('desktop-prompt') ? (
+          <DesktopPromptCase />
+        ) : new URLSearchParams(location.search).has('pet-editor') ? (
           <main style={{ height: '100%', overflow: 'auto' }}>
             <PetEditorWorkspace uid="fixture" />
           </main>
@@ -232,10 +384,15 @@ function Fixture() {
   )
 }
 
+const router = createRouter({
+  routeTree: createRootRoute({ component: Fixture, validateSearch: parseSettingsSearch }),
+  history: createMemoryHistory({ initialEntries: [`/${location.search}`] }),
+})
+
 const root = document.getElementById('root')
 if (root)
   createRoot(root).render(
     <StrictMode>
-      <Fixture />
+      <RouterProvider router={router} />
     </StrictMode>,
   )

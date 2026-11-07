@@ -8,13 +8,12 @@ import {
   shopCategories,
   shopRarities,
 } from '@aura/contracts'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { economyQueries, useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import {
-  activeShopCategories,
   CaseArt,
   categoryNames,
   collectionByItem,
@@ -27,9 +26,18 @@ import {
   shopQueries,
   useShopReveal,
 } from '@/entities/shop'
+import { userQueries } from '@/entities/user'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { PetPlayground } from '@/features/pet'
-import { PackPreview, ShopCategories, ShopDialog, ShopNavigation, sameOffer } from '@/features/shop'
+import {
+  equipmentSelectionCurrent,
+  MyLook,
+  PackPreview,
+  ShopCategories,
+  ShopDialog,
+  ShopNavigation,
+  sameOffer,
+} from '@/features/shop'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, GlassPanel, Icon, Segmented, Select, Switch } from '@/shared/ui'
 import { ServerRail } from '@/widgets/server-rail'
@@ -68,7 +76,7 @@ function ItemNote({ item }: { item: Pick<ShopItem, 'category' | 'definition'> })
     )
   if (item.category === 'theme')
     return (
-      <p className="shop-note">Меняет цвет акцентов интерфейса. После снятия вернутся личные настройки.</p>
+      <p className="shop-note">Меняет цвет акцентов интерфейса. После снятия вернётся базовая тема AURA.</p>
     )
   return null
 }
@@ -107,6 +115,7 @@ function ShopContent({ uid }: { uid: string }) {
   } = filters
   const navigate = useNavigate()
   const settings = useSettingsNav()
+  const queryClient = useQueryClient()
   const catalog = useQuery(shopQueries.catalog())
   const wallet = useQuery(economyQueries.wallet(uid))
   const inventory = useInfiniteQuery(shopQueries.inventory(uid))
@@ -119,7 +128,7 @@ function ShopContent({ uid }: { uid: string }) {
   const changeFilters = (patch: Partial<typeof filters>) => {
     void navigate({ to: '/shop', search: { ...filters, ...patch }, replace: true })
   }
-  const chooseSlot = (category: ShopCategory) => {
+  const chooseSlot = (category: ShopCategory | 'all') => {
     changeFilters({ category, q: '', rarity: 'all', collection: 'all', filter: 'all' })
     requestAnimationFrame(() => {
       inventoryHeading.current?.scrollIntoView({ block: 'start' })
@@ -204,8 +213,13 @@ function ShopContent({ uid }: { uid: string }) {
       offerChanged ||
       insufficient ||
       unverified)
+  const equipmentChanged =
+    confirm?.kind === 'equip' && !equipmentSelectionCurrent(confirm.item, replaced, confirm.remove)
+  const equipmentBlocked =
+    confirm?.kind === 'equip' &&
+    (inventory.isPending || inventory.isError || inventory.isFetching || equipmentChanged)
   const confirmAction = () => {
-    if (!confirm || locked || paymentBlocked) return
+    if (!confirm || locked || paymentBlocked || equipmentBlocked) return
     if (confirm.kind === 'purchase')
       operation.start(
         uid,
@@ -527,12 +541,18 @@ function ShopContent({ uid }: { uid: string }) {
           {tab === 'inventory' && (
             <>
               <div className="shop-section-head">
-                <h2>Сейчас надето</h2>
+                <h2>Мой образ</h2>
                 <Button
                   size="sm"
                   variant="ghost"
                   gem={false}
-                  onClick={() => void inventory.refetch()}
+                  onClick={() => {
+                    void inventory.refetch()
+                    void queryClient.invalidateQueries({ queryKey: userQueries.me().queryKey })
+                    void queryClient.invalidateQueries({
+                      queryKey: shopQueries.appearance(uid, uid).queryKey,
+                    })
+                  }}
                   disabled={inventory.isFetching}
                 >
                   Обновить
@@ -546,40 +566,16 @@ function ShopContent({ uid }: { uid: string }) {
                 <LoadError message={inventory.error.message} retry={() => void inventory.refetch()} />
               ) : (
                 <>
-                  <div className="shop-slots">
-                    {activeShopCategories.map((slot) => {
-                      const item = owned?.equipped.find((e) => e.category === slot)
-                      return (
-                        <div className="shop-slot surface-soft" key={slot}>
-                          <span>{categoryNames[slot]}</span>
-                          {item ? (
-                            <>
-                              <ItemArt item={item} compact />
-                              <b>{item.name}</b>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={locked}
-                                onClick={() => setConfirm({ kind: 'equip', item, remove: true })}
-                              >
-                                Снять
-                              </Button>
-                              <Button size="sm" variant="ghost" onClick={() => chooseSlot(slot)}>
-                                Заменить
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              <span className="shop-slot__empty">Не выбрано</span>
-                              <Button size="sm" variant="ghost" onClick={() => chooseSlot(slot)}>
-                                Выбрать
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <MyLook
+                    uid={uid}
+                    equipped={owned?.equipped ?? []}
+                    disabled={locked || inventory.isFetching}
+                    petsEnabled={owned?.preferences.petsEnabled ?? true}
+                    onRemove={(item) => setConfirm({ kind: 'equip', item, remove: true })}
+                    onChoose={chooseSlot}
+                    onEditProfile={() => settings.openUser('profile')}
+                    onBrowse={() => chooseSlot('all')}
+                  />
                   <div className="shop-preference surface-soft">
                     <div>
                       <b>Показывать питомцев</b>
@@ -854,8 +850,26 @@ function ShopContent({ uid }: { uid: string }) {
               </Button>
             </div>
           )}
+          {confirm.kind === 'equip' && inventory.isError ? (
+            <div role="alert">
+              <p className="shop-note">Не удалось проверить надетые предметы.</p>
+              <Button size="sm" loading={inventory.isFetching} onClick={() => void inventory.refetch()}>
+                Обновить инвентарь
+              </Button>
+            </div>
+          ) : (
+            equipmentChanged && (
+              <p className="shop-note" role="alert">
+                Образ изменился. Нужно заново выбрать действие.
+              </p>
+            )
+          )}
           <div className="shop-actions">
-            <Button variant="primary" disabled={locked || paymentBlocked} onClick={confirmAction}>
+            <Button
+              variant="primary"
+              disabled={locked || paymentBlocked || equipmentBlocked}
+              onClick={confirmAction}
+            >
               {confirm.kind === 'purchase'
                 ? 'Подтвердить покупку'
                 : confirm.kind === 'case'

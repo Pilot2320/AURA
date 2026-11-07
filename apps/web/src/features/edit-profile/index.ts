@@ -1,3 +1,3 @@
 export { useUpdateProfile } from './model/useUpdateProfile'
-export { LookSettings } from './ui/LookSettings'
+export { ProfileDetails } from './ui/ProfileDetails'
 export { ProfileSettings } from './ui/ProfileSettings'

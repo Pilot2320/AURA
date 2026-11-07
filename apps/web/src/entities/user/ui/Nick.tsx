@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib'
 import { Icon } from '@/shared/ui'
 import { nickEmblems } from '../lib/look'
 import { isTeam } from '../lib/team'
-import { useLook } from '../model/lookDraft'
+import { useLook } from '../model/useLook'
 import './Look.css'
 
 /**
