@@ -390,38 +390,6 @@
 .shop-confirm-price [data-shortfall] dd {
   color: var(--danger-text);
 }
-.shop-slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 12px;
-}
-.shop-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px;
-  border-radius: 12px;
-  text-align: center;
-  min-width: 0;
-}
-.shop-slot > span {
-  font-size: 11px;
-  color: var(--text-sub);
-}
-.shop-slot b {
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.shop-slot .btn {
-  margin-top: auto;
-}
-.shop-slot__empty {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  min-height: 100px;
-}
 .shop-preference {
   display: flex;
   gap: 16px;

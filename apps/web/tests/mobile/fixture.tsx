@@ -10,7 +10,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { domAnimation, LazyMotion } from 'motion/react'
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppearanceSync } from '../../src/app/providers/AppearanceSync'
 import { ViewportSync } from '../../src/app/providers/ViewportSync'
@@ -18,10 +18,12 @@ import { MessageItem, messageKeys, useComposer } from '../../src/entities/messag
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
 import { shopQueries } from '../../src/entities/shop'
+import { designItems } from '../../src/entities/shop/lib/designs'
 import { PlayerCardView, userQueries } from '../../src/entities/user'
 import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
+import { MyLook } from '../../src/features/shop/ui/MyLook'
 import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
 import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
 import { parseSettingsSearch, useSettingsNav } from '../../src/shared/lib/settings'
@@ -62,7 +64,10 @@ const profile: User = {
     page: { scene: 'pink', accent: '#00ff00', games: ['CS2'] },
   },
 }
-if (new URLSearchParams(location.search).has('personalization')) {
+if (
+  new URLSearchParams(location.search).has('personalization') ||
+  new URLSearchParams(location.search).has('my-look')
+) {
   client.setQueryData(userQueries.me().queryKey, profile)
   client.setQueryData(userQueries.all().queryKey, [profile])
   client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped: [] })
@@ -235,6 +240,69 @@ function PersonalizationCase() {
   )
 }
 
+function MyLookCase() {
+  const nav = useSettingsNav()
+  const [equipped, setEquipped] = useState<EquippedItem[]>([])
+  const [disabled, setDisabled] = useState(false)
+  const [choice, setChoice] = useState('')
+  const original = designItems.find((item) => item.kind === 'avatar')
+  if (!original) throw new Error('Avatar asset missing')
+  const avatar: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000001',
+    itemId: original.id,
+    name: original.name,
+    category: 'avatar',
+    rarity: original.rarity,
+    definition: original.definition,
+  }
+  const frame: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000002',
+    itemId: 'avatar_frame-classic-blue',
+    name: 'Рамка для проверки',
+    category: 'avatar_frame',
+    rarity: 'blue',
+    definition: { renderer_key: 'avatar_frame-classic-blue' },
+  }
+  const sound: EquippedItem = {
+    inventoryId: '00000000-0000-4000-8000-000000000003',
+    itemId: 'sound_pack-classic-blue',
+    name: 'Набор звуков прежнего каталога',
+    category: 'sound_pack',
+    rarity: 'blue',
+    definition: { renderer_key: 'sound_pack-classic-blue' },
+  }
+  useEffect(() => {
+    client.setQueryData(shopQueries.appearance(me.id, me.id).queryKey, { equipped })
+  }, [equipped])
+  const wear = (item: EquippedItem) =>
+    setEquipped((previous) => [...previous.filter((entry) => entry.category !== item.category), item])
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <AppearanceSync />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+        <Button onClick={() => wear(avatar)}>Надеть тестовый аватар</Button>
+        <Button onClick={() => wear(frame)}>Надеть тестовую рамку</Button>
+        <Button onClick={() => wear(sound)}>Надеть тестовый звук</Button>
+        <Button onClick={() => setDisabled((value) => !value)}>Переключить блокировку</Button>
+      </div>
+      <MyLook
+        uid={me.id}
+        equipped={equipped}
+        disabled={disabled}
+        petsEnabled={false}
+        onChoose={setChoice}
+        onBrowse={() => setChoice('all')}
+        onEditProfile={() => nav.openUser('profile')}
+        onRemove={(item) =>
+          setEquipped((previous) => previous.filter((entry) => entry.inventoryId !== item.inventoryId))
+        }
+      />
+      <output data-look-choice>{choice}</output>
+      <SettingsHost />
+    </main>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -242,7 +310,9 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('personalization') ? (
+        {new URLSearchParams(location.search).has('my-look') ? (
+          <MyLookCase />
+        ) : new URLSearchParams(location.search).has('personalization') ? (
           <PersonalizationCase />
         ) : new URLSearchParams(location.search).has('desktop-prompt') ? (
           <DesktopPromptCase />
