@@ -1,6 +1,12 @@
 /** Изолированные браузерные проверки настоящих компонентов. В production-сборку эта страница не входит. */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+  useRouterState,
+} from '@tanstack/react-router'
 import { domAnimation, LazyMotion } from 'motion/react'
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -8,6 +14,7 @@ import { ViewportSync } from '../../src/app/providers/ViewportSync'
 import { MessageItem, messageKeys, useComposer } from '../../src/entities/message'
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
+import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
 import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
@@ -158,6 +165,17 @@ function ControlsCase() {
   )
 }
 
+function DesktopPromptCase() {
+  const app = useRouterState({ select: (state) => state.location.search.settings === 'app' })
+  return (
+    <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
+      <h1>Приложение AURA</h1>
+      <DesktopAppPrompt />
+      {app && <DesktopDownload />}
+    </main>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -165,7 +183,9 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('pet-editor') ? (
+        {new URLSearchParams(location.search).has('desktop-prompt') ? (
+          <DesktopPromptCase />
+        ) : new URLSearchParams(location.search).has('pet-editor') ? (
           <main style={{ height: '100%', overflow: 'auto' }}>
             <PetEditorWorkspace uid="fixture" />
           </main>

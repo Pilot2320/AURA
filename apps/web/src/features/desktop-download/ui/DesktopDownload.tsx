@@ -1,28 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Button, SettingsGroup, SettingsRow } from '@/shared/ui'
-
-interface DesktopFile {
-  version: string
-  filename: string
-  url: string
-}
-
-interface DesktopDownloads {
-  version: string
-  notes: string
-  mac: DesktopFile | null
-  windows: DesktopFile | null
-}
-
-async function loadDownloads(): Promise<DesktopDownloads> {
-  const res = await fetch('/desktop/downloads')
-  if (!res.ok) throw new Error('Сервис приложения не ответил')
-  return res.json() as Promise<DesktopDownloads>
-}
+import { desktopDownloadsQuery } from '../api/downloads'
 
 /** Раздел «Приложение»: установщики с того же сайта. Новая сборка в каталоге сервиса появляется здесь сама. */
 export function DesktopDownload() {
-  const query = useQuery({ queryKey: ['desktop-downloads'], queryFn: loadDownloads })
+  const query = useQuery(desktopDownloadsQuery)
   const data = query.data
 
   return (

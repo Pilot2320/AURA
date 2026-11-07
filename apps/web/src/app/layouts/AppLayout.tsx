@@ -3,6 +3,7 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { guildQueries } from '@/entities/guild'
 import { useAppearance } from '@/features/appearance-settings'
+import { DesktopAppPrompt } from '@/features/desktop-download'
 import { EconomyRecovery } from '@/features/economy'
 import { PetCompanion } from '@/features/pet'
 import { ShopRevealHost } from '@/features/shop'
@@ -66,6 +67,7 @@ export function AppLayout() {
       <SettingsHost onScenePreview={setPreview} />
       <PlayerCardHost />
       <ConnectionStatus />
+      <DesktopAppPrompt />
       <CommandPalette />
       <IncomingCallCard mic={mic} />
       {/* 5 минут без активности в голосе — предупреждение за 10 с и выход */}
