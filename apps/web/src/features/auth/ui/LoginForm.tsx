@@ -10,8 +10,13 @@ import { type SignInOptions, useLogin } from '../model/useAuth'
 type Fields = 'email' | 'password'
 
 /** Поля появляются каскадом, если родитель задаёт variants hidden → visible со staggerChildren */
-export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
-  const [email, setEmail] = useState('')
+export function LoginForm({
+  beforeRedirect,
+  onChallenge,
+  initialEmail,
+  onRecover,
+}: SignInOptions & { initialEmail: string; onRecover: (email: string) => void }) {
+  const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors<Fields>>({})
   const [attempt, setAttempt] = useState(0)
@@ -73,6 +78,17 @@ export function LoginForm({ beforeRedirect, onChallenge }: SignInOptions) {
           error={errors.password}
           attempt={attempt}
         />
+      </motion.div>
+      <motion.div variants={fadeUp}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={login.isPending}
+          onClick={() => onRecover(email.trim())}
+        >
+          Восстановить пароль
+        </Button>
       </motion.div>
       <motion.div variants={fadeUp}>
         <Button

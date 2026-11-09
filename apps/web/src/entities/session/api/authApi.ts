@@ -3,11 +3,14 @@ import type {
   AuthResult,
   AuthSettings,
   CodeChallenge,
+  ConfirmPasswordReset,
   EmailChallenge,
   LoginRequest,
   OAuthProvider,
+  PasswordResetChallenge,
   RefreshResponse,
   RegisterRequest,
+  RequestPasswordReset,
   ResendCodeResponse,
   User,
   VerifyCodeRequest,
@@ -91,6 +94,14 @@ export const authApi = {
 
   async logout(): Promise<void> {
     await http<void>('/auth/logout', { method: 'POST' })
+  },
+
+  requestPasswordReset(body: RequestPasswordReset): Promise<PasswordResetChallenge> {
+    return http('/auth/password/reset/request', json(body))
+  },
+
+  confirmPasswordReset(body: ConfirmPasswordReset): Promise<void> {
+    return http('/auth/password/reset/confirm', json(body))
   },
 
   /** Сменить пароль; остальные сеансы сервис завершает сам */

@@ -32,6 +32,21 @@ defmodule Auth.Sessions do
 
   def id_for(_), do: nil
 
+  @doc false
+  def revoke_all_locked!(user_id) do
+    Auth.Security.invalidate!(user_id)
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+    {_, ids} =
+      from(t in RefreshToken,
+        where: t.user_id == ^user_id and is_nil(t.revoked_at),
+        select: t.session_id
+      )
+      |> Repo.update_all(set: [revoked_at: now])
+
+    Enum.uniq(ids)
+  end
+
   def revoke(user_id, ids) do
     ids = Enum.reject(ids, &is_nil/1) |> Enum.uniq()
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)

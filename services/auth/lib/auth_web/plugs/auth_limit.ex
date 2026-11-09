@@ -2,11 +2,11 @@ defmodule AuthWeb.Plugs.AuthLimit do
   import Plug.Conn
 
   @paths ~w(/auth/register /auth/login /auth/email/verify /auth/email/resend /auth/password /auth/email/change)
+  @reset_paths ~w(/auth/password/reset/request /auth/password/reset/confirm)
   def init(opts), do: opts
 
   def call(conn, _) do
-    if conn.method == "POST" and conn.request_path in @paths and
-         not Auth.RateLimit.allow?({:ip, client_ip(conn)}, 120, 60_000) do
+    if conn.method == "POST" and limited?(conn) do
       conn
       |> put_resp_header("retry-after", "60")
       |> AuraCommon.Error.fallback({:error, :rate_limited})
@@ -14,6 +14,15 @@ defmodule AuthWeb.Plugs.AuthLimit do
     else
       conn
     end
+  end
+
+  defp limited?(%{request_path: path} = conn) when path in @reset_paths do
+    limit = if path == "/auth/password/reset/request", do: 15, else: 40
+    not Auth.RateLimit.allow?({:reset_ip, path, client_ip(conn)}, limit, 60_000)
+  end
+
+  defp limited?(conn) do
+    conn.request_path in @paths and not Auth.RateLimit.allow?({:ip, client_ip(conn)}, 120, 60_000)
   end
 
   # The gateway overwrites both headers. Direct clients cannot select another

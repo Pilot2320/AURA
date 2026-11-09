@@ -13,6 +13,13 @@ defmodule Auth.Mail do
     deliver(to, subject, html, text)
   end
 
+  def password_reset_code(to, code, ttl_seconds) do
+    notice(to, "Восстановление пароля", [
+      "Код восстановления пароля AURA: #{code}.",
+      "Код действует #{div(ttl_seconds, 60)} минут. Если запрос не был отправлен владельцем, письмо можно проигнорировать."
+    ])
+  end
+
   def notice(to, title, paragraphs) when is_list(paragraphs) do
     {subject, html, text} = Auth.MailTemplate.notice(title, paragraphs)
     deliver(to, subject, html, text)
@@ -22,7 +29,7 @@ defmodule Auth.Mail do
     smtp = Application.get_env(:auth, :smtp, [])
 
     if blank?(smtp[:username]) or blank?(smtp[:password]) do
-      Logger.error("SMTP не настроен — письмо «#{subject}» на #{to} не отправлено")
+      Logger.error("SMTP не настроен. Письмо AURA не отправлено")
       {:error, :mail_failed}
     else
       email =
@@ -38,8 +45,8 @@ defmodule Auth.Mail do
         {:ok, _} ->
           :ok
 
-        {:error, reason} ->
-          Logger.error("SMTP не принял письмо «#{subject}» на #{to}: #{inspect(reason)}")
+        {:error, _reason} ->
+          Logger.error("SMTP не принял письмо AURA")
           {:error, :mail_failed}
       end
     end

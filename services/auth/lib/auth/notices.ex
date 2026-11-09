@@ -13,14 +13,21 @@ defmodule Auth.Notices do
     ])
   end
 
+  def password_reset(email) do
+    deliver(email, "Пароль AURA изменён", [
+      "Пароль аккаунта обновлён. Прежние сеансы завершены.",
+      "Если пароль был изменён без ведома владельца, обратитесь в поддержку AURA."
+    ])
+  end
+
   def deliver(email, title, paragraphs) when is_list(paragraphs) do
     case Auth.Mail.notice(email, title, paragraphs) do
       :ok ->
         :ok
 
-      {:error, reason} ->
+      {:error, _reason} ->
         require Logger
-        Logger.warning("Служебное письмо «#{title}» не ушло на #{email}: #{inspect(reason)}")
+        Logger.warning("Служебное письмо AURA не отправлено")
         :ok
     end
   end

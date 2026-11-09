@@ -265,6 +265,10 @@ defmodule Auth.Codes do
     if is_binary(id) and match?({:ok, _}, Ecto.UUID.cast(id)) do
       Repo.transaction(fn ->
         hint = Repo.get(EmailChallenge, id)
+
+        if is_nil(hint) or hint.purpose not in ["register", "login", "email_change"],
+          do: Repo.rollback(:not_found)
+
         user = if hint && hint.user_id, do: Auth.Security.lock!(hint.user_id)
         challenge = Repo.one(from c in EmailChallenge, where: c.id == ^id, lock: "FOR UPDATE")
 
