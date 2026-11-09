@@ -138,6 +138,22 @@ export interface UpdateProfileRequest {
 }
 
 /** POST /auth/password */
+export interface RequestPasswordReset {
+  email: string
+}
+export interface PasswordResetChallenge {
+  challengeId: string
+  /** ISO 8601. */
+  expiresAt: string
+  /** Seconds until another code can be requested. */
+  resendAfter: number
+}
+export interface ConfirmPasswordReset {
+  challengeId: string
+  code: string
+  newPassword: string
+}
+
 export interface ChangePasswordRequest {
   currentPassword: string
   newPassword: string

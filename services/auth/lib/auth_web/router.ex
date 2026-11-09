@@ -21,6 +21,8 @@ defmodule AuthWeb.Router do
     get "/health", HealthController, :show
     post "/auth/register", SessionController, :register
     post "/auth/login", SessionController, :login
+    post "/auth/password/reset/request", PasswordResetController, :request
+    post "/auth/password/reset/confirm", PasswordResetController, :confirm
     post "/auth/email/verify", SessionController, :verify_email
     post "/auth/email/resend", SessionController, :resend_email
     post "/auth/refresh", SessionController, :refresh

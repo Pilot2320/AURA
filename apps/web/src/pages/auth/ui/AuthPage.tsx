@@ -2,7 +2,7 @@ import type { CodeChallenge } from '@aura/contracts'
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, m as motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
-import { CodeStep, LoginForm, OAuthButtons, RegisterForm } from '@/features/auth'
+import { CodeStep, LoginForm, OAuthButtons, PasswordRecoveryFlow, RegisterForm } from '@/features/auth'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
 import { authScene, BackgroundScene } from '@/widgets/background-scene'
@@ -53,6 +53,9 @@ export function AuthPage() {
   const [leaving, setLeaving] = useState(false)
   /** Сервер попросил код из письма (2FA) — вместо формы показываем ввод кода */
   const [challenge, setChallenge] = useState<CodeChallenge | null>(null)
+  const [loginEmail, setLoginEmail] = useState('')
+  const [recovering, setRecovering] = useState(false)
+  const showRecovery = mode === 'login' && recovering
   const cardRef = useRef<HTMLDivElement>(null)
 
   const dir = mode === 'register' ? 1 : -1
@@ -153,7 +156,7 @@ export function AuthPage() {
             >
               {/* Пока ждём код из письма, шапка и переключатель сворачиваются */}
               <AnimatePresence initial={false}>
-                {!challenge && (
+                {!challenge && !showRecovery && (
                   <motion.div
                     key="head"
                     className="auth__head"
@@ -191,14 +194,22 @@ export function AuthPage() {
               <motion.div layout transition={spring.soft} className="auth__forms">
                 <AnimatePresence mode="popLayout" initial={false} custom={challenge ? 1 : dir}>
                   <motion.div
-                    key={challenge ? `code-${challenge.challengeId}` : mode}
+                    key={showRecovery ? 'recovery' : challenge ? `code-${challenge.challengeId}` : mode}
                     custom={challenge ? 1 : dir}
                     variants={formSwap}
                     initial="hidden"
                     animate="visible"
                     exit="exit"
                   >
-                    {challenge ? (
+                    {showRecovery ? (
+                      <PasswordRecoveryFlow
+                        initialEmail={loginEmail}
+                        onBack={(email) => {
+                          setLoginEmail(email)
+                          setRecovering(false)
+                        }}
+                      />
+                    ) : challenge ? (
                       <CodeStep
                         challenge={challenge}
                         beforeRedirect={beforeRedirect}
@@ -207,7 +218,15 @@ export function AuthPage() {
                     ) : (
                       <>
                         {mode === 'login' ? (
-                          <LoginForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
+                          <LoginForm
+                            beforeRedirect={beforeRedirect}
+                            onChallenge={setChallenge}
+                            initialEmail={loginEmail}
+                            onRecover={(email) => {
+                              setLoginEmail(email)
+                              setRecovering(true)
+                            }}
+                          />
                         ) : (
                           <RegisterForm beforeRedirect={beforeRedirect} onChallenge={setChallenge} />
                         )}
