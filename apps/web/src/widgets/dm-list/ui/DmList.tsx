@@ -68,9 +68,11 @@ export function DmList() {
             <li key={dm.id}>
               <Link to="/home/dm/$userId" params={{ userId: user.id }} className="dm">
                 {activeUserId === user.id && plate}
-                <Avatar user={user} size={36} presence={user.presence} />
+                <span className="dm__avatar">
+                  <Avatar user={user} size={36} presence={user.presence} />
+                </span>
                 <span className="dm__text">
-                  <b className={isTeam(user) ? 'dev-nick' : undefined}>
+                  <b className={isTeam(user) ? 'dev-nick' : undefined} title={user.nickname}>
                     <Nick user={user} />
                     <DevBadge user={user} compact />
                   </b>

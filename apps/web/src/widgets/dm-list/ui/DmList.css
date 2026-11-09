@@ -98,23 +98,43 @@
   scrollbar-color: var(--surface-soft-border) transparent;
 }
 .dm {
-  display: flex;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
+  min-height: 76px;
   padding: 8px 10px;
   border-radius: var(--radius-control);
   color: var(--text-sub);
   transition: background var(--dur-fast) ease;
 }
+.dm__avatar {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+}
 .dm__text {
-  flex: 1;
   min-width: 0;
   display: grid;
   gap: 2px;
 }
 .dm__text b {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   font-size: 13.5px;
   color: var(--text);
+}
+.dm__text .nick {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm__text .dev-badge {
+  flex: none;
 }
 .dm__text small {
   overflow: hidden;
@@ -126,17 +146,22 @@
 }
 .dm__meta {
   display: grid;
+  grid-template-columns: auto auto;
   justify-items: end;
   gap: 4px;
   align-self: start;
   padding-top: 2px;
 }
 .dm__meta time {
+  grid-column: 1 / -1;
+  grid-row: 1;
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
 }
 .dm__meta .dm__unread {
+  grid-column: 2;
+  grid-row: 2;
   margin-left: 0;
 }
 .dms__empty {
@@ -146,6 +171,8 @@
 }
 /* Идёт звонок в этой переписке */
 .dm__call {
+  grid-column: 1;
+  grid-row: 2;
   display: grid;
   place-items: center;
   width: 22px;

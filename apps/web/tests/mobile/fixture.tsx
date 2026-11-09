@@ -1,10 +1,11 @@
 /** Изолированные браузерные проверки настоящих компонентов. В production-сборку эта страница не входит. */
 
-import type { EquippedItem, User } from '@aura/contracts'
+import type { DirectChannel, EquippedItem, User, VoiceRoom } from '@aura/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
+  createRoute,
   createRouter,
   RouterProvider,
   useRouterState,
@@ -14,12 +15,16 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppearanceSync } from '../../src/app/providers/AppearanceSync'
 import { ViewportSync } from '../../src/app/providers/ViewportSync'
+import { dmQueries } from '../../src/entities/dm'
+import { friendQueries } from '../../src/entities/friend'
 import { MessageItem, messageKeys, useComposer } from '../../src/entities/message'
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
 import { shopQueries } from '../../src/entities/shop'
 import { designItems } from '../../src/entities/shop/lib/designs'
+import { useUnread } from '../../src/entities/unread'
 import { PlayerCardView, userQueries } from '../../src/entities/user'
+import { voiceQueries } from '../../src/entities/voice'
 import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
@@ -28,6 +33,7 @@ import { ShopDialog } from '../../src/features/shop/ui/ShopDialog'
 import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
 import { parseSettingsSearch, useSettingsNav } from '../../src/shared/lib/settings'
 import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
+import { DmList } from '../../src/widgets/dm-list'
 import { SettingsHost } from '../../src/widgets/settings-sheet'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
 import '../../src/app/styles/index.css'
@@ -303,6 +309,61 @@ function MyLookCase() {
   )
 }
 
+if (new URLSearchParams(location.search).has('dm-grid')) {
+  const avatar = designItems.find((item) => item.kind === 'avatar')
+  const frame = designItems.find((item) => item.kind === 'frame')
+  if (!avatar || !frame) throw new Error('Profile artwork missing')
+  const names = [
+    'БезРамки',
+    'ЗагруженноеФото',
+    'МагазинныйАватар',
+    'ФотоСрамкой',
+    'АватарСрамкой',
+    'ОченьДлинныйНикДляПроверкиКолонки',
+  ]
+  const users: User[] = names.map((nickname, index) => ({
+    id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    nickname,
+    initials: 'ТЕ',
+    color: '#8b5cff',
+    presence: index % 2 ? 'online' : 'offline',
+    ...(index > 0 ? { avatarUrl: '/favicon.svg' } : {}),
+    ...(index === 5 ? { team: ['frontend'] as const } : {}),
+  }))
+  users.forEach((user, index) => {
+    const assets = index === 2 ? [avatar] : index === 3 ? [frame] : index >= 4 ? [avatar, frame] : []
+    const equipped: EquippedItem[] = assets.map((item, assetIndex) => ({
+      itemId: item.id,
+      inventoryId: `10000000-0000-4000-8000-${String(index * 2 + assetIndex).padStart(12, '0')}`,
+      category: item.kind === 'frame' ? 'avatar_frame' : 'avatar',
+      rarity: item.rarity,
+      name: item.name,
+      definition: item.definition,
+    }))
+    client.setQueryData(shopQueries.appearance(me.id, user.id).queryKey, { equipped })
+  })
+  const dms: DirectChannel[] = users.map((user, index) => ({
+    id: `dm-grid-${index}`,
+    userId: user.id,
+    lastMessage: `Сообщение от ${user.nickname} — длинный текст для проверки обрезки`,
+    ...(index !== 4 ? { lastMessageAt: new Date(Date.now() - index * 3600_000).toISOString() } : {}),
+  }))
+  const calls: VoiceRoom[] = [0, 2, 5].map((index) => ({
+    channelId: dms[index]?.id ?? '',
+    participantIds: [me.id],
+    mutedIds: [],
+    deafenedIds: [],
+  }))
+  client.setQueryData(userQueries.all().queryKey, users)
+  client.setQueryData(dmQueries.all().queryKey, dms)
+  client.setQueryData(friendQueries.all().queryKey, [])
+  client.setQueryData(voiceQueries.dmRooms().queryKey, calls)
+  useUnread.getState().replace({
+    'dm-grid-0': { count: 2, mentions: 0, guildId: null },
+    'dm-grid-5': { count: 145, mentions: 0, guildId: null },
+  })
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -310,7 +371,20 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('my-look') ? (
+        {new URLSearchParams(location.search).has('dm-grid') ? (
+          <main
+            data-dm-grid
+            style={{
+              display: 'grid',
+              gridTemplateRows: 'minmax(0, 1fr)',
+              width: 280,
+              maxWidth: '100%',
+              height: '100%',
+            }}
+          >
+            <DmList />
+          </main>
+        ) : new URLSearchParams(location.search).has('my-look') ? (
           <MyLookCase />
         ) : new URLSearchParams(location.search).has('personalization') ? (
           <PersonalizationCase />
@@ -384,8 +458,12 @@ function Fixture() {
   )
 }
 
+const fixtureRoute = createRootRoute({ component: Fixture, validateSearch: parseSettingsSearch })
 const router = createRouter({
-  routeTree: createRootRoute({ component: Fixture, validateSearch: parseSettingsSearch }),
+  routeTree: fixtureRoute.addChildren([
+    createRoute({ getParentRoute: () => fixtureRoute, path: '/home' }),
+    createRoute({ getParentRoute: () => fixtureRoute, path: '/home/dm/$userId' }),
+  ]),
   history: createMemoryHistory({ initialEntries: [`/${location.search}`] }),
 })
 
