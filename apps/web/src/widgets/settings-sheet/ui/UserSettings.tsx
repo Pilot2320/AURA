@@ -10,6 +10,7 @@ import { WalletSettings } from '@/features/economy'
 import { ProfileDetails, ProfileSettings } from '@/features/edit-profile'
 import { ModerationSettings } from '@/features/moderation'
 import { NotificationSettings } from '@/features/notification-settings'
+import { PrivacySettings } from '@/features/privacy/ui/PrivacySettings'
 import { SteamSettings } from '@/features/steam'
 import { useVoicePrefs, VoiceSettings } from '@/features/voice-settings'
 import { settingsSections, type UserSettingsSection, useSettingsNav } from '@/shared/lib/settings'
@@ -69,6 +70,7 @@ export function UserSettings({ section }: { section: UserSettingsSection }) {
         </SettingsGroup>
       )}
       {section === 'account' && <AccountSettings />}
+      {section === 'privacy' && <PrivacySettings />}
       {section === 'appearance' && <AppearanceSettings />}
       {section === 'voice' && <VoiceSettings />}
       {section === 'notifications' && <NotificationSettings sinkId={outputId} />}

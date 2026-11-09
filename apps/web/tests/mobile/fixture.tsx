@@ -26,6 +26,7 @@ import { useUnread } from '../../src/entities/unread'
 import { PlayerCardView, userQueries } from '../../src/entities/user'
 import { voiceQueries } from '../../src/entities/voice'
 import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
+import { CookieNotice } from '../../src/features/privacy/ui/CookieNotice'
 import { MessageComposer } from '../../src/features/send-message'
 import { NoteRecorder } from '../../src/features/send-message/ui/NoteRecorder'
 import { MyLook } from '../../src/features/shop/ui/MyLook'
@@ -72,7 +73,8 @@ const profile: User = {
 }
 if (
   new URLSearchParams(location.search).has('personalization') ||
-  new URLSearchParams(location.search).has('my-look')
+  new URLSearchParams(location.search).has('my-look') ||
+  new URLSearchParams(location.search).has('privacy')
 ) {
   client.setQueryData(userQueries.me().queryKey, profile)
   client.setQueryData(userQueries.all().queryKey, [profile])
@@ -371,7 +373,12 @@ function Fixture() {
     <QueryClientProvider client={client}>
       <LazyMotion features={domAnimation}>
         <ViewportSync />
-        {new URLSearchParams(location.search).has('dm-grid') ? (
+        {new URLSearchParams(location.search).has('privacy') ? (
+          <>
+            <SettingsHost />
+            <CookieNotice />
+          </>
+        ) : new URLSearchParams(location.search).has('dm-grid') ? (
           <main
             data-dm-grid
             style={{

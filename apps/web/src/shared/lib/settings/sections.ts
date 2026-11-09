@@ -41,6 +41,15 @@ export const settingsSections: readonly SettingsSection[] = [
     group: 'Профиль',
   },
   {
+    id: 'privacy',
+    label: 'Конфиденциальность',
+    description: 'Документы, cookies, разрешения устройств и обращения по данным.',
+    keywords:
+      'политика персональные данные согласие удалить аккаунт куки cookie камера голосовые кружки отзыв',
+    icon: 'shield',
+    group: 'Профиль',
+  },
+  {
     id: 'appearance',
     saving: 'Изменения применяются сразу и сохраняются в этом браузере.',
     label: 'Интерфейс и чат',
