@@ -17,19 +17,35 @@ defmodule Auth.MailBox do
     GenServer.call(__MODULE__, {:latest, address})
   end
 
-  @impl true
-  def init(_), do: {:ok, []}
+  def await_to(address, subject) do
+    GenServer.call(__MODULE__, {:await, address, subject})
+  end
 
   @impl true
-  def handle_cast({:push, email}, emails), do: {:noreply, [email | emails]}
+  def init(_), do: {:ok, {[], []}}
 
   @impl true
-  def handle_call({:latest, address}, _from, emails) do
-    found =
-      Enum.find(emails, fn email ->
-        Enum.any?(email.to, fn {_name, addr} -> addr == address end)
+  def handle_cast({:push, email}, {emails, waiting}) do
+    {ready, waiting} =
+      Enum.split_with(waiting, fn {_, address, subject} ->
+        sent_to?(email, address) and email.subject == subject
       end)
 
-    {:reply, found, emails}
+    for {from, _, _} <- ready, do: GenServer.reply(from, email)
+    {:noreply, {[email | emails], waiting}}
   end
+
+  @impl true
+  def handle_call({:latest, address}, _from, {emails, _} = state) do
+    {:reply, Enum.find(emails, &sent_to?(&1, address)), state}
+  end
+
+  def handle_call({:await, address, subject}, from, {emails, waiting} = state) do
+    case Enum.find(emails, &(sent_to?(&1, address) and &1.subject == subject)) do
+      nil -> {:noreply, {emails, [{from, address, subject} | waiting]}}
+      email -> {:reply, email, state}
+    end
+  end
+
+  defp sent_to?(email, address), do: Enum.any?(email.to, fn {_, addr} -> addr == address end)
 end

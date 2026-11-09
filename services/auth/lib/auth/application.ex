@@ -14,6 +14,7 @@ defmodule Auth.Application do
         AuthWeb.Telemetry,
         Auth.Repo,
         Auth.RateLimit,
+        {Task.Supervisor, name: Auth.ResetMail, max_children: 16},
         {DNSCluster, query: Application.get_env(:auth, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Auth.PubSub},
         AuthWeb.Endpoint

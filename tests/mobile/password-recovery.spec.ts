@@ -79,3 +79,53 @@ test('recovery states fit narrow screens in both themes', async ({ page }) => {
     fullPage: true,
   })
 })
+
+test('login recovery sends the email and code to the API and preserves the login destination', async ({
+  page,
+}) => {
+  const email = 'player@example.com'
+  const challengeId = 'dd2887ac-9ef5-4693-8cb6-923297c3530a'
+  let confirmations = 0
+  await page.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401, json: {} }))
+  await page.route('**/api/auth/password/reset/request', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ email })
+    return route.fulfill({
+      status: 202,
+      json: { challengeId, resendAfter: 60, expiresAt: new Date(Date.now() + 600_000).toISOString() },
+    })
+  })
+  await page.route('**/api/auth/password/reset/confirm', (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      challengeId,
+      code: '123456',
+      newPassword: 'LongPassword42',
+    })
+    if (++confirmations === 1) {
+      return route.fulfill({
+        status: 422,
+        json: {
+          error: { code: 'invalid_code', message: 'Проверьте код', fields: { code: ['Неверный код'] } },
+        },
+      })
+    }
+    return route.fulfill({ status: 204 })
+  })
+
+  await page.goto('/login?redirect=%2Fshop')
+  await page.getByRole('textbox', { name: 'Почта', exact: true }).fill(email)
+  await page.getByRole('button', { name: 'Восстановить пароль', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Почта аккаунта' })).toHaveValue(email)
+  await page.getByRole('button', { name: 'Получить код', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Повторить через/ })).toBeDisabled()
+  await page.getByLabel('Код восстановления', { exact: true }).fill('123456')
+  await page.getByLabel('Новый пароль', { exact: true }).fill('LongPassword42')
+  await page.getByLabel('Подтверждение нового пароля', { exact: true }).fill('LongPassword42')
+  const confirm = page.getByRole('button', { name: 'Сохранить новый пароль', exact: true })
+  await confirm.click()
+  await expect(page.getByText('Неверный код', { exact: true })).toBeVisible()
+  await confirm.click()
+  await expect(page.getByRole('heading', { name: 'Пароль обновлён', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Перейти ко входу', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Почта', exact: true })).toHaveValue(email)
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fshop$/)
+})

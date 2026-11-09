@@ -7,6 +7,8 @@
 # General application configuration
 import Config
 
+config :phoenix, :filter_parameters, ["password", "Password", "code", "Code"]
+
 config :auth,
   ecto_repos: [Auth.Repo],
   generators: [timestamp_type: :utc_datetime_usec, binary_id: true],
