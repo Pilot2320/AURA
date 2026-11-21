@@ -4,7 +4,7 @@ export const legalOperator = {
   email: 'safonoff.business.team@gmail.com',
 }
 
-export const legalVersion = '2026-11-09'
+export const legalVersion = '2026-11-21'
 export const legalPublicationStatus = 'draft'
 
 export const legalLinks = [

@@ -12,8 +12,8 @@ export function PrivacySettings() {
       <SettingsGroup title="Документы и оператор">
         {legalPublicationStatus === 'draft' && (
           <p className="privacy-draft">
-            Проекты документов от {legalVersion}. Сроки хранения, поставщики и порядок обработки уточняются
-            перед утверждением.
+            Проекты документов от {legalVersion}. Подтверждение согласия при регистрации готовится к
+            подключению.
           </p>
         )}
         <LegalLinks />
