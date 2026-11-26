@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useSession } from '@/entities/session'
 import { shopQueries } from '@/entities/shop/api/shopQueries'
 import { useAppearance } from '@/features/appearance-settings/model'
+import { isAuraAndroid } from '@/shared/lib/auraAndroid'
 import { useThemePreview } from '@/shared/themes/preview'
 import { toast } from '@/shared/ui'
 
@@ -62,7 +63,7 @@ export function AppearanceSync() {
         if (cancelled) return
         const id = preview ?? resolveTheme(equipped)?.id
         if (id) {
-          const applied = applyTheme(id)
+          const applied = applyTheme(id, { quality: isAuraAndroid(navigator.userAgent) ? 'low' : 'auto' })
           handle = applied
           document.documentElement.dataset.theme = applied?.theme.mode ?? 'dark'
         }

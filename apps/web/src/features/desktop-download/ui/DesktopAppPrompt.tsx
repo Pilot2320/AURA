@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouterState } from '@tanstack/react-router'
 import { useEffect, useId, useState } from 'react'
 import { useMediaQuery } from '@/shared/lib'
+import { isAuraAndroid } from '@/shared/lib/auraAndroid'
 import { useSettingsNav } from '@/shared/lib/settings'
 import { Button, Icon } from '@/shared/ui'
 import { desktopDownloadsQuery } from '../api/downloads'
-import { desktopPlatform } from '../lib/platform'
+import { appPlatform, appPlatforms } from '../lib/platform'
 import './DesktopAppPrompt.css'
 
 const dismissedKey = 'aura-desktop-prompt-dismissed'
@@ -17,7 +18,7 @@ export function DesktopAppPrompt() {
     select: (state) => !!(state.location.search.settings || state.location.search.clan),
   })
   const wide = useMediaQuery('(min-width: 768px)')
-  const [platform] = useState(() => desktopPlatform(navigator.userAgent, navigator.maxTouchPoints))
+  const [platform] = useState(() => appPlatform(navigator.userAgent, navigator.maxTouchPoints))
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(dismissedKey) === '1'
@@ -26,8 +27,9 @@ export function DesktopAppPrompt() {
     }
   })
   const [ready, setReady] = useState(false)
-  const native = 'auraDesktop' in window || '__AURA_DESKTOP_BOOT' in window
-  const eligible = !!platform && wide && !native && !dismissed
+  const native =
+    'auraDesktop' in window || '__AURA_DESKTOP_BOOT' in window || isAuraAndroid(navigator.userAgent)
+  const eligible = !!platform && (wide || platform === 'android') && !native && !dismissed
 
   useEffect(() => {
     if (!eligible || ready) return
@@ -51,6 +53,9 @@ export function DesktopAppPrompt() {
   }
 
   if (!eligible || !ready || settingsOpen || !query.isSuccess || !file?.url) return null
+  const available = appPlatforms
+    .filter(({ id }) => query.data[id]?.url)
+    .map(({ name, requirements }) => (requirements ? `${name}, ${requirements}` : name))
 
   return (
     <aside className="desktop-prompt" aria-labelledby={titleId} aria-live="polite">
@@ -59,7 +64,7 @@ export function DesktopAppPrompt() {
       </div>
       <div className="desktop-prompt__body">
         <h2 id={titleId}>Доступно приложение AURA</h2>
-        <p>{platform === 'windows' ? 'Для Windows, 64 бит.' : 'Для macOS, Apple Silicon.'}</p>
+        <p>{available.join(' · ')}</p>
         <Button
           size="sm"
           variant="primary"

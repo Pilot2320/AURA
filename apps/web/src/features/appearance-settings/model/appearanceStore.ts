@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { isAuraAndroid } from '@/shared/lib/auraAndroid'
 
 export type MotionLevel = 'system' | 'reduced' | 'full'
 export type ChatDensity = 'cozy' | 'compact'
@@ -18,13 +19,16 @@ interface AppearanceState extends AppearancePrefs {
   set: (patch: Partial<AppearancePrefs>) => void
 }
 
+const androidClient = typeof navigator !== 'undefined' && isAuraAndroid(navigator.userAgent)
+
 /** Старые цвета, темы и фоны исключаются при чтении и записи настроек браузера. */
 export function appearancePrefs(raw: unknown): AppearancePrefs {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Partial<AppearancePrefs>
   return {
-    reduceTransparency: saved.reduceTransparency === true,
+    reduceTransparency:
+      typeof saved.reduceTransparency === 'boolean' ? saved.reduceTransparency : androidClient,
     motion: saved.motion === 'reduced' || saved.motion === 'full' ? saved.motion : 'system',
-    sceneMotion: saved.sceneMotion !== false,
+    sceneMotion: typeof saved.sceneMotion === 'boolean' ? saved.sceneMotion : !androidClient,
     density: saved.density === 'compact' ? 'compact' : 'cozy',
     chatText: saved.chatText === 'sm' || saved.chatText === 'lg' ? saved.chatText : 'md',
   }

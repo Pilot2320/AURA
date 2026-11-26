@@ -63,6 +63,9 @@ button {
   border: 0;
   cursor: pointer;
 }
+video[data-mirrored] {
+  scale: -1 1;
+}
 input,
 textarea,
 select {

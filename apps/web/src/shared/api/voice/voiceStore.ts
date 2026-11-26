@@ -18,8 +18,9 @@ export interface VideoFeed {
   key: string
   userId: string
   source: VideoSource
-  /** Своё видео — превью, зеркалим камеру */
+  /** Своё видео — превью без звука */
   local: boolean
+  mirrored?: boolean
   /** Меняется, когда под тем же key оказался другой трек LiveKit — элемент надо перепривязать */
   trackSid: string
 }

@@ -6,6 +6,7 @@ import type {
   Track,
   TrackPublishOptions,
 } from 'livekit-client'
+import { mirrorLocalCamera } from '@/shared/lib/cameraPreview'
 import { type LiveKit, livekitUserId, loadLiveKit } from '../livekit'
 import { resetVoiceRuntime, useVoiceRuntime, type VideoFeed } from './voiceStore'
 
@@ -96,7 +97,8 @@ function refreshVideos(r: Room, lk: LiveKit) {
       if (!source || !pub.track || pub.isMuted) continue
       const key = `${p.identity}:${source}`
       videoTracks.set(key, pub.track)
-      feeds.push({ key, userId: livekitUserId(p.identity), source, local, trackSid: pub.trackSid })
+      const mirrored = local && source === 'camera' && mirrorLocalCamera(pub.track.mediaStreamTrack)
+      feeds.push({ key, userId: livekitUserId(p.identity), source, local, mirrored, trackSid: pub.trackSid })
     }
   }
   collect(r.localParticipant, true)
@@ -271,8 +273,10 @@ export const voiceEngine = {
 
   /** Сменить камеру на лету (настройки звука и видео) — если она включена */
   async switchCamera(deviceId: string) {
-    if (!room?.localParticipant.isCameraEnabled) return
-    await room.switchActiveDevice('videoinput', deviceId || 'default', !!deviceId)
+    const activeRoom = room
+    if (!activeRoom?.localParticipant.isCameraEnabled) return
+    await activeRoom.switchActiveDevice('videoinput', deviceId || 'default', !!deviceId)
+    if (room === activeRoom) refreshVideos(activeRoom, await loadLiveKit())
   },
 
   /**

@@ -63,8 +63,10 @@ import { MessageItem } from '@/entities/message/ui/MessageItem' // нет
    `docs/team/backend.md`, раздел 6.2, тип запроса — в `packages/contracts`.
 4. Открыть из кода: `useSettingsNav().openUser('voice')` или `.openGuild('members')`.
 
-Раздел «Приложение» (`?settings=app`) — скачивание Aura Desktop с этого же сайта.
-Кнопки берут `GET /desktop/downloads` у сервиса `desktop`: Mac — образ `.dmg`, Windows — установщик `.exe`.
+Раздел «Приложение» (`?settings=app`) берёт ссылки из `GET /desktop/downloads`.
+Каталог отдаёт `.exe` для Windows и `.dmg` для macOS. После публикации поля `android`
+раздел и уведомление подхватят `.apk`. Исходники клиента и локальная сборка описаны в
+[apps/android](../apps/android/README.md).
 
 Личные настройки, которые сервисам не нужны, хранятся в браузере (zustand `persist`): внешний вид —
 `features/appearance-settings`, звук — `features/voice-settings`, уведомления — `features/notification-settings`,

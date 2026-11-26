@@ -168,6 +168,7 @@ test('кружок содержит декодируемые кадры и от�
   await page.goto(`${fixture}?recorder`)
   const send = page.getByRole('button', { name: 'Отправить запись' })
   await expect(send).toBeEnabled()
+  await expect(page.locator('.noterec__preview')).toHaveCSS('scale', '-1 1')
   await expect(page.locator('.noterec__status')).toContainText('0:02')
   await send.evaluate((button: HTMLButtonElement) => {
     button.click()
@@ -175,6 +176,7 @@ test('кружок содержит декодируемые кадры и от�
   })
   const video = page.locator('.cnote__video')
   await expect(video).toBeVisible()
+  await expect(video).toHaveCSS('scale', 'none')
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.videoWidth)).toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Смотреть кружок' }).click()
   const image = await video.evaluate(async (el: HTMLVideoElement) => {
