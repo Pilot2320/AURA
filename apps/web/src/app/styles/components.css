@@ -329,7 +329,8 @@
   cursor: default;
 }
 .msg__quote-author {
-  flex: none;
+  min-width: 0;
+  max-width: 50%;
   font-weight: 700;
   color: var(--accent-text);
 }
@@ -359,6 +360,8 @@
   font-weight: 700;
 }
 .msg__meta time {
+  flex: none;
+  white-space: nowrap;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text-muted);
@@ -2002,6 +2005,8 @@ textarea.input {
 /* Ник и аватар в сообщении — кнопки, открывают карточку игрока */
 .msg__author {
   align-self: flex-start;
+  min-width: 0;
+  max-width: 100%;
   border-radius: var(--radius-small);
 }
 /* Наведение — лёгкая подсветка, а не подчёркивание: под оформленным ником (градиент, курсив) оно смотрелось криво */

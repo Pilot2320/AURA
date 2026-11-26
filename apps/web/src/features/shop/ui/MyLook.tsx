@@ -69,7 +69,7 @@ export function MyLook({
                 {me.bannerUrl && <img className="my-look__banner" src={me.bannerUrl} alt="" />}
                 <Avatar user={me} size={64} card={false} />
                 <div className="my-look__name">
-                  <Nick user={me} />
+                  <Nick user={me} wrap />
                   <small>{source}</small>
                 </div>
               </div>

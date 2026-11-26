@@ -71,9 +71,6 @@
   font-size: 12px;
   font-weight: 400;
 }
-.my-look__name .nick {
-  display: block;
-}
 .my-look__slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

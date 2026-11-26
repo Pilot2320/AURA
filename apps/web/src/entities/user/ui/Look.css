@@ -4,19 +4,34 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  max-width: 100%;
 }
-.nick--plain {
+.nick__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nick[data-wrap] {
+  align-items: baseline;
+}
+.nick--plain > .nick__text {
   color: var(--nick-a);
 }
-.nick--gradient {
+.nick--gradient > .nick__text {
   background: linear-gradient(100deg, var(--nick-a), var(--nick-b));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.nick--glow {
+.nick--glow > .nick__text {
   color: var(--nick-a);
   text-shadow: 0 0 10px color-mix(in srgb, var(--nick-b) 75%, transparent);
+}
+.nick[data-wrap] > .nick__text {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .nick__emblem {
   flex: none;

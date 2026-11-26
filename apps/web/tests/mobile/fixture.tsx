@@ -17,13 +17,14 @@ import { AppearanceSync } from '../../src/app/providers/AppearanceSync'
 import { ViewportSync } from '../../src/app/providers/ViewportSync'
 import { dmQueries } from '../../src/entities/dm'
 import { friendQueries } from '../../src/entities/friend'
+import { guildQueries } from '../../src/entities/guild'
 import { MessageItem, messageKeys, useComposer } from '../../src/entities/message'
 import { NoteView } from '../../src/entities/message/ui/Notes'
 import { useSession } from '../../src/entities/session'
 import { shopQueries } from '../../src/entities/shop'
 import { designItems } from '../../src/entities/shop/lib/designs'
 import { useUnread } from '../../src/entities/unread'
-import { PlayerCardView, userQueries } from '../../src/entities/user'
+import { Avatar, Nick, PlayerCardView, userQueries } from '../../src/entities/user'
 import { voiceQueries } from '../../src/entities/voice'
 import { DesktopAppPrompt, DesktopDownload } from '../../src/features/desktop-download'
 import { CookieNotice } from '../../src/features/privacy/ui/CookieNotice'
@@ -35,13 +36,18 @@ import { PetEditorWorkspace } from '../../src/pages/pet-editor/ui/PetEditorPage'
 import { parseSettingsSearch, useSettingsNav } from '../../src/shared/lib/settings'
 import { Button, ColorPicker, GlassPanel, Select, Toaster } from '../../src/shared/ui'
 import { DmList } from '../../src/widgets/dm-list'
+import { FriendsPanel } from '../../src/widgets/friends-panel'
+import { ClanOnlineTile } from '../../src/widgets/live-tiles/ui/ClanOnlineTile'
 import { SettingsHost } from '../../src/widgets/settings-sheet'
 import { SettingsSheet } from '../../src/widgets/settings-sheet/ui/SettingsSheet'
+import { VoiceTile } from '../../src/widgets/voice-stage/ui/VoiceTile'
 import '../../src/app/styles/index.css'
 import '../../src/pages/home/ui/HomeLayout.css'
 import '../../src/widgets/chat-panel/ui/ChatPanel.css'
+import '../../src/widgets/live-tiles/ui/LiveTiles.css'
 import '../../src/widgets/mobile-tabs/ui/MobileTabs.css'
 import '../../src/widgets/voice-hud/ui/VoiceHud.css'
+import '../../src/widgets/voice-stage/ui/VoiceStage.css'
 import '../../src/pages/shop/ui/ShopPage.css'
 
 const me = {
@@ -311,6 +317,15 @@ function MyLookCase() {
   )
 }
 
+const nicknameStyle: EquippedItem = {
+  itemId: 'nickname-lab',
+  inventoryId: '00000000-0000-4000-8000-000000000001',
+  name: 'Оформление ника',
+  category: 'nickname_style',
+  rarity: 'gold',
+  definition: { renderer_key: 'nickname_style-classic-gold' },
+}
+
 if (new URLSearchParams(location.search).has('dm-grid')) {
   const avatar = designItems.find((item) => item.kind === 'avatar')
   const frame = designItems.find((item) => item.kind === 'frame')
@@ -342,6 +357,7 @@ if (new URLSearchParams(location.search).has('dm-grid')) {
       name: item.name,
       definition: item.definition,
     }))
+    if (index === 5) equipped.push(nicknameStyle)
     client.setQueryData(shopQueries.appearance(me.id, user.id).queryKey, { equipped })
   })
   const dms: DirectChannel[] = users.map((user, index) => ({
@@ -366,6 +382,72 @@ if (new URLSearchParams(location.search).has('dm-grid')) {
   })
 }
 
+const styledUser: User = { ...me, id: 'nickname-player', team: ['frontend'], activity: 'Играет в AURA' }
+if (new URLSearchParams(location.search).has('nicknames')) {
+  client.setQueryData(shopQueries.appearance(me.id, styledUser.id).queryKey, { equipped: [nicknameStyle] })
+  client.setQueryData(userQueries.all().queryKey, [styledUser])
+  client.setQueryData(friendQueries.all().queryKey, [
+    { userId: styledUser.id, status: 'friend', since: '2026-11-26T12:00:00Z' },
+  ])
+  client.setQueryData(guildQueries.members('nickname-clan').queryKey, [
+    { ...styledUser, role: 'captain', guildNickname: 'ДругойДлинныйНикВнутриКлана2026' },
+  ])
+}
+
+function NicknamesCase() {
+  return (
+    <div
+      style={{
+        height: '100%',
+        overflowY: 'auto',
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridAutoRows: 'max-content',
+        alignContent: 'start',
+        gap: 12,
+        padding: 8,
+      }}
+    >
+      <div className="chat">
+        <header className="chat__head">
+          <Avatar user={styledUser} size={32} />
+          <h1 className="chat__title">
+            <Nick user={styledUser} />
+          </h1>
+          <span className="chat__head-actions">
+            <button type="button" className="icon-btn" aria-label="Приложения">
+              +
+            </button>
+            <button type="button" className="icon-btn" aria-label="Позвонить">
+              ☎
+            </button>
+          </span>
+        </header>
+        <MessageItem
+          author={styledUser}
+          onAuthorClick={() => undefined}
+          message={{
+            id: 'nickname-message',
+            channelId: 'mobile',
+            authorId: styledUser.id,
+            text: 'Ответ на сообщение',
+            createdAt: '2026-11-26T12:00:00Z',
+          }}
+          quote={{ author: styledUser, text: 'Текст цитаты должен остаться видимым' }}
+        />
+      </div>
+      <FriendsPanel />
+      <ClanOnlineTile guildId="nickname-clan" />
+      <ul className="voice__grid">
+        <VoiceTile user={styledUser} speaking={false} muted={false} deafened={false} streaming={false} isMe />
+      </ul>
+      <div style={{ width: 230, maxWidth: '100%' }}>
+        <PlayerCardView user={styledUser} />
+      </div>
+    </div>
+  )
+}
+
 function Fixture() {
   const recorder = new URLSearchParams(location.search).has('recorder')
   const hud = new URLSearchParams(location.search).has('hud')
@@ -378,6 +460,8 @@ function Fixture() {
             <SettingsHost />
             <CookieNotice />
           </>
+        ) : new URLSearchParams(location.search).has('nicknames') ? (
+          <NicknamesCase />
         ) : new URLSearchParams(location.search).has('dm-grid') ? (
           <main
             data-dm-grid

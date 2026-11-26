@@ -69,6 +69,9 @@ test('личные сообщения сохраняют сетку с фото,
   await expect(page.locator('.dm')).toHaveCount(6)
   await expect(page.locator('.dm .avatar .aura-profile-art')).toHaveCount(4)
   await expect(page.locator('.dm__unread', { hasText: '99+' })).toBeVisible()
+  const styledRow = page.locator('.dm').filter({ hasText: 'ОченьДлинныйНикДляПроверкиКолонки' })
+  await expect(styledRow.getByRole('img', { name: 'Корона' })).toBeVisible()
+  await expect(styledRow.getByText('DEV', { exact: true })).toBeVisible()
   for (const theme of ['dark', 'light']) {
     await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme)
     for (const width of [240, 280, 320, 390]) {
@@ -76,6 +79,9 @@ test('личные сообщения сохраняют сетку с фото,
         ;(element as HTMLElement).style.width = `${value}px`
       }, width)
       await checkGrid(page)
+      expect(
+        await styledRow.locator('.nick__text').evaluate((name) => name.scrollWidth > name.clientWidth),
+      ).toBe(true)
     }
   }
   await page.locator('[data-dm-grid]').evaluate((element) => {

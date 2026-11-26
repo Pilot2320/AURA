@@ -48,6 +48,10 @@
   :root .chat__head-actions {
     flex: none;
   }
+  :root .chat__head-actions .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
   :root .chat__list {
     padding: 12px 14px 8px;
     overscroll-behavior-y: contain;
@@ -71,21 +75,6 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     min-width: 0;
-  }
-  :root .msg__author {
-    min-width: 0;
-    max-width: 100%;
-  }
-  :root .msg__name {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: bottom;
-    white-space: nowrap;
-  }
-  :root .msg__meta time {
-    white-space: nowrap;
   }
   :root .composer {
     flex: none;
@@ -161,11 +150,6 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
   }
-  :root .profile__nick,
-  :root .profile__nick .nick {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
   :root .profile__status {
     overflow-wrap: anywhere;
   }
@@ -177,7 +161,6 @@
   :root .friend__text {
     flex-basis: 100px;
   }
-  :root .friend__text b,
   :root .friend__text small {
     overflow: hidden;
     text-overflow: ellipsis;

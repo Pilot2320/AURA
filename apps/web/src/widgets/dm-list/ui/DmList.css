@@ -126,16 +126,6 @@
   font-size: 13.5px;
   color: var(--text);
 }
-.dm__text .nick {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dm__text .dev-badge {
-  flex: none;
-}
 .dm__text small {
   overflow: hidden;
   text-overflow: ellipsis;
