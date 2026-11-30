@@ -1,5 +1,6 @@
 // Local artwork allowlist; literal URLs are fingerprinted and rebased by Vite.
 export const themeArtwork = {
+  'winter-express': '/assets/aura-themes/v1/winter-express-small.jpg',
   'graphite-still': new URL('./assets/graphite-still.svg', import.meta.url).href,
   'polar-porcelain': new URL('./assets/polar-porcelain.svg', import.meta.url).href,
   'tea-leaf': new URL('./assets/tea-leaf.svg', import.meta.url).href,

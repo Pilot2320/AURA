@@ -8,6 +8,7 @@ import { applyTheme, type ThemeId, themes } from '../../src/shared/themes/aura/e
 import { Button } from '../../src/shared/ui'
 import { ProfileArt } from '../../src/shared/ui/aura-profile/ProfileArt'
 import '../../src/shared/themes/aura/themes.css'
+import '../../src/shared/themes/winter/winter-theme.css'
 import '../../src/app/styles/index.css'
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

@@ -5,6 +5,8 @@ import { useIntentStorageError, usePendingIntent } from '@/entities/economy'
 import { useSession } from '@/entities/session'
 import { rarityNames, shopQueries } from '@/entities/shop'
 import { type DesignItem, designItems } from '@/entities/shop/lib/designs'
+import { useAppearance } from '@/features/appearance-settings/model'
+import { setWinterSounds } from '@/features/appearance-settings/model/winterSound'
 import { OperationStatus, useEconomyOperation } from '@/features/economy'
 import { GalleryItemActions, ShopDialog, ShopNavigation } from '@/features/shop'
 import { useThemePreview } from '@/shared/themes/preview'
@@ -14,6 +16,8 @@ import { ServerRail } from '@/widgets/server-rail'
 import { TopBarActions } from '@/widgets/top-bar'
 import '@/pages/shop/ui/ShopPage.css'
 import './DesignCollectionPage.css'
+
+const themeCount = designItems.filter((item) => item.kind === 'theme').length
 
 function Artwork({ item, animated = false }: { item: DesignItem; animated?: boolean }) {
   const me = useSession((s) => s.user)
@@ -53,6 +57,7 @@ function DesignContent({ uid }: { uid: string }) {
     [name, setName] = useState(''),
     [price, setPrice] = useState('')
   const preview = useThemePreview((s) => (s.owner === uid ? s.id : null))
+  const winterSounds = useAppearance((s) => s.winterSounds)
   useEffect(() => () => useThemePreview.getState().set(uid, null), [uid])
   const locked = operation.isPending || !!pending || !!storageError
   const listed = designItems.filter(
@@ -88,7 +93,8 @@ function DesignContent({ uid }: { uid: string }) {
               <span className="shop-eyebrow">КОЛЛЕКЦИЯ КОМАНДЫ</span>
               <h1>Галерея оформления</h1>
               <p>
-                25 тем интерфейса · 72 рамки · 72 аватара. Рисунки, которые можно рассмотреть и примерить.
+                {themeCount} тем интерфейса · 72 рамки · 72 аватара. Рисунки, которые можно рассмотреть и
+                примерить.
               </p>
             </div>
           </div>
@@ -98,6 +104,11 @@ function DesignContent({ uid }: { uid: string }) {
           {preview && (
             <div className="design-fitting surface-soft" role="status">
               <span>Временная примерка темы.</span>
+              {preview === 'winter-express' && (
+                <Button aria-pressed={winterSounds} onClick={() => setWinterSounds(!winterSounds)}>
+                  Колокольчики
+                </Button>
+              )}
               <Button onClick={() => useThemePreview.getState().set(uid, null)}>Завершить примерку</Button>
             </div>
           )}

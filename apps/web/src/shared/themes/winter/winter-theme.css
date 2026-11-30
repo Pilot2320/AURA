@@ -1,0 +1,58 @@
+html[data-aura-theme="winter-express"] {
+  color-scheme: dark;
+  --bg: #0c172b;
+  --text: #f3f5fa;
+  --text-sub: #c3cfe2;
+  --text-muted: #a1b2cb;
+  --success: #9ce0bd;
+  --danger: #de687a;
+  --danger-text: #ffaeb7;
+  --gold: #f5c579;
+  --nick-1: #f5cc91;
+  --nick-2: #b8d9fd;
+  --nick-3: #e3bedf;
+  --nick-4: #a7dec7;
+  --theme-surface: #14233b;
+  --theme-dense: #101c30;
+  --glass-spec-a: rgb(197 213 241 / 0.21);
+  --glass-spec-b: rgb(245 197 121 / 0.16);
+  --glass-sheen: rgb(224 231 247 / 0.05);
+  --glass-slab: rgb(153 180 214 / 0.09);
+  --surface-soft: rgb(163 188 222 / 0.08);
+  --surface-soft-border: rgb(170 193 222 / 0.24);
+  --field-bg: rgb(10 21 37 / 0.79);
+  --field-border: rgb(170 193 222 / 0.29);
+  --divider: rgb(165 188 222 / 0.17);
+  --shadow: 0 12px 28px rgb(5 11 24 / 0.24);
+}
+
+html[data-aura-theme="winter-express"][data-aura-glass="on"]:not([data-solid="true"]) {
+  --glass-fill: rgb(15 28 49 / 0.7);
+  --glass-card: rgb(18 33 56 / 0.88);
+  --glass-dense: #111e33;
+  --glass-frost: 0px;
+  --glass-frost-card: 0px;
+  --glass-frost-dense: 0px;
+}
+
+html[data-aura-theme="winter-express"] .aura-theme-scene__art {
+  background-image: url("/assets/aura-themes/v1/winter-express.jpg");
+}
+
+html[data-aura-theme="winter-express"] .aura-theme-scene__shade {
+  background: linear-gradient(180deg, transparent 12%, rgb(8 17 36 / 0.28) 42%, transparent 84%);
+}
+
+@media (max-width: 820px) {
+  html[data-aura-theme="winter-express"] .aura-theme-scene__art {
+    background-image: url("/assets/aura-themes/v1/winter-express-small.jpg");
+    background-position: 82% center;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-aura-theme="winter-express"][data-aura-glass="on"]:not([data-solid="true"]) {
+    --glass-fill: var(--theme-surface);
+    --glass-card: var(--theme-surface);
+  }
+}

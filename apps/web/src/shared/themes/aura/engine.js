@@ -1,7 +1,10 @@
 import { createMythicPainter } from './mythic-scenes.js';
 import { createAmbientPainter } from './ambient-scenes.js';
 import { createDragonWarp } from './warp.js';
-import { themes, themeById } from './catalog.js';
+import { themes as baseThemes } from './catalog.js';
+import { winterTheme } from '../winter/winter-theme.js';
+const themes = [winterTheme, ...baseThemes];
+const themeById = new Map(themes.map(theme => [theme.id, theme]));
 export { themes, themeById };
 const root = () => document.documentElement;
 const accentKeys = ['accent','accent-hi','accent-lo','accent-rgb','accent-text','accent-contrast'];
@@ -12,7 +15,7 @@ export function resolveTheme(item) {
   return themes.find(t => t.rendererKey === item.definition?.renderer_key && t.shopRarity === item.rarity) ?? null;
 }
 /** One persistent global scene. Never mutates routing, guild scenes, content or saved appearance. */
-export function applyTheme(id, { motion = 'auto', quality = 'auto', glass = 'auto' } = {}) {
+export function applyTheme(id, { motion = 'auto', quality = 'auto', glass = 'auto', onWinterTrain, onWinterPause } = {}) {
   if (id !== null && !themeById.has(id)) throw new RangeError(`Unknown AURA theme: ${id}`);
   mounted?.dispose(); mounted = null;
   if (id === null) return null;
@@ -26,14 +29,18 @@ export function applyTheme(id, { motion = 'auto', quality = 'auto', glass = 'aut
   const art=document.createElement('div');art.className='aura-theme-scene__art';el.append(art);
   const shade=document.createElement('div');shade.className='aura-theme-scene__shade';
   document.body.prepend(el);
-  let animator=null;
-  if(t.animated) {
+  let animator=null, active=true;
+  if (id === winterTheme.id) {
+    void import('../winter/winter-scene.js').then(({ mountWinterScene }) => {
+      if (active) animator = mountWinterScene(el, shade, { motion, quality, onWinterTrain, onWinterPause });
+    }).catch(() => { /* The illustrated background is available if animation cannot load. */ });
+  } else if(t.animated) {
     const canvas=document.createElement('canvas');canvas.className='aura-theme-scene__motion';el.append(canvas);
     animator=animateScene(canvas,t,{motion,quality});
   }
   el.append(shade);
   const instance={theme:t,dispose(){
-    animator?.(); el.remove();
+    active=false; animator?.(); el.remove();
     if(mounted === instance){
       delete html.dataset.auraTheme;delete html.dataset.auraRarity;delete html.dataset.auraGlass;
       accentKeys.forEach(k=>html.style.removeProperty(`--aura-${k}`));mounted=null;

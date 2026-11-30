@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useSession } from '@/entities/session'
 import { shopQueries } from '@/entities/shop/api/shopQueries'
 import { useAppearance } from '@/features/appearance-settings/model'
+import { playWinterCue, stopWinterCue } from '@/features/appearance-settings/model/winterSound'
 import { isAuraAndroid } from '@/shared/lib/auraAndroid'
 import { useThemePreview } from '@/shared/themes/preview'
 import { toast } from '@/shared/ui'
@@ -57,13 +58,19 @@ export function AppearanceSync() {
   useEffect(() => {
     if (!uid || (!preview && (!equipped || shopRarity))) return
     let cancelled = false
+    let winter = false
     let handle: { dispose: () => void } | null = null
     void import('@/shared/themes/runtime')
       .then(({ applyTheme, resolveTheme }) => {
         if (cancelled) return
         const id = preview ?? resolveTheme(equipped)?.id
         if (id) {
-          const applied = applyTheme(id, { quality: isAuraAndroid(navigator.userAgent) ? 'low' : 'auto' })
+          winter = id === 'winter-express'
+          const applied = applyTheme(id, {
+            quality: isAuraAndroid(navigator.userAgent) ? 'low' : 'auto',
+            onWinterTrain: playWinterCue,
+            onWinterPause: stopWinterCue,
+          })
           handle = applied
           document.documentElement.dataset.theme = applied?.theme.mode ?? 'dark'
         }
@@ -78,6 +85,7 @@ export function AppearanceSync() {
     return () => {
       cancelled = true
       handle?.dispose()
+      if (winter) stopWinterCue()
       document.documentElement.dataset.theme = 'dark'
     }
   }, [uid, equipped, shopRarity, preview])

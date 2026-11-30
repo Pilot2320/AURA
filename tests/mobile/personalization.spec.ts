@@ -47,6 +47,7 @@ test('старые настройки браузера очищаются, па�
     reduceTransparency: true,
     motion: 'reduced',
     sceneMotion: false,
+    winterSounds: false,
     density: 'compact',
     chatText: 'lg',
   })

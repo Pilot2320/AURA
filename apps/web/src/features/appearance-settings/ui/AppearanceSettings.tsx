@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { MessageItem } from '@/entities/message'
 import { useSession } from '@/entities/session'
 import { itemPack, shopQueries } from '@/entities/shop'
+import { useThemePreview } from '@/shared/themes/preview'
 import { Segmented, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import {
   type ChatDensity,
@@ -11,6 +12,7 @@ import {
   type MotionLevel,
   useAppearance,
 } from '../model/appearanceStore'
+import { setWinterSounds } from '../model/winterSound'
 
 const motions: ReadonlyArray<{ value: MotionLevel; label: string }> = [
   { value: 'system', label: 'Как в системе' },
@@ -49,6 +51,12 @@ export function AppearanceSettings() {
   const uid = useSession((s) => s.user?.id ?? '')
   const { data } = useQuery(shopQueries.appearance(uid, uid))
   const animationItem = data?.equipped.find((item) => item.category === 'animation_pack' && itemPack(item))
+  const preview = useThemePreview((s) => (s.owner === uid ? s.id : null))
+  const winter = preview
+    ? preview === 'winter-express'
+    : data?.equipped.some(
+        (item) => item.category === 'theme' && item.definition.renderer_key === 'theme-winter-express-v1',
+      )
   return (
     <>
       <SettingsGroup
@@ -73,6 +81,26 @@ export function AppearanceSettings() {
           )}
         </SettingsRow>
       </SettingsGroup>
+
+      {winter && (
+        <SettingsGroup title="Новогодний экспресс">
+          <SettingsRow
+            label="Движение фона"
+            description="Снег, поезд и мишура. Режим «Меньше» оставляет статичный фон."
+          >
+            {(labelId) => (
+              <Switch
+                labelledBy={labelId}
+                checked={a.sceneMotion}
+                onChange={(sceneMotion) => a.set({ sceneMotion })}
+              />
+            )}
+          </SettingsRow>
+          <SettingsRow label="Колокольчики" description="Тихая мелодия при появлении поезда.">
+            {(labelId) => <Switch labelledBy={labelId} checked={a.winterSounds} onChange={setWinterSounds} />}
+          </SettingsRow>
+        </SettingsGroup>
+      )}
 
       <SettingsGroup title="Движение">
         {animationItem && (

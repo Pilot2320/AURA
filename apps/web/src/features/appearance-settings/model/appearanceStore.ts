@@ -10,6 +10,7 @@ export interface AppearancePrefs {
   reduceTransparency: boolean
   motion: MotionLevel
   sceneMotion: boolean
+  winterSounds: boolean
   density: ChatDensity
   chatText: ChatTextSize
 }
@@ -29,6 +30,7 @@ export function appearancePrefs(raw: unknown): AppearancePrefs {
       typeof saved.reduceTransparency === 'boolean' ? saved.reduceTransparency : androidClient,
     motion: saved.motion === 'reduced' || saved.motion === 'full' ? saved.motion : 'system',
     sceneMotion: typeof saved.sceneMotion === 'boolean' ? saved.sceneMotion : !androidClient,
+    winterSounds: saved.winterSounds === true,
     density: saved.density === 'compact' ? 'compact' : 'cozy',
     chatText: saved.chatText === 'sm' || saved.chatText === 'lg' ? saved.chatText : 'md',
   }

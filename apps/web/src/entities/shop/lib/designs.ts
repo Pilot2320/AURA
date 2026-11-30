@@ -29,7 +29,9 @@ export const designItems: DesignItem[] = [
       definition: {
         renderer_key: t.rendererKey,
         animated: t.animated,
-        assets: { preview: `/assets/aura-themes/v1/${t.id}.svg` },
+        assets: {
+          preview: t.id === 'winter-express' ? themeArtwork[t.id] : `/assets/aura-themes/v1/${t.id}.svg`,
+        },
       },
       preview: themeArtwork[t.id],
       themeId: t.id,

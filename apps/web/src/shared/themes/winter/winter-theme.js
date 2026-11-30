@@ -1,0 +1,23 @@
+export const winterTheme = {
+  id: 'winter-express',
+  name: 'Новогодний экспресс',
+  english: 'WINTER EXPRESS',
+  number: '26',
+  rarity: 'legendary',
+  rarityLabel: 'Легендарная',
+  shopRarity: 'gold',
+  mode: 'dark',
+  description: 'Зимняя станция, гирлянды и снеговики. Паровоз везёт подарки сквозь снег и золотые искры.',
+  features: ['Паровоз с подарками', 'Снег и гирлянды', 'Звон колокольчиков'],
+  animated: true,
+  rendererKey: 'theme-winter-express-v1',
+  defaultGlass: 'on',
+  tokens: {
+    '--accent': '#f5c579',
+    '--accent-rgb': '245 197 121',
+    '--accent-hi': '#ffe2a9',
+    '--accent-lo': '#d79c56',
+    '--accent-contrast': '#21182a',
+    '--accent-text': '#ffdb9d',
+  },
+}
