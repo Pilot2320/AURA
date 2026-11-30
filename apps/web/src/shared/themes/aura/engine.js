@@ -31,8 +31,11 @@ export function applyTheme(id, { motion = 'auto', quality = 'auto', glass = 'aut
   document.body.prepend(el);
   let animator=null, active=true;
   if (id === winterTheme.id) {
+    const track = document.createElement('div');
+    track.className = 'aura-winter-track';
+    art.append(track);
     void import('../winter/winter-scene.js').then(({ mountWinterScene }) => {
-      if (active) animator = mountWinterScene(el, shade, { motion, quality, onWinterTrain, onWinterPause });
+      if (active) animator = mountWinterScene(el, shade, track, { motion, quality, onWinterTrain, onWinterPause });
     }).catch(() => { /* The illustrated background is available if animation cannot load. */ });
   } else if(t.animated) {
     const canvas=document.createElement('canvas');canvas.className='aura-theme-scene__motion';el.append(canvas);

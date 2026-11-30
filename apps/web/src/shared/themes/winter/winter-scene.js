@@ -1,10 +1,9 @@
-import { paintTrain, trainHeight, trainWidth } from './winter-train.js'
-
 const cycle = 48
 const crossingStart = 3
 const crossingEnd = 17
 const tinselStart = 20
 const tinselEnd = 24
+const trainRatio = 209 / 960
 
 const bulbs = [
   [0.1, 0.103],
@@ -69,7 +68,7 @@ function paintFlake(ctx) {
   ctx.stroke()
 }
 
-export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain, onWinterPause }) {
+export function mountWinterScene(parent, shade, track, { motion, quality, onWinterTrain, onWinterPause }) {
   const html = document.documentElement
   const compact = matchMedia('(max-width: 820px)')
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -79,6 +78,7 @@ export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain
   let ctx, sprites
   let width = 0
   let height = 0
+  let railTop = 0
   let low = false
   let running = false
   let timer = 0
@@ -90,8 +90,12 @@ export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain
   const tinsel = makeParticles(24)
 
   function readSprites() {
-    sprites ??= {
-      train: sprite(trainWidth, trainHeight, paintTrain),
+    if (sprites) return sprites
+    const train = new Image()
+    train.decoding = 'async'
+    train.src = new URL('./express-locomotive.webp', import.meta.url).href
+    sprites = {
+      train,
       snow: sprite(24, 24, paintFlake),
       amber: glow('#fff2bb', '#f5b86599', '#f5b86500'),
       mint: glow('#ddf9dc', '#70d5af88', '#70d5af00'),
@@ -106,6 +110,7 @@ export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain
     width = parent.clientWidth
     height = parent.clientHeight
     if (!width || !height) return
+    railTop = track.offsetTop
     low = compact.matches || quality === 'low'
     const scale = Math.min(devicePixelRatio || 1, low ? 1 : 1.25, Math.sqrt(1_650_000 / (width * height)))
     canvas.width = Math.max(1, Math.floor(width * scale))
@@ -142,31 +147,35 @@ export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain
       ctx.drawImage(assets.snow, x, y, flake.size, flake.size)
     }
 
-    if (phase >= crossingStart && phase < crossingEnd) {
-      const size = Math.min(low ? 0.75 : 1.25, Math.max(0.53, (width * 0.33) / trainWidth))
-      const span = trainWidth * size
+    if (phase >= crossingStart && phase < crossingEnd && assets.train.naturalWidth) {
+      const span = Math.max(184, Math.min(low ? 280 : 550, width * (low ? 0.57 : 0.38)))
+      const trainHeight = span * trainRatio
+      const y = railTop + 2 - trainHeight
       const progress = (phase - crossingStart) / (crossingEnd - crossingStart)
       const x = -span + (width + span) * progress
-      const y = Math.round(height * 0.92 - trainHeight * size)
+      const lanternX = x + span * 0.956
+      const lanternY = y + trainHeight * 0.335
       for (let i = 0; i < (low ? 4 : 7); i++) {
-        const age = (time * 0.9 + i * 0.17) % 1
-        const radius = (7 + age * 19) * size
+        const age = (time * 0.76 + i * 0.15) % 1
+        const radius = 5 + age * trainHeight * 0.27
         ctx.globalAlpha = (1 - age) * 0.57
         ctx.drawImage(
           assets.steam,
-          x + 327 * size - age * 63 * size - radius,
-          y - age * 44 * size,
+          x + span * 0.9 - age * span * 0.19 - radius,
+          y - age * trainHeight * 0.92 - radius * 0.7,
           radius * 2,
           radius * 2,
         )
       }
       ctx.globalAlpha = 0.32
       ctx.fillStyle = '#0a162b'
-      ctx.fillRect(x + 7 * size, y + 83 * size, span - 14 * size, 3 * size)
+      ctx.fillRect(x + 4, railTop, span - 8, 3)
+      ctx.globalAlpha = 0.24
+      ctx.drawImage(assets.amber, lanternX + 2, lanternY - 13, trainHeight * 0.8, 26)
       ctx.globalAlpha = 1
-      ctx.drawImage(assets.train, x, y, span, trainHeight * size)
-      ctx.globalAlpha = 0.66
-      ctx.drawImage(assets.amber, x + 351 * size - 14, y + 43 * size - 14, 28, 28)
+      ctx.drawImage(assets.train, x, y, span, trainHeight)
+      ctx.globalAlpha = 0.56
+      ctx.drawImage(assets.amber, lanternX - 12, lanternY - 12, 24, 24)
     }
 
     if (phase >= tinselStart && phase < tinselEnd) {
@@ -195,7 +204,12 @@ export function mountWinterScene(parent, shade, { motion, quality, onWinterTrain
     time += Math.min((now - previous) / 1000, 0.09)
     previous = now
     const passage = Math.floor(time / cycle)
-    if (time % cycle >= crossingStart && time % cycle < crossingEnd && passage !== lastPassage) {
+    if (
+      time % cycle >= crossingStart &&
+      time % cycle < crossingEnd &&
+      passage !== lastPassage &&
+      sprites?.train.naturalWidth
+    ) {
       lastPassage = passage
       onWinterTrain?.()
     }

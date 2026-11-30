@@ -27,6 +27,9 @@ test('winter scene uses the small background and drops its canvas when motion is
   const art = page.locator('.aura-theme-scene__art')
   await expect(art).toHaveCSS('background-image', /winter-express-small\.jpg/)
   const canvas = page.locator('canvas[data-winter-motion]')
+  const track = page.locator('.aura-winter-track')
+  await expect(track).toBeVisible()
+  expect((await track.boundingBox())?.y).toBeGreaterThan(844 * 0.85)
   await expect(canvas).toHaveCount(1)
   expect(await canvas.evaluate((node: HTMLCanvasElement) => node.width * node.height)).toBeLessThanOrEqual(
     390 * 844,
@@ -35,6 +38,7 @@ test('winter scene uses the small background and drops its canvas when motion is
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(canvas).toHaveCount(0)
   await expect(art).toHaveCount(1)
+  await expect(track).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(canvas).toHaveCount(1)
   await page.getByRole('button', { name: 'Снять тему', exact: true }).click()
