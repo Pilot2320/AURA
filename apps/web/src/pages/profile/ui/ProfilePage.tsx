@@ -83,7 +83,7 @@ export function ProfilePage() {
             <Avatar user={user} size={120} presence={presence} card={false} />
             <div className="profile__names">
               <h1 className="profile__nick">
-                <Nick user={user} />
+                <Nick user={user} wrap />
               </h1>
               <DevBadge user={user} full />
               <p className="profile__presence">

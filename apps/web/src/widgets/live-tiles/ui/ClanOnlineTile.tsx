@@ -4,7 +4,6 @@ import { guildQueries } from '@/entities/guild'
 import {
   Avatar,
   DevBadge,
-  isTeam,
   Nick,
   presenceOrder as order,
   presenceColor,
@@ -49,7 +48,7 @@ export function ClanOnlineTile({ guildId }: { guildId: string }) {
                 <div key={u.id} className="person" data-offline={u.presence === 'offline' || undefined}>
                   <Avatar user={u} size={30} />
                   <div className="person__n">
-                    <span className={isTeam(u) ? 'person__nick dev-nick' : 'person__nick'}>
+                    <span className="person__nick">
                       <Nick user={u} name={u.guildNickname} />
                       <DevBadge user={u} compact />
                     </span>

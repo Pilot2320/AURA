@@ -89,6 +89,7 @@
   align-content: start;
 }
 .sstage__nick {
+  max-width: 100%;
   font-size: 17px;
   font-weight: 800;
   justify-self: start;

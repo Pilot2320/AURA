@@ -8,6 +8,7 @@ export const userSettingsSections = [
   'steam',
   'shop-admin',
   'account',
+  'privacy',
   'appearance',
   'voice',
   'notifications',

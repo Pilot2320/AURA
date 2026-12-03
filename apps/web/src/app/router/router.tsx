@@ -42,6 +42,7 @@ const GuildLayout = lazyRouteComponent(guild, 'GuildLayout')
 const GuildIndexPage = lazyRouteComponent(guild, 'GuildIndexPage')
 const ChannelPage = lazyRouteComponent(() => import('@/pages/channel'), 'ChannelPage')
 const AuthPage = lazyRouteComponent(() => import('@/pages/auth'), 'AuthPage')
+const LegalPage = lazyRouteComponent(() => import('@/pages/legal'), 'LegalPage')
 const AuthCallbackPage = lazyRouteComponent(() => import('@/pages/auth-callback'), 'AuthCallbackPage')
 const InvitePage = lazyRouteComponent(() => import('@/pages/invite'), 'InvitePage')
 const KitPage = lazyRouteComponent(() => import('@/pages/kit'), 'KitPage')
@@ -67,7 +68,13 @@ const DesignCollectionPage = lazyRouteComponent(
 const rootRoute = createRootRoute({
   component: Outlet,
   // Сессия восстанавливается один раз до первого перехода (по refresh-cookie)
-  beforeLoad: () => bootstrapSession(),
+  beforeLoad: ({ location }) => (location.pathname.startsWith('/legal/') ? undefined : bootstrapSession()),
+})
+
+const legalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/legal/$documentId',
+  component: LegalPage,
 })
 
 /** Витрина UI-кита: доступна без входа, для разработки и выбора стилей */
@@ -271,6 +278,7 @@ const designCollectionRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  legalRoute,
   kitRoute,
   inviteRoute,
   authCallbackRoute,

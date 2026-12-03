@@ -6,7 +6,7 @@ import { dmQueries } from '@/entities/dm'
 import { friendQueries } from '@/entities/friend'
 import { plainText } from '@/entities/message'
 import { useChannelUnread } from '@/entities/unread'
-import { Avatar, DevBadge, isTeam, Nick, userQueries } from '@/entities/user'
+import { Avatar, DevBadge, Nick, userQueries } from '@/entities/user'
 import { voiceQueries } from '@/entities/voice'
 import { formatWhen } from '@/shared/lib'
 import { spring } from '@/shared/lib/motion'
@@ -68,9 +68,11 @@ export function DmList() {
             <li key={dm.id}>
               <Link to="/home/dm/$userId" params={{ userId: user.id }} className="dm">
                 {activeUserId === user.id && plate}
-                <Avatar user={user} size={36} presence={user.presence} />
+                <span className="dm__avatar">
+                  <Avatar user={user} size={36} presence={user.presence} />
+                </span>
                 <span className="dm__text">
-                  <b className={isTeam(user) ? 'dev-nick' : undefined}>
+                  <b>
                     <Nick user={user} />
                     <DevBadge user={user} compact />
                   </b>

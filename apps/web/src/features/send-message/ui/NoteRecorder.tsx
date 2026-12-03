@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clock, type NoteKind } from '@/entities/message'
+import { mirrorLocalCamera } from '@/shared/lib/cameraPreview'
 import { Button, toast } from '@/shared/ui'
 import { pickRecordingFormat, preparePreview, recordingFile } from '../model/recording'
 import './NoteRecorder.css'
@@ -22,6 +23,7 @@ export function NoteRecorder({
   const preview = useRef<HTMLVideoElement>(null)
   const stop = useRef<(send: boolean) => void>(() => undefined)
   const [sec, setSec] = useState(0)
+  const [mirrored, setMirrored] = useState(false)
   const [phase, setPhase] = useState<'starting' | 'recording' | 'stopping'>('starting')
   const done = useRef({ onSend, onCancel })
   done.current = { onSend, onCancel }
@@ -84,9 +86,11 @@ export function NoteRecorder({
         if (!alive) return stopAll(stream)
         if (kind === 'circle') {
           const video = preview.current
-          if (!video || !stream.getVideoTracks().some((track) => track.readyState === 'live')) {
+          const track = stream.getVideoTracks().find((item) => item.readyState === 'live')
+          if (!video || !track) {
             throw new Error('Камера не передаёт изображение. Можно повторить попытку.')
           }
+          setMirrored(mirrorLocalCamera(track))
           await preparePreview(video, stream, abort.signal)
         }
         if (!alive) return stopAll(stream)
@@ -153,7 +157,16 @@ export function NoteRecorder({
 
   return (
     <div className="noterec" data-kind={kind} aria-busy={phase !== 'recording'}>
-      {kind === 'circle' && <video ref={preview} className="noterec__preview" autoPlay muted playsInline />}
+      {kind === 'circle' && (
+        <video
+          ref={preview}
+          className="noterec__preview"
+          data-mirrored={mirrored || undefined}
+          autoPlay
+          muted
+          playsInline
+        />
+      )}
       <Button
         size="sm"
         variant="ghost"

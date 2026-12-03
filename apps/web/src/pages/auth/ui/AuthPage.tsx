@@ -3,6 +3,7 @@ import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, m as motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
 import { CodeStep, LoginForm, OAuthButtons, PasswordRecoveryFlow, RegisterForm } from '@/features/auth'
+import { LegalLinks } from '@/features/privacy/ui/LegalLinks'
 import { dur, ease, fadeUp, spring, usePointerTilt } from '@/shared/lib/motion'
 import { Emblem, GlassPanel, Segmented, Wordmark } from '@/shared/ui'
 import { authScene, BackgroundScene } from '@/widgets/background-scene'
@@ -236,6 +237,7 @@ export function AuthPage() {
                   </motion.div>
                 </AnimatePresence>
               </motion.div>
+              <LegalLinks />
             </GlassPanel>
           </motion.div>
         </motion.div>

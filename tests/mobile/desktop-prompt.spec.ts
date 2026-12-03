@@ -4,6 +4,8 @@ const fixture = '/tests/mobile/fixture.html?desktop-prompt'
 const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'
 const mac =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'
+const android =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'
 const available = {
   version: '2.0.0',
   notes: '',
@@ -126,5 +128,40 @@ test.describe('macOS', () => {
     await expect(page.locator('.desktop-prompt')).toContainText('macOS, Apple Silicon')
     await page.getByRole('button', { name: 'Посмотреть приложение', exact: true }).click()
     await expect(page.getByRole('link', { name: 'Скачать для Mac', exact: true })).toBeVisible()
+  })
+})
+
+test.describe('Android', () => {
+  test.use({ userAgent: android, hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('показывает APK из каталога и открывает его в разделе скачивания', async ({ page }) => {
+    const apk = { version: '0.1.0', filename: 'AURA.apk', url: '/desktop/AURA.apk' }
+    await page.route('**/desktop/downloads', (route) =>
+      route.fulfill({ json: { ...available, android: apk } }),
+    )
+    await page.clock.install()
+    await page.goto(fixture)
+    await expect(page.getByRole('heading', { name: 'Приложение AURA', exact: true })).toBeVisible()
+    await page.clock.runFor(8100)
+    const prompt = page.getByRole('complementary', { name: 'Доступно приложение AURA' })
+    await expect(prompt).toContainText('Windows, 64 бит · macOS, Apple Silicon · Android')
+    expect(await prompt.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await prompt.getByRole('button', { name: 'Посмотреть приложение', exact: true }).click()
+    await expect(page.getByRole('link', { name: 'Скачать для Android', exact: true })).toHaveAttribute(
+      'href',
+      apk.url,
+    )
+  })
+})
+
+test.describe('клиент Android', () => {
+  test.use({ userAgent: `${android} AURAAndroid/1`, viewport: { width: 390, height: 844 } })
+
+  test('не предлагает установить уже открытый клиент', async ({ page }) => {
+    await page.clock.install()
+    await page.goto(fixture)
+    await expect(page.getByRole('heading', { name: 'Приложение AURA', exact: true })).toBeVisible()
+    await page.clock.runFor(8100)
+    await expect(page.locator('.desktop-prompt')).toHaveCount(0)
   })
 })

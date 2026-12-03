@@ -1,0 +1,5 @@
+<resources>
+    <string name="load_failed">Не удалось открыть AURA</string>
+    <string name="retry">Повторить</string>
+    <string name="external_app_missing">Нет приложения для открытия ссылки</string>
+</resources>

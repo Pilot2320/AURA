@@ -7,11 +7,11 @@ import { knownRenderer, rarityNames, validShopId } from './catalog'
 import { designItems } from './designs'
 
 describe('authored appearance collection', () => {
-  it('resolves 25 themes and 72 frames only for the declared category and rarity', () => {
-    expect(themes).toHaveLength(25)
-    expect(themes.filter((t) => t.animated)).toHaveLength(10)
-    expect(designItems).toHaveLength(169)
-    expect(new Set(designItems.map((i) => i.id)).size).toBe(169)
+  it('resolves 26 themes and 72 frames only for the declared category and rarity', () => {
+    expect(themes).toHaveLength(26)
+    expect(themes.filter((t) => t.animated)).toHaveLength(11)
+    expect(designItems).toHaveLength(170)
+    expect(new Set(designItems.map((i) => i.id)).size).toBe(170)
     for (const item of designItems) {
       expect(validShopId(item.id)).toBe(true)
       if (item.category)

@@ -136,6 +136,7 @@
   --level: 0;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
   padding: 26px 14px 18px;
@@ -204,9 +205,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   font-size: 14px;
 }
+.vtile__name b {
+  min-width: 0;
+}
 .vtile__me {
+  flex: none;
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 10px;

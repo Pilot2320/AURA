@@ -46,7 +46,7 @@ export function PlayerCardView({
       </div>
       <div className="pcard__body">
         <h3 className="pcard__nick">
-          <Nick user={user} />
+          <Nick user={user} wrap />
         </h3>
         <DevBadge user={user} full className="pcard__dev" />
         <p className="pcard__presence">

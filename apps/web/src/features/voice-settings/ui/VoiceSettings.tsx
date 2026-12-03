@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { canPickOutput, playSound, useMicLevel } from '@/shared/lib/audio'
+import { mirrorLocalCamera } from '@/shared/lib/cameraPreview'
 import { Button, Segmented, Select, SettingsGroup, SettingsRow, Switch } from '@/shared/ui'
 import { keyLabel, useMicConstraints, useVoicePrefs, type VoiceMode } from '../model/voicePrefsStore'
 import './VoiceSettings.css'
@@ -43,6 +44,7 @@ const stopAll = (s: MediaStream) => {
 function CameraPreview({ deviceId }: { deviceId: string }) {
   const video = useRef<HTMLVideoElement>(null)
   const [on, setOn] = useState(false)
+  const [mirrored, setMirrored] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     if (!on) return
@@ -54,6 +56,8 @@ function CameraPreview({ deviceId }: { deviceId: string }) {
       .then((s) => {
         stream = s
         if (!alive) return stopAll(s)
+        const track = s.getVideoTracks()[0]
+        setMirrored(!!track && mirrorLocalCamera(track))
         if (video.current) video.current.srcObject = s
       })
       .catch((err: unknown) => {
@@ -74,7 +78,16 @@ function CameraPreview({ deviceId }: { deviceId: string }) {
   }, [on, deviceId])
   return (
     <div className="voice-set__cam">
-      {on && <video ref={video} className="voice-set__cam-video" autoPlay playsInline muted />}
+      {on && (
+        <video
+          ref={video}
+          className="voice-set__cam-video"
+          data-mirrored={mirrored || undefined}
+          autoPlay
+          playsInline
+          muted
+        />
+      )}
       {error && <p className="voice-set__cam-error">{error}</p>}
       <Button
         size="sm"

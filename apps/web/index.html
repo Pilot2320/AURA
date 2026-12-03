@@ -15,10 +15,15 @@
       // AURA внутри чужой страницы (кликджекинг: невидимый фрейм под чужими кнопками) — не показываем ничего.
       // Основная защита — заголовки шлюза (#50), это запасная на случай, если их нет
       if (window.top !== window.self) document.documentElement.style.display = 'none'
+      const androidClient = /\bAURAAndroid\/\d+\b/.test(navigator.userAgent)
+      let appearance = {}
       try {
-        const s = JSON.parse(localStorage.getItem('aura-appearance') || '{}').state || {}
-        if (s.reduceTransparency === true) document.documentElement.dataset.solid = 'true'
+        appearance = JSON.parse(localStorage.getItem('aura-appearance') || '{}')?.state || {}
       } catch {}
+      if (appearance.reduceTransparency === true || (androidClient && appearance.reduceTransparency !== false))
+        document.documentElement.dataset.solid = 'true'
+      if (appearance.sceneMotion === false || (androidClient && appearance.sceneMotion !== true))
+        document.documentElement.dataset.sceneMotion = 'off'
     </script>
     <!-- Заставка до загрузки JS: тот же вид, что у LogoLoader, поэтому переход к приложению незаметен -->
     <style>

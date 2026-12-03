@@ -7,7 +7,7 @@
 import { type InterfacePack, soundPresets } from '../interfacePacks'
 import { loadPetClip, type PetVoice } from './petClips'
 
-export type SoundKind = 'message' | 'mention' | 'dm' | 'send' | 'join' | 'leave' | 'ring'
+export type SoundKind = 'message' | 'mention' | 'dm' | 'send' | 'join' | 'leave' | 'ring' | 'winter'
 
 interface Note {
   /** Частота основного тона, Гц */
@@ -59,6 +59,15 @@ const SOUNDS: Record<SoundKind, Note[]> = {
   leave: [
     { freq: 1174.7, at: 0, dur: 0.3, gain: 0.55 },
     { freq: 783.99, at: 0.1, dur: 0.5, gain: 0.5 },
+  ],
+  winter: [
+    { freq: 523.25, at: 0, dur: 1.1, gain: 0.41 },
+    { freq: 1046.5, at: 0.04, dur: 0.74, gain: 0.55 },
+    { freq: 1318.51, at: 0.23, dur: 0.61, gain: 0.49 },
+    { freq: 1567.98, at: 0.44, dur: 0.7, gain: 0.45 },
+    { freq: 1396.91, at: 0.7, dur: 0.57, gain: 0.31 },
+    { freq: 783.99, at: 0.94, dur: 1.35, gain: 0.3 },
+    { freq: 1174.66, at: 1.01, dur: 1.34, gain: 0.34 },
   ],
 }
 

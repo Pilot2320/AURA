@@ -1,6 +1,7 @@
 import { RouterProvider } from '@tanstack/react-router'
 import { LazyMotion, MotionConfig } from 'motion/react'
 import { useAppearance } from '@/features/appearance-settings/model'
+import { CookieNotice } from '@/features/privacy/ui/CookieNotice'
 import { Toaster } from '@/shared/ui'
 import { AppearanceSync } from './providers/AppearanceSync'
 import { QueryProvider } from './providers/QueryProvider'
@@ -24,6 +25,7 @@ export function App() {
           <AppearanceSync />
           <ViewportSync />
           <RouterProvider router={router} />
+          <CookieNotice />
           <Toaster />
         </LazyMotion>
       </MotionConfig>

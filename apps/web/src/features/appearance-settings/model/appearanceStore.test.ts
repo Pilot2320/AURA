@@ -19,6 +19,7 @@ describe('appearance preferences', () => {
       reduceTransparency: true,
       motion: 'reduced',
       sceneMotion: false,
+      winterSounds: false,
       density: 'compact',
       chatText: 'lg',
     })

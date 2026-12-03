@@ -11,6 +11,7 @@ interface DesktopDownloads {
   notes: string
   mac: DesktopFile | null
   windows: DesktopFile | null
+  android?: DesktopFile | null
 }
 
 async function loadDownloads({ signal }: { signal: AbortSignal }): Promise<DesktopDownloads> {

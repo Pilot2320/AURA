@@ -39,9 +39,9 @@
   min-width: 0;
 }
 .gset__member-name {
+  display: flex;
+  align-items: center;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .gset__you {

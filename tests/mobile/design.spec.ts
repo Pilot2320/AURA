@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test'
 test('all themes keep one global scene under StrictMode and restore the base palette', async ({ page }) => {
   test.slow()
   await page.goto('/tests/mobile/design.html')
-  await expect(page.locator('select option')).toHaveCount(26)
+  await expect(page.locator('select option')).toHaveCount(27)
   const ids = await page
     .locator('select option')
     .evaluateAll((nodes) => nodes.slice(1).map((n) => (n as HTMLOptionElement).value))
-  expect(ids).toHaveLength(25)
+  expect(ids).toHaveLength(26)
   for (const id of ids) {
     await page.getByLabel('Тема проверки').selectOption(id)
     await expect(page.locator('html')).toHaveAttribute('data-aura-theme', id)
@@ -16,6 +16,33 @@ test('all themes keep one global scene under StrictMode and restore the base pal
   await page.getByRole('button', { name: 'Снять тему', exact: true }).click()
   await expect(page.locator('.aura-theme-scene')).toHaveCount(0)
   await expect(page.locator('html')).not.toHaveAttribute('data-aura-theme')
+})
+
+test('winter scene uses the small background and drops its canvas when motion is reduced', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tests/mobile/design.html')
+  await page.getByLabel('Тема проверки').selectOption('winter-express')
+  const art = page.locator('.aura-theme-scene__art')
+  await expect(art).toHaveCSS('background-image', /winter-express-small\.jpg/)
+  const canvas = page.locator('canvas[data-winter-motion]')
+  const track = page.locator('.aura-winter-track')
+  await expect(track).toBeVisible()
+  expect((await track.boundingBox())?.y).toBeGreaterThan(844 * 0.85)
+  await expect(canvas).toHaveCount(1)
+  expect(await canvas.evaluate((node: HTMLCanvasElement) => node.width * node.height)).toBeLessThanOrEqual(
+    390 * 844,
+  )
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(canvas).toHaveCount(0)
+  await expect(art).toHaveCount(1)
+  await expect(track).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(canvas).toHaveCount(1)
+  await page.getByRole('button', { name: 'Снять тему', exact: true }).click()
+  await expect(canvas).toHaveCount(0)
 })
 test('original profile frames preserve photo geometry at 24–128 px and use static posters for reduced motion', async ({
   page,

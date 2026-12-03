@@ -1,0 +1,24 @@
+.privacy-preview {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px max(16px, calc((100% - 560px) / 2)) 280px;
+}
+.privacy-preview h1 {
+  font-size: 26px;
+  line-height: 1.3;
+}
+.privacy-preview > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-sub);
+}
+.privacy-preview__form {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--surface-soft-border);
+  border-radius: var(--radius-control);
+}

@@ -44,6 +44,20 @@
   flex: none;
   margin: -8px -8px 0 auto;
 }
+@media (max-width: 767px) {
+  .desktop-prompt {
+    top: calc(64px + env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: min(
+      400px,
+      calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)))
+    );
+    padding: 12px;
+  }
+  .desktop-prompt__close {
+    margin: -4px -4px 0 auto;
+  }
+}
 @keyframes desktop-prompt-in {
   from {
     opacity: 0;
