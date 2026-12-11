@@ -59,8 +59,7 @@ import { MessageItem } from '@/entities/message/ui/MessageItem' // нет
    (`shared/ui/Settings.tsx`). Переключатель — `Switch`, выбор из вариантов — `Segmented`, список — `Select`.
 2. Ключ раздела — в `userSettingsSections` или `guildSettingsSections` (`shared/lib/settings`), пункт меню
    с иконкой — в `UserSettings.tsx` или `GuildSettings.tsx` (`widgets/settings-sheet`).
-3. Сервис пункт пока не умеет — `SettingsRow soon="PATCH /…"`, управление выключить. Эндпоинт описать в
-   `docs/team/backend.md`, раздел 6.2, тип запроса — в `packages/contracts`.
+3. Сервис пункт пока не умеет — `SettingsRow soon="PATCH /…"`, управление выключить. Тип запроса описать в `packages/contracts`.
 4. Открыть из кода: `useSettingsNav().openUser('voice')` или `.openGuild('members')`.
 
 Раздел «Приложение» (`?settings=app`) берёт ссылки из `GET /desktop/downloads`.

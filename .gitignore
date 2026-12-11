@@ -1,4 +1,5 @@
 .DS_Store
+Thumbs.db
 node_modules
 dist
 .turbo
@@ -14,6 +15,10 @@ deps
 services/auth/priv/keys/*.pem
 services/media/priv/uploads
 services/media/tmp
+services/desktop/priv/releases/*.exe
+services/desktop/priv/releases/*.zip
+services/desktop/priv/releases/*.dmg
+services/desktop/priv/releases/*.pkg
 infra/secrets/
 *.pem
 !services/**/test/**/keys/*.pem

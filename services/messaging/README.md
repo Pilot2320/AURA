@@ -1,26 +1,29 @@
 # messaging
 
-Сообщения и real-time: Phoenix Channels, Presence (онлайн, «печатает…»), история.
+Сервис сообщений и real-time коммуникации AURA (локальный порт `4003`, БД `messaging`).
 
-## Создание проекта
+## Ответственность
 
-Из папки `services/`:
-
-```bash
-mix phx.new messaging --no-html --no-assets --no-mailer --database postgres --binary-id
-```
-
-Затем перенесите этот README внутрь созданного проекта.
-
-## Библиотеки
-
-phoenix_pubsub, phoenix presence, oban (фоновые задачи), hammer (антиспам), gnat
+- Phoenix Channels (`channel:<id>`, `guild:<id>`, `user:<id>`) и Presence (онлайн, «печатает…»)
+- История сообщений с курсорной пагинацией, ответы (reply), редактирование, удаление, реакции
+- Личные сообщения (direct channels) и счётчики непрочитанного (`read_states`)
+- Раздел «Места» и напоминания
+- Локальные проекции пользователей, каналов, участников и файлов из NATS JetStream
+- Защита от спама и лимиты частоты отправки/редактирования
 
 ## События (NATS)
 
-message.created, typing.*, presence.changed — топики описаны в packages/contracts/src/events.ts
+- `message.created`, `reaction.added` (подробно — в `packages/contracts/src/events.ts`)
 
-## Контракты
+## Основные библиотеки
 
-Типы данных, которые сервис отдаёт фронтенду, описаны в `packages/contracts`.
-Меняя ответ API, обновите контракт в том же pull request.
+`phoenix`, `phoenix_pubsub`, `bandit`, `ecto_sql`, `joken`, `gnat`
+
+## Проверки
+
+```bash
+mix deps.get
+mix format --check-formatted
+mix compile --warnings-as-errors
+mix test
+```
