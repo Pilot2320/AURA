@@ -1,26 +1,27 @@
 # media
 
-Файлы, аватары, клипы (MinIO/S3), выдача токенов для голоса (LiveKit).
+Сервис медиафайлов, голоса и прямых эфиров AURA (локальный порт `4004`, БД `media`).
 
-## Создание проекта
+## Ответственность
 
-Из папки `services/`:
-
-```bash
-mix phx.new media --no-html --no-assets --no-mailer --no-ecto
-```
-
-Затем перенесите этот README внутрь созданного проекта.
-
-## Библиотеки
-
-req_s3 или ex_aws, image (libvips), joken (токены LiveKit)
+- Загрузка изображений, видео, голосовых сообщений и кружков с квотами
+- Отдача файлов по подписанным ссылкам с проверкой доступа (том `uploads`)
+- Выдача JWT-токенов LiveKit для голосовых комнат, звонков 1-на-1 и эфиров
+- Управление прямыми эфирами, подписками на ведущих и приём подписанных вебхуков LiveKit
 
 ## События (NATS)
 
-clip.uploaded
+- `file.uploaded`, `stream.started`, `stream.ended`
 
-## Контракты
+## Основные библиотеки
 
-Типы данных, которые сервис отдаёт фронтенду, описаны в `packages/contracts`.
-Меняя ответ API, обновите контракт в том же pull request.
+`phoenix`, `bandit`, `ecto_sql`, `joken`, `gnat`, `req`
+
+## Проверки
+
+```bash
+mix deps.get
+mix format --check-formatted
+mix compile --warnings-as-errors
+mix test
+```

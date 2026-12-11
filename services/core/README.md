@@ -1,26 +1,30 @@
 # core
 
-Пользователи, серверы (кланы), каналы, роли, приглашения, турниры. REST API для фронтенда.
+Основной доменный сервис AURA (локальный порт `4002`, БД `core`).
 
-## Создание проекта
+## Ответственность
 
-Из папки `services/`:
-
-```bash
-mix phx.new core --no-html --no-assets --no-mailer --database postgres --binary-id
-```
-
-Затем перенесите этот README внутрь созданного проекта.
-
-## Библиотеки
-
-ecto, open_api_spex (документация API), gnat (NATS)
+- Профили пользователей, оформление, статус и привязка Steam
+- Кланы (серверы), роли, права доступа и каналы
+- Приглашения (включая публичное превью без входа)
+- Заявки в друзья и блокировки
+- Турниры: создание, запись команд, статусы и призы
+- Экономика **Auron**, ежедневные награды, рефералы
+- Магазин, кейсы, инвентарь, экипировка и публикация пиксельных питомцев
 
 ## События (NATS)
 
-guild.member_joined, channel.created, tournament.updated
+- `guild.created`, `guild.member_joined`, `channel.created`, `tournament.updated`
 
-## Контракты
+## Основные библиотеки
 
-Типы данных, которые сервис отдаёт фронтенду, описаны в `packages/contracts`.
-Меняя ответ API, обновите контракт в том же pull request.
+`phoenix`, `bandit`, `ecto_sql`, `joken`, `gnat`, `req`
+
+## Проверки
+
+```bash
+mix deps.get
+mix format --check-formatted
+mix compile --warnings-as-errors
+mix test
+```
